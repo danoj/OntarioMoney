@@ -13,6 +13,14 @@ export const tools: Tool[] = [
   { id: "resp", short: "RESP", title: "RESP calculator", href: "/kids/resp-calculator/", live: true },
 ];
 
+/** Kids cluster navigation (its own nav and tone, plan v1.7 §14). */
+export const kidsNav = [
+  { id: "kids", short: "Kids home", href: "/kids/" },
+  { id: "allowance", short: "Allowance jar", href: "/kids/allowance-compounder/" },
+  { id: "resp", short: "RESP (parents)", href: "/kids/resp-calculator/" },
+  { id: "teachers", short: "For teachers", href: "/kids/#teachers" },
+];
+
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });

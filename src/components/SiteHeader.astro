@@ -1,18 +1,27 @@
 ---
-import { tools } from "../lib/site";
-interface Props { current?: string }
-const { current } = Astro.props;
+import { tools, kidsNav } from "../lib/site";
+interface Props { current?: string; section?: "kids" }
+const { current, section } = Astro.props;
+const kids = section === "kids";
 ---
-<header class="om-header">
+<header class:list={["om-header", { "is-kids": kids }]}>
   <div class="om-wrap">
-    <a class="om-logo" href="/" aria-label="Ontario Money home">
+    <a class="om-logo" href={kids ? "/kids/" : "/"} aria-label={kids ? "Ontario Money Kids home" : "Ontario Money home"}>
       <svg class="om-logo-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--brand)"></rect><rect x="6" y="16" width="4" height="6" rx="1.5" fill="var(--brand-on)"></rect><rect x="12" y="12" width="4" height="10" rx="1.5" fill="var(--brand-on)"></rect><rect x="18" y="7" width="4" height="15" rx="1.5" fill="var(--brand-on)" opacity=".7"></rect></svg>
-      <span>Ontario <b>Money</b></span>
+      <span>Ontario <b>Money</b></span>{kids && <span class="kids">Kids</span>}
     </a>
-    <nav class="om-nav" aria-label="Tools">
-      {tools.map((t) => t.live
-        ? <a href={t.href} aria-current={current === t.id ? "page" : undefined}>{t.short}</a>
-        : <span class="soon" title="Coming soon">{t.short}</span>)}
-    </nav>
+    {kids ? (
+      <nav class="om-nav" aria-label="Kids and classroom">
+        {kidsNav.map((t) => <a href={t.href} aria-current={current === t.id ? "page" : undefined}>{t.short}</a>)}
+        <a class="back" href="/">Grown-up tools</a>
+      </nav>
+    ) : (
+      <nav class="om-nav" aria-label="Tools">
+        {tools.map((t) => t.live
+          ? <a href={t.href} aria-current={current === t.id ? "page" : undefined}>{t.short}</a>
+          : <span class="soon" title="Coming soon">{t.short}</span>)}
+        <a class="kids-link" href="/kids/">Kids</a>
+      </nav>
+    )}
   </div>
 </header>

@@ -1,0 +1,168 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidJar from "../../../components/KidJar.astro";
+import { allowanceProject, monthlyToAge } from "../../../lib/calc/allowance";
+import { money } from "../../../lib/site";
+
+const D = { weekly: 10, startAge: 8, growth: 0.08, years: 10 };
+const r = allowanceProject(D);
+const bank = allowanceProject({ ...D, growth: 0.025 });
+const early = monthlyToAge(50, 15, 65, 0.06), late = monthlyToAge(50, 25, 65, 0.06);
+const cross = r.crossoverYear != null ? r.years[r.crossoverYear] : null;
+
+const faqs = [
+  { q: "How much will my allowance grow if I save it?",
+    a: `If you save ${money(D.weekly)} a week from age ${D.startAge} and it grows ${D.growth * 100}% a year, you'd have about ${money(r.jar)} at ${r.endAge}. You put in ${money(r.putIn)}; the other ${money(r.grew)} is growth. In a piggy bank with no growth it would be ${money(r.putIn)}.` },
+  { q: "Is 8% a real return for kids' savings?",
+    a: `No one can promise it. 8% is roughly what a stock index fund has averaged over long periods, with big ups and downs along the way. A savings account pays much less (try 2.5%). The lesson is the shape of the curve, not the exact number.` },
+  { q: "What is compound interest, in kid words?",
+    a: "Your money earns a little extra. Next time, the extra earns extra too. At first it's tiny. After a few years, the money your money makes can be bigger than what you put in yourself." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 4 Financial Literacy F1.3 and F1.4 (spending, saving and investing), Grade 6 F1.2 and F1.4 (saving goals, interest rates), and Grade 8 F1.4 (growth of simple and compound interest using digital tools)." },
+  { q: "Does this site collect anything about my child?",
+    a: "No. There are no accounts and no ads aimed at kids. The numbers you type stay in this browser and are never sent anywhere." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Allowance calculator for kids", url: "https://ontariomoney.ca/kids/allowance-compounder/",
+    applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    educationalLevel: "Grades 4–8", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "Watch a weekly allowance grow in a jar, one year at a time. A classroom compound-interest tool with a printable lesson, matched to the Ontario math curriculum." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Allowance Calculator for Kids: Watch Savings Grow | Ontario Money Kids"
+  description={`Save ${money(D.weekly)} a week from age ${D.startAge} and watch it become ${money(r.jar)} by ${r.endAge}. A one-button compound interest jar for the classroom, with a printable lesson. No sign-up.`}
+  current="allowance"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grades 4–6 · Saving and growing</span>
+      <h1>How much will my allowance grow?</h1>
+      <p class="lede">Save <strong id="hW">{money(D.weekly)}</strong> a week from age <strong id="hA">{D.startAge}</strong> and by <strong id="hE">{r.endAge}</strong> your jar could hold <strong id="hJ">{money(r.jar)}</strong>. You only put in <strong id="hI">{money(r.putIn)}</strong>. Where did the rest come from?</p>
+      <div class="om-viewswitch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+        <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+      </div>
+    </section>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <p class="om-guess"><span aria-hidden="true">✋</span><span><b>Guess first:</b> how much will be in the jar when you're {r.endAge}? Then press the button.</span></p>
+      <KidJar id="jar" weekly={D.weekly} startAge={D.startAge} />
+      <p class="om-help">Pretend your money is invested and grows {D.growth * 100}% a year. That's a guess, not a promise. Grown-ups can change the numbers in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The numbers">
+        <div class="om-field">
+          <label for="weekly">Allowance saved each week</label>
+          <div class="om-money"><input class="om-input" id="weekly" inputmode="decimal" value={D.weekly} autocomplete="off" /></div>
+          <div class="om-chips" id="chips">
+            <button type="button" data-w="5">$5</button><button type="button" data-w="10">$10</button><button type="button" data-w="20">$20</button>
+          </div>
+        </div>
+        <div class="om-field">
+          <label for="age">Starting age <output id="ageOut" for="age">{D.startAge}</output></label>
+          <input class="om-range" id="age" type="range" min="4" max="16" step="1" value={D.startAge} />
+          <div class="om-range-ends" aria-hidden="true"><span>4</span><span>16</span></div>
+        </div>
+        <div class="om-field">
+          <label for="years">Years to show <output id="yearsOut" for="years">{D.years}</output></label>
+          <input class="om-range" id="years" type="range" min="1" max="30" step="1" value={D.years} />
+          <div class="om-range-ends" aria-hidden="true"><span>1</span><span>30</span></div>
+        </div>
+        <div class="om-field">
+          <label for="growth">Growth a year, if it were invested <output id="growthOut" for="growth">8.0%</output></label>
+          <input class="om-range" id="growth" type="range" min="0" max="0.1" step="0.005" value={D.growth} />
+          <span class="om-help">A guess, never a promise. Stock index funds have averaged around 8% over long periods, with big ups and downs. A savings account pays less, around 2–3%. Try 0% for a piggy bank.</span>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset the numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 4 F1.3 · Gr 6 F1.4 · Gr 8 F1.4</span></div>
+          <p class="om-answer-sentence">Your <span id="aW">{money(D.weekly)}</span> a week becomes
+            <span class="big" id="aJ">{money(r.jar)}</span>
+            <span id="aSub">by age {r.endAge}.</span></p>
+          <div class="om-periods om-trio" id="trio">
+            <div><span class="k"><span class="sw b1"></span>You put in</span><span class="v">{money(r.putIn)}</span></div>
+            <div><span class="k"><span class="sw b3"></span>Growth added</span><span class="v">{money(r.grew)}</span></div>
+            <div class="is-on"><span class="k">Growth's share</span><span class="v">{Math.round(r.grew / r.jar * 100)}%</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="p1"><span>{cross ? <>The lesson moment: from age {cross.age} to {cross.age + 1}, the jar grows <strong>{money(cross.grewThisYear)}</strong> on its own. That's more than the {money(cross.putInThisYear)} put in that year.</> : null}</span></p>
+            <p class="om-plain" id="p2"><span>In a piggy bank it would be <strong>{money(r.putIn)}</strong>. In a savings account at 2.5%, about <strong>{money(bank.jar)}</strong>.</span></p>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">The jar, birthday by birthday</h2><span class="om-help">Watch the orange part catch up</span></div>
+          <div class="om-arealegend" aria-hidden="true"><span><span class="sw b1"></span>Put in</span><span><span class="sw b3"></span>Growth</span><span><span class="sw cx"></span>★ Years the jar grows more than you put in</span></div>
+          <svg class="om-lines om-stack" id="stack" viewBox="0 0 640 300" role="img" aria-labelledby="stackDesc"><desc id="stackDesc">Jar value on each birthday.</desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="wcH">
+          <div class="om-card-head"><h2 id="wcH">What would change this</h2><span class="om-help">“Try it” puts it in the numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="eaH">
+          <div class="om-card-head"><h2 id="eaH">Keep going as a grown-up</h2><span class="om-help">$50 a month to age 65, 6% growth</span></div>
+          <div class="om-early">
+            <div class="row"><span>Start at <b>15</b></span><div><div class="bar" role="img" aria-label={`Start at 15: ${money(early.total)}`}><i class="a" style={`width:${(early.putIn / early.total * 100).toFixed(1)}%`}></i><i class="b" style={`width:${(early.grew / early.total * 100).toFixed(1)}%`}></i></div><span class="v">{money(early.total)}</span> <span class="om-help">from {money(early.putIn)} put in</span></div></div>
+            <div class="row"><span>Start at <b>25</b></span><div><div class="bar" role="img" aria-label={`Start at 25: ${money(late.total)}`} style={`width:${(late.total / early.total * 100).toFixed(1)}%`}><i class="a" style={`width:${(late.putIn / late.total * 100).toFixed(1)}%`}></i><i class="b" style={`width:${(late.grew / late.total * 100).toFixed(1)}%`}></i></div><span class="v">{money(late.total)}</span> <span class="om-help">from {money(late.putIn)} put in</span></div></div>
+          </div>
+          <p class="om-delta">Ten years earlier costs only <strong>{money(early.putIn - late.putIn)}</strong> more, but ends with <strong>{money(early.total - late.total)}</strong> more. Starting early beats saving more.</p>
+        </section>
+
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">The growing jar: a 20-minute lesson on compound growth</h3>
+          <div class="om-curric"><span><b>Gr 4</b> F1.3, F1.4</span><span><b>Gr 6</b> F1.2, F1.4</span><span><b>Gr 8</b> F1.4</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/allowance-compounder on the projector, in Kid view. The jar starts at age <span data-l="age">{D.startAge}</span>, saving <span data-l="w">{money(D.weekly)}</span> a week, growing <span data-l="g">8%</span> a year.</p></div>
+            <div><h4>Ask first</h4><p>“If you save <span data-l="w">{money(D.weekly)}</span> every week until you're <span data-l="end">{r.endAge}</span>, how much will be in the jar?” Write the class's guesses on the board.</p></div>
+            <div><h4>What to say</h4><ol><li>Press “Wait another year” once. Point out the two colours: green is what you put in, orange is what the money made.</li><li>Keep pressing. Ask: “Which colour is growing faster now?”</li><li>Stop on the star. The money made more in one year than you put in.</li></ol></div>
+            <div><h4>The question</h4><p>“Why does the orange part grow faster every year, even though you put in the same amount?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> growth is added to everything already in the jar, including last year's growth. The bigger the jar, the more it grows. That's compound growth.</p></div>
+          </div>
+          <p class="ans"><b>The numbers:</b> put in <span data-l="in">{money(r.putIn)}</span>, jar at <span data-l="end">{r.endAge}</span> is <span data-l="jar">{money(r.jar)}</span>, so <span data-l="grew">{money(r.grew)}</span> came from growth.</p>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids · Growth is an example, not a promise.</p>
+        </section>
+
+        <details class="om-working">
+          <summary>How we got this number <span class="tag">Year by year</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Every week the allowance goes in, and the jar grows by one fifty-second of the yearly rate on everything already inside. So the growth also grows. At 0% the jar equals what went in, exactly.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Age</th><th class="r">Put in that year</th><th class="r">Grew that year</th><th class="r">Jar at next birthday</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </details>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">For parents</h2>
+          <div class="om-next">
+            <a href="/kids/resp-calculator/"><span class="t">Saving for their education?</span><span class="d">The RESP adds 20% free grant on top. See what it's worth at 18.</span></a>
+            <a href="/tfsa-room/"><span class="t">Have a teenager turning 18?</span><span class="d">They get TFSA room that year. See how it adds up.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>Why a jar? Because kids can see growth catch up</h2>
+      <p>Compound interest is hard to explain and easy to see. Save {money(D.weekly)} a week from age {D.startAge}, and if it grows {D.growth * 100}% a year the jar holds about <strong>{money(r.jar)}</strong> at {r.endAge}. Only {money(r.putIn)} of that came from the allowance. The other {money(r.grew)} is money the money made.</p>
+      <p>In the early years, growth is a thin orange line on top. By the last year, the jar grows more on its own than the allowance adds. That moment is the lesson, and the jar stops on it with a star.</p>
+      <p>For older students, the grown-up version makes the same point with bigger numbers: {money(50)} a month from 15 grows to about {money(early.total)} by 65 at 6%, but starting at 25 gives about {money(late.total)}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initAllowancePage } from "../../../scripts/allowance-page";
+  initAllowancePage();
+</script>

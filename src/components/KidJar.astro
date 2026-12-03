@@ -1,0 +1,30 @@
+---
+/** The jar: kid view of the allowance compounder. Driven by src/scripts/kid-jar.ts. */
+import { money } from "../lib/site";
+interface Props { id: string; weekly: number; startAge: number; compact?: boolean }
+const { id, weekly, startAge, compact = false } = Astro.props;
+---
+<section class:list={["om-stage", { "is-compact": compact }]} id={id} data-jar aria-label="The savings jar">
+  <div class="om-jar" aria-hidden="true">
+    <div class="om-jar-lid"></div>
+    <div class="om-jar-neck"></div>
+    <div class="om-jar-body">
+      <div class="om-jar-fill in" data-fill="in"></div>
+      <div class="om-jar-fill grew" data-fill="grew"></div>
+    </div>
+  </div>
+  <div class="om-stage-copy">
+    <span class="om-age"><span data-age>Age {startAge}</span><small data-yr>Year 0</small></span>
+    <p class="om-jar-total"><span class="k">In your jar</span><span class="v" data-total>$0</span></p>
+    <ul class="om-jar-key">
+      <li><i style="background:var(--s1)"></i>You put in <b data-in>$0</b></li>
+      <li><i style="background:var(--s3)"></i>Your money made <b data-grew>$0</b></li>
+    </ul>
+    <p class="om-jar-msg" data-msg aria-live="polite">You save {money(weekly)} every week. Press the button to jump ahead one year.</p>
+    <div class="om-jar-btns">
+      <button class="om-btn big" type="button" data-step>Wait another year</button>
+      <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+    </div>
+    <div class="om-years" data-years aria-hidden="true"></div>
+  </div>
+</section>

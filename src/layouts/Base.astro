@@ -9,9 +9,10 @@ interface Props {
   title: string;
   description: string;
   current?: string;
+  section?: "kids";
   jsonLd?: object[];
 }
-const { title, description, current, jsonLd = [] } = Astro.props;
+const { title, description, current, section, jsonLd = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
@@ -37,7 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   </head>
   <body>
     <a class="om-skip" href="#main">Skip to the calculator</a>
-    <SiteHeader current={current} />
+    <SiteHeader current={current} section={section} />
     <slot />
     <SiteFooter />
   </body>

@@ -1,0 +1,161 @@
+---
+import Base from "../../layouts/Base.astro";
+import KidJar from "../../components/KidJar.astro";
+import { allowanceProject } from "../../lib/calc/allowance";
+import { resp } from "../../lib/home-previews";
+import { money } from "../../lib/site";
+
+const D = { weekly: 10, startAge: 8, growth: 0.08, years: 10 };
+const a = allowanceProject(D);
+
+type T = { name: string; href?: string; tag?: string; adult?: boolean };
+const grades: { band: string; title: string; blurb: string; codes?: string; live?: boolean; tools: T[] }[] = [
+  { band: "1–3", title: "Coins, change and three jars", blurb: "Counting money, making change, and splitting it into spend, save and give.",
+    tools: [{ name: "Coins and bills" }, { name: "Making change" }, { name: "Spend, save, give jars" }] },
+  { band: "4–6", title: "Saving and growing", blurb: "Why saving beats spending later, needs vs wants, and a budget toward a goal.", codes: "Gr 4 F1.3–F1.4 · Gr 5 F1.3 · Gr 6 F1.2–F1.4", live: true,
+    tools: [{ name: "Allowance jar", href: "/kids/allowance-compounder/", tag: "Try it" }, { name: "Needs vs wants" }, { name: "Save for a goal" }] },
+  { band: "7–8", title: "Interest and a plan", blurb: "Simple vs compound interest with digital tools, and a plan to reach a long-term goal.", codes: "Gr 8 F1.2 · Gr 8 F1.4",
+    tools: [{ name: "Allowance jar (long view)", href: "/kids/allowance-compounder/?view=grown", tag: "Try it" }, { name: "Compound interest lab" }, { name: "Plan to a goal" }] },
+  { band: "9–10", title: "Paycheques, TFSAs and borrowing", blurb: "What a first job really pays, the TFSA at 18, and what borrowing costs.",
+    tools: [{ name: "First paycheque", href: "/salary-after-tax-ontario/", tag: "Grown-up version", adult: true }, { name: "TFSA at 18", href: "/tfsa-room/", tag: "Grown-up version", adult: true }, { name: "Cost of borrowing" }] },
+];
+
+const faqs = [
+  { q: "Is Ontario Money Kids free for classrooms?", a: "Yes. Every tool is free, with no sign-up, no student accounts and no ads aimed at kids." },
+  { q: "Does it follow the Ontario curriculum?", a: "Each tool is tagged to the Ontario math Financial Literacy expectations (Strand F) it supports, printed on the page and on the lesson sheet." },
+  { q: "What do students' devices send to you?", a: "Nothing. Numbers typed into a tool stay in that browser. There are no accounts and no tracking of children." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "CollectionPage", name: "Ontario Money Kids", url: "https://ontariomoney.ca/kids/",
+    description: "Free money-lesson tools for Ontario kids, sorted by grade, with printable lessons for teachers and a parent page for RESP savings." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Ontario Money Kids: Free Financial Literacy Tools by Grade | Ontario Money"
+  description="Free money tools for Ontario kids, sorted by grade and matched to the math curriculum. A one-button kid view for the classroom, printable lessons for teachers, and RESP help for parents. No accounts."
+  current="kids"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main">
+    <section class="om-hero">
+      <div class="om-wrap om-hero-grid">
+        <div class="om-hero-copy">
+          <span class="om-kicker"><i></i>Ontario Money Kids · Grades 1 to 10</span>
+          <h1>Money lessons kids can <span class="om-mark">see grow</span>.</h1>
+          <p class="lede">Free tools that follow the Ontario math curriculum. One big button for the classroom screen, a printable lesson for teachers, and the grown-up numbers for parents.</p>
+          <nav class="om-doors" aria-label="Who are you?">
+            <a href="/kids/allowance-compounder/"><span class="who">Kids</span><b>Watch your money grow</b><span>The allowance jar, one year at a time.</span></a>
+            <a href="#teachers"><span class="who">Teachers</span><b>Lessons by grade</b><span>Projector view, lesson sheet, curriculum codes.</span></a>
+            <a href="#parents"><span class="who">Parents</span><b>Save for their future</b><span>RESP grant and growth to age 18.</span></a>
+          </nav>
+        </div>
+        <div style="display:grid;gap:var(--sp-3)">
+          <span class="om-mono">Try it: {money(D.weekly)} a week from age {D.startAge}, growing {D.growth * 100}% a year</span>
+          <KidJar id="heroJar" weekly={D.weekly} startAge={D.startAge} compact />
+        </div>
+      </div>
+    </section>
+
+    <div class="om-strip"><div class="om-wrap"><span><b>FREE</b> no accounts, ever</span><span><b>SAFE</b> no ads aimed at kids</span><span><b>PRIVATE</b> nothing leaves the browser</span><span><b>ON</b> matched to Ontario math, Strand F</span></div></div>
+
+    <div class="om-wrap">
+      <section class="om-hub" id="grades" aria-labelledby="gH">
+        <div class="om-hub-head">
+          <span class="om-kicker"><i></i>Pick a grade</span>
+          <h2 id="gH">Start with your grade.</h2>
+          <p>Every tool is one page, tagged to its grade band and the curriculum expectation it supports. New tools are tested with Ontario teachers before they go up.</p>
+        </div>
+        <div class="om-grades">
+          {grades.map((g) => (
+            <section class:list={["om-grade", { "is-live": g.live }]} aria-label={`Grades ${g.band}`}>
+              <p class="om-grade-band"><small>Grades</small>{g.band}</p>
+              <h3 style="font-size:var(--t-md)">{g.title}</h3>
+              <p>{g.blurb}</p>
+              {g.codes && <div class="om-curric"><span>{g.codes}</span></div>}
+              <ul>
+                {g.tools.map((t) => t.href
+                  ? <li><a href={t.href}>{t.name}<em class:list={{ adult: t.adult }}>{t.tag} →</em></a></li>
+                  : <li><span>{t.name}<em>Coming</em></span></li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </section>
+
+      <section class="om-hub" id="teachers" aria-labelledby="tH">
+        <div class="om-split">
+          <div class="om-split-copy">
+            <span class="om-kicker"><i></i>For teachers</span>
+            <h2 id="tH">Built for the projector, not for a login.</h2>
+            <p>Open a tool, press one button, and the class watches the money move. Switch to the teacher view for the working and the sources.</p>
+            <ul class="om-points">
+              <li>Kid view by default: big numbers, one button, nothing to set up</li>
+              <li>A one-page printable lesson on every tool: setup, what to say, the question, the answer</li>
+              <li>Curriculum expectation codes printed on the page and the sheet</li>
+              <li>No student accounts, no ads aimed at kids, no data collected</li>
+            </ul>
+            <a class="om-btn" href="/kids/allowance-compounder/#lesson">See the allowance jar lesson</a>
+          </div>
+          <a class="om-window" href="/kids/allowance-compounder/" aria-label="Allowance jar lesson sheet">
+            <div class="om-window-bar"><i></i><i></i><i></i><span>Printable lesson · allowance jar</span></div>
+            <div class="om-window-body">
+              <div class="om-sheet-mini" aria-hidden="true">
+                <h4>The growing jar</h4>
+                <div class="om-curric"><span><b>Gr 4</b> F1.3</span><span><b>Gr 6</b> F1.4</span><span><b>Gr 8</b> F1.4</span></div>
+                <span class="lab">Ask first</span><div class="ln"></div><div class="ln s"></div>
+                <span class="lab">What to say</span><div class="ln"></div><div class="ln"></div><div class="ln xs"></div>
+                <span class="lab">The question</span><div class="ln s"></div>
+                <div class="ans">{money(a.putIn)} put in → {money(a.jar)} in the jar</div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section class="om-hub" id="parents" aria-labelledby="pH">
+        <div class="om-split flip">
+          <div class="om-split-copy">
+            <span class="om-kicker"><i></i>For parents</span>
+            <h2 id="pH">Your kid learned about growth. Here's the real one.</h2>
+            <p>The RESP is the jar lesson with free money on top: the government adds 20% to what you put in, up to {money(500)} a year and {money(7200)} per child.</p>
+            <ul class="om-points">
+              <li>See what the RESP could be worth at 18</li>
+              <li>How much is free grant, and what starting later costs</li>
+              <li>Your numbers stay on your device</li>
+            </ul>
+            <a class="om-btn" href="/kids/resp-calculator/">Plan my child's RESP</a>
+          </div>
+          <a class="om-window is-feature" href="/kids/resp-calculator/" aria-label="RESP calculator">
+            <div class="om-window-bar"><i></i><i></i><i></i><span>ontariomoney.ca/kids/resp-calculator</span></div>
+            <div class="om-window-body om-resp">
+              <div class="om-tfsa-big"><span>{money(resp.total)}</span><small>at 18, starting at birth with {money(resp.yearly)} a year</small></div>
+              <div class="om-paybar" role="img" aria-label={`Your money ${money(resp.own)}, free grant ${money(resp.grant)}, growth ${money(resp.growth)}.`}>
+                <i style={`flex-grow:${resp.own.toFixed(0)};background:var(--s1)`}></i><i style={`flex-grow:${resp.grant.toFixed(0)};background:var(--s2)`}></i><i style={`flex-grow:${resp.growth.toFixed(0)};background:var(--s3)`}></i>
+              </div>
+              <ul class="om-paykey">
+                <li><i style="background:var(--s1)"></i>Your money <b class="num">{money(resp.own)}</b></li>
+                <li><i style="background:var(--s2)"></i>Free grant <b class="num">{money(resp.grant)}</b></li>
+                <li><i style="background:var(--s3)"></i>Growth <b class="num">{money(resp.growth)}</b></li>
+              </ul>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <article class="om-prose" style="margin-top:var(--sp-8)">
+        <h2>Financial literacy, the Ontario way</h2>
+        <p>Ontario's math curriculum has included a Financial Literacy strand in every grade from 1 to 8 since 2020, and high school students learn compound interest in Grade 9. Ontario Money Kids turns those expectations into tools a class can see: save {money(D.weekly)} a week from age {D.startAge} and the jar holds about <strong>{money(a.jar)}</strong> by {a.endAge}, from {money(a.putIn)} put in.</p>
+        <h2>Questions people ask</h2>
+        <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+      </article>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { mountJar } from "../../scripts/kid-jar";
+  const el = document.getElementById("heroJar");
+  if (el) mountJar(el, () => ({ weekly: 10, startAge: 8, growth: 0.08, years: 10 }));
+</script>
