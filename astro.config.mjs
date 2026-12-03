@@ -8,5 +8,6 @@ export default defineConfig({
     "/salary-calculator-ontario/": "/salary-after-tax-ontario/",
     "/tfsa-contribution-room-calculator/": "/tfsa-room/",
     "/house-hacking-calculator-ontario/": "/house-hack-calculator/",
+    "/resp-calculator/": "/kids/resp-calculator/",
   },
 });
