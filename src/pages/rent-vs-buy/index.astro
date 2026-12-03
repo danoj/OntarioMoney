@@ -97,7 +97,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
         </div>
 
         <div class="om-field">
-          <label for="rent">Rent for a home like this, per month</label>
+          <label for="rent">Estimated Rent (3-Bedroom Apartment) <span class="om-help">per month</span></label>
           <div class="om-money"><input class="om-input" id="rent" inputmode="numeric" value={city.rent.toLocaleString("en-CA")} autocomplete="off" /></div>
           <span class="om-help" id="rentHelp">Filled in with {city.name}'s average 3-bedroom apartment rent ({city.rentAsOf}). If you'd rent a house instead, it usually costs more, so use the rent for the kind of home you'd live in.</span>
         </div>
