@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/danoj/ontariomoney.git"
+    "url": "git+https://github.com/danoj/OntarioMoney.git"
   },
   "dependencies": {
     "astro": "7.4.12"
