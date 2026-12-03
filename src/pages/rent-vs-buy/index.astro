@@ -127,6 +127,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
             </div>
             <label for="hackRent">Rent you'd charge <span class="om-help">per month</span></label>
             <div class="om-money"><input class="om-input" id="hackRent" inputmode="numeric" value={HH.defaultRent.toLocaleString("en-CA")} autocomplete="off" /></div>
+            <a href="/house-hack-calculator/" id="hackLink" class="om-help">See the full house-hack breakdown: tax, cash flow, what lenders count →</a>
             <span class="om-help" id="hackHelp">We assume it sits empty {percent(HH.vacancy, 0)} of the time, the suite is {percent(HH.rentalShare.suite, 0)} of the home, and the rent is taxed at your tax rate after its share of interest, property tax, insurance and upkeep.</span>
           </div>
         </div>

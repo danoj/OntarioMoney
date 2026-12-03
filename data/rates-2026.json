@@ -685,7 +685,32 @@
       },
       "multiUnitMinDown": 0.1,
       "checked": "2026-12-03",
-      "carefulAddBack": 0.5
+      "carefulAddBack": 0.5,
+      "landlordInsurance": 30,
+      "extraUpkeep": 50,
+      "suiteRentDefault": 1800,
+      "sources": {
+        "rentalIncome": {
+          "label": "CRA T4036 Rental Income (split costs by area or rooms; principal not deductible)",
+          "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+          "checked": "2026-12-03"
+        },
+        "principalResidence": {
+          "label": "CRA Folio S1-F3-C2 Principal Residence, para 2.58-2.60",
+          "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html",
+          "checked": "2026-12-03"
+        },
+        "tenancies": {
+          "label": "Landlord and Tenant Board, Guide to the Residential Tenancies Act",
+          "url": "https://tribunalsontario.ca/documents/ltb/Brochures/Guide%20to%20RTA%20(English).html",
+          "checked": "2026-12-03"
+        },
+        "units": {
+          "label": "O. Reg. 299/19 Additional Residential Units (Planning Act), up to three units per lot",
+          "url": "https://www.ontario.ca/laws/regulation/r19299",
+          "checked": "2026-12-03"
+        }
+      }
     },
     "lttChecked": "2026-12-03",
     "nonResident": {

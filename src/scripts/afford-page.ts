@@ -277,6 +277,7 @@ function render(opts: { save?: boolean } = {}) {
   $("rateHelp").textContent = `Default is the ${Hs.mortgageRate.label} rate on ${formatDate(Hs.mortgageRate.asOf)}. Lenders test you at ${qr}.`;
   $("comfortOut").textContent = percent(s.comfort, 0);
   $("hackBox").hidden = !s.hackOn;
+  ($("hackLink") as HTMLAnchorElement).href = `/house-hack-calculator/?city=${s.city || ""}&units=${s.units}&price=${Math.round(s.target)}&down=${Math.round(s.down)}&hackrent=${Math.round(s.hackRent)}`;
   $("hackHelp").textContent = s.units === "triplex"
     ? "A triplex needs at least 10% down. Lenders count up to half the rent from the other two units."
     : "We count half the rent as income. On a home with two units, CMHC lets lenders count all of it.";

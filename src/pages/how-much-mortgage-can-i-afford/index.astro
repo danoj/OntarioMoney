@@ -121,6 +121,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
             </div>
             <label for="hackRent">Rent you'd charge <span class="om-help">per month, all rented units</span></label>
             <div class="om-money"><input class="om-input" id="hackRent" inputmode="numeric" value={Hs.houseHack.defaultRent.toLocaleString("en-CA")} autocomplete="off" /></div>
+            <a href="/house-hack-calculator/" id="hackLink" class="om-help">See the monthly cash flow and tax on the rent in the house hack calculator →</a>
             <span class="om-help" id="hackHelp">We count half the rent as income. On a home with two units, CMHC lets lenders count all of it.</span>
           </div>
         </div>

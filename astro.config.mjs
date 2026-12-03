@@ -7,5 +7,6 @@ export default defineConfig({
   redirects: {
     "/salary-calculator-ontario/": "/salary-after-tax-ontario/",
     "/tfsa-contribution-room-calculator/": "/tfsa-room/",
+    "/house-hacking-calculator-ontario/": "/house-hack-calculator/",
   },
 });

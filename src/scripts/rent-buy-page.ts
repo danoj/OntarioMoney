@@ -340,7 +340,8 @@ function render(opts: { save?: boolean } = {}) {
   $("salaryField").hidden = !(s.taxed || s.hackOn);
   $("salaryLbl").textContent = s.hackOn && !s.taxed ? "Your yearly salary, for the tax on rent" : s.hackOn ? "Your yearly salary, for the tax on rent and gains" : "Your yearly salary, for the tax on gains";
   $("hackBox").hidden = !s.hackOn;
-  $("hackHelp").textContent = `We assume it sits empty ${percent(HR.vacancy, 0)} of the time, the ${s.units === "duplex" ? "rented half is 50%" : `suite is ${percent(HR.rentalShare.suite, 0)}`} of the home, and the profit is taxed at your ${percent(bracketRateAt(s.salary, R), 1)} tax rate (salary under "Rates, growth and running costs"). The full house-hack breakdown is coming soon.`;
+  $("hackHelp").textContent = `We assume it sits empty ${percent(HR.vacancy, 0)} of the time, the ${s.units === "duplex" ? "rented half is 50%" : `suite is ${percent(HR.rentalShare.suite, 0)}`} of the home, and the profit is taxed at your ${percent(bracketRateAt(s.salary, R), 1)} tax rate (salary under "Rates, growth and running costs"). The house hack calculator has the full breakdown.`;
+  ($("hackLink") as HTMLAnchorElement).href = `/house-hack-calculator/?city=${s.city || ""}&units=${s.units}&price=${Math.round(s.price)}&down=${(s.downPct * 100).toFixed(0)}&hackrent=${Math.round(s.hackRent)}&rent=${Math.round(s.rent)}&salary=${Math.round(s.salary)}`;
   const c = Hs.cities.find((x) => x.id === s.city);
   $("rentHelp").textContent = !c ? "Use the rent for the kind of home you'd live in. Renting a house usually costs more than an apartment."
     : c.rentBasis === "direct" ? `Filled in with ${c.name}'s average 3-bedroom apartment rent (${money(c.rent)}, ${c.rentAsOf}). If you'd rent a house instead, it usually costs more, so use the rent for the kind of home you'd live in.`

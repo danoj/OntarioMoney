@@ -427,3 +427,6 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-sheet tr.zero td { color: var(--ink-3); }
 .om-sheet tr.hit td.r:last-child { font-weight: 600; }
 @media (max-width: 560px) { .om-tiers .row .x { display: none; } .om-tiers .row { grid-template-columns: 52px minmax(0, 1fr) 96px; } }
+
+/* ---------- Page 8: house hack ---------- */
+.om-fall .pay { fill: var(--ink-2); }

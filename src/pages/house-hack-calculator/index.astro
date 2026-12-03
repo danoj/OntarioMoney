@@ -1,0 +1,306 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import type { HousingRates } from "../../lib/calc/rent-vs-buy";
+import type { HackRules } from "../../lib/calc/house-hack";
+import { houseHackReport, minDownByUnits, type HackPageInput } from "../../lib/calc/house-hack-report";
+import { bracketRateAt } from "../../lib/calc/rrsp-vs-tfsa";
+import type { RatesYear } from "../../lib/calc/salary";
+import { formatDate, money, percent } from "../../lib/site";
+
+const Hs = rates.housing;
+const H = Hs as unknown as HousingRates;
+const D = Hs.defaults;
+const HR = Hs.houseHack as unknown as HackRules;
+const HX = Hs.houseHack;
+const city = Hs.cities[0];
+const salary = 75000;
+const mr = bracketRateAt(salary, rates as unknown as RatesYear);
+const input: HackPageInput = {
+  price: city.price, downPct: D.downPct, rate: Hs.mortgageRate.rate, amortYears: D.amortYears, rent: city.rent,
+  homeGrowth: D.homeGrowth, investReturn: D.investReturn, rentGrowth: D.rentGrowth, years: D.years,
+  propertyTaxRate: city.propertyTaxRate!, maintenancePct: D.maintenancePct, homeInsurance: D.homeInsurance, condoFees: 0,
+  tenantInsurance: D.tenantInsurance, costGrowth: D.costGrowth, closingCosts: D.closingCosts, sellingPct: D.sellingPct,
+  sellingFixed: D.sellingFixed, firstTimeBuyer: false, toronto: true, marginalRate: mr,
+  hack: { units: "suite", rent: HX.suiteRentDefault, vacancy: HX.vacancy, share: HX.rentalShare.suite, extraCosts: HX.landlordInsurance + HX.extraUpkeep, rules: HR },
+};
+const r = houseHackReport(input, H);
+const md = minDownByUnits(900000, H, HR);
+const checked = formatDate(HX.checked);
+const rateDate = formatDate(Hs.mortgageRate.asOf);
+const src = HX.sources;
+const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+
+const faqs = [
+  { q: "What is house hacking?",
+    a: "Buying a home with a rentable part (a basement suite, the other half of a duplex, or the other units of a triplex), living in one unit and renting out the rest. The rent pays part of your mortgage, so owning costs you less each month." },
+  { q: "How much down payment do I need for a duplex or triplex in Ontario?",
+    a: `If you live in one unit, a duplex (or a house with a suite) follows the normal insured rule: 5% of the first $500,000 and 10% of the rest, under ${money(H.insuredPriceCap)}. A triplex or fourplex needs a flat 10%, so a ${money(900000)} triplex needs ${money(md.triplex)} down, against ${money(md.duplex)} for a duplex. At ${money(H.insuredPriceCap)} or more you need 20%.` },
+  { q: "Do lenders count the rent when I qualify for a mortgage?",
+    a: "Yes, most do. CMHC lets lenders count up to 100% of the gross rent on an owner-occupied two-unit home and up to 50% on three or four units. Lenders either add part of the rent to your income or subtract part of it from your housing costs, and each lender has its own rule, so we show a careful figure and a best case. Confirm with your broker." },
+  { q: "Is rent from a basement suite taxable?",
+    a: "Yes. You report it on Form T776 with your tax return. You can deduct the rented part's share of mortgage interest, property tax, insurance, utilities you pay and upkeep, split by floor area or number of rooms, plus costs that are only for the rental. Mortgage principal is never deductible." },
+  { q: "Will renting out a suite cost me the principal residence exemption?",
+    a: "It can. The CRA lets the whole home stay your principal residence only when the rental is secondary to living there, there's no structural change, and you claim no capital cost allowance (CCA). A separate self-contained unit or a duplex usually means the rented part's share of the gain is taxable when you sell. That's why we never claim CCA in this calculator. Talk to an accountant before you buy." },
+  { q: "Can I add a second or third unit to my house in Ontario?",
+    a: "On most urban residential lots with city water and sewer, yes. Since Ontario's More Homes Built Faster Act (2022), you can have up to three units on the lot (for example the main house, a basement unit, and a garden suite) without a rezoning. You still need a building permit, and the unit must meet the Ontario Building Code and Fire Code." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "House hack calculator (Ontario)", url: "https://ontariomoney.ca/house-hack-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Buy a home with a suite, duplex or triplex and rent part of it out: your monthly cost after rent, tax on the rent, down payment by unit count, what lenders count, and net wealth against renting." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="House Hack Calculator Ontario 2026: Suite, Duplex or Triplex | Ontario Money"
+  description={`Rent out a basement suite, duplex or triplex unit: see your monthly cost after rent, tax on the rent, the down payment by unit count, what lenders count, and whether it beats renting. Checked ${checked}.`}
+  current="hack"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Your cost after rent</span><strong id="pinVal">{money(r.outAfter)}/mo</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">House hack · Ontario · {rates.taxYear}</span>
+      <h1>House hack calculator</h1>
+      <p class="lede">Buy a home with a suite, a duplex or a triplex, live in one unit and rent out the rest. See what you'd really pay each month, the tax on the rent, and whether it beats renting.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="cityLbl">Start from a city</span>
+          <div class="om-chips" id="cities" role="group" aria-labelledby="cityLbl">
+            {Hs.cities.filter((c) => c.featured).map((c, i) => <button type="button" data-city={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
+          </div>
+          <select class="om-input" id="moreCity" aria-label="More Ontario cities">
+            <option value="">More Ontario cities…</option>
+            {Hs.cities.filter((c) => !c.featured).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option value={c.id}>{c.name}</option>)}
+          </select>
+          <span class="om-help" id="cityHelp">Typical home {money(city.price)} ({city.priceArea}, {city.priceAsOf}). Change anything to match yours.</span>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="unitsLbl">What you'd rent out</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="unitsLbl">
+            <input type="radio" name="units" id="uSuite" value="suite" checked /><label for="uSuite">A suite</label>
+            <input type="radio" name="units" id="uDuplex" value="duplex" /><label for="uDuplex">Half a duplex</label>
+            <input type="radio" name="units" id="uTriplex" value="triplex" /><label for="uTriplex">2 units of a triplex</label>
+          </div>
+          <span class="om-help" id="unitsHelp"></span>
+        </div>
+
+        <div class="om-field">
+          <label for="price">Home price</label>
+          <div class="om-money"><input class="om-input" id="price" inputmode="numeric" value={city.price.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <input class="om-range" id="priceR" type="range" min="200000" max="2500000" step="5000" value={city.price} style={`--pct:${pct(city.price, 200000, 2500000)}`} aria-label="Home price slider" />
+          <div class="om-range-ends" aria-hidden="true"><span>$200k</span><span>$2.5M</span></div>
+        </div>
+
+        <div class="om-field">
+          <label for="down">Down payment <output id="downOut" for="down">{percent(D.downPct, 0)} · {money(r.hack.downPayment)}</output></label>
+          <input class="om-range" id="down" type="range" min="0.05" max="0.5" step="0.01" value={D.downPct} style={`--pct:${pct(D.downPct, 0.05, 0.5)}`} />
+          <span class="om-help" id="downHelp"></span>
+        </div>
+
+        <div class="om-field">
+          <label for="hackRent" id="hackRentLbl">Rent you'd charge for the suite <span class="om-help">per month</span></label>
+          <div class="om-money"><input class="om-input" id="hackRent" inputmode="numeric" value={HX.suiteRentDefault.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <input class="om-range" id="hackRentR" type="range" min="0" max="6000" step="25" value={HX.suiteRentDefault} style={`--pct:${pct(HX.suiteRentDefault, 0, 6000)}`} aria-label="Rent slider" />
+          <span class="om-help" id="hackRentHelp"></span>
+        </div>
+
+        <div class="om-field">
+          <label for="vac">Empty between tenants <output id="vacOut" for="vac">{percent(HX.vacancy, 0)} of the year</output></label>
+          <input class="om-range" id="vac" type="range" min="0" max="0.3" step="0.005" value={HX.vacancy} style={`--pct:${pct(HX.vacancy, 0, 0.3)}`} />
+          <span class="om-help">5% is about 2½ weeks a year. Include months of unpaid rent if you want to be careful.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="share">Rented part's share of the home <output id="shareOut" for="share">{percent(HX.rentalShare.suite, 0)}</output></label>
+          <input class="om-range" id="share" type="range" min="0.1" max="0.8" step="0.01" value={HX.rentalShare.suite} style={`--pct:${pct(HX.rentalShare.suite, 0.1, 0.8)}`} />
+          <span class="om-help">By floor area. It decides how much of the interest, property tax, insurance and upkeep you can deduct from the rent.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="salary">Your yearly income, for the tax on the rent</label>
+          <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value={salary.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <span class="om-help" id="salaryHelp">Your next dollar is taxed at {percent(mr, 2)} (2026 federal + Ontario). Rental profit is added to your income.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="rent">Your rent if you don't buy <span class="om-help">per month</span></label>
+          <div class="om-money"><input class="om-input" id="rent" inputmode="numeric" value={city.rent.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <span class="om-help" id="rentHelp">Used only for the rent-or-buy comparison. Filled in with the city's average 3-bedroom apartment rent.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="years">How long you'd stay <output id="yearsOut" for="years">{D.years} years</output></label>
+          <input class="om-range" id="years" type="range" min="1" max="30" step="1" value={D.years} style={`--pct:${pct(D.years, 1, 30)}`} />
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="whereLbl">Where is the home?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="whereLbl">
+            <input type="radio" name="where" id="toronto" value="toronto" checked /><label for="toronto">City of Toronto</label>
+            <input type="radio" name="where" id="elsewhere" value="other" /><label for="elsewhere">Elsewhere in Ontario</label>
+          </div>
+          <label class="om-check-row"><input type="checkbox" id="first" /> I'm a first-time buyer</label>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Rates, growth and running costs</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="rate">Mortgage rate <output id="rateOut" for="rate">{percent(Hs.mortgageRate.rate, 2)}</output></label>
+              <input class="om-range" id="rate" type="range" min="0.02" max="0.08" step="0.0001" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.08)}`} />
+              <span class="om-help">Default is the {Hs.mortgageRate.label} rate on {rateDate}. Use the rate you've been offered.</span>
+            </div>
+            <div class="om-field">
+              <label for="renewal">Rate at renewal, after 5 years <output id="renewalOut" for="renewal">same</output></label>
+              <input class="om-range" id="renewal" type="range" min="0.02" max="0.09" step="0.0001" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.09)}`} />
+            </div>
+            <div class="om-field">
+              <span class="om-label" id="amLbl">Amortization</span>
+              <div class="om-seg" role="radiogroup" aria-labelledby="amLbl">
+                <input type="radio" name="amort" id="a25" value="25" checked /><label for="a25">25 years</label>
+                <input type="radio" name="amort" id="a30" value="30" /><label for="a30">30 years</label>
+              </div>
+            </div>
+            <div class="om-field">
+              <label for="hg">Home price growth <output id="hgOut" for="hg">{percent(D.homeGrowth)} a year</output></label>
+              <input class="om-range" id="hg" type="range" min="-0.02" max="0.08" step="0.0025" value={D.homeGrowth} style={`--pct:${pct(D.homeGrowth, -0.02, 0.08)}`} />
+            </div>
+            <div class="om-field">
+              <label for="ir">Investments earn <output id="irOut" for="ir">{percent(D.investReturn)}</output> a year</label>
+              <input class="om-range" id="ir" type="range" min="0" max="0.1" step="0.0025" value={D.investReturn} style={`--pct:${pct(D.investReturn, 0, 0.1)}`} />
+            </div>
+            <div class="om-field">
+              <label for="rg">Rents go up <output id="rgOut" for="rg">{percent(D.rentGrowth)}</output> a year</label>
+              <input class="om-range" id="rg" type="range" min="0" max="0.06" step="0.0025" value={D.rentGrowth} style={`--pct:${pct(D.rentGrowth, 0, 0.06)}`} />
+              <span class="om-help">Both your tenant's rent and the rent you'd pay. Ontario caps increases at {percent(Hs.rentGuideline["2026"])} for 2026 and {percent(Hs.rentGuideline["2027"])} for 2027, but a unit first lived in after Nov 15, 2018 isn't capped.</span>
+            </div>
+            <div class="om-field"><label for="ptax">Property tax, % of home value</label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(3)} autocomplete="off" /></div>
+            <div class="om-field"><label for="maint">Upkeep and repairs, % of home value a year</label><input class="om-input" id="maint" inputmode="decimal" value="1" autocomplete="off" /></div>
+            <div class="om-field"><label for="hins">Home insurance, per month</label><div class="om-money"><input class="om-input" id="hins" inputmode="numeric" value={String(D.homeInsurance)} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="lins">Extra insurance for having a tenant, per month</label><div class="om-money"><input class="om-input" id="lins" inputmode="numeric" value={String(HX.landlordInsurance)} autocomplete="off" /></div><span class="om-help">Tell your insurer about the suite. A guess; ask for a quote.</span></div>
+            <div class="om-field"><label for="xup">Extra wear and repairs from the rental, per month</label><div class="om-money"><input class="om-input" id="xup" inputmode="numeric" value={String(HX.extraUpkeep)} autocomplete="off" /></div><span class="om-help">On top of normal upkeep: paint, appliances, turnover cleaning. A guess.</span></div>
+            <div class="om-field"><label for="tins">Tenant insurance if you rent, per month</label><div class="om-money"><input class="om-input" id="tins" inputmode="numeric" value={String(D.tenantInsurance)} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="close">Legal, inspection and other closing costs</label><div class="om-money"><input class="om-input" id="close" inputmode="numeric" value={D.closingCosts.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Mortgage rate {rateDate}</span><a href={src.rentalIncome.url} rel="noopener" target="_blank">Source: CRA, CMHC</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">Renting out the suite cuts what you pay each month to</span>
+            <span class="big"><span id="heroVal">{money(r.outAfter)}</span><span class="unit">/mo</span></span>
+            <span id="heroSub">from {money(r.outBefore)}.</span></p>
+          <div class="om-periods om-duo om-duo3" id="duo">
+            <div><span class="k">Without the rent</span><span class="v">{money(r.outBefore)}</span></div>
+            <div class="is-on"><span class="k">With the rent</span><span class="v">{money(r.outAfter)}</span></div>
+            <div><span class="k">Rent covers</span><span class="v">{percent(r.rentCover, 0)}</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1"></p>
+            <p class="om-plain" id="plain2"></p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Rent you keep</span><span class="v" id="stKeep">{money(r.year.keep)}</span><span class="p" id="stKeepP">a year, after vacancy, costs and tax</span></div>
+          <div class="om-stat"><span class="k">Beats renting</span><span class="v" id="stBe">{r.hack.breakEvenYear ? `Year ${r.hack.breakEvenYear}` : "Never"}</span><span class="p" id="stBeP"></span></div>
+          <div class="om-stat"><span class="k">Cash to buy</span><span class="v" id="stCash">{money(r.hack.upfront)}</span><span class="p" id="stCashP"></span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="wfH">
+          <div class="om-card-head"><h2 id="wfH">Month one: where your money goes</h2><span class="om-help">Costs up, rent down, what's left is yours to pay</span></div>
+          <svg class="om-fall" id="fall" viewBox="0 0 640 260" role="img" aria-labelledby="fallDesc"><desc id="fallDesc"></desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">What you'd walk away with, year by year</h2><span class="om-help">If you sold or cashed out that year</span></div>
+          <svg class="om-lines" id="lines" viewBox="0 0 640 300" role="img" aria-labelledby="linesDesc"><desc id="linesDesc"></desc></svg>
+          <p class="om-help">Three lives with the same money: rent and invest, buy and live in all of it, or buy and rent part of it out. Owning with a tenant spends the same as owning alone and invests the rent left after costs and tax.</p>
+        </section>
+
+        <section class="om-card" aria-labelledby="flH">
+          <div class="om-card-head"><h2 id="flH">What flips it</h2><span class="om-help">Rent and empty months are the two big levers. “Try it” puts it in your numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+          <div class="om-note warn" id="downNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="gdH">
+          <div class="om-card-head"><h2 id="gdH">If the rent or empty months are different</h2><span class="om-help" id="gdSub">Buy with a tenant vs rent and invest, after {D.years} years. Your numbers are outlined.</span></div>
+          <div class="om-sheet-scroll"><table class="om-grid3" id="grid"><caption class="sr-only">Who comes out ahead for different rents and vacancy</caption></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="qH">
+          <div class="om-card-head"><h2 id="qH">Will a lender count the rent?</h2><span class="om-help">Household income needed to qualify for this home</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="qual"><caption class="sr-only">Income needed to qualify, with and without the rent</caption><tbody></tbody></table></div>
+          <p class="om-help" id="qualHelp"></p>
+          <a class="om-btn ghost" id="qualLink" href="/how-much-mortgage-can-i-afford/" style="white-space:normal;text-align:center">Check your income on the affordability calculator</a>
+        </section>
+
+        <section class="om-card" aria-labelledby="txH">
+          <div class="om-card-head"><h2 id="txH">The tax on your rent</h2><span class="om-help">A year at month-one numbers, as on Form T776</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="t776"><tbody></tbody></table></div>
+          <p class="om-help">Shared costs are split by the rented part's share of the floor area, as the CRA allows (<a href={src.rentalIncome.url} rel="noopener" target="_blank">CRA guide T4036</a>). Principal isn't deductible. We don't claim capital cost allowance, and a rental loss isn't used to cut your other tax.</p>
+        </section>
+
+        <section class="om-card" aria-labelledby="bwH">
+          <div class="om-card-head"><h2 id="bwH">Before you buy</h2><span class="om-help">The rules that catch people out</span></div>
+          <div style="display:grid;gap:10px">
+            <div class="om-note warn"><span class="ic" aria-hidden="true">!</span><span><strong>Tax when you sell.</strong> Your whole home stays tax-free only if the rental is secondary to living there, nothing is structurally changed, and you claim no capital cost allowance (<a href={src.principalResidence.url} rel="noopener" target="_blank">CRA Folio S1-F3-C2</a>, ¶2.58 to 2.60). With a self-contained suite or a duplex, expect the rented part's share of the gain to be taxed. Not included above; ask an accountant.</span></div>
+            <div class="om-note"><span class="ic" aria-hidden="true">i</span><span><strong>Your tenant has rights.</strong> Ontario's Residential Tenancies Act covers a separate suite or unit: the yearly rent-increase cap (unless the unit was first lived in after Nov 15, 2018), the standard lease and Landlord and Tenant Board rules for ending a tenancy. It doesn't apply if the tenant must share a kitchen or bathroom with you (<a href={src.tenancies.url} rel="noopener" target="_blank">LTB guide</a>).</span></div>
+            <div class="om-note"><span class="ic" aria-hidden="true">i</span><span><strong>A legal unit.</strong> Ontario allows up to three units on most urban residential lots without a rezoning (<a href={src.units.url} rel="noopener" target="_blank">O. Reg. 299/19</a>), but a new or existing suite still needs a building permit and must meet the Building and Fire Codes. Lenders and insurers may not count rent from a unit that isn't legal.</span></div>
+          </div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Your monthly cost is the mortgage payment, property tax, insurance, upkeep and the rental's own costs, less the rent collected after empty months, plus tax on the rental profit. Mortgage interest compounds twice a year, as Canadian law requires. For the wealth lines, both people start with the same cash and spend the same each month, exactly as on our <a href="/rent-vs-buy/">rent vs buy calculator</a>; with a tenant, the owner also invests the rent left over. Selling costs assume 5% commission plus HST and {money(D.sellingFixed)} legal. Not included: tax on the rented part's share of the gain, renovation costs to create a suite, and the Non-Resident Speculation Tax.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/how-much-mortgage-can-i-afford/" id="nx1"><span class="t">How much mortgage can I afford?</span><span class="d">With the rent counted, see the highest price lenders would approve.</span></a>
+            <a href="/mortgage-payment-calculator/" id="nx2"><span class="t">Mortgage payment and closing costs</span><span class="d">Your payment, CMHC tier and the full closing-day bill.</span></a>
+            <a href="/rent-vs-buy/" id="nx3"><span class="t">Rent vs buy</span><span class="d">The full renting-versus-owning comparison, with or without a suite.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>House hacking in Ontario, in plain terms</h2>
+      <p>A house hack is buying more home than you need and renting out the extra: a basement suite, the other half of a duplex, or the other units of a triplex. Your tenant's rent pays part of the mortgage, so you own a home for less each month than the same home would cost you alone.</p>
+      <p>Three things decide whether it works. <strong>The rent</strong>, after the months it sits empty. <strong>The tax</strong>: rental profit is added to your income, though you can deduct the rented part's share of interest, property tax, insurance and upkeep. And <strong>the price</strong>: homes with a legal suite or a second unit cost more, so compare against what you'd otherwise buy, not against nothing.</p>
+      <p>Lenders like it too. CMHC lets them count up to all of the rent from a two-unit home, and up to half on three or four units, which can lower the income you need. The catch is the down payment on bigger buildings: a triplex or fourplex needs 10% down, not 5%.</p>
+      <p>And you become a landlord. Ontario's Residential Tenancies Act protects your tenant, and claiming capital cost allowance or making structural changes can cost part of your principal residence exemption when you sell. Go in with eyes open.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initHackPage } from "../../scripts/hack-page";
+  initHackPage();
+</script>
