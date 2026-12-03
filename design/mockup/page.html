@@ -1,0 +1,306 @@
+<div class="rv-bar">
+  <div class="om-wrap rv-inner">
+    <span class="rv-label">Design review · draft v0.1</span>
+    <nav class="rv-tabs" aria-label="Review views">
+      <a href="#salary" data-view="salary">Page 1 mockup</a>
+      <a href="#library" data-view="library">Design library</a>
+    </nav>
+    <span class="rv-warn">Figures are a working estimate, not yet checked against CRA T4127</span>
+  </div>
+</div>
+
+<header class="om-header">
+  <div class="om-wrap">
+    <a class="om-logo" href="#salary" aria-label="Ontario Money home">
+      <svg class="om-logo-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--brand)"/><rect x="6" y="16" width="4" height="6" rx="1.5" fill="var(--brand-on)"/><rect x="12" y="12" width="4" height="10" rx="1.5" fill="var(--brand-on)"/><rect x="18" y="7" width="4" height="15" rx="1.5" fill="var(--brand-on)" opacity=".7"/></svg>
+      <span>Ontario <b>Money</b></span>
+    </a>
+    <nav class="om-nav" aria-label="Tools">
+      <a href="#salary" aria-current="page">Salary after tax</a>
+      <a class="soon" href="#salary">RRSP vs TFSA</a>
+      <a class="soon" href="#salary">TFSA room</a>
+      <a class="soon" href="#salary">Rent vs buy</a>
+      <a class="soon" href="#salary">Affordability</a>
+      <a class="soon" href="#salary">Mortgage</a>
+      <a class="soon" href="#salary">Land transfer tax</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= VIEW: PAGE 1 ======================= -->
+<main id="view-salary" class="rv-view">
+  <div class="om-pin" id="pin" aria-hidden="true"><span>You keep</span><strong id="pinVal">$4,744 / month</strong></div>
+
+  <div class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Salary after tax · Ontario · 2026</span>
+      <h1>How much of my salary do I keep in Ontario?</h1>
+      <p class="lede">Type your salary. Your take-home pay updates as you go, with every tax and deduction shown.</p>
+    </section>
+
+    <div class="om-tool">
+      <!-- INPUTS -->
+      <form class="om-inputs" id="inputs" aria-label="Your numbers" onsubmit="return false">
+        <div class="om-field">
+          <label for="salary">Yearly salary, before tax</label>
+          <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off"></div>
+          <input class="om-range" id="salaryRange" type="range" min="30000" max="250000" step="1000" value="75000" aria-label="Yearly salary slider">
+          <div class="om-range-ends"><span>$30k</span><span>$250k</span></div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="freqLbl">How often you're paid</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="freqLbl">
+            <input type="radio" name="freq" id="f52" value="52"><label for="f52">Weekly</label>
+            <input type="radio" name="freq" id="f26" value="26" checked><label for="f26">Every 2 wks</label>
+            <input type="radio" name="freq" id="f24" value="24"><label for="f24">Twice a mo</label>
+            <input type="radio" name="freq" id="f12" value="12"><label for="f12">Monthly</label>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <label for="rrsp">RRSP contribution this year <output id="rrspOut" for="rrsp">$0</output></label>
+          <input class="om-range" id="rrsp" type="range" min="0" max="20000" step="250" value="0">
+          <div class="om-range-ends"><span>$0</span><span>$20k</span></div>
+        </div>
+
+        <details class="om-more">
+          <summary>Bonus, union dues, pension</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="bonus">Bonus or commission</label><div class="om-money"><input class="om-input" id="bonus" inputmode="numeric" value="0"></div></div>
+            <div class="om-field"><label for="dues">Union dues per year</label><div class="om-money"><input class="om-input" id="dues" inputmode="numeric" value="0"></div></div>
+            <div class="om-field"><label for="rpp">Workplace pension (RPP) per year</label><div class="om-money"><input class="om-input" id="rpp" inputmode="numeric" value="0"></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <!-- RESULTS -->
+      <div class="om-results">
+        <section class="om-answer" aria-live="polite" id="answer">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked Dec 3, 2026</span><span>Tax year 2026</span><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html" rel="noopener" target="_blank">Source: CRA T4127</a></div>
+          <p class="om-answer-sentence">You keep
+            <span class="big"><span id="heroYear">$56,926</span><span class="unit"> a year</span></span>
+            that's <strong id="heroMonth">$4,744</strong> a month, or <strong id="heroPay">$2,189</strong> <span id="heroPayLbl">every two weeks</span>.</p>
+          <div class="om-periods" id="periods"></div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1">Your next $1,000 of pay loses about $296 to tax and payroll deductions.</p>
+            <p class="om-plain" id="plain2">You work roughly the first 64 workdays of the year to cover tax, CPP and EI.</p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Income tax</span><span class="v" id="stTax">$12,705</span><span class="p" id="stTaxP">Federal $8,259 · Ontario $4,446</span></div>
+          <div class="om-stat"><span class="k">Average tax rate</span><span class="v" id="stAvg">16.9%</span><span class="p">Income tax ÷ salary</span></div>
+          <div class="om-stat"><span class="k">Marginal rate</span><span class="v" id="stMarg">29.65%</span><span class="p">Tax on your next dollar</span></div>
+        </div>
+
+        <aside class="om-partner" aria-label="Partner">
+          <div><div class="t">File your 2026 return with these numbers</div><div class="d">Partner slot. One clearly labelled offer that matches this page.</div></div>
+          <a class="om-btn ghost" href="#salary">Partner link</a>
+          <div class="disc">Paid partner. It never changes a calculation.</div>
+        </aside>
+
+        <section class="om-card" aria-labelledby="bdH">
+          <div class="om-card-head">
+            <h2 id="bdH">Where your salary goes</h2>
+            <div class="om-chartswitch" role="group" aria-label="Chart view">
+              <button type="button" aria-pressed="true" data-chart="donut">Breakdown</button>
+              <button type="button" aria-pressed="false" data-chart="hundred">Every $100</button>
+            </div>
+          </div>
+          <div class="om-breakdown" id="chartDonut">
+            <svg class="om-donut" id="donut" viewBox="0 0 220 220" role="img" aria-labelledby="donutDesc"><desc id="donutDesc"></desc></svg>
+            <table class="om-legend" id="legend"><caption class="sr-only">Salary breakdown</caption><tbody></tbody></table>
+          </div>
+          <div id="chartHundred" hidden>
+            <p class="om-help" id="hundredTxt" style="margin-bottom:12px"></p>
+            <div class="om-hundred" id="hundred" role="img"></div>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">What would change this</h2><span class="om-help">Tap “Try it” to see it above</span></div>
+          <div class="om-levers" id="levers"></div>
+          <div class="om-note info" id="bracketNote"><span class="ic" aria-hidden="true">i</span><span></span></div>
+        </section>
+
+        <div class="om-ad" aria-hidden="true">Ad slot · fixed height, below the answer</div>
+
+        <section class="om-card" aria-labelledby="cmpH">
+          <div class="om-card-head"><h2 id="cmpH">Compare a job offer</h2><span class="om-help">Same settings, different salary</span></div>
+          <div class="om-compare">
+            <div class="side"><span class="om-eyebrow">Now</span><span class="res" id="cmpA">$56,926</span><span class="om-help" id="cmpAs">on $75,000</span></div>
+            <span class="vs">vs</span>
+            <div class="side">
+              <label class="om-eyebrow" for="offer">Offer</label>
+              <div class="om-money"><input class="om-input" id="offer" inputmode="numeric" value="85,000"></div>
+              <span class="res" id="cmpB">$63,000</span>
+            </div>
+          </div>
+          <p class="om-delta" id="cmpDelta"></p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">CRA line by line</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Each line uses the official 2026 rates. Line numbers match the T1 return so you can check them against your own.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Line</th><th>Item</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <div class="om-ladder" id="ladder" aria-label="Ontario + federal brackets"></div>
+            <p class="om-help">Not modelled yet: age amount (65+), Ontario tax reduction for dependants, and other credits such as tuition, medical and donations.</p>
+          </div>
+        </details>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="#salary"><span class="t">What this salary can buy</span><span class="d" id="nx1">See how much home $75,000 can get you approved for.</span><span class="soon">Coming soon</span></a>
+            <a href="#salary"><span class="t">RRSP or TFSA?</span><span class="d" id="nx2">At a 29.65% marginal rate, see which one leaves you richer.</span><span class="soon">Coming soon</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-notify" style="margin-top:var(--sp-7)">
+      <span class="t">Get told when the 2027 rates are in</span>
+      <p class="om-help">One email when CRA publishes the 2027 numbers. Optional. You never need it to see a result.</p>
+      <form id="notify"><label class="sr-only" for="email">Email</label><input class="om-input" id="email" type="email" placeholder="you@example.ca"><button class="om-btn" type="submit">Notify me</button></form>
+      <p class="om-help" id="notifyMsg" hidden>Design preview only. This form isn't connected yet.</p>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How Ontario takes tax from your pay</h2>
+      <p>Your pay is taxed twice: once by Ottawa and once by Ontario. Each uses <strong>brackets</strong>, so only the dollars inside a bracket pay that bracket's rate. A raise never lowers your take-home pay.</p>
+      <p>On top of income tax, every paycheque has two payroll deductions. <strong>CPP</strong> (Canada Pension Plan) builds your pension, and <strong>EI</strong> (Employment Insurance) covers you if you lose your job. Both stop for the year once you reach the yearly maximum, which is why your December pay can be bigger.</p>
+      <p>Ontario adds two extras most calculators skip or hide: the <strong>Ontario surtax</strong> on higher provincial tax, and the <strong>Ontario Health Premium</strong>, up to $900 a year.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        <details><summary>How much tax do I pay on $75,000 in Ontario?</summary><p>In 2026, about $12,700 in income tax plus about $5,370 for CPP and EI. You keep about $56,900, or $4,744 a month.</p></details>
+        <details><summary>Does an RRSP contribution lower my tax?</summary><p>Yes. It comes off your taxable income, so you save your marginal rate on every dollar. Move the RRSP slider to see it.</p></details>
+        <details><summary>Why is my paycheque different from this?</summary><p>Your employer may take off benefits, pension or a different amount of tax per cheque. Your annual tax return evens it out.</p></details>
+      </div>
+    </article>
+  </div>
+
+  <footer class="om-footer">
+    <div class="om-wrap">
+      <p class="om-disclaimer">Estimate, not advice. Confirm with an accountant before you make a decision.</p>
+      <p>Ontario Money · Ontario money, worked out. Rates from CRA, CMHC and the Ontario Ministry of Finance, checked Dec 3, 2026.</p>
+    </div>
+  </footer>
+</main>
+
+<!-- ======================= VIEW: LIBRARY ======================= -->
+<main id="view-library" class="rv-view" hidden>
+  <div class="om-wrap lib">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Design library · v0.1 draft</span>
+      <h1>The Ontario Money design library</h1>
+      <p class="lede">One set of colours, type and building blocks for all seven tools, and for any sister site later. A sister site changes only the brand colour. Everything else stays the same.</p>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Principles</h2>
+      <ol class="lib-princ">
+        <li><b>One question, one answer.</b> The page title is the question. The first thing you read is the answer, as a sentence.</li>
+        <li><b>Live, no Calculate button.</b> Every change updates the answer straight away.</li>
+        <li><b>Show the date and the source next to the answer.</b> Stale numbers are where competitors lose trust.</li>
+        <li><b>One chart per page</b>, labelled directly, with a text version for screen readers.</li>
+        <li><b>Say what would change it.</b> Every tool ends in levers, not a dead end.</li>
+        <li><b>Calm and fast.</b> Lots of white space, one brand colour, no pop-ups, nothing that jumps as the page loads.</li>
+        <li><b>Money stays in the browser.</b> No login, no email needed for a result.</li>
+      </ol>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Brand layer vs system layer</h2>
+      <p class="om-help lib-p">Only the brand colour and name change between sites. Below, the same answer card in Ontario Money's lake blue and in an example sister-site colour.</p>
+      <div class="lib-two">
+        <div class="lib-site"><span class="om-eyebrow">Ontario Money</span><div class="lib-mini"><span class="om-btn">Primary button</span><span class="om-stamp"><span class="dot"></span>Rates checked Dec 3, 2026</span><a href="#library">Text link</a></div></div>
+        <div class="lib-site" data-site="sister"><span class="om-eyebrow">Example sister site</span><div class="lib-mini"><span class="om-btn">Primary button</span><span class="om-stamp"><span class="dot"></span>Rates checked Dec 3, 2026</span><a href="#library">Text link</a></div></div>
+      </div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Colour</h2>
+      <div class="lib-swatches" id="swUi"></div>
+      <h3>Chart colours</h3>
+      <p class="om-help lib-p">Always in this order and always for the same thing: green is money you keep on every page. Checked for colour-blind readers in light and dark mode. Status colours (good, warning, problem) are separate and never used as chart colours.</p>
+      <div class="lib-swatches" id="swChart"></div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Type</h2>
+      <div class="lib-type">
+        <div><span class="om-eyebrow">Headings and numbers · Schibsted Grotesk</span><p style="font-family:var(--font-display);font-size:var(--t-hero);font-weight:800;letter-spacing:-.03em;line-height:1">$56,926</p></div>
+        <div><span class="om-eyebrow">Page question · 36px</span><p style="font-family:var(--font-display);font-size:var(--t-2xl);font-weight:800">How much of my salary do I keep?</p></div>
+        <div><span class="om-eyebrow">Body · Public Sans 16px</span><p>Your pay is taxed twice: once by Ottawa and once by Ontario. Only the dollars inside a bracket pay that bracket's rate.</p></div>
+        <div><span class="om-eyebrow">Worksheet · IBM Plex Mono</span><p style="font-family:var(--font-mono);font-size:.8125rem">26000 Taxable income ........ 74,273.00</p></div>
+      </div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Building blocks</h2>
+      <div class="lib-grid">
+        <figure><figcaption>Date and source stamp</figcaption><div class="om-stamp"><span class="dot"></span><span>Rates checked Dec 3, 2026</span><span>Tax year 2026</span><a href="#library">Source: CRA</a></div></figure>
+        <figure><figcaption>Money input + slider</figcaption><div class="om-field"><label for="lib1">Yearly salary</label><div class="om-money"><input class="om-input" id="lib1" value="75,000"></div><input class="om-range" type="range" style="--pct:20%" value="20" aria-label="Example slider"></div></figure>
+        <figure><figcaption>Choice switch</figcaption><div class="om-seg"><input type="radio" name="libseg" id="ls1" checked><label for="ls1">Monthly</label><input type="radio" name="libseg" id="ls2"><label for="ls2">Yearly</label></div></figure>
+        <figure><figcaption>Plain-English line</figcaption><p class="om-plain">Your next $1,000 of pay loses about $296 to tax.</p></figure>
+        <figure><figcaption>What-would-change-it card</figcaption><div class="om-lever"><span class="if">Put $5,000 into your RRSP</span><span class="then up">Tax drops $1,483</span><span class="why">Your take-home falls only $3,517.</span><button class="try" type="button">Try it</button></div></figure>
+        <figure><figcaption>Notes</figcaption><div style="display:grid;gap:8px"><div class="om-note info"><span class="ic">i</span><span>You're $11,177 below the next bracket.</span></div><div class="om-note warn"><span class="ic">!</span><span>This is over your RRSP room.</span></div><div class="om-note good"><span class="ic">✓</span><span>CPP is maxed for the year.</span></div></div></figure>
+        <figure><figcaption>Next-step card</figcaption><div class="om-next" style="grid-template-columns:1fr"><a href="#library"><span class="t">What this salary can buy</span><span class="d">Pre-filled with your take-home pay.</span></a></div></figure>
+        <figure><figcaption>Buttons</figcaption><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="om-btn">Notify me</span><span class="om-btn ghost">Partner link</span></div></figure>
+        <figure><figcaption>Partner slot and ad slot</figcaption><div style="display:grid;gap:8px"><div class="om-partner" style="min-height:0"><div><div class="t">Partner offer</div><div class="d">Disclosed, below the answer.</div></div></div><div class="om-ad" style="min-height:56px">Ad · fixed height</div></div></figure>
+      </div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Page template</h2>
+      <p class="om-help lib-p">Every tool uses the same order, so ads and partner cards can be added later without anything jumping on the page.</p>
+      <ol class="lib-anat">
+        <li><b>Header</b> with all seven tools</li>
+        <li><b>The question</b> as the page title (this is what Google reads first)</li>
+        <li><b>Inputs</b> on the left, sticky on desktop, first on mobile</li>
+        <li><b>Answer card</b> with the date stamp inside it, pinned to the top on mobile</li>
+        <li><b>Key numbers</b> row</li>
+        <li><b>Partner slot</b> (reserved)</li>
+        <li><b>The one chart</b>, labelled directly, with a text version</li>
+        <li><b>What would change this</b></li>
+        <li><b>Ad slot</b> (reserved, fixed height)</li>
+        <li><b>Extras</b> such as compare or tracker</li>
+        <li><b>How we got this</b>, line by line</li>
+        <li><b>Next step</b> cards, pre-filled</li>
+        <li><b>Plain-English guide and FAQ</b> (300 to 500 words, for search)</li>
+        <li><b>Footer</b>: "Estimate, not advice"</li>
+      </ol>
+    </section>
+
+    <section class="lib-sec">
+      <h2>How it extends to all seven pages</h2>
+      <div class="om-sheet-scroll"><table class="om-sheet lib-tbl">
+        <thead><tr><th>Page</th><th>Answer sentence</th><th>The one chart</th><th>What would change it</th></tr></thead>
+        <tbody>
+          <tr><td>Salary after tax</td><td>You keep $56,926 a year</td><td>Donut / every $100</td><td>RRSP, raise, next bracket</td></tr>
+          <tr><td>RRSP vs TFSA</td><td>The RRSP leaves you $1,693 more</td><td>Two growth lines</td><td>Withdrawal rate, refund spent</td></tr>
+          <tr><td>TFSA room</td><td>You can put in $67,000 today</td><td>Room waterfall</td><td>Next Jan 1, a withdrawal</td></tr>
+          <tr><td>Rent vs buy</td><td>Renting leaves you $68,391 richer</td><td>Two wealth lines</td><td>The two inputs that flip it</td></tr>
+          <tr><td>Affordability</td><td>You can borrow $605,100</td><td>Bars vs 39% / 44% caps</td><td>What it takes to buy $X</td></tr>
+          <tr><td>Mortgage payment</td><td>Your payment is $3,186 a month</td><td>Principal vs interest</td><td>Down-payment tier, renewal rate</td></tr>
+          <tr><td>Land transfer tax</td><td>You pay $12,475 after rebates</td><td>Bracket bars</td><td>Toronto, first-time buyer</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Built in for search, speed and access</h2>
+      <ul class="lib-princ">
+        <li>Fast: under 2.5 seconds to show the answer on a phone, nothing shifts while loading, inputs respond instantly.</li>
+        <li>Two font families plus a small one for the worksheet, stored on our own site so pages load faster.</li>
+        <li>The answer is real text, not a picture, so Google can quote it. FAQ and tool details are marked up for search results.</li>
+        <li>Large tap targets, every slider works with the keyboard, readable contrast in light and dark mode.</li>
+        <li>Every result can be shared as a link with the numbers filled in.</li>
+      </ul>
+    </section>
+  </div>
+</main>

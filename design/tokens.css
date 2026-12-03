@@ -1,0 +1,113 @@
+/* =====================================================================
+   Ontario Money design library — TOKENS  (v0.1 draft, 2026-12-03)
+   ---------------------------------------------------------------------
+   Two layers:
+   1. BRAND layer  (--brand-*)  : the only thing a sister site changes.
+   2. SYSTEM layer (everything else): shared by every site in the family.
+   Every colour is defined for light, then redefined for dark (OS setting)
+   and for an explicit [data-theme] toggle. Components use tokens only.
+   ===================================================================== */
+
+:root {
+  /* ---------- BRAND layer (swap per site) ---------- */
+  --brand:        #0d5c73;   /* "Lake" — deep Great Lakes blue */
+  --brand-strong: #08465a;
+  --brand-soft:   #e1eff3;
+  --brand-on:     #ffffff;   /* text on --brand */
+  --brand-name:   "Ontario Money";
+
+  /* ---------- SYSTEM: neutrals (cool, lake-tinted) ---------- */
+  --bg:        #f4f7f8;
+  --surface:   #ffffff;
+  --surface-2: #eaf0f2;
+  --line:      #d4dfe3;
+  --line-2:    #e6edf0;
+  --ink:       #102229;
+  --ink-2:     #445962;
+  --ink-3:     #6b7f88;
+
+  /* ---------- SYSTEM: money semantics ---------- */
+  --keep:      #178a68;      /* money you keep — always this green */
+  --keep-soft: #e3f3ed;
+
+  /* ---------- SYSTEM: status (never reused as chart series) ---------- */
+  --good: #1d7a4e;  --good-soft: #e4f3ea;
+  --warn: #9a6200;  --warn-soft: #fbf0d9;
+  --bad:  #b3261e;  --bad-soft:  #fbe6e4;
+
+  /* ---------- SYSTEM: chart series (validated: CVD-safe, fixed order) ----
+     Order is the safety mechanism. Never cycle, never reorder.
+     1 keep · 2 federal tax · 3 provincial tax · 4 CPP · 5 EI            */
+  --s1: #178a68;
+  --s2: #2f62d6;
+  --s3: #e08a1e;
+  --s4: #9b5bd4;
+  --s5: #c8a400;
+  --grid: #e3eaed;
+
+  /* ---------- SYSTEM: type ---------- */
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body:    "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* type scale (1.25 ratio, fluid at the top) */
+  --t-xs:   0.75rem;   /* 12 — captions, chart ticks */
+  --t-sm:   0.875rem;  /* 14 — labels, help text */
+  --t-md:   1rem;      /* 16 — body */
+  --t-lg:   1.25rem;   /* 20 — card titles */
+  --t-xl:   1.5625rem; /* 25 — section titles */
+  --t-2xl:  clamp(1.75rem, 1.2rem + 2vw, 2.25rem);  /* page question (H1) */
+  --t-hero: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem); /* the hero number */
+
+  /* ---------- SYSTEM: space (4px base) ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* ---------- SYSTEM: shape & depth ---------- */
+  --r-sm: 6px;   /* inputs, chips */
+  --r-md: 10px;  /* cards */
+  --r-lg: 16px;  /* the hero answer card only */
+  --shadow-1: 0 1px 2px rgb(16 34 41 / 0.06), 0 1px 1px rgb(16 34 41 / 0.04);
+  --shadow-2: 0 6px 24px rgb(16 34 41 / 0.08), 0 1px 3px rgb(16 34 41 / 0.06);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent);
+
+  /* ---------- SYSTEM: layout ---------- */
+  --page-max: 1160px;
+  --inputs-w: 340px;
+  --measure:  66ch;
+  --header-h: 60px;
+}
+
+/* ---------- Dark: OS setting ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #5fb3cf; --brand-strong: #86c8de; --brand-soft: #12303a; --brand-on: #06232c;
+    --bg: #0b1418; --surface: #101a1f; --surface-2: #16242b; --line: #26383f; --line-2: #1c2b32;
+    --ink: #e7eff2; --ink-2: #a9bbc2; --ink-3: #7e939b;
+    --keep: #3cc095; --keep-soft: #0f2e25;
+    --good: #4cc48a; --good-soft: #0f2a1d; --warn: #e3a83a; --warn-soft: #2e2410; --bad: #f07a70; --bad-soft: #341614;
+    --s1: #1f9e78; --s2: #4c7fe8; --s3: #d9821c; --s4: #9d72e6; --s5: #b39000; --grid: #1f2f36;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4); --shadow-2: 0 8px 28px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+/* ---------- Dark: explicit toggle (same values) ---------- */
+:root[data-theme="dark"] {
+  --brand: #5fb3cf; --brand-strong: #86c8de; --brand-soft: #12303a; --brand-on: #06232c;
+  --bg: #0b1418; --surface: #101a1f; --surface-2: #16242b; --line: #26383f; --line-2: #1c2b32;
+  --ink: #e7eff2; --ink-2: #a9bbc2; --ink-3: #7e939b;
+  --keep: #3cc095; --keep-soft: #0f2e25;
+  --good: #4cc48a; --good-soft: #0f2a1d; --warn: #e3a83a; --warn-soft: #2e2410; --bad: #f07a70; --bad-soft: #341614;
+  --s1: #1f9e78; --s2: #4c7fe8; --s3: #d9821c; --s4: #9d72e6; --s5: #b39000; --grid: #1f2f36;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4); --shadow-2: 0 8px 28px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+/* ---------- Sister-site example: only the brand layer changes ---------- */
+[data-site="sister"] {
+  --brand: #7a3e9d; --brand-strong: #5f2c7c; --brand-soft: #f1e8f6; --brand-on: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-site="sister"] { --brand: #c39be0; --brand-strong: #d8bdeb; --brand-soft: #2a1836; --brand-on: #1d0f27; }
+}
+:root[data-theme="dark"] [data-site="sister"] { --brand: #c39be0; --brand-strong: #d8bdeb; --brand-soft: #2a1836; --brand-on: #1d0f27; }

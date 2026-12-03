@@ -1,0 +1,927 @@
+<title>Ontario Money Design</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How much of your salary you keep in Ontario, worked out live with 2026 rates.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Public+Sans:wght@400;600;700&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<style>
+/* =====================================================================
+   Ontario Money design library — TOKENS  (v0.1 draft, 2026-12-03)
+   ---------------------------------------------------------------------
+   Two layers:
+   1. BRAND layer  (--brand-*)  : the only thing a sister site changes.
+   2. SYSTEM layer (everything else): shared by every site in the family.
+   Every colour is defined for light, then redefined for dark (OS setting)
+   and for an explicit [data-theme] toggle. Components use tokens only.
+   ===================================================================== */
+
+:root {
+  /* ---------- BRAND layer (swap per site) ---------- */
+  --brand:        #0d5c73;   /* "Lake" — deep Great Lakes blue */
+  --brand-strong: #08465a;
+  --brand-soft:   #e1eff3;
+  --brand-on:     #ffffff;   /* text on --brand */
+  --brand-name:   "Ontario Money";
+
+  /* ---------- SYSTEM: neutrals (cool, lake-tinted) ---------- */
+  --bg:        #f4f7f8;
+  --surface:   #ffffff;
+  --surface-2: #eaf0f2;
+  --line:      #d4dfe3;
+  --line-2:    #e6edf0;
+  --ink:       #102229;
+  --ink-2:     #445962;
+  --ink-3:     #6b7f88;
+
+  /* ---------- SYSTEM: money semantics ---------- */
+  --keep:      #178a68;      /* money you keep — always this green */
+  --keep-soft: #e3f3ed;
+
+  /* ---------- SYSTEM: status (never reused as chart series) ---------- */
+  --good: #1d7a4e;  --good-soft: #e4f3ea;
+  --warn: #9a6200;  --warn-soft: #fbf0d9;
+  --bad:  #b3261e;  --bad-soft:  #fbe6e4;
+
+  /* ---------- SYSTEM: chart series (validated: CVD-safe, fixed order) ----
+     Order is the safety mechanism. Never cycle, never reorder.
+     1 keep · 2 federal tax · 3 provincial tax · 4 CPP · 5 EI            */
+  --s1: #178a68;
+  --s2: #2f62d6;
+  --s3: #e08a1e;
+  --s4: #9b5bd4;
+  --s5: #c8a400;
+  --grid: #e3eaed;
+
+  /* ---------- SYSTEM: type ---------- */
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body:    "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* type scale (1.25 ratio, fluid at the top) */
+  --t-xs:   0.75rem;   /* 12 — captions, chart ticks */
+  --t-sm:   0.875rem;  /* 14 — labels, help text */
+  --t-md:   1rem;      /* 16 — body */
+  --t-lg:   1.25rem;   /* 20 — card titles */
+  --t-xl:   1.5625rem; /* 25 — section titles */
+  --t-2xl:  clamp(1.75rem, 1.2rem + 2vw, 2.25rem);  /* page question (H1) */
+  --t-hero: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem); /* the hero number */
+
+  /* ---------- SYSTEM: space (4px base) ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* ---------- SYSTEM: shape & depth ---------- */
+  --r-sm: 6px;   /* inputs, chips */
+  --r-md: 10px;  /* cards */
+  --r-lg: 16px;  /* the hero answer card only */
+  --shadow-1: 0 1px 2px rgb(16 34 41 / 0.06), 0 1px 1px rgb(16 34 41 / 0.04);
+  --shadow-2: 0 6px 24px rgb(16 34 41 / 0.08), 0 1px 3px rgb(16 34 41 / 0.06);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent);
+
+  /* ---------- SYSTEM: layout ---------- */
+  --page-max: 1160px;
+  --inputs-w: 340px;
+  --measure:  66ch;
+  --header-h: 60px;
+}
+
+/* ---------- Dark: OS setting ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #5fb3cf; --brand-strong: #86c8de; --brand-soft: #12303a; --brand-on: #06232c;
+    --bg: #0b1418; --surface: #101a1f; --surface-2: #16242b; --line: #26383f; --line-2: #1c2b32;
+    --ink: #e7eff2; --ink-2: #a9bbc2; --ink-3: #7e939b;
+    --keep: #3cc095; --keep-soft: #0f2e25;
+    --good: #4cc48a; --good-soft: #0f2a1d; --warn: #e3a83a; --warn-soft: #2e2410; --bad: #f07a70; --bad-soft: #341614;
+    --s1: #1f9e78; --s2: #4c7fe8; --s3: #d9821c; --s4: #9d72e6; --s5: #b39000; --grid: #1f2f36;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4); --shadow-2: 0 8px 28px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+/* ---------- Dark: explicit toggle (same values) ---------- */
+:root[data-theme="dark"] {
+  --brand: #5fb3cf; --brand-strong: #86c8de; --brand-soft: #12303a; --brand-on: #06232c;
+  --bg: #0b1418; --surface: #101a1f; --surface-2: #16242b; --line: #26383f; --line-2: #1c2b32;
+  --ink: #e7eff2; --ink-2: #a9bbc2; --ink-3: #7e939b;
+  --keep: #3cc095; --keep-soft: #0f2e25;
+  --good: #4cc48a; --good-soft: #0f2a1d; --warn: #e3a83a; --warn-soft: #2e2410; --bad: #f07a70; --bad-soft: #341614;
+  --s1: #1f9e78; --s2: #4c7fe8; --s3: #d9821c; --s4: #9d72e6; --s5: #b39000; --grid: #1f2f36;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4); --shadow-2: 0 8px 28px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+/* ---------- Sister-site example: only the brand layer changes ---------- */
+[data-site="sister"] {
+  --brand: #7a3e9d; --brand-strong: #5f2c7c; --brand-soft: #f1e8f6; --brand-on: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-site="sister"] { --brand: #c39be0; --brand-strong: #d8bdeb; --brand-soft: #2a1836; --brand-on: #1d0f27; }
+}
+:root[data-theme="dark"] [data-site="sister"] { --brand: #c39be0; --brand-strong: #d8bdeb; --brand-soft: #2a1836; --brand-on: #1d0f27; }
+/* =====================================================================
+   Ontario Money design library — COMPONENTS  (v0.1 draft)
+   Every rule uses tokens from tokens.css. Class prefix: om-
+   ===================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--t-md); line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: var(--brand); text-underline-offset: 3px; }
+a:hover { color: var(--brand-strong); }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
+.num { font-variant-numeric: tabular-nums; }
+.om-wrap { max-width: var(--page-max); margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.om-eyebrow { font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.om-help { font-size: var(--t-sm); color: var(--ink-3); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Header ---------- */
+.om-header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.om-header .om-wrap { height: var(--header-h); display: flex; align-items: center; gap: var(--sp-5); }
+.om-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 1.125rem; letter-spacing: -0.02em; white-space: nowrap; }
+.om-logo:hover { color: var(--ink); }
+.om-logo-mark { width: 28px; height: 28px; flex: none; }
+.om-logo b { color: var(--brand); font-weight: 800; }
+.om-nav { display: flex; gap: var(--sp-1); overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.om-nav a { font-size: var(--t-sm); color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-radius: var(--r-sm); white-space: nowrap; }
+.om-nav a:hover { background: var(--surface-2); color: var(--ink); }
+.om-nav a[aria-current="page"] { color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+.om-nav a.soon { color: var(--ink-3); }
+@media (max-width: 760px) { .om-nav { display: none; } }
+
+/* ---------- Date stamp (required on every tool) ---------- */
+.om-stamp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--t-xs); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 8px; }
+.om-stamp .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); flex: none; }
+.om-stamp a { color: var(--ink-2); }
+
+/* ---------- Tool page head ---------- */
+.om-toolhead { padding-block: var(--sp-6) var(--sp-5); display: grid; gap: var(--sp-3); }
+.om-toolhead h1 { font-size: var(--t-2xl); font-weight: 800; }
+.om-toolhead .lede { color: var(--ink-2); max-width: var(--measure); }
+.om-toolhead .meta { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; }
+
+/* ---------- Tool shell: inputs left (sticky), results right ---------- */
+.om-tool { display: grid; grid-template-columns: var(--inputs-w) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.om-inputs { position: sticky; top: calc(var(--header-h) + var(--sp-4)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-5); display: grid; gap: var(--sp-5); }
+.om-results { display: grid; gap: var(--sp-5); min-width: 0; }
+@media (max-width: 900px) {
+  .om-tool { grid-template-columns: minmax(0, 1fr); }
+  .om-inputs { position: static; }
+}
+
+/* ---------- Form controls ---------- */
+.om-field { display: grid; gap: var(--sp-2); }
+.om-field > label, .om-field > .om-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink); display: flex; justify-content: space-between; gap: var(--sp-2); align-items: baseline; }
+.om-field .om-label output, .om-field label output { font-weight: 600; color: var(--brand); font-variant-numeric: tabular-nums; }
+.om-money { position: relative; }
+.om-money::before { content: "$"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-weight: 600; pointer-events: none; }
+.om-input { width: 100%; font: inherit; font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; min-height: 44px; }
+.om-money .om-input { padding-left: 26px; }
+.om-input:hover { border-color: var(--ink-3); }
+.om-input:focus { outline: none; border-color: var(--brand); box-shadow: var(--focus); }
+
+.om-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; --pct: 50%; }
+.om-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--brand) var(--pct), var(--surface-2) var(--pct)); }
+.om-range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--surface-2); }
+.om-range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--brand); }
+.om-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--brand); box-shadow: var(--shadow-1); }
+.om-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 2px solid var(--brand); }
+.om-range:focus-visible { box-shadow: none; }
+.om-range:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus); }
+.om-range-ends { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--ink-3); margin-top: -4px; }
+
+.om-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-2); border-radius: var(--r-sm); padding: 3px; gap: 3px; }
+.om-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.om-seg label { text-align: center; font-size: var(--t-sm); padding: 7px 4px; border-radius: 4px; cursor: pointer; color: var(--ink-2); white-space: nowrap; }
+.om-seg input:checked + label { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-1); }
+.om-seg input:focus-visible + label { box-shadow: var(--focus); }
+
+.om-more { border-top: 1px solid var(--line-2); padding-top: var(--sp-4); }
+.om-more > summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--brand); list-style: none; display: flex; justify-content: space-between; }
+.om-more > summary::-webkit-details-marker { display: none; }
+.om-more > summary::after { content: "+"; font-size: 1.1em; }
+.om-more[open] > summary::after { content: "−"; }
+.om-more[open] > .om-more-body { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
+
+.om-privacy { font-size: var(--t-xs); color: var(--ink-3); display: flex; gap: var(--sp-2); align-items: flex-start; border-top: 1px solid var(--line-2); padding-top: var(--sp-4); }
+.om-privacy button { font: inherit; color: var(--brand); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Hero answer card ---------- */
+.om-answer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: var(--sp-6); display: grid; gap: var(--sp-5); position: relative; overflow: hidden; }
+.om-answer::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--keep); }
+.om-answer-sentence { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 600; line-height: 1.3; color: var(--ink-2); text-wrap: balance; }
+.om-answer-sentence .big { display: block; font-size: var(--t-hero); font-weight: 800; color: var(--ink); letter-spacing: -0.03em; line-height: 1.05; margin-block: 2px 6px; font-variant-numeric: tabular-nums; }
+.om-answer-sentence .big .unit { font-size: 0.42em; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.om-answer-sentence strong { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.om-periods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.om-periods > div { padding: var(--sp-3) var(--sp-4); display: grid; gap: 2px; border-left: 1px solid var(--line); min-width: 0; }
+.om-periods > div:first-child { border-left: 0; }
+.om-periods .k { font-size: var(--t-xs); color: var(--ink-3); }
+.om-periods .v { font-family: var(--font-display); font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.om-periods > div.is-on { background: var(--keep-soft); }
+.om-periods > div.is-on .k { color: var(--keep); font-weight: 600; }
+@media (max-width: 560px) { .om-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); } .om-periods > div:nth-child(3) { border-left: 0; } .om-periods > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+.om-plain { font-size: var(--t-sm); color: var(--ink-2); display: flex; gap: var(--sp-2); align-items: baseline; }
+.om-plain::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); flex: none; transform: translateY(-2px); }
+
+/* ---------- Stat row (secondary numbers) ---------- */
+.om-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.om-stat { display: grid; gap: 2px; align-content: start; }
+.om-stat .k { font-size: var(--t-xs); color: var(--ink-3); }
+.om-stat .v { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.om-stat .p { font-size: var(--t-xs); color: var(--ink-2); }
+@media (max-width: 560px) { .om-stats { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Generic card / section ---------- */
+.om-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-5); display: grid; gap: var(--sp-4); min-width: 0; }
+.om-card-head { display: flex; justify-content: space-between; gap: var(--sp-3); align-items: baseline; flex-wrap: wrap; }
+.om-card-head h2 { font-size: var(--t-lg); font-weight: 700; }
+
+/* ---------- Breakdown: donut + legend table ---------- */
+.om-breakdown { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-5); align-items: center; }
+@media (max-width: 620px) { .om-breakdown { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.om-donut { width: 220px; max-width: 100%; height: auto; display: block; }
+.om-donut .seg { transition: opacity .15s; cursor: pointer; }
+.om-donut.has-hover .seg:not(.is-hover) { opacity: .35; }
+.om-donut .c-big { font-family: var(--font-display); font-weight: 800; font-size: 30px; fill: var(--ink); }
+.om-donut .c-small { font-size: 11px; fill: var(--ink-3); }
+.om-legend { width: 100%; border-collapse: collapse; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.om-legend td { padding: 7px 0; border-bottom: 1px solid var(--line-2); }
+.om-legend tr:last-child td { border-bottom: 0; }
+.om-legend tr.is-hover td { background: var(--surface-2); }
+.om-legend td.amt, .om-legend td.pct { text-align: right; white-space: nowrap; }
+.om-legend td.pct { color: var(--ink-3); width: 56px; }
+.om-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.om-legend tr.total td { font-weight: 700; border-top: 1px solid var(--line); }
+.om-legend .sub { color: var(--ink-3); font-size: var(--t-xs); }
+
+/* ---------- "Where every $100 goes" grid ---------- */
+.om-hundred { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; max-width: 520px; }
+.om-hundred i { aspect-ratio: 1; border-radius: 3px; display: block; max-width: 100%; }
+
+/* ---------- What would change this ---------- */
+.om-levers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 760px) { .om-levers { grid-template-columns: minmax(0, 1fr); } }
+.om-lever { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4); display: grid; gap: var(--sp-2); align-content: start; background: var(--surface); }
+.om-lever .if { font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
+.om-lever .then { font-family: var(--font-display); font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.om-lever .then.up { color: var(--keep); }
+.om-lever .why { font-size: var(--t-xs); color: var(--ink-2); }
+.om-lever .try { font: inherit; font-size: var(--t-xs); font-weight: 600; justify-self: start; color: var(--brand); background: var(--brand-soft); border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; margin-top: 2px; }
+
+/* ---------- Bracket ladder ---------- */
+.om-ladder { display: grid; gap: 6px; }
+.om-ladder .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 92px; gap: var(--sp-3); align-items: center; font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.om-ladder .bar { height: 14px; background: var(--surface-2); border-radius: 4px; position: relative; overflow: hidden; }
+.om-ladder .bar i { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 4px; }
+.om-ladder .row.is-you .rate { color: var(--brand); font-weight: 700; }
+.om-ladder .rate { font-weight: 600; }
+.om-ladder .amt { text-align: right; color: var(--ink-2); }
+
+/* ---------- Compare A/B ---------- */
+.om-compare { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
+.om-compare .side { display: grid; gap: var(--sp-2); }
+.om-compare .vs { font-family: var(--font-display); font-weight: 800; color: var(--ink-3); }
+.om-compare .res { font-family: var(--font-display); font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.om-delta { font-size: var(--t-sm); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm); background: var(--keep-soft); color: var(--ink); }
+.om-delta strong { color: var(--keep); }
+@media (max-width: 560px) { .om-compare { grid-template-columns: minmax(0, 1fr); } .om-compare .vs { display: none; } }
+
+/* ---------- How we got this (worksheet) ---------- */
+.om-working { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.om-working > summary { cursor: pointer; padding: var(--sp-4) var(--sp-5); font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+.om-working > summary::-webkit-details-marker { display: none; }
+.om-working > summary .tag { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 600; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.om-working-body { padding: 0 var(--sp-5) var(--sp-5); display: grid; gap: var(--sp-4); }
+.om-sheet-scroll { overflow-x: auto; }
+.om-sheet { width: 100%; min-width: 460px; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.om-sheet th { text-align: left; font-family: var(--font-body); font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.om-sheet td { padding: 6px 8px; border-bottom: 1px dashed var(--line); }
+.om-sheet td.ln { color: var(--ink-3); width: 64px; }
+.om-sheet td.r, .om-sheet th.r { text-align: right; }
+.om-sheet tr.sum td { font-weight: 600; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+
+/* ---------- Notes / status ---------- */
+.om-note { font-size: var(--t-sm); border-radius: var(--r-sm); padding: var(--sp-3) var(--sp-4); display: flex; gap: var(--sp-3); align-items: flex-start; }
+.om-note .ic { font-weight: 800; flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
+.om-note.info { background: var(--brand-soft); } .om-note.info .ic { background: var(--brand); color: var(--brand-on); }
+.om-note.warn { background: var(--warn-soft); } .om-note.warn .ic { background: var(--warn); color: var(--surface); }
+.om-note.good { background: var(--good-soft); } .om-note.good .ic { background: var(--good); color: var(--surface); }
+
+/* ---------- Next step (internal link with pre-fill) ---------- */
+.om-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 620px) { .om-next { grid-template-columns: minmax(0, 1fr); } }
+.om-next a { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); transition: border-color .15s, transform .15s; }
+.om-next a:hover { border-color: var(--brand); color: var(--ink); transform: translateY(-1px); }
+.om-next .t { font-family: var(--font-display); font-weight: 700; }
+.om-next .t::after { content: " →"; color: var(--brand); }
+.om-next .d { font-size: var(--t-sm); color: var(--ink-2); }
+.om-next .soon { font-size: var(--t-xs); color: var(--ink-3); }
+
+/* ---------- Ad slot (never above the hero answer) ---------- */
+.om-ad { border: 1px dashed var(--line); border-radius: var(--r-md); min-height: 100px; display: grid; place-items: center; font-size: var(--t-xs); color: var(--ink-3); letter-spacing: .06em; text-transform: uppercase; }
+
+/* ---------- Mobile pinned answer bar ---------- */
+.om-pin { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--header-h)); z-index: 15; display: none; background: var(--ink); color: var(--bg); font-size: var(--t-sm); padding: 8px max(16px, env(safe-area-inset-left, 0px)); }
+.om-pin strong { font-family: var(--font-display); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .om-pin.is-on { display: flex; justify-content: space-between; gap: var(--sp-3); } }
+
+/* ---------- Explainer / FAQ (SEO content, below the tool) ---------- */
+.om-prose { max-width: var(--measure); display: grid; gap: var(--sp-4); color: var(--ink-2); }
+.om-prose h2 { color: var(--ink); font-size: var(--t-xl); font-weight: 700; margin-top: var(--sp-3); }
+.om-prose strong { color: var(--ink); }
+.om-faq { border-top: 1px solid var(--line); }
+.om-faq details { border-bottom: 1px solid var(--line); }
+.om-faq summary { cursor: pointer; padding: var(--sp-4) 0; font-weight: 600; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: var(--sp-3); }
+.om-faq summary::-webkit-details-marker { display: none; }
+.om-faq summary::after { content: "+"; color: var(--brand); font-weight: 700; }
+.om-faq details[open] summary::after { content: "−"; }
+.om-faq details p { padding-bottom: var(--sp-4); }
+
+/* ---------- Footer ---------- */
+.om-footer { margin-top: var(--sp-8); border-top: 1px solid var(--line); background: var(--surface); padding-block: var(--sp-6); font-size: var(--t-sm); color: var(--ink-2); }
+.om-footer .om-wrap { display: grid; gap: var(--sp-4); }
+.om-disclaimer { font-weight: 600; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- Partner card slot (affiliate, disclosed, below the hero) ---------- */
+.om-partner { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: var(--sp-4) var(--sp-5); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-4); align-items: center; min-height: 100px; }
+.om-partner .t { font-weight: 700; }
+.om-partner .d { font-size: var(--t-sm); color: var(--ink-2); }
+.om-partner .disc { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--ink-3); }
+.om-btn { font: inherit; font-weight: 600; font-size: var(--t-sm); border-radius: var(--r-sm); padding: 10px 16px; min-height: 44px; cursor: pointer; border: 1px solid var(--brand); background: var(--brand); color: var(--brand-on); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.om-btn:hover { background: var(--brand-strong); border-color: var(--brand-strong); color: var(--brand-on); }
+.om-btn.ghost { background: transparent; color: var(--brand); }
+.om-btn.ghost:hover { background: var(--brand-soft); color: var(--brand); }
+@media (max-width: 560px) { .om-partner { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Notify-me (optional email, never gates a result) ---------- */
+.om-notify { background: var(--brand-soft); border-radius: var(--r-md); padding: var(--sp-5); display: grid; gap: var(--sp-3); }
+.om-notify form { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.om-notify .om-input { flex: 1 1 220px; min-width: 0; }
+.om-notify .t { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); }
+
+/* ---------- Chart view switch (one chart slot, two views) ---------- */
+.om-chartswitch { display: inline-grid; grid-auto-flow: column; gap: 3px; background: var(--surface-2); border-radius: var(--r-sm); padding: 3px; }
+.om-chartswitch button { font: inherit; font-size: var(--t-xs); font-weight: 600; border: 0; background: transparent; color: var(--ink-2); padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+.om-chartswitch button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+
+/* Display-size numbers: proportional figures read better large (tabular commas look gappy in the display face). Tables keep tabular. */
+.om-answer-sentence .big, .om-answer-sentence strong, .om-periods .v, .om-stat .v, .om-lever .then, .om-compare .res, .om-donut .c-big { font-variant-numeric: lining-nums proportional-nums; }
+/* Review-only chrome and library page styling (not part of the site) */
+.rv-bar { background: var(--ink); color: var(--bg); font-size: var(--t-xs); }
+.rv-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-block: 6px; }
+.rv-label { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.rv-tabs { display: flex; gap: 4px; }
+.rv-tabs a { color: var(--bg); text-decoration: none; padding: 4px 10px; border-radius: 999px; opacity: .75; }
+.rv-tabs a[aria-current="true"] { background: var(--bg); color: var(--ink); opacity: 1; font-weight: 600; }
+.rv-warn { margin-left: auto; opacity: .75; }
+@media (max-width: 760px) { .rv-warn { margin-left: 0; } }
+.rv-view { padding-bottom: 0; }
+
+.lib { display: grid; gap: var(--sp-7); padding-bottom: var(--sp-8); }
+.lib-sec { display: grid; gap: var(--sp-4); }
+.lib-sec > h2 { font-size: var(--t-xl); font-weight: 800; }
+.lib-sec h3 { font-size: var(--t-lg); margin-top: var(--sp-3); }
+.lib-p { max-width: var(--measure); }
+.lib-princ { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--sp-2); max-width: 75ch; color: var(--ink-2); }
+.lib-princ b { color: var(--ink); }
+.lib-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+@media (max-width: 620px) { .lib-two { grid-template-columns: minmax(0, 1fr); } }
+.lib-site { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-5); display: grid; gap: var(--sp-3); border-top: 4px solid var(--brand); }
+.lib-mini { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+.lib-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+.lib-sw { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; font-size: var(--t-xs); }
+.lib-sw i { display: block; height: 56px; border-bottom: 1px solid var(--line); }
+.lib-sw div { padding: 8px 10px; display: grid; gap: 2px; }
+.lib-sw b { font-size: var(--t-sm); }
+.lib-sw code { font-family: var(--font-mono); color: var(--ink-3); }
+.lib-type { display: grid; gap: var(--sp-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-5); }
+.lib-type > div { display: grid; gap: 6px; min-width: 0; }
+.lib-type p { overflow-wrap: anywhere; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--sp-4); }
+.lib-grid figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4); display: grid; gap: var(--sp-3); align-content: start; min-width: 0; }
+.lib-grid figcaption { font-size: var(--t-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.lib-anat { margin: 0; padding-left: 1.5rem; color: var(--ink-2); columns: 2 260px; column-gap: var(--sp-6); }
+.lib-anat li { margin-bottom: 6px; break-inside: avoid; }
+.lib-anat b { color: var(--ink); }
+.lib-tbl { font-family: var(--font-body); font-size: var(--t-sm); min-width: 640px; }
+</style>
+<div class="rv-bar">
+  <div class="om-wrap rv-inner">
+    <span class="rv-label">Design review · draft v0.1</span>
+    <nav class="rv-tabs" aria-label="Review views">
+      <a href="#salary" data-view="salary">Page 1 mockup</a>
+      <a href="#library" data-view="library">Design library</a>
+    </nav>
+    <span class="rv-warn">Figures are a working estimate, not yet checked against CRA T4127</span>
+  </div>
+</div>
+
+<header class="om-header">
+  <div class="om-wrap">
+    <a class="om-logo" href="#salary" aria-label="Ontario Money home">
+      <svg class="om-logo-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--brand)"/><rect x="6" y="16" width="4" height="6" rx="1.5" fill="var(--brand-on)"/><rect x="12" y="12" width="4" height="10" rx="1.5" fill="var(--brand-on)"/><rect x="18" y="7" width="4" height="15" rx="1.5" fill="var(--brand-on)" opacity=".7"/></svg>
+      <span>Ontario <b>Money</b></span>
+    </a>
+    <nav class="om-nav" aria-label="Tools">
+      <a href="#salary" aria-current="page">Salary after tax</a>
+      <a class="soon" href="#salary">RRSP vs TFSA</a>
+      <a class="soon" href="#salary">TFSA room</a>
+      <a class="soon" href="#salary">Rent vs buy</a>
+      <a class="soon" href="#salary">Affordability</a>
+      <a class="soon" href="#salary">Mortgage</a>
+      <a class="soon" href="#salary">Land transfer tax</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= VIEW: PAGE 1 ======================= -->
+<main id="view-salary" class="rv-view">
+  <div class="om-pin" id="pin" aria-hidden="true"><span>You keep</span><strong id="pinVal">$4,744 / month</strong></div>
+
+  <div class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Salary after tax · Ontario · 2026</span>
+      <h1>How much of my salary do I keep in Ontario?</h1>
+      <p class="lede">Type your salary. Your take-home pay updates as you go, with every tax and deduction shown.</p>
+    </section>
+
+    <div class="om-tool">
+      <!-- INPUTS -->
+      <form class="om-inputs" id="inputs" aria-label="Your numbers" onsubmit="return false">
+        <div class="om-field">
+          <label for="salary">Yearly salary, before tax</label>
+          <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off"></div>
+          <input class="om-range" id="salaryRange" type="range" min="30000" max="250000" step="1000" value="75000" aria-label="Yearly salary slider">
+          <div class="om-range-ends"><span>$30k</span><span>$250k</span></div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="freqLbl">How often you're paid</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="freqLbl">
+            <input type="radio" name="freq" id="f52" value="52"><label for="f52">Weekly</label>
+            <input type="radio" name="freq" id="f26" value="26" checked><label for="f26">Every 2 wks</label>
+            <input type="radio" name="freq" id="f24" value="24"><label for="f24">Twice a mo</label>
+            <input type="radio" name="freq" id="f12" value="12"><label for="f12">Monthly</label>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <label for="rrsp">RRSP contribution this year <output id="rrspOut" for="rrsp">$0</output></label>
+          <input class="om-range" id="rrsp" type="range" min="0" max="20000" step="250" value="0">
+          <div class="om-range-ends"><span>$0</span><span>$20k</span></div>
+        </div>
+
+        <details class="om-more">
+          <summary>Bonus, union dues, pension</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="bonus">Bonus or commission</label><div class="om-money"><input class="om-input" id="bonus" inputmode="numeric" value="0"></div></div>
+            <div class="om-field"><label for="dues">Union dues per year</label><div class="om-money"><input class="om-input" id="dues" inputmode="numeric" value="0"></div></div>
+            <div class="om-field"><label for="rpp">Workplace pension (RPP) per year</label><div class="om-money"><input class="om-input" id="rpp" inputmode="numeric" value="0"></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <!-- RESULTS -->
+      <div class="om-results">
+        <section class="om-answer" aria-live="polite" id="answer">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked Dec 3, 2026</span><span>Tax year 2026</span><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html" rel="noopener" target="_blank">Source: CRA T4127</a></div>
+          <p class="om-answer-sentence">You keep
+            <span class="big"><span id="heroYear">$56,926</span><span class="unit"> a year</span></span>
+            that's <strong id="heroMonth">$4,744</strong> a month, or <strong id="heroPay">$2,189</strong> <span id="heroPayLbl">every two weeks</span>.</p>
+          <div class="om-periods" id="periods"></div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1">Your next $1,000 of pay loses about $296 to tax and payroll deductions.</p>
+            <p class="om-plain" id="plain2">You work roughly the first 64 workdays of the year to cover tax, CPP and EI.</p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Income tax</span><span class="v" id="stTax">$12,705</span><span class="p" id="stTaxP">Federal $8,259 · Ontario $4,446</span></div>
+          <div class="om-stat"><span class="k">Average tax rate</span><span class="v" id="stAvg">16.9%</span><span class="p">Income tax ÷ salary</span></div>
+          <div class="om-stat"><span class="k">Marginal rate</span><span class="v" id="stMarg">29.65%</span><span class="p">Tax on your next dollar</span></div>
+        </div>
+
+        <aside class="om-partner" aria-label="Partner">
+          <div><div class="t">File your 2026 return with these numbers</div><div class="d">Partner slot. One clearly labelled offer that matches this page.</div></div>
+          <a class="om-btn ghost" href="#salary">Partner link</a>
+          <div class="disc">Paid partner. It never changes a calculation.</div>
+        </aside>
+
+        <section class="om-card" aria-labelledby="bdH">
+          <div class="om-card-head">
+            <h2 id="bdH">Where your salary goes</h2>
+            <div class="om-chartswitch" role="group" aria-label="Chart view">
+              <button type="button" aria-pressed="true" data-chart="donut">Breakdown</button>
+              <button type="button" aria-pressed="false" data-chart="hundred">Every $100</button>
+            </div>
+          </div>
+          <div class="om-breakdown" id="chartDonut">
+            <svg class="om-donut" id="donut" viewBox="0 0 220 220" role="img" aria-labelledby="donutDesc"><desc id="donutDesc"></desc></svg>
+            <table class="om-legend" id="legend"><caption class="sr-only">Salary breakdown</caption><tbody></tbody></table>
+          </div>
+          <div id="chartHundred" hidden>
+            <p class="om-help" id="hundredTxt" style="margin-bottom:12px"></p>
+            <div class="om-hundred" id="hundred" role="img"></div>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">What would change this</h2><span class="om-help">Tap “Try it” to see it above</span></div>
+          <div class="om-levers" id="levers"></div>
+          <div class="om-note info" id="bracketNote"><span class="ic" aria-hidden="true">i</span><span></span></div>
+        </section>
+
+        <div class="om-ad" aria-hidden="true">Ad slot · fixed height, below the answer</div>
+
+        <section class="om-card" aria-labelledby="cmpH">
+          <div class="om-card-head"><h2 id="cmpH">Compare a job offer</h2><span class="om-help">Same settings, different salary</span></div>
+          <div class="om-compare">
+            <div class="side"><span class="om-eyebrow">Now</span><span class="res" id="cmpA">$56,926</span><span class="om-help" id="cmpAs">on $75,000</span></div>
+            <span class="vs">vs</span>
+            <div class="side">
+              <label class="om-eyebrow" for="offer">Offer</label>
+              <div class="om-money"><input class="om-input" id="offer" inputmode="numeric" value="85,000"></div>
+              <span class="res" id="cmpB">$63,000</span>
+            </div>
+          </div>
+          <p class="om-delta" id="cmpDelta"></p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">CRA line by line</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Each line uses the official 2026 rates. Line numbers match the T1 return so you can check them against your own.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Line</th><th>Item</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <div class="om-ladder" id="ladder" aria-label="Ontario + federal brackets"></div>
+            <p class="om-help">Not modelled yet: age amount (65+), Ontario tax reduction for dependants, and other credits such as tuition, medical and donations.</p>
+          </div>
+        </details>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="#salary"><span class="t">What this salary can buy</span><span class="d" id="nx1">See how much home $75,000 can get you approved for.</span><span class="soon">Coming soon</span></a>
+            <a href="#salary"><span class="t">RRSP or TFSA?</span><span class="d" id="nx2">At a 29.65% marginal rate, see which one leaves you richer.</span><span class="soon">Coming soon</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-notify" style="margin-top:var(--sp-7)">
+      <span class="t">Get told when the 2027 rates are in</span>
+      <p class="om-help">One email when CRA publishes the 2027 numbers. Optional. You never need it to see a result.</p>
+      <form id="notify"><label class="sr-only" for="email">Email</label><input class="om-input" id="email" type="email" placeholder="you@example.ca"><button class="om-btn" type="submit">Notify me</button></form>
+      <p class="om-help" id="notifyMsg" hidden>Design preview only. This form isn't connected yet.</p>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How Ontario takes tax from your pay</h2>
+      <p>Your pay is taxed twice: once by Ottawa and once by Ontario. Each uses <strong>brackets</strong>, so only the dollars inside a bracket pay that bracket's rate. A raise never lowers your take-home pay.</p>
+      <p>On top of income tax, every paycheque has two payroll deductions. <strong>CPP</strong> (Canada Pension Plan) builds your pension, and <strong>EI</strong> (Employment Insurance) covers you if you lose your job. Both stop for the year once you reach the yearly maximum, which is why your December pay can be bigger.</p>
+      <p>Ontario adds two extras most calculators skip or hide: the <strong>Ontario surtax</strong> on higher provincial tax, and the <strong>Ontario Health Premium</strong>, up to $900 a year.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        <details><summary>How much tax do I pay on $75,000 in Ontario?</summary><p>In 2026, about $12,700 in income tax plus about $5,370 for CPP and EI. You keep about $56,900, or $4,744 a month.</p></details>
+        <details><summary>Does an RRSP contribution lower my tax?</summary><p>Yes. It comes off your taxable income, so you save your marginal rate on every dollar. Move the RRSP slider to see it.</p></details>
+        <details><summary>Why is my paycheque different from this?</summary><p>Your employer may take off benefits, pension or a different amount of tax per cheque. Your annual tax return evens it out.</p></details>
+      </div>
+    </article>
+  </div>
+
+  <footer class="om-footer">
+    <div class="om-wrap">
+      <p class="om-disclaimer">Estimate, not advice. Confirm with an accountant before you make a decision.</p>
+      <p>Ontario Money · Ontario money, worked out. Rates from CRA, CMHC and the Ontario Ministry of Finance, checked Dec 3, 2026.</p>
+    </div>
+  </footer>
+</main>
+
+<!-- ======================= VIEW: LIBRARY ======================= -->
+<main id="view-library" class="rv-view" hidden>
+  <div class="om-wrap lib">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Design library · v0.1 draft</span>
+      <h1>The Ontario Money design library</h1>
+      <p class="lede">One set of colours, type and building blocks for all seven tools, and for any sister site later. A sister site changes only the brand colour. Everything else stays the same.</p>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Principles</h2>
+      <ol class="lib-princ">
+        <li><b>One question, one answer.</b> The page title is the question. The first thing you read is the answer, as a sentence.</li>
+        <li><b>Live, no Calculate button.</b> Every change updates the answer straight away.</li>
+        <li><b>Show the date and the source next to the answer.</b> Stale numbers are where competitors lose trust.</li>
+        <li><b>One chart per page</b>, labelled directly, with a text version for screen readers.</li>
+        <li><b>Say what would change it.</b> Every tool ends in levers, not a dead end.</li>
+        <li><b>Calm and fast.</b> Lots of white space, one brand colour, no pop-ups, nothing that jumps as the page loads.</li>
+        <li><b>Money stays in the browser.</b> No login, no email needed for a result.</li>
+      </ol>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Brand layer vs system layer</h2>
+      <p class="om-help lib-p">Only the brand colour and name change between sites. Below, the same answer card in Ontario Money's lake blue and in an example sister-site colour.</p>
+      <div class="lib-two">
+        <div class="lib-site"><span class="om-eyebrow">Ontario Money</span><div class="lib-mini"><span class="om-btn">Primary button</span><span class="om-stamp"><span class="dot"></span>Rates checked Dec 3, 2026</span><a href="#library">Text link</a></div></div>
+        <div class="lib-site" data-site="sister"><span class="om-eyebrow">Example sister site</span><div class="lib-mini"><span class="om-btn">Primary button</span><span class="om-stamp"><span class="dot"></span>Rates checked Dec 3, 2026</span><a href="#library">Text link</a></div></div>
+      </div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Colour</h2>
+      <div class="lib-swatches" id="swUi"></div>
+      <h3>Chart colours</h3>
+      <p class="om-help lib-p">Always in this order and always for the same thing: green is money you keep on every page. Checked for colour-blind readers in light and dark mode. Status colours (good, warning, problem) are separate and never used as chart colours.</p>
+      <div class="lib-swatches" id="swChart"></div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Type</h2>
+      <div class="lib-type">
+        <div><span class="om-eyebrow">Headings and numbers · Schibsted Grotesk</span><p style="font-family:var(--font-display);font-size:var(--t-hero);font-weight:800;letter-spacing:-.03em;line-height:1">$56,926</p></div>
+        <div><span class="om-eyebrow">Page question · 36px</span><p style="font-family:var(--font-display);font-size:var(--t-2xl);font-weight:800">How much of my salary do I keep?</p></div>
+        <div><span class="om-eyebrow">Body · Public Sans 16px</span><p>Your pay is taxed twice: once by Ottawa and once by Ontario. Only the dollars inside a bracket pay that bracket's rate.</p></div>
+        <div><span class="om-eyebrow">Worksheet · IBM Plex Mono</span><p style="font-family:var(--font-mono);font-size:.8125rem">26000 Taxable income ........ 74,273.00</p></div>
+      </div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Building blocks</h2>
+      <div class="lib-grid">
+        <figure><figcaption>Date and source stamp</figcaption><div class="om-stamp"><span class="dot"></span><span>Rates checked Dec 3, 2026</span><span>Tax year 2026</span><a href="#library">Source: CRA</a></div></figure>
+        <figure><figcaption>Money input + slider</figcaption><div class="om-field"><label for="lib1">Yearly salary</label><div class="om-money"><input class="om-input" id="lib1" value="75,000"></div><input class="om-range" type="range" style="--pct:20%" value="20" aria-label="Example slider"></div></figure>
+        <figure><figcaption>Choice switch</figcaption><div class="om-seg"><input type="radio" name="libseg" id="ls1" checked><label for="ls1">Monthly</label><input type="radio" name="libseg" id="ls2"><label for="ls2">Yearly</label></div></figure>
+        <figure><figcaption>Plain-English line</figcaption><p class="om-plain">Your next $1,000 of pay loses about $296 to tax.</p></figure>
+        <figure><figcaption>What-would-change-it card</figcaption><div class="om-lever"><span class="if">Put $5,000 into your RRSP</span><span class="then up">Tax drops $1,483</span><span class="why">Your take-home falls only $3,517.</span><button class="try" type="button">Try it</button></div></figure>
+        <figure><figcaption>Notes</figcaption><div style="display:grid;gap:8px"><div class="om-note info"><span class="ic">i</span><span>You're $11,177 below the next bracket.</span></div><div class="om-note warn"><span class="ic">!</span><span>This is over your RRSP room.</span></div><div class="om-note good"><span class="ic">✓</span><span>CPP is maxed for the year.</span></div></div></figure>
+        <figure><figcaption>Next-step card</figcaption><div class="om-next" style="grid-template-columns:1fr"><a href="#library"><span class="t">What this salary can buy</span><span class="d">Pre-filled with your take-home pay.</span></a></div></figure>
+        <figure><figcaption>Buttons</figcaption><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="om-btn">Notify me</span><span class="om-btn ghost">Partner link</span></div></figure>
+        <figure><figcaption>Partner slot and ad slot</figcaption><div style="display:grid;gap:8px"><div class="om-partner" style="min-height:0"><div><div class="t">Partner offer</div><div class="d">Disclosed, below the answer.</div></div></div><div class="om-ad" style="min-height:56px">Ad · fixed height</div></div></figure>
+      </div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Page template</h2>
+      <p class="om-help lib-p">Every tool uses the same order, so ads and partner cards can be added later without anything jumping on the page.</p>
+      <ol class="lib-anat">
+        <li><b>Header</b> with all seven tools</li>
+        <li><b>The question</b> as the page title (this is what Google reads first)</li>
+        <li><b>Inputs</b> on the left, sticky on desktop, first on mobile</li>
+        <li><b>Answer card</b> with the date stamp inside it, pinned to the top on mobile</li>
+        <li><b>Key numbers</b> row</li>
+        <li><b>Partner slot</b> (reserved)</li>
+        <li><b>The one chart</b>, labelled directly, with a text version</li>
+        <li><b>What would change this</b></li>
+        <li><b>Ad slot</b> (reserved, fixed height)</li>
+        <li><b>Extras</b> such as compare or tracker</li>
+        <li><b>How we got this</b>, line by line</li>
+        <li><b>Next step</b> cards, pre-filled</li>
+        <li><b>Plain-English guide and FAQ</b> (300 to 500 words, for search)</li>
+        <li><b>Footer</b>: "Estimate, not advice"</li>
+      </ol>
+    </section>
+
+    <section class="lib-sec">
+      <h2>How it extends to all seven pages</h2>
+      <div class="om-sheet-scroll"><table class="om-sheet lib-tbl">
+        <thead><tr><th>Page</th><th>Answer sentence</th><th>The one chart</th><th>What would change it</th></tr></thead>
+        <tbody>
+          <tr><td>Salary after tax</td><td>You keep $56,926 a year</td><td>Donut / every $100</td><td>RRSP, raise, next bracket</td></tr>
+          <tr><td>RRSP vs TFSA</td><td>The RRSP leaves you $1,693 more</td><td>Two growth lines</td><td>Withdrawal rate, refund spent</td></tr>
+          <tr><td>TFSA room</td><td>You can put in $67,000 today</td><td>Room waterfall</td><td>Next Jan 1, a withdrawal</td></tr>
+          <tr><td>Rent vs buy</td><td>Renting leaves you $68,391 richer</td><td>Two wealth lines</td><td>The two inputs that flip it</td></tr>
+          <tr><td>Affordability</td><td>You can borrow $605,100</td><td>Bars vs 39% / 44% caps</td><td>What it takes to buy $X</td></tr>
+          <tr><td>Mortgage payment</td><td>Your payment is $3,186 a month</td><td>Principal vs interest</td><td>Down-payment tier, renewal rate</td></tr>
+          <tr><td>Land transfer tax</td><td>You pay $12,475 after rebates</td><td>Bracket bars</td><td>Toronto, first-time buyer</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="lib-sec">
+      <h2>Built in for search, speed and access</h2>
+      <ul class="lib-princ">
+        <li>Fast: under 2.5 seconds to show the answer on a phone, nothing shifts while loading, inputs respond instantly.</li>
+        <li>Two font families plus a small one for the worksheet, stored on our own site so pages load faster.</li>
+        <li>The answer is real text, not a picture, so Google can quote it. FAQ and tool details are marked up for search results.</li>
+        <li>Large tap targets, every slider works with the keyboard, readable contrast in light and dark mode.</li>
+        <li>Every result can be shared as a link with the numbers filled in.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  // ---- 2026 Ontario rates (from the build plan, §7; NOT yet re-verified vs CRA T4127) ----
+  var R = {
+    fed: { br: [[58523, .14], [117045, .205], [181440, .26], [258482, .29], [Infinity, .33]], credit: .14,
+           bpaMax: 16452, bpaMin: 14829, bpaFrom: 181440, bpaTo: 258482, cea: 1501 },
+    on: { br: [[53891, .0505], [107785, .0915], [150000, .1116], [220000, .1216], [Infinity, .1316]], credit: .0505,
+          bpa: 12989, s1: 5818, s2: 7446, reduction: 294 },
+    cpp: { rate: .0595, ex: 3500, ympe: 74600, baseShare: .0495 / .0595, rate2: .04, yampe: 85000 },
+    ei: { rate: .0163, mie: 68900 }
+  };
+  function bracketTax(x, br) { var t = 0, lo = 0; for (var i = 0; i < br.length; i++) { var hi = br[i][0]; if (x > lo) t += (Math.min(x, hi) - lo) * br[i][1]; lo = hi; } return t; }
+  function rateAt(x, br) { for (var i = 0; i < br.length; i++) if (x < br[i][0]) return br[i][1]; return br[br.length - 1][1]; }
+  function ohp(ti) {
+    if (ti <= 20000) return 0;
+    if (ti <= 36000) return Math.min(300, .06 * (ti - 20000));
+    if (ti <= 48000) return Math.min(450, 300 + .06 * (ti - 36000));
+    if (ti <= 72000) return Math.min(600, 450 + .25 * (ti - 48000));
+    if (ti <= 200000) return Math.min(750, 600 + .25 * (ti - 72000));
+    return Math.min(900, 750 + .25 * (ti - 200000));
+  }
+  function calc(p) {
+    var gross = p.salary + p.bonus;
+    var cppAll = Math.max(0, Math.min(gross, R.cpp.ympe) - R.cpp.ex) * R.cpp.rate;
+    var cppBase = cppAll * R.cpp.baseShare, cppEnh = cppAll - cppBase;
+    var cpp2 = Math.max(0, Math.min(gross, R.cpp.yampe) - R.cpp.ympe) * R.cpp.rate2;
+    var ei = Math.min(gross, R.ei.mie) * R.ei.rate;
+    var ti = Math.max(0, gross - p.rrsp - p.dues - p.rpp - cppEnh - cpp2);
+    var bpa = R.fed.bpaMax;
+    if (ti > R.fed.bpaFrom) bpa = R.fed.bpaMax - (R.fed.bpaMax - R.fed.bpaMin) * Math.min(1, (ti - R.fed.bpaFrom) / (R.fed.bpaTo - R.fed.bpaFrom));
+    var fedGross = bracketTax(ti, R.fed.br);
+    var fedCred = (bpa + Math.min(R.fed.cea, gross) + cppBase + ei) * R.fed.credit;
+    var fed = Math.max(0, fedGross - fedCred);
+    var onGross = bracketTax(ti, R.on.br);
+    var onCred = (R.on.bpa + cppBase + ei) * R.on.credit;
+    var onBasic = Math.max(0, onGross - onCred);
+    var sur = Math.max(0, onBasic - R.on.s1) * .20 + Math.max(0, onBasic - R.on.s2) * .36;
+    var onAfter = onBasic + sur;
+    var red = Math.max(0, Math.min(onAfter, 2 * R.on.reduction - onAfter));
+    var health = ohp(ti);
+    var on = onAfter - red + health;
+    var tax = fed + on, cppT = cppAll + cpp2;
+    var net = gross - tax - cppT - ei - p.rrsp - p.dues - p.rpp;
+    return { gross: gross, ti: ti, fed: fed, fedGross: fedGross, fedCred: fedCred, onGross: onGross, onCred: onCred, onBasic: onBasic, sur: sur, red: red, health: health,
+             on: on, tax: tax, cpp: cppAll, cppBase: cppBase, cppEnh: cppEnh, cpp2: cpp2, ei: ei, net: net, keep: net + p.rrsp, bpa: bpa };
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n, d) { return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-CA", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var pct = function (n, d) { return (n * 100).toFixed(d == null ? 1 : d) + "%"; };
+  var num = function (el) { var v = parseFloat(String(el.value).replace(/[^0-9.]/g, "")); return isFinite(v) ? v : 0; };
+  var FREQ = { 52: "every week", 26: "every two weeks", 24: "twice a month", 12: "a month" };
+  var FREQK = { 52: "Weekly", 26: "Every 2 weeks", 24: "Twice a month", 12: "Monthly" };
+  var COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
+
+  function params(over) {
+    var p = { salary: num($("salary")), bonus: num($("bonus")), dues: num($("dues")), rpp: num($("rpp")), rrsp: +$("rrsp").value,
+              freq: +(document.querySelector('input[name="freq"]:checked') || { value: 26 }).value };
+    for (var k in over) p[k] = over[k];
+    return p;
+  }
+  function setPct(r) { r.style.setProperty("--pct", ((r.value - r.min) / (r.max - r.min) * 100) + "%"); }
+
+  function donut(parts) {
+    var svg = $("donut"), cx = 110, cy = 110, ro = 100, ri = 66, total = parts.reduce(function (a, b) { return a + b.v; }, 0);
+    var a0 = -Math.PI / 2, gap = 0.018, html = "<desc id=\"donutDesc\">" + parts.map(function (s) { return s.k + " " + fmt(s.v); }).join(", ") + "</desc>";
+    parts.forEach(function (s, i) {
+      var sweep = s.v / total * Math.PI * 2; if (sweep <= 0) return;
+      var a1 = a0 + sweep, g = Math.min(gap, sweep / 3), s0 = a0 + g / 2, s1 = a1 - g / 2;
+      var large = (s1 - s0) > Math.PI ? 1 : 0;
+      var p = function (r, a) { return (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2); };
+      html += '<path class="seg" data-i="' + i + '" fill="' + COLORS[i] + '" d="M' + p(ro, s0) + " A" + ro + " " + ro + " 0 " + large + " 1 " + p(ro, s1) + " L" + p(ri, s1) + " A" + ri + " " + ri + " 0 " + large + " 0 " + p(ri, s0) + 'Z"><title>' + s.k + ": " + fmt(s.v) + " (" + pct(s.v / total) + ")</title></path>";
+      a0 = a1;
+    });
+    html += '<text class="c-big" x="110" y="112" text-anchor="middle">' + pct(parts[0].v / total, 0) + '</text><text class="c-small" x="110" y="132" text-anchor="middle">you keep</text>';
+    svg.innerHTML = html;
+  }
+  function legend(parts, total) {
+    var tb = $("legend").tBodies[0];
+    tb.innerHTML = parts.map(function (s, i) {
+      return '<tr data-i="' + i + '"><td><span class="sw" style="background:' + COLORS[i] + '"></span>' + s.k + (s.sub ? ' <span class="sub">' + s.sub + "</span>" : "") + '</td><td class="amt">' + fmt(s.v) + '</td><td class="pct">' + pct(s.v / total) + "</td></tr>";
+    }).join("") + '<tr class="total"><td>Salary' + (total !== num($("salary")) ? " + bonus" : "") + '</td><td class="amt">' + fmt(total) + '</td><td class="pct">100%</td></tr>';
+  }
+  function hover(i) {
+    var svg = $("donut"); svg.classList.toggle("has-hover", i != null);
+    svg.querySelectorAll(".seg").forEach(function (el) { el.classList.toggle("is-hover", el.getAttribute("data-i") == i); });
+    $("legend").querySelectorAll("tr[data-i]").forEach(function (el) { el.classList.toggle("is-hover", el.getAttribute("data-i") == i); });
+  }
+  function hundred(parts, total) {
+    var cells = [], counts = parts.map(function (s) { return Math.floor(s.v / total * 100); }), rem = 100 - counts.reduce(function (a, b) { return a + b; }, 0);
+    var fr = parts.map(function (s, i) { return [s.v / total * 100 - counts[i], i]; }).sort(function (a, b) { return b[0] - a[0]; });
+    for (var j = 0; j < rem; j++) counts[fr[j][1]]++;
+    counts.forEach(function (c, i) { for (var k = 0; k < c; k++) cells.push('<i style="background:' + COLORS[i] + '"></i>'); });
+    $("hundred").innerHTML = cells.join("");
+    var txt = "Of every $100 you earn, you keep $" + counts[0] + ". Ottawa takes $" + counts[1] + ", Ontario $" + counts[2] + ", CPP $" + counts[3] + " and EI $" + counts[4] + ".";
+    $("hundredTxt").textContent = txt; $("hundred").setAttribute("aria-label", txt);
+  }
+
+  function render() {
+    var p = params({}), r = calc(p);
+    var payN = p.freq;
+    $("heroYear").textContent = fmt(r.net);
+    $("heroMonth").textContent = fmt(r.net / 12);
+    $("heroPay").textContent = fmt(r.net / payN);
+    $("heroPayLbl").textContent = FREQ[payN];
+    $("pinVal").textContent = fmt(r.net / 12) + " / month";
+    $("periods").innerHTML = [["Year", 1], ["Month", 12], ["Every 2 weeks", 26], ["Week", 52]].map(function (x) {
+      return '<div class="' + (x[1] === payN || (payN === 24 && x[1] === 12 && false) ? "is-on" : "") + '"><span class="k">' + x[0] + '</span><span class="v">' + fmt(r.net / x[1]) + "</span></div>";
+    }).join("");
+    var r2 = calc(params({ salary: p.salary + 1000 }));
+    var lost = 1000 - (r2.net - r.net);
+    $("plain1").textContent = "Your next $1,000 of pay loses about " + fmt(lost) + " to tax, CPP and EI.";
+    var days = Math.round((r.tax + r.cpp + r.cpp2 + r.ei) / r.gross * 260);
+    $("plain2").textContent = "You work roughly the first " + days + " workdays of the year to cover your tax, CPP and EI.";
+    $("stTax").textContent = fmt(r.tax);
+    $("stTaxP").textContent = "Federal " + fmt(r.fed) + " · Ontario " + fmt(r.on);
+    $("stAvg").textContent = pct(r.tax / r.gross);
+    var marg = calc(params({ salary: p.salary + 100 })).tax - r.tax;
+    $("stMarg").textContent = pct(marg / 100, 2);
+
+    var parts = [{ k: "You keep", v: r.net + p.rrsp + p.dues + p.rpp, sub: p.rrsp ? "incl. " + fmt(p.rrsp) + " RRSP" : "" },
+                 { k: "Federal tax", v: r.fed }, { k: "Ontario tax", v: r.on, sub: r.health ? "incl. " + fmt(r.health) + " health premium" : "" },
+                 { k: "CPP", v: r.cpp + r.cpp2, sub: r.cpp2 ? "incl. " + fmt(r.cpp2) + " CPP2" : "" }, { k: "EI", v: r.ei }];
+    donut(parts); legend(parts, r.gross); hundred(parts, r.gross);
+
+    // levers
+    var rr = calc(params({ rrsp: p.rrsp + 5000 })), raise = calc(params({ salary: p.salary + 5000 }));
+    var allBr = R.fed.br.map(function (b) { return b[0]; }).concat(R.on.br.map(function (b) { return b[0]; })).filter(isFinite).sort(function (a, b) { return a - b; });
+    var next = allBr.filter(function (b) { return b > r.ti; })[0];
+    var L = [
+      { if: "Put $5,000 more into your RRSP", then: "Tax drops " + fmt(r.tax - rr.tax), up: true, why: "Your take-home falls only " + fmt(r.net - rr.net) + ", because the tax saving covers the rest.", act: function () { $("rrsp").value = Math.min(20000, p.rrsp + 5000); } },
+      { if: "Get a $5,000 raise", then: "You keep " + fmt(raise.net - r.net), up: true, why: "That's " + fmt((raise.net - r.net) / 12) + " more a month. The other " + fmt(5000 - (raise.net - r.net)) + " goes to tax, CPP and EI.", act: function () { setSalary(p.salary + 5000); } },
+      { if: "Get paid monthly instead", then: fmt(r.net / 12) + " per cheque", up: false, why: "Same yearly total. Fewer, bigger cheques: 12 instead of " + payN + ".", act: function () { $("f12").checked = true; } }
+    ];
+    $("levers").innerHTML = L.map(function (l, i) { return '<div class="om-lever"><span class="if">' + l.if + '</span><span class="then' + (l.up ? " up" : "") + '">' + l.then + '</span><span class="why">' + l.why + '</span><button class="try" type="button" data-l="' + i + '">Try it</button></div>'; }).join("");
+    $("levers").querySelectorAll(".try").forEach(function (b) { b.onclick = function () { L[+b.dataset.l].act(); render(); $("answer").scrollIntoView({ behavior: "smooth", block: "nearest" }); }; });
+    $("bracketNote").lastElementChild.textContent = next
+      ? "Your taxable income is " + fmt(r.ti) + ". The next bracket starts at " + fmt(next) + ", " + fmt(next - r.ti) + " away. Only the dollars above it pay the higher rate."
+      : "You're in the top bracket for both federal and Ontario tax.";
+
+    // compare
+    var offer = num($("offer")), rb = calc(params({ salary: offer }));
+    $("cmpA").textContent = fmt(r.net); $("cmpAs").textContent = "on " + fmt(p.salary);
+    $("cmpB").textContent = fmt(rb.net);
+    var d = rb.net - r.net;
+    $("cmpDelta").innerHTML = "The offer is " + fmt(Math.abs(offer - p.salary)) + (offer >= p.salary ? " more" : " less") + " on paper. You'd take home <strong>" + fmt(Math.abs(d)) + (d >= 0 ? " more" : " less") + "</strong> a year, or " + fmt(Math.abs(d) / 12) + " a month.";
+
+    // worksheet
+    var rows = [
+      ["10100", "Employment income (salary + bonus)", r.gross], ["20700", "Workplace pension (RPP)", -p.rpp], ["20800", "RRSP deduction", -p.rrsp], ["21200", "Union dues", -p.dues],
+      ["22215", "CPP enhanced + CPP2 deduction", -(r.cppEnh + r.cpp2)], ["26000", "Taxable income", r.ti, 1],
+      ["", "Federal tax on brackets", r.fedGross], ["35000", "Federal credits (basic, employment, CPP, EI) × 14%", -r.fedCred], ["42000", "Net federal tax", r.fed, 1],
+      ["", "Ontario tax on brackets", r.onGross], ["", "Ontario credits × 5.05%", -r.onCred], ["", "Ontario surtax", r.sur], ["", "Ontario tax reduction", -r.red], ["", "Ontario Health Premium", r.health], ["42800", "Ontario tax", r.on, 1],
+      ["30800", "CPP contributions (incl. CPP2)", r.cpp + r.cpp2], ["31200", "EI premiums", r.ei], ["", "Take-home pay", r.net, 1]
+    ];
+    $("sheet").tBodies[0].innerHTML = rows.map(function (x) { return '<tr class="' + (x[3] ? "sum" : "") + '"><td class="ln">' + (x[0] || "") + "</td><td>" + x[1] + '</td><td class="r">' + fmt(x[2], 2) + "</td></tr>"; }).join("");
+    var ladder = R.fed.br.map(function (b, i) { var lo = i ? R.fed.br[i - 1][0] : 0, inB = Math.max(0, Math.min(r.ti, b[0]) - lo); return { lbl: "Federal", rate: b[1], amt: inB, w: inB / Math.max(1, r.ti), you: r.ti > lo && r.ti <= b[0] }; })
+      .concat(R.on.br.map(function (b, i) { var lo = i ? R.on.br[i - 1][0] : 0, inB = Math.max(0, Math.min(r.ti, b[0]) - lo); return { lbl: "Ontario", rate: b[1], amt: inB, w: inB / Math.max(1, r.ti), you: r.ti > lo && r.ti <= b[0] }; }));
+    $("ladder").innerHTML = '<span class="om-eyebrow">Your taxable income in each bracket</span>' + ladder.filter(function (x) { return x.amt > 0 || x.you; }).map(function (x) {
+      return '<div class="row' + (x.you ? " is-you" : "") + '"><span class="rate">' + x.lbl.slice(0, 3) + " " + pct(x.rate, x.rate * 100 % 1 ? 2 : 0) + '</span><span class="bar"><i style="width:' + (x.w * 100).toFixed(1) + '%"></i></span><span class="amt">' + fmt(x.amt) + "</span></div>";
+    }).join("");
+    $("nx1").textContent = "See how much home " + fmt(p.salary) + " can get you approved for.";
+    $("nx2").textContent = "At a " + pct(marg / 100, 2) + " marginal rate, see which one leaves you richer.";
+    $("rrspOut").textContent = fmt(p.rrsp);
+    setPct($("rrsp")); setPct($("salaryRange"));
+    save(p);
+  }
+  function setSalary(v) { v = Math.max(0, Math.min(10000000, v)); $("salary").value = v.toLocaleString("en-CA"); $("salaryRange").value = Math.max(30000, Math.min(250000, v)); }
+  function save(p) { try { localStorage.setItem("ontario-money-profile-v1", JSON.stringify({ v: 1, salary: p.salary, freq: p.freq, rrsp: p.rrsp })); } catch (e) {} }
+  function load() { try { var s = JSON.parse(localStorage.getItem("ontario-money-profile-v1") || "null"); if (s && s.v === 1) { setSalary(s.salary); $("rrsp").value = s.rrsp; var f = $("f" + s.freq); if (f) f.checked = true; } } catch (e) {} }
+
+  // events
+  $("salary").addEventListener("input", function () { setSalary(num(this)); var el = this; requestAnimationFrame(function () { el.selectionStart = el.selectionEnd = el.value.length; }); render(); });
+  $("salaryRange").addEventListener("input", function () { setSalary(+this.value); render(); });
+  ["rrsp", "bonus", "dues", "rpp", "offer"].forEach(function (id) { $(id).addEventListener("input", render); });
+  document.querySelectorAll('input[name="freq"]').forEach(function (el) { el.addEventListener("change", render); });
+  $("clear").onclick = function () { try { localStorage.removeItem("ontario-money-profile-v1"); } catch (e) {} setSalary(75000); $("rrsp").value = 0; $("f26").checked = true; ["bonus", "dues", "rpp"].forEach(function (id) { $(id).value = 0; }); render(); };
+  $("donut").addEventListener("mouseover", function (e) { var i = e.target.getAttribute && e.target.getAttribute("data-i"); hover(i); });
+  $("donut").addEventListener("mouseleave", function () { hover(null); });
+  $("legend").addEventListener("mouseover", function (e) { var tr = e.target.closest("tr[data-i]"); hover(tr ? tr.getAttribute("data-i") : null); });
+  $("legend").addEventListener("mouseleave", function () { hover(null); });
+  document.querySelectorAll(".om-chartswitch button").forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll(".om-chartswitch button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    $("chartDonut").hidden = b.dataset.chart !== "donut"; $("chartHundred").hidden = b.dataset.chart !== "hundred"; }; });
+  $("notify").addEventListener("submit", function (e) { e.preventDefault(); $("notifyMsg").hidden = false; });
+
+  // mobile pinned answer
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { $("pin").classList.toggle("is-on", !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }).observe($("answer"));
+
+  // library swatches
+  function sw(list, el) { $(el).innerHTML = list.map(function (s) { return '<div class="lib-sw"><i style="background:var(' + s[0] + ')"></i><div><b>' + s[1] + '</b><span>' + s[2] + '</span><code>' + s[0] + "</code></div></div>"; }).join(""); }
+  sw([["--brand", "Lake", "Brand colour. Links, buttons, focus"], ["--keep", "Keep", "Money you keep"], ["--ink", "Ink", "Text"], ["--ink-2", "Ink 2", "Secondary text"], ["--bg", "Page", "Background"], ["--surface", "Card", "Cards and inputs"], ["--line", "Line", "Borders"], ["--warn", "Warning", "Status only"], ["--bad", "Problem", "Status only"]], "swUi");
+  sw([["--s1", "1 · Keep", "Take-home"], ["--s2", "2 · Federal", "Federal tax"], ["--s3", "3 · Provincial", "Ontario tax"], ["--s4", "4 · CPP", "Pension"], ["--s5", "5 · EI", "Insurance"]], "swChart");
+
+  // views
+  function route() {
+    var v = location.hash === "#library" ? "library" : "salary";
+    $("view-salary").hidden = v !== "salary"; $("view-library").hidden = v !== "library";
+    document.querySelectorAll(".rv-tabs a").forEach(function (a) { a.setAttribute("aria-current", a.dataset.view === v ? "true" : "false"); });
+  }
+  window.addEventListener("hashchange", function () { route(); window.scrollTo(0, 0); });
+  load(); route(); render();
+  window.__calc = calc;
+})();
+</script>
