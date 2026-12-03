@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import rates from "../../data/rates-2026.json";
 import type { HousingRates } from "../../src/lib/calc/rent-vs-buy";
 import { minimumDown } from "../../src/lib/calc/rent-vs-buy";
+import { minDownForUnits } from "../../src/lib/calc/house-hack";
 import {
-  affordability, checkPrice, maxPriceForDown, qualifyingRate, whatItTakes, sensitivity,
+  affordability, checkPrice, maxPriceForDown, qualifyingRate, whatItTakes, sensitivity, hackOffset, hackAddBack, rentNeeded, hackCareful, hackMostGenerous,
   type AffordInput, type StressTest,
 } from "../../src/lib/calc/affordability";
 
@@ -139,5 +140,47 @@ describe("sensitivity grid", () => {
     expect(g.price[1][2]).toBeLessThan(g.price[1][1]);
     // A 1% cut from 4.12% hits the 5.25% floor at 3.12%: same qualifying rate as 3.25%.
     expect(g.price[1][0]).toBeGreaterThan(g.price[1][1]);
+  });
+});
+
+describe("house hack (plan v1.5 §11 P5)", () => {
+  const R = rates.housing.houseHack as unknown as import("../../src/lib/calc/house-hack").HackRules;
+  const withRent = (rent: number, units: "suite" | "duplex" | "triplex" = "duplex") => ({ ...base, hack: hackOffset(rent, units, R) });
+  it("rent raises the maximum price, and the 50% offset lowers GDS", () => {
+    const plain = affordability(base, H, S), hack = affordability(withRent(1800), H, S);
+    expect(hack.maxPrice).toBeGreaterThan(plain.maxPrice);
+    expect(checkPrice(700000, withRent(1800), H, S).gds).toBeLessThan(checkPrice(700000, base, H, S).gds);
+    expect(checkPrice(700000, base, H, S).gdsCosts - checkPrice(700000, withRent(1800), H, S).gdsCosts).toBeCloseTo(900, 6);
+  });
+  it("bips.ca reference: $2,200 rent at a 50% offset cuts the income needed by about $33,857 a year", () => {
+    const inp = { ...base, debts: 0, propertyTaxRate: 0, heat: 0, rate: 0.055, down: 200000 };
+    const plain = whatItTakes(800000, inp, H, S).income!, hack = whatItTakes(800000, { ...inp, hack: hackOffset(2200, "duplex", R) }, H, S).income!;
+    expect(plain - hack).toBeGreaterThan(33800);
+    expect(plain - hack).toBeLessThan(33900);   // 1,100 × 12 ÷ 39% = 33,846
+  });
+  it("triplex at $900,000 needs $90,000 down (flat 10%), not the duplex $65,000", () => {
+    expect(minDownForUnits(900000, "triplex", H, R)).toBeCloseTo(90000, 6);
+    expect(minDownForUnits(900000, "duplex", H, R)).toBeCloseTo(65000, 6);
+    expect(checkPrice(900000, { ...withRent(2000, "triplex"), down: 65000 }, H, S).downOk).toBe(false);
+  });
+  it("lenders may add back 100% of rent on 2 units but only 50% on a triplex", () => {
+    expect(hackAddBack(2000, "duplex", R).addBackIncome).toBe(24000);
+    expect(hackAddBack(2000, "triplex", R).addBackIncome).toBe(12000);
+    expect(affordability({ ...base, hack: hackAddBack(2000, "triplex", R) }, H, S).maxPrice)
+      .toBeLessThan(affordability({ ...base, hack: hackAddBack(2000, "duplex", R) }, H, S).maxPrice);
+  });
+  it("rent needed is just enough (counted the careful way)", () => {
+    const need = rentNeeded(800000, base, "duplex", R, H, S)!;
+    expect(checkPrice(800000, { ...base, hack: hackCareful(need, "duplex", R) }, H, S).ok).toBe(true);
+    expect(checkPrice(800000, { ...base, hack: hackCareful(need - 20, "duplex", R) }, H, S).ok).toBe(false);
+  });
+  it("a 50% offset counts for more than even a 100% add-back, so the careful headline is a 50% add-back", () => {
+    const off = affordability(withRent(1800), H, S).maxPrice;
+    const add100 = affordability({ ...base, hack: hackAddBack(1800, "duplex", R) }, H, S).maxPrice;
+    const careful = affordability({ ...base, hack: hackCareful(1800, "duplex", R) }, H, S).maxPrice;
+    expect(careful).toBeLessThan(add100);
+    expect(add100).toBeLessThan(off);
+    expect(careful).toBeGreaterThan(affordability(base, H, S).maxPrice);
+    expect(hackMostGenerous(base, 1800, "duplex", R, H, S).r.maxPrice).toBe(off);
   });
 });

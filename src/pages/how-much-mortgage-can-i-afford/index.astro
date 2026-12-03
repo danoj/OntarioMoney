@@ -112,6 +112,20 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
         </div>
 
         <div class="om-field">
+          <label class="om-check-row"><input type="checkbox" id="hackOn" /> I'll rent out part of it</label>
+          <div class="om-hack" id="hackBox" hidden>
+            <div class="om-seg" role="radiogroup" aria-label="What you'd rent out">
+              <input type="radio" name="units" id="uSuite" value="suite" checked /><label for="uSuite">Suite</label>
+              <input type="radio" name="units" id="uDuplex" value="duplex" /><label for="uDuplex">Duplex</label>
+              <input type="radio" name="units" id="uTriplex" value="triplex" /><label for="uTriplex">Triplex</label>
+            </div>
+            <label for="hackRent">Rent you'd charge <span class="om-help">per month, all rented units</span></label>
+            <div class="om-money"><input class="om-input" id="hackRent" inputmode="numeric" value={Hs.houseHack.defaultRent.toLocaleString("en-CA")} autocomplete="off" /></div>
+            <span class="om-help" id="hackHelp">We count half the rent as income. On a home with two units, CMHC lets lenders count all of it.</span>
+          </div>
+        </div>
+
+        <div class="om-field">
           <label for="comfort">Comfortable means housing under <output id="comfortOut" for="comfort">{percent(D.comfortPct, 0)}</output> of income</label>
           <input class="om-range" id="comfort" type="range" min="0.25" max="0.39" step="0.01" value={D.comfortPct} style={`--pct:${pct(D.comfortPct, 0.25, 0.39)}`} />
           <div class="om-range-ends" aria-hidden="true"><span>25%</span><span>39% (lender max)</span></div>
@@ -151,6 +165,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
           </div>
           <div style="display:grid;gap:8px">
             <p class="om-plain" id="plain1">That's a {money(r.atMax.mortgage)} mortgage. At {percent(RATE, 2)} it costs {money(r.atMax.payment)} a month, but lenders check you could pay {money(r.atMax.qualPayment)} at {qr}.</p>
+            <p class="om-plain" id="plain3" hidden></p>
             <p class="om-plain" id="plain2">To keep housing under {percent(D.comfortPct, 0)} of your income, look at homes up to {money(r.comfortPrice)}.</p>
           </div>
         </section>
@@ -218,6 +233,8 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
       <p>The catch is the <strong>stress test</strong>. The mortgage payment in those rules isn't worked out at your rate. It's worked out at your rate plus 2%, or 5.25% if that's higher. So a {percent(RATE, 2)} mortgage is tested at {qr}, which is why you can be approved for less than the payment you'd actually make suggests.</p>
       <p>The third rule is your <strong>down payment</strong>: 5% of the first $500,000 and 10% of the rest, and 20% for homes at {money(H.insuredPriceCap)} or more. With less than 20% down, CMHC insurance is added to your mortgage, and lenders test the payment on the bigger loan.</p>
       <p>Approved isn't the same as comfortable. At 39% of your income before tax, housing can take well over half of your take-home pay. Most people are better off aiming lower, and keeping some room for rates to rise at renewal.</p>
+      <h2>Renting out part of the home</h2>
+      <p>A basement suite, a duplex or a triplex can raise what you're approved for, because lenders count some of the rent. The careful approach, and the one we use for the headline, adds <strong>half the rent to your income</strong>. CMHC lets lenders go further on a home you live in: up to <strong>all of the rent</strong> from the second unit of a two-unit home (half on three or four units), and some lenders instead take half the rent off your housing costs, which counts for even more. Lenders differ, so we show the careful figure and the most you might get. A triplex or fourplex needs at least <strong>10% down</strong>, not the 5% you can put down on a house or duplex under {money(500000)}.</p>
       <h2>Questions people ask</h2>
       <div class="om-faq">
         {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}

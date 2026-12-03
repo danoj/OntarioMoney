@@ -2,11 +2,13 @@ import rates from "../../data/rates-2026.json";
 import type { RatesYear } from "../lib/calc/salary";
 import { bracketRateAt } from "../lib/calc/rrsp-vs-tfsa";
 import { rentVsBuy, sensitivity, flipPoint, type HousingRates, type RentBuyInput, type RentBuyResult } from "../lib/calc/rent-vs-buy";
+import type { HackRules, Units } from "../lib/calc/house-hack";
 import { money, percent } from "../lib/site";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
 const D = Hs.defaults;
+const HR = Hs.houseHack as unknown as HackRules;
 const R = rates as unknown as RatesYear;
 const PROFILE_KEY = "ontario-money-profile-v1";
 const SCEN_KEY = "ontario-money-rentbuy-a";
@@ -21,13 +23,14 @@ interface State {
   city: string; price: number; downPct: number; rent: number; years: number; toronto: boolean; first: boolean;
   rate: number; renewal: number; amort: number; homeGrowth: number; investReturn: number; rentGrowth: number;
   ptax: number; maint: number; condo: number; hins: number; tins: number; close: number; taxed: boolean; salary: number;
+  hackOn: boolean; units: Units; hackRent: number;
 }
 const C0 = Hs.cities[0];
 const DEFAULTS: State = {
   city: C0.id, price: C0.price, downPct: D.downPct, rent: C0.rent, years: D.years, toronto: C0.toronto, first: false,
   rate: Hs.mortgageRate.rate, renewal: Hs.mortgageRate.rate, amort: D.amortYears, homeGrowth: D.homeGrowth, investReturn: D.investReturn,
   rentGrowth: D.rentGrowth, ptax: C0.propertyTaxRate!, maint: D.maintenancePct, condo: 0, hins: D.homeInsurance, tins: D.tenantInsurance,
-  close: D.closingCosts, taxed: false, salary: 75000,
+  close: D.closingCosts, taxed: false, salary: 75000, hackOn: false, units: "suite", hackRent: HR.defaultRent,
 };
 
 function readForm(): State {
@@ -40,6 +43,7 @@ function readForm(): State {
     ptax: num(inp("ptax").value) / 100, maint: num(inp("maint").value) / 100, condo: num(inp("condo").value),
     hins: num(inp("hins").value), tins: num(inp("tins").value), close: num(inp("close").value),
     taxed: inp("sTax").checked, salary: num(inp("salary").value),
+    hackOn: inp("hackOn").checked, units: inp("uDuplex").checked ? "duplex" : "suite", hackRent: num(inp("hackRent").value),
   };
 }
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -71,6 +75,9 @@ function writeForm(s: Partial<State>) {
   if (s.close != null) inp("close").value = fmt(s.close) || "0";
   if (s.taxed != null) inp(s.taxed ? "sTax" : "sFree").checked = true;
   if (s.salary != null) inp("salary").value = fmt(s.salary);
+  if (s.hackOn != null) inp("hackOn").checked = s.hackOn;
+  if (s.units != null) inp(s.units === "duplex" ? "uDuplex" : "uSuite").checked = true;
+  if (s.hackRent != null) inp("hackRent").value = fmt(s.hackRent) || "0";
   const moreKeys: (keyof State)[] = ["rate", "renewal", "amort", "homeGrowth", "investReturn", "rentGrowth", "maint", "condo", "hins", "tins", "close", "taxed"];
   if (moreKeys.some((k) => s[k] != null && s[k] !== DEFAULTS[k])) ($("more") as HTMLDetailsElement).open = true;
 }
@@ -82,23 +89,29 @@ function toInput(s: State): RentBuyInput {
     homeGrowth: s.homeGrowth, investReturn: s.investReturn, rentGrowth: s.rentGrowth, years: s.years,
     propertyTaxRate: s.ptax, maintenancePct: s.maint, homeInsurance: s.hins, condoFees: s.condo, tenantInsurance: s.tins,
     costGrowth: D.costGrowth, closingCosts: s.close, sellingPct: D.sellingPct, sellingFixed: D.sellingFixed,
-    firstTimeBuyer: s.first, toronto: s.toronto, taxedInvestments: s.taxed, marginalRate: s.taxed ? bracketRateAt(s.salary, R) : 0,
+    firstTimeBuyer: s.first, toronto: s.toronto, taxedInvestments: s.taxed, marginalRate: s.taxed || s.hackOn ? bracketRateAt(s.salary, R) : 0,
   };
+}
+/** The same numbers with part of the home rented out (one engine: house-hack.ts via rentVsBuy). */
+function toHackInput(s: State): RentBuyInput {
+  return { ...toInput(s), hack: { units: s.units, rent: s.hackRent, vacancy: HR.vacancy, share: HR.rentalShare[s.units], extraCosts: 0, rules: HR } };
 }
 
 // ---------- share link + shared profile ----------
 const PCT = new Set<keyof State>(["downPct", "rate", "renewal", "homeGrowth", "investReturn", "rentGrowth", "ptax", "maint"]);
-const BOOL = new Set<keyof State>(["toronto", "first", "taxed"]);
+const BOOL = new Set<keyof State>(["toronto", "first", "taxed", "hackOn"]);
+const STR = new Set<keyof State>(["city", "units"]);
 const KEYS: [keyof State, string][] = [["city", "city"], ["price", "price"], ["downPct", "down"], ["rent", "rent"], ["years", "years"], ["toronto", "toronto"], ["first", "first"],
   ["rate", "rate"], ["renewal", "renewal"], ["amort", "amort"], ["homeGrowth", "homegrowth"], ["investReturn", "return"], ["rentGrowth", "rentgrowth"],
-  ["ptax", "ptax"], ["maint", "upkeep"], ["condo", "condo"], ["hins", "homeins"], ["tins", "tenantins"], ["close", "closing"], ["taxed", "taxed"], ["salary", "salary"]];
+  ["ptax", "ptax"], ["maint", "upkeep"], ["condo", "condo"], ["hins", "homeins"], ["tins", "tenantins"], ["close", "closing"], ["taxed", "taxed"], ["salary", "salary"],
+  ["hackOn", "hack"], ["units", "units"], ["hackRent", "hackrent"]];
 function fromUrl(): Partial<State> | null {
   const q = new URLSearchParams(location.search); if (!q.has("price") && !q.has("rent") && !q.has("city")) return null;
   const s: Record<string, unknown> = {};
   for (const [k, p] of KEYS) {
     if (!q.has(p)) continue;
     const v = q.get(p)!;
-    s[k] = k === "city" ? v : BOOL.has(k) ? v === "1" : PCT.has(k) ? num(v) / 100 : num(v);
+    s[k] = STR.has(k) ? v : BOOL.has(k) ? v === "1" : PCT.has(k) ? num(v) / 100 : num(v);
   }
   const c = Hs.cities.find((x) => x.id === s.city);
   if (c && s.price == null) Object.assign(s, { price: c.price, rent: s.rent ?? c.rent, ptax: s.ptax ?? c.propertyTaxRate, toronto: s.toronto ?? c.toronto });
@@ -143,13 +156,14 @@ function saveProfile(s: State) {
 // ---------- chart: two wealth lines, crossover and horizon marked ----------
 function niceStep(raw: number) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, raw)))); const m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
 function short(v: number) { const a = Math.abs(v), sg = v < 0 ? "−" : ""; return a >= 1e6 ? sg + "$" + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : a >= 1000 ? sg + "$" + Math.round(a / 1000) + "k" : money(v); }
-function chart(r: RentBuyResult, s: State) {
+function chart(r: RentBuyResult, s: State, rh: RentBuyResult | null = null) {
   const svg = $("lines");
   const W = Math.round(Math.max(300, Math.min(640, svg.clientWidth || 640))), Ht = W < 480 ? 240 : 300, pl = 48, pr = W < 480 ? 92 : 118, pt = 18, pb = 34;
   svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`);
   const n = Math.max(s.years, Math.min(30, (r.breakEvenYear ?? 0) + 2), 10);
   const pts = r.rows.slice(0, n + 1);
-  const vals = pts.flatMap((p) => [p.buy, p.rent]);
+  const ptsH = rh ? rh.rows.slice(0, n + 1) : [];
+  const vals = [...pts.flatMap((p) => [p.buy, p.rent]), ...ptsH.map((p) => p.buy)];
   const lo0 = Math.min(0, ...vals), hi0 = Math.max(1, ...vals);
   const step = niceStep((hi0 - lo0) / 4), yMin = Math.floor(lo0 / step) * step, yMax = Math.ceil(hi0 / step) * step;
   const x = (i: number) => pl + (i / n) * (W - pl - pr);
@@ -163,6 +177,7 @@ function chart(r: RentBuyResult, s: State) {
   g += `<line class="hz" x1="${x(s.years)}" x2="${x(s.years)}" y1="${pt}" y2="${Ht - pb}"/><text class="hzt" x="${x(s.years) + (s.years > n * 0.8 ? -6 : 6)}" y="${pt + 10}" text-anchor="${s.years > n * 0.8 ? "end" : "start"}">You stay ${s.years} yr</text>`;
   const buyOn = r.winner !== "rent", rentOn = r.winner !== "buy";
   g += `<path class="ln l1${buyOn ? " is-on" : ""}" d="${path("buy")}"/><path class="ln l2${rentOn ? " is-on" : ""}" d="${path("rent")}"/>`;
+  if (rh) g += `<path class="ln l4 is-on" d="${ptsH.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.buy).toFixed(1)}`).join("")}"/>`;
   // Crossover point
   const be = r.breakEvenYear;
   if (be && be <= n) {
@@ -174,10 +189,11 @@ function chart(r: RentBuyResult, s: State) {
   const ends = [
     { k: "buy" as const, lbl: "Buy", cls: "l1", on: buyOn, v: pts[n].buy, yy: y(pts[n].buy) },
     { k: "rent" as const, lbl: "Rent + invest", cls: "l2", on: rentOn, v: pts[n].rent, yy: y(pts[n].rent) },
+    ...(rh ? [{ k: "buy" as const, lbl: s.units === "duplex" ? "Buy + rent half" : "Buy + suite", cls: "l4", on: true, v: ptsH[n].buy, yy: y(ptsH[n].buy) }] : []),
   ].sort((a, b) => a.yy - b.yy);
-  if (ends[1].yy - ends[0].yy < 30) ends[1].yy = ends[0].yy + 30;
+  for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 30) ends[i].yy = ends[i - 1].yy + 30;
   for (const e of ends) g += `<circle class="dt ${e.cls}" cx="${x(n)}" cy="${y(e.v)}" r="4"/><text class="lb ${e.cls}${e.on ? " is-on" : ""}" x="${x(n) + 10}" y="${e.yy}"><tspan class="n">${short(e.v)}</tspan><tspan x="${x(n) + 10}" dy="13" class="s">${e.lbl}</tspan></text>`;
-  svg.innerHTML = `<desc id="linesDesc">Wealth if you cashed out, by year. After ${s.years} years: buying ${money(r.atHorizon.buy)}, renting and investing ${money(r.atHorizon.rent)}. ${be ? `Buying catches up in year ${be}.` : "Buying does not catch up within 30 years."}</desc>` + g;
+  svg.innerHTML = `<desc id="linesDesc">Wealth if you cashed out, by year. After ${s.years} years: buying ${money(r.atHorizon.buy)}, renting and investing ${money(r.atHorizon.rent)}.${rh ? ` Buying and renting out part of it: ${money(rh.atHorizon.buy)}.` : ""} ${be ? `Buying catches up in year ${be}.` : "Buying does not catch up within 30 years."}</desc>` + g;
 }
 
 // ---------- render ----------
@@ -214,7 +230,17 @@ function render(opts: { save?: boolean } = {}) {
   $("stPr").textContent = isFinite(r.priceToRent) ? r.priceToRent.toFixed(1) : "—";
   $("stPrP").textContent = r.priceToRent > 20 ? "over 20 usually favours renting" : r.priceToRent < 15 ? "under 15 usually favours buying" : "15 to 20 is a toss-up";
 
-  chart(r, s);
+  const rh = s.hackOn && s.hackRent > 0 ? rentVsBuy(toHackInput(s), H) : null;
+  chart(r, s, rh);
+  const p3 = $("plain3"); p3.hidden = !rh;
+  if (rh) {
+    const what = s.units === "duplex" ? "renting out the other half" : "the suite";
+    const hb = rh.breakEvenYear, hg = rh.atHorizon.buy - rh.atHorizon.rent;
+    p3.textContent = (hg > 0
+      ? `With ${what}, buying comes out ${money(hg)} ahead after ${yrs}${hb ? `, pulling ahead in year ${hb}` : ""}.`
+      : `Even with ${what}, renting still wins by ${money(-hg)} after ${yrs}${hb ? `; buying catches up in year ${hb}` : ""}.`)
+      + ` It brings in ${money(rh.monthOne.hackNet)} a month after vacancy and tax.`;
+  }
 
   // Month one table
   const row = (k: string, own: number | null, rent: number | null, note = "", cls = "") =>
@@ -228,7 +254,9 @@ function render(opts: { save?: boolean } = {}) {
     (s.condo ? row("Condo fees", m.condo, null) : "") +
     row("Rent", null, m.rent) +
     row("Total", m.own, m.renting, "", "sum") +
-    row("Gone for good", m.own - m.principal, m.renting, "Everything except principal", "") + `</tbody>`;
+    row("Gone for good", m.own - m.principal, m.renting, "Everything except principal", "") +
+    (rh ? row(s.units === "duplex" ? "Rent from the other half" : "Rent from the suite", -rh.monthOne.hackNet, null, `${money(s.hackRent)} less ${percent(HR.vacancy, 0)} vacancy and tax on the profit`) +
+      row("Owning, less the rent", rh.monthOne.own - rh.monthOne.hackNet, m.renting, "The owner invests the rent", "sum") : "") + `</tbody>`;
 
   // What would change this: the inputs that flip the verdict with the smallest change, plus renewal shock
   const cands: { key: "rent" | "homeGrowth" | "investReturn" | "price" | "rate"; rel: number; v: number }[] = [];
@@ -309,7 +337,10 @@ function render(opts: { save?: boolean } = {}) {
   $("rgOut").textContent = percent(s.rentGrowth);
   inp("priceR").value = String(clamp(s.price, 200000, 2500000));
   ["priceR", "down", "years", "rate", "renewal", "hg", "ir", "rg"].forEach((id) => setPct(inp(id)));
-  $("salaryField").hidden = !s.taxed;
+  $("salaryField").hidden = !(s.taxed || s.hackOn);
+  $("salaryLbl").textContent = s.hackOn && !s.taxed ? "Your yearly salary, for the tax on rent" : s.hackOn ? "Your yearly salary, for the tax on rent and gains" : "Your yearly salary, for the tax on gains";
+  $("hackBox").hidden = !s.hackOn;
+  $("hackHelp").textContent = `We assume it sits empty ${percent(HR.vacancy, 0)} of the time, the ${s.units === "duplex" ? "rented half is 50%" : `suite is ${percent(HR.rentalShare.suite, 0)}`} of the home, and the profit is taxed at your ${percent(bracketRateAt(s.salary, R), 1)} tax rate (salary under "Rates, growth and running costs"). The full house-hack breakdown is coming soon.`;
   const c = Hs.cities.find((x) => x.id === s.city);
   $("rentHelp").textContent = !c ? "Use the rent for the kind of home you'd live in. Renting a house usually costs more than an apartment."
     : c.rentBasis === "direct" ? `Filled in with ${c.name}'s average 3-bedroom apartment rent (${money(c.rent)}, ${c.rentAsOf}). If you'd rent a house instead, it usually costs more, so use the rent for the kind of home you'd live in.`
@@ -355,7 +386,8 @@ export function initRentBuyPage() {
     render();
   }));
   inp("renewal").addEventListener("input", () => { renewalSame = Math.abs(+inp("renewal").value - +inp("rate").value) < 0.0001; render(); });
-  document.querySelectorAll('input[name="amort"], input[name="shelter"], input[name="where"], #first').forEach((el) => el.addEventListener("change", () => render()));
+  moneyField("hackRent");
+  document.querySelectorAll('input[name="amort"], input[name="shelter"], input[name="where"], input[name="units"], #first, #hackOn').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   const pick = (id: string) => { const c = Hs.cities.find((x) => x.id === id); if (!c) return; writeForm({ city: c.id, price: c.price, rent: c.rent, ptax: c.propertyTaxRate!, toronto: c.toronto }); render(); };
   $("cities").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (b) pick(b.dataset.city!); });

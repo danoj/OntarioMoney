@@ -7,6 +7,8 @@
  * - Renter: invests the cash the buyer spent on day one, pays rent and tenant insurance,
  *   and invests the difference whenever owning costs more that month.
  *   (When renting costs more, the buyer invests the difference instead.)
+ * - House hack (optional): the owner also invests the rent from the rented part, after vacancy,
+ *   rental-only costs and tax (see house-hack.ts). The renter's side doesn't change.
  * Wealth in any year = what you'd walk away with if you cashed out that year:
  *   buyer: home value − mortgage left − selling costs + buyer's investments
  *   renter: renter's investments
@@ -14,6 +16,8 @@
  * The principal residence is tax-free on sale.
  * Mortgages are Canadian: interest compounds semi-annually, payments are monthly.
  */
+
+import { rentalMonth, minDownForUnits, type HackRules, type Units } from "./house-hack";
 
 export interface Bracket { upTo: number | null; rate: number }
 
@@ -54,7 +58,17 @@ export interface RentBuyInput {
   firstTimeBuyer: boolean;
   toronto: boolean;
   taxedInvestments?: boolean; // false = in a TFSA/FHSA (tax-free)
-  marginalRate?: number;      // used only when investments are taxed
+  marginalRate?: number;      // used when investments are taxed, and for tax on rent from a house hack
+  hack?: HackInput;           // rent out part of the home (suite, duplex, triplex)
+}
+
+export interface HackInput {
+  units: Units;
+  rent: number;               // gross rent per month today, grows with rentGrowth
+  vacancy: number;
+  share: number;              // rental share of the building by floor area
+  extraCosts: number;         // rental-only costs per month today, grow with costGrowth
+  rules: HackRules;
 }
 
 export interface YearRow {
@@ -69,6 +83,7 @@ export interface MonthOne {
   principal: number; interest: number; propertyTax: number; maintenance: number;
   insurance: number; condo: number; own: number;
   rent: number; tenantInsurance: number; renting: number;
+  hackRent: number; hackNet: number;   // rent collected after vacancy, and what it saves you after costs and tax
 }
 
 export interface RentBuyResult {
@@ -135,7 +150,8 @@ export function mortgagePayment(principal: number, annual: number, months: numbe
 export function rentVsBuy(inp: RentBuyInput, h: HousingRates): RentBuyResult {
   const price = pos(inp.price);
   const down = Math.min(price, pos(inp.downPct) * price);
-  const minDown = minimumDown(price, h);
+  const hk = inp.hack && inp.hack.rent > 0 ? inp.hack : null;
+  const minDown = hk ? minDownForUnits(price, hk.units, h, hk.rules) : minimumDown(price, h);
   const loan = price - down;
   const ltv = price ? loan / price : 0;
   const cRate = cmhcRate(ltv, inp.amortYears, h);
@@ -180,19 +196,25 @@ export function rentVsBuy(inp: RentBuyInput, h: HousingRates): RentBuyResult {
     const maintM = (homeStart * inp.maintenancePct) / 12;
     const insM = pos(inp.homeInsurance) * Math.pow(1 + inp.costGrowth, y);
     const condoM = pos(inp.condoFees) * Math.pow(1 + inp.costGrowth, y);
+    const hackRentM = hk ? hk.rent * Math.pow(1 + inp.rentGrowth, y) : 0;
+    const hackExtraM = hk ? hk.extraCosts * Math.pow(1 + inp.costGrowth, y) : 0;
     let ownYear = 0, rentYear = 0;
     for (let m = 0; m < 12; m++) {
       const interest = balance * iMort;
       const p = balance > 0 ? Math.min(pay, balance + interest) : 0;
       const principal = p - interest;
       balance = pos(balance - principal);
+      const rm = hk ? rentalMonth({ grossRent: hackRentM, vacancy: hk.vacancy, share: hk.share, marginalRate: pos(inp.marginalRate ?? 0),
+        interest, propertyTax: taxM, insurance: insM, maintenance: maintM, extraCosts: hackExtraM }) : null;
       const own = p + taxM + maintM + insM + condoM;
       const renting = rentM + tenantM;
-      if (!monthOne) monthOne = { principal, interest, propertyTax: taxM, maintenance: maintM, insurance: insM, condo: condoM, own, rent: rentM, tenantInsurance: tenantM, renting };
+      if (!monthOne) monthOne = { principal, interest, propertyTax: taxM, maintenance: maintM, insurance: insM, condo: condoM, own, rent: rentM, tenantInsurance: tenantM, renting, hackRent: rm ? rm.effective : 0, hackNet: rm ? rm.net : 0 };
       // Grow last month's savings, then add this month's difference.
       renter *= 1 + iInv; buyer *= 1 + iInv;
       const diff = own - renting;
       if (diff > 0) { renter += diff; renterIn += diff; } else { buyer -= diff; buyerIn -= diff; }
+      // House hack: the owner spends the same as without it and invests the rent that's left after costs and tax.
+      if (rm) { buyer += rm.net; buyerIn += rm.net; }
       home *= 1 + gHome;
       ownYear += own; rentYear += renting;
     }

@@ -61,6 +61,10 @@
     "gdsTds": {
       "name": "CMHC, Calculating GDS / TDS",
       "url": "https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/calculating-gds-tds"
+    },
+    "houseHack": {
+      "name": "CMHC, Rental income (published May 22, 2024): up to 100% of gross rent on owner-occupied 2 units, up to 50% on 3-4 units; CMHC Purchase: 3-4 units max 90% LTV (10% down), under $1.5M for 1-4 units",
+      "url": "https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/mortgage-loan-insurance-homeownership-programs/rental-income"
     }
   },
   "registered": {
@@ -653,6 +657,23 @@
       "gdsMax": 0.39,
       "tdsMax": 0.44,
       "checked": "2026-12-03"
+    },
+    "houseHack": {
+      "vacancy": 0.05,
+      "defaultRent": 1800,
+      "rentalShare": {
+        "suite": 0.3,
+        "duplex": 0.5,
+        "triplex": 0.667
+      },
+      "offsetPct": 0.5,
+      "addBackMax": {
+        "twoUnit": 1.0,
+        "multiUnit": 0.5
+      },
+      "multiUnitMinDown": 0.1,
+      "checked": "2026-12-03",
+      "carefulAddBack": 0.5
     }
   }
 }

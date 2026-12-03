@@ -1,12 +1,15 @@
 import rates from "../../data/rates-2026.json";
 import type { HousingRates } from "../lib/calc/rent-vs-buy";
-import { affordability, checkPrice, whatItTakes, sensitivity, type AffordInput, type AffordResult, type StressTest } from "../lib/calc/affordability";
+import { affordability, checkPrice, whatItTakes, sensitivity, hackCareful, hackMostGenerous, rentNeeded, type AffordInput, type AffordResult, type StressTest } from "../lib/calc/affordability";
+import type { HackRules, Units } from "../lib/calc/house-hack";
 import { formatDate, money, percent } from "../lib/site";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
 const S = Hs.stressTest as StressTest;
 const D = Hs.defaults;
+const HR = Hs.houseHack as unknown as HackRules;
+const UNIT_NAME: Record<Units, string> = { suite: "a suite", duplex: "half a duplex", triplex: "two units of a triplex" };
 const PROFILE_KEY = "ontario-money-profile-v1";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,11 +23,13 @@ const short = (v: number) => { const a = Math.abs(v); return a >= 1e6 ? "$" + (a
 interface State {
   city: string; income: number; co: number; down: number; debts: number; rate: number; first: boolean; comfort: number;
   amort: number; ptax: number; heat: number; condo: number; close: number; toronto: boolean; target: number;
+  hackOn: boolean; units: Units; hackRent: number;
 }
 const C0 = Hs.cities[0];
 const DEFAULTS: State = {
   city: C0.id, income: 100000, co: 0, down: 100000, debts: 0, rate: Hs.mortgageRate.rate, first: false, comfort: D.comfortPct,
   amort: D.amortYears, ptax: C0.propertyTaxRate!, heat: D.heat, condo: 0, close: D.closingCosts, toronto: C0.toronto, target: C0.price,
+  hackOn: false, units: "suite", hackRent: HR.defaultRent,
 };
 let toronto = DEFAULTS.toronto;
 
@@ -36,6 +41,7 @@ function readForm(): State {
     rate: +inp("rate").value, first: inp("first").checked, comfort: +inp("comfort").value, amort: inp("a30").checked ? 30 : 25,
     ptax: num(inp("ptax").value) / 100, heat: num(inp("heat").value), condo: num(inp("condo").value), close: num(inp("close").value),
     toronto, target: num(inp("target").value),
+    hackOn: inp("hackOn").checked, units: (document.querySelector<HTMLInputElement>('input[name="units"]:checked')?.value ?? "suite") as Units, hackRent: num(inp("hackRent").value),
   };
 }
 function showCity(id: string) {
@@ -59,6 +65,9 @@ function writeForm(s: Partial<State>) {
   if (s.close != null) inp("close").value = fmt(s.close) || "0";
   if (s.toronto != null) toronto = s.toronto;
   if (s.target != null) inp("target").value = fmt(s.target) || "0";
+  if (s.hackOn != null) inp("hackOn").checked = s.hackOn;
+  if (s.units != null) inp({ suite: "uSuite", duplex: "uDuplex", triplex: "uTriplex" }[s.units] ?? "uSuite").checked = true;
+  if (s.hackRent != null) inp("hackRent").value = fmt(s.hackRent) || "0";
   const moreKeys: (keyof State)[] = ["amort", "heat", "condo", "close"];
   if (moreKeys.some((k) => s[k] != null && s[k] !== DEFAULTS[k])) ($("more") as HTMLDetailsElement).open = true;
 }
@@ -68,15 +77,17 @@ function toInput(s: State): AffordInput {
   return {
     income: s.income + s.co, down: s.down, debts: s.debts, propertyTaxRate: s.ptax, heat: s.heat, condoFees: s.condo, rate: s.rate,
     amortYears: s.amort, comfortPct: s.comfort, closingCosts: s.close, firstTimeBuyer: s.first, toronto: s.toronto,
+    hack: s.hackOn ? hackCareful(s.hackRent, s.units, HR) : undefined,
   };
 }
 
 // ---------- share link + shared profile ----------
 const PCT = new Set<keyof State>(["rate", "comfort", "ptax"]);
-const BOOL = new Set<keyof State>(["first", "toronto"]);
+const BOOL = new Set<keyof State>(["first", "toronto", "hackOn"]);
+const STR = new Set<keyof State>(["city", "units"]);
 const KEYS: [keyof State, string][] = [["city", "city"], ["income", "income"], ["co", "coincome"], ["down", "down"], ["debts", "debts"], ["rate", "rate"],
   ["first", "first"], ["comfort", "comfort"], ["amort", "amort"], ["ptax", "ptax"], ["heat", "heat"], ["condo", "condo"], ["close", "closing"],
-  ["toronto", "toronto"], ["target", "price"]];
+  ["toronto", "toronto"], ["target", "price"], ["hackOn", "hack"], ["units", "units"], ["hackRent", "hackrent"]];
 function fromUrl(): Partial<State> | null {
   const q = new URLSearchParams(location.search);
   if (!KEYS.some(([, p]) => q.has(p)) && !q.has("salary")) return null;
@@ -85,7 +96,7 @@ function fromUrl(): Partial<State> | null {
   for (const [k, p] of KEYS) {
     if (!q.has(p)) continue;
     const v = q.get(p)!;
-    s[k] = k === "city" ? v : BOOL.has(k) ? v === "1" : PCT.has(k) ? num(v) / 100 : num(v);
+    s[k] = STR.has(k) ? v : BOOL.has(k) ? v === "1" : PCT.has(k) ? num(v) / 100 : num(v);
   }
   const c = Hs.cities.find((x) => x.id === s.city);
   if (c) Object.assign(s, { ptax: s.ptax ?? c.propertyTaxRate, toronto: s.toronto ?? c.toronto });
@@ -145,12 +156,22 @@ function render(opts: { save?: boolean } = {}) {
   $("heroMax").textContent = money(maxP);
   $("heroSub").textContent = I.income ? LIMIT[r.limit].hero : "Add your income to see what lenders would approve.";
   $("pinVal").textContent = money(maxP);
-  $("duo").innerHTML = `<div class="is-on"><span class="k">Lender maximum</span><span class="v">${money(maxP)}</span></div><div><span class="k">Comfortable (${percent(s.comfort, 0)})</span><span class="v">${money(comfP)}</span></div>`;
+  const hackOn = !!I.hack;
+  const rPlain = hackOn ? affordability({ ...I, hack: undefined }, H, S) : r;
+  const most = hackOn ? hackMostGenerous({ ...I, hack: undefined }, s.hackRent, s.units, HR, H, S) : null;
+  const duo = $("duo"); duo.classList.toggle("om-duo3", hackOn);
+  duo.innerHTML = hackOn
+    ? `<div class="is-on"><span class="k">With the rent</span><span class="v">${money(maxP)}</span></div><div><span class="k">Without it</span><span class="v">${money(floor100(rPlain.maxPrice))}</span></div><div><span class="k">Comfortable (${percent(s.comfort, 0)})</span><span class="v">${money(comfP)}</span></div>`
+    : `<div class="is-on"><span class="k">Lender maximum</span><span class="v">${money(maxP)}</span></div><div><span class="k">Comfortable (${percent(s.comfort, 0)})</span><span class="v">${money(comfP)}</span></div>`;
+  const p3 = $("plain3"); p3.hidden = !hackOn;
+  if (hackOn) p3.textContent = s.hackRent > 0
+    ? `Renting out ${UNIT_NAME[s.units]} for ${money(s.hackRent)} adds ${money(floor100(r.maxPrice - rPlain.maxPrice))}. We count half the rent as extra income (${money(s.hackRent * HR.carefulAddBack * 12)} a year), the careful way. Some lenders allow up to ${money(floor100(most!.r.maxPrice))} by ${most!.method === "offset" ? "taking half the rent off your housing costs" : `counting ${s.units === "triplex" ? "half" : "all"} of the rent as income`}. Confirm with your broker.`
+    : "Add the monthly rent you'd charge.";
   $("plain1").textContent = m.loan > 0
     ? `That's a ${money(m.mortgage)} mortgage${m.cmhcPremium ? `, including ${money(m.cmhcPremium)} of CMHC insurance` : ""}. At ${percent(s.rate, 2)} it costs ${money(m.payment)} a month, but lenders check you could pay ${money(m.qualPayment)} at ${qr}.`
     : "Your down payment covers the whole price, so there's no mortgage to test.";
   $("plain2").textContent = r.comfortPrice < r.maxPrice
-    ? `To keep housing under ${percent(s.comfort, 0)} of your income, look at homes up to ${money(comfP)}. That's ${money(r.atComfort.housingActual)} a month for the mortgage, property tax and heat.`
+    ? `To keep housing under ${percent(s.comfort, 0)} of your income${I.hack?.addBackIncome ? " (counting half the rent)" : ""}, look at homes up to ${money(comfP)}. That's ${money(r.atComfort.housingActual)} a month for the mortgage, property tax and heat.`
     : `At ${percent(s.comfort, 0)} of your income, comfortable and the lender maximum are the same.`;
 
   $("stQr").textContent = qr;
@@ -164,7 +185,7 @@ function render(opts: { save?: boolean } = {}) {
   const items = (["gds", "tds", "down"] as const).map((k) => ({ k, v: k === "gds" ? r.maxByGds : k === "tds" ? r.maxByTds : r.maxByDown }));
   const top = Math.max(...items.map((x) => Math.min(x.v, 20_000_000)), 1);
   const why = {
-    gds: `Mortgage at ${qr}, property tax, heat${s.condo ? " and half your condo fees" : ""} can take up to 39% of ${money(I.income)}.`,
+    gds: `Mortgage at ${qr}, property tax, heat${s.condo ? " and half your condo fees" : ""} can take up to 39% of ${money(I.income)}${hackOn && s.hackRent ? ` (your income plus half the rent)` : ""}.`,
     tds: s.debts ? `The same, plus your ${money(s.debts)} a month of other debts, can take up to 44%.` : "The same plus other debts can take up to 44%. You have none, so this allows more.",
     down: `${money(s.down)} down covers a home up to ${money(r.maxByDown)}${r.maxByDown >= H.insuredPriceCap ? " at 20% down" : r.maxByDown === H.insuredPriceCap - 1 ? ` (just under ${money(H.insuredPriceCap)}, where 20% is needed)` : ""}.`,
   };
@@ -190,9 +211,9 @@ function render(opts: { save?: boolean } = {}) {
     const scale = 0.6, w = Math.min(v, scale) / scale * 100;
     return `<div class="g${ok ? "" : " over"}"><div class="hd"><span>${label}</span><span class="v">${isFinite(v) ? percent(v, 1) : "—"} <span class="t">of ${percent(cap, 0)}</span></span></div><div class="bar" data-k="${k}"><i style="width:${w.toFixed(1)}%"></i><b style="left:${(cap / scale * 100).toFixed(1)}%"></b></div><span class="w">${note}</span></div>`;
   };
-  $("gauges").innerHTML = T ? gauge("gds", "Housing costs (GDS)", c.gds, S.gdsMax, c.gdsOk, `${money(c.gdsCosts)} a month at the ${qr} stress-test rate, of ${money(I.income / 12)} monthly income.`)
+  $("gauges").innerHTML = T ? gauge("gds", "Housing costs (GDS)", c.gds, S.gdsMax, c.gdsOk, `${money(c.gdsCosts)} a month at the ${qr} stress-test rate, of ${money((I.income + (I.hack?.addBackIncome ?? 0)) / 12)} monthly income${I.hack?.addBackIncome ? " (with half the rent)" : ""}.`)
     + gauge("tds", "All debts (TDS)", c.tds, S.tdsMax, c.tdsOk, `${money(c.gdsCosts + s.debts)} a month with your other debts.`)
-    + `<div class="g${c.downOk ? "" : " over"}"><div class="hd"><span>Down payment</span><span class="v">${money(Math.min(s.down, T))} <span class="t">of ${money(c.minDown)} minimum</span></span></div><span class="w">${c.downOk ? (c.cmhcRate ? `Under 20% down: CMHC insurance of ${money(c.cmhcPremium)} is added to the mortgage.` : "20% or more down: no CMHC insurance.") : T >= H.insuredPriceCap ? `Homes at ${money(H.insuredPriceCap)} or more need 20% down.` : "Below the minimum: 5% of the first $500,000 and 10% of the rest."}</span></div>` : "";
+    + `<div class="g${c.downOk ? "" : " over"}"><div class="hd"><span>Down payment</span><span class="v">${money(Math.min(s.down, T))} <span class="t">of ${money(c.minDown)} minimum</span></span></div><span class="w">${c.downOk ? (c.cmhcRate ? `Under 20% down: CMHC insurance of ${money(c.cmhcPremium)} is added to the mortgage.` : "20% or more down: no CMHC insurance.") : T >= H.insuredPriceCap ? `Homes at ${money(H.insuredPriceCap)} or more need 20% down.` : hackOn && s.units === "triplex" ? "Below the minimum: a triplex needs 10% down." : "Below the minimum: 5% of the first $500,000 and 10% of the rest."}</span></div>` : "";
 
   // What would it take?
   const Ls: { if: string; then: string; why: string; act: (() => void) | null }[] = [];
@@ -202,12 +223,23 @@ function render(opts: { save?: boolean } = {}) {
     if (w.down != null) Ls.push({ if: "A bigger down payment", then: `+${money(Math.ceil((w.down - s.down) / 1000) * 1000)}`, why: `${money(Math.ceil(w.down / 1000) * 1000)} down in total. It shrinks the loan${c.cmhcRate ? " and can cut the CMHC premium" : ""}.`, act: () => writeForm({ down: Math.ceil(w.down! / 1000) * 1000 }) });
     if (w.debts != null && s.debts > 0) Ls.push({ if: "Pay down other debts", then: w.debts > 0 ? `To ${money(w.debts)} a month` : "Clear them", why: `From ${money(s.debts)} a month today. Your housing costs already fit.`, act: () => writeForm({ debts: w.debts! }) });
     else if (s.debts > 0 && c.downOk && !c.gdsOk) Ls.push({ if: "Pay down other debts", then: "Not enough", why: "Housing costs alone are over 39%, so clearing debts won't do it.", act: null });
-    if (w.rate != null) Ls.push({ if: "A lower rate", then: percent(w.rate, 2), why: `Instead of ${percent(s.rate, 2)}. Lenders would test you at ${percent(Math.max(w.rate + S.buffer, S.floor), 2)}.`, act: () => writeForm({ rate: Math.floor(w.rate! * 2000) / 2000 }) });
+    if (w.rate != null) Ls.push({ if: "A lower rate", then: percent(w.rate, 2), why: `Instead of ${percent(s.rate, 2)}. Lenders would test you at ${percent(Math.max(w.rate + S.buffer, S.floor), 2)}.`, act: () => writeForm({ rate: w.rate! }) });
     else if (c.downOk) Ls.push({ if: "A lower rate", then: "Won't help enough", why: "Even a very low rate is tested at the 5.25% floor.", act: null });
+  }
+  // Fourth lever: rent out part of it.
+  if (T && !c.ok && hackOn) {
+    const need = rentNeeded(T, { ...I, hack: undefined }, s.units, HR, H, S);
+    if (need != null && need > s.hackRent && need <= Math.max(5000, s.hackRent * 2)) Ls.push({ if: `Rent out ${UNIT_NAME[s.units]}`, then: `${money(need)} a month`, why: `Instead of ${money(s.hackRent)}, with half counted as income.`, act: () => writeForm({ hackRent: need }) });
+  } else if (!hackOn && I.income && T && !c.ok) {
+    const units: Units = "suite", rent = HR.defaultRent;
+    const rh = affordability({ ...I, hack: hackCareful(rent, units, HR) }, H, S);
+    const gain = floor100(rh.maxPrice - r.maxPrice);
+    if (gain > 0) Ls.push({ if: "Rent out a suite", then: `+${money(gain)} max price`, why: `At ${money(rent)} a month rent, with half counted as income.${T && !c.ok && rh.maxPrice >= T ? ` That's enough for ${money(T)}.` : ""}`, act: () => writeForm({ hackOn: true, units, hackRent: rent }) });
   }
   levers = Ls.map((l) => l.act ?? (() => {}));
   $("wtH").hidden = !Ls.length;
-  $("levers").innerHTML = Ls.slice(0, 3).map((l, i) => `<div class="om-lever"><span class="if">${l.if}</span><span class="then${l.act ? " up" : ""}">${l.then}</span><span class="why">${l.why}</span>${l.act ? `<button class="try" type="button" data-l="${i}">Try it</button>` : ""}</div>`).join("");
+  $("levers").classList.toggle("four", Ls.length === 4);
+  $("levers").innerHTML = Ls.map((l, i) => `<div class="om-lever"><span class="if">${l.if}</span><span class="then${l.act ? " up" : ""}">${l.then}</span><span class="why">${l.why}</span>${l.act ? `<button class="try" type="button" data-l="${i}">Try it</button>` : ""}</div>`).join("");
 
   // Sensitivity: income × rate → lender max. Green when it reaches the home you're looking at.
   const step = I.income >= 150000 ? 20000 : 10000;
@@ -244,6 +276,10 @@ function render(opts: { save?: boolean } = {}) {
   $("rateOut").textContent = percent(s.rate, 2);
   $("rateHelp").textContent = `Default is the ${Hs.mortgageRate.label} rate on ${formatDate(Hs.mortgageRate.asOf)}. Lenders test you at ${qr}.`;
   $("comfortOut").textContent = percent(s.comfort, 0);
+  $("hackBox").hidden = !s.hackOn;
+  $("hackHelp").textContent = s.units === "triplex"
+    ? "A triplex needs at least 10% down. Lenders count up to half the rent from the other two units."
+    : "We count half the rent as income. On a home with two units, CMHC lets lenders count all of it.";
   inp("incomeR").value = String(clamp(s.income, 30000, 400000));
   inp("downR").value = String(clamp(s.down, 5000, 600000));
   inp("targetR").value = String(clamp(s.target, 200000, 2500000));
@@ -272,7 +308,8 @@ export function initAffordPage() {
   ["co", "debts", "heat", "condo", "close"].forEach((id) => moneyField(id));
   inp("ptax").addEventListener("input", () => { showCity(""); render(); });
   ["rate", "comfort"].forEach((id) => inp(id).addEventListener("input", () => render()));
-  document.querySelectorAll('input[name="amort"], #first').forEach((el) => el.addEventListener("change", () => render()));
+  moneyField("hackRent");
+  document.querySelectorAll('input[name="amort"], input[name="units"], #first, #hackOn').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   const pick = (id: string) => { const c = Hs.cities.find((x) => x.id === id); if (!c) return; writeForm({ city: c.id, ptax: c.propertyTaxRate!, toronto: c.toronto }); render(); };
   $("cities").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (b) pick(b.dataset.city!); });

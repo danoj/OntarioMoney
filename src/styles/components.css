@@ -371,3 +371,13 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-subhead { font-size: var(--t-md); margin: var(--sp-2) 0 0; }
 .om-subhead[hidden] { display: none; }
 .om-heat td { padding: 12px 4px; }
+
+/* ---------- House hack toggle (P4, P5) ---------- */
+.om-hack { display: grid; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-sm); background: var(--surface-2); }
+.om-hack[hidden] { display: none; }
+.om-hack > label { font-size: var(--t-sm); font-weight: 600; }
+.om-lines .l4 { stroke: var(--s3); fill: var(--s3); }
+.om-duo3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 520px) { .om-duo3 { grid-template-columns: minmax(0, 1fr); } }
+.om-levers.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .om-levers.four { grid-template-columns: minmax(0, 1fr); } }

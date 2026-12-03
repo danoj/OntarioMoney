@@ -14,7 +14,8 @@
  * stay under a share of gross income (30% by default, CMHC's affordability line),
  * never above what lenders allow.
  */
-import { cmhcRate, minimumDown, mortgagePayment, landTransferTax, type HousingRates } from "./rent-vs-buy";
+import { cmhcRate, mortgagePayment, landTransferTax, type HousingRates } from "./rent-vs-buy";
+import { minDownForUnits, maxPriceForDownUnits, type HackRules, type Units } from "./house-hack";
 
 export interface StressTest { buffer: number; floor: number; gdsMax: number; tdsMax: number }
 
@@ -31,6 +32,8 @@ export interface AffordInput {
   closingCosts: number;    // legal, inspection, title insurance, adjustments
   firstTimeBuyer: boolean;
   toronto: boolean;
+  /** Renting out part of the home: how the lender counts the rent (see house-hack.ts). */
+  hack?: { units: Units; rules: HackRules; offset: number; addBackIncome: number };
 }
 
 export type Limit = "gds" | "tds" | "down";
@@ -44,7 +47,7 @@ export interface PriceCheck {
   gds: number; tds: number;
   minDown: number; downOk: boolean; gdsOk: boolean; tdsOk: boolean; ok: boolean;
   landTransferTax: number; cashToClose: number;
-  housingActual: number;   // payment at your rate + tax + heat + full condo, per month
+  housingActual: number;   // payment at your rate + tax + heat + full condo, less the rent offset, per month
 }
 
 export interface AffordResult {
@@ -59,7 +62,7 @@ const pos = (n: number) => (isFinite(n) && n > 0 ? n : 0);
 export const qualifyingRate = (rate: number, s: StressTest) => Math.max(rate + s.buffer, s.floor);
 
 export function checkPrice(price: number, inp: AffordInput, h: HousingRates, s: StressTest): PriceCheck {
-  const P = pos(price), D = Math.min(P, pos(inp.down)), inc = pos(inp.income) / 12;
+  const P = pos(price), D = Math.min(P, pos(inp.down)), inc = (pos(inp.income) + pos(inp.hack?.addBackIncome ?? 0)) / 12;
   const loan = P - D;
   const ltv = P ? loan / P : 0;
   const cr = cmhcRate(ltv, inp.amortYears, h);
@@ -69,10 +72,10 @@ export function checkPrice(price: number, inp: AffordInput, h: HousingRates, s: 
   const qualPayment = mortgagePayment(mortgage, qualifyingRate(inp.rate, s), n);
   const payment = mortgagePayment(mortgage, inp.rate, n);
   const propertyTax = (P * pos(inp.propertyTaxRate)) / 12;
-  const gdsCosts = qualPayment + propertyTax + pos(inp.heat) + 0.5 * pos(inp.condoFees);
+  const gdsCosts = pos(qualPayment + propertyTax + pos(inp.heat) + 0.5 * pos(inp.condoFees) - pos(inp.hack?.offset ?? 0));
   const gds = inc ? gdsCosts / inc : Infinity;
   const tds = inc ? (gdsCosts + pos(inp.debts)) / inc : Infinity;
-  const minDown = minimumDown(P, h);
+  const minDown = minDownForUnits(P, inp.hack?.units, h, inp.hack?.rules as HackRules);
   const downOk = D + 0.5 >= minDown;
   const gdsOk = gds <= s.gdsMax + 1e-9, tdsOk = tds <= s.tdsMax + 1e-9;
   const ltt = landTransferTax(P, inp.toronto, inp.firstTimeBuyer, h);
@@ -82,7 +85,7 @@ export function checkPrice(price: number, inp: AffordInput, h: HousingRates, s: 
     price: P, loan, cmhcRate: cr, cmhcPremium, cmhcPst, mortgage, qualPayment, payment, propertyTax, gdsCosts, gds, tds,
     minDown, downOk, gdsOk, tdsOk, ok: downOk && gdsOk && tdsOk,
     landTransferTax: lttAll, cashToClose: D + lttAll + cmhcPst + pos(inp.closingCosts),
-    housingActual: payment + propertyTax + pos(inp.heat) + pos(inp.condoFees),
+    housingActual: pos(payment + propertyTax + pos(inp.heat) + pos(inp.condoFees) - pos(inp.hack?.offset ?? 0)),
   };
 }
 
@@ -96,24 +99,17 @@ function largest(ok: (p: number) => boolean, lo: number, hi = 20_000_000): numbe
 
 /** Highest price the down payment rules allow for this down payment. */
 export function maxPriceForDown(down: number, h: HousingRates): number {
-  const D = pos(down);
-  if (D >= h.insuredPriceCap * 0.2) return Math.floor(D / 0.2);
-  // Below the insured cap: 5% of the first band, 10% above it.
-  const [b1, b2] = h.minDown;
-  const first = (b1.upTo ?? Infinity) * b1.rate;
-  const p = D <= first ? D / b1.rate : (b1.upTo as number) + (D - first) / b2.rate;
-  return Math.floor(Math.min(p, h.insuredPriceCap - 1));
+  return maxPriceForDownUnits(down, null, h, null as unknown as HackRules);
 }
-
 export function affordability(inp: AffordInput, h: HousingRates, s: StressTest): AffordResult {
   const D = pos(inp.down);
   const maxByGds = largest((p) => checkPrice(p, inp, h, s).gdsOk, D);
   const maxByTds = largest((p) => checkPrice(p, inp, h, s).tdsOk, D);
-  const maxByDown = maxPriceForDown(D, h);
+  const maxByDown = maxPriceForDownUnits(D, inp.hack?.units, h, inp.hack?.rules as HackRules);
   const maxPrice = Math.min(maxByGds, maxByTds, maxByDown);
   // GDS is named first on a tie: it is the rule people can act on (price, tax, heat).
   const limit: Limit = maxPrice === maxByGds ? "gds" : maxPrice === maxByTds ? "tds" : "down";
-  const comfortByIncome = largest((p) => checkPrice(p, inp, h, s).housingActual <= (pos(inp.comfortPct) * pos(inp.income)) / 12 + 1e-6, D);
+  const comfortByIncome = largest((p) => checkPrice(p, inp, h, s).housingActual <= (pos(inp.comfortPct) * (pos(inp.income) + pos(inp.hack?.addBackIncome ?? 0))) / 12 + 1e-6, D);
   const comfortPrice = Math.min(comfortByIncome, maxPrice);
   return {
     qualRate: qualifyingRate(inp.rate, s), maxByGds, maxByTds, maxByDown, maxPrice, limit, comfortPrice, comfortByIncome,
@@ -132,7 +128,7 @@ export interface WhatItTakes {
 export function whatItTakes(target: number, inp: AffordInput, h: HousingRates, s: StressTest): WhatItTakes {
   const c = checkPrice(target, inp, h, s);
   // Income: both ratios scale with income, so solve directly (only if the down payment is enough).
-  const income = c.downOk ? Math.ceil(Math.max(c.gdsCosts / s.gdsMax, (c.gdsCosts + pos(inp.debts)) / s.tdsMax) * 12) : null;
+  const income = c.downOk ? Math.ceil(Math.max(c.gdsCosts / s.gdsMax, (c.gdsCosts + pos(inp.debts)) / s.tdsMax) * 12 - pos(inp.hack?.addBackIncome ?? 0)) : null;
   // Down payment: more down never hurts; search for the smallest that passes everything.
   const passD = (d: number) => checkPrice(target, { ...inp, down: d }, h, s).ok;
   let down: number | null = null;
@@ -153,4 +149,32 @@ export function sensitivity(inp: AffordInput, h: HousingRates, s: StressTest, in
   const rates = rateOff.map((o) => Math.max(0, inp.rate + o));
   const price = incomes.map((income) => rates.map((rate) => affordability({ ...inp, income, rate }, h, s).maxPrice));
   return { incomes, rates, price };
+}
+
+/** Lender inputs for renting out part of the home, with the headline 50% offset. */
+export function hackOffset(rent: number, units: Units, rules: HackRules): NonNullable<AffordInput["hack"]> {
+  return { units, rules, offset: Math.max(0, rent) * rules.offsetPct, addBackIncome: 0 };
+}
+/** Add-back: a share of rent added to income. Default share is CMHC's cap: 100% (2 units) or 50% (3–4 units). */
+export function hackAddBack(rent: number, units: Units, rules: HackRules, pct?: number): NonNullable<AffordInput["hack"]> {
+  const p = pct ?? (units === "triplex" ? rules.addBackMax.multiUnit : rules.addBackMax.twoUnit);
+  return { units, rules, offset: 0, addBackIncome: Math.max(0, rent) * p * 12 };
+}
+/** The careful headline: half the rent added to income. */
+export const hackCareful = (rent: number, units: Units, rules: HackRules) => hackAddBack(rent, units, rules, rules.carefulAddBack);
+/** The most a lender may allow: the larger of CMHC's add-back cap and a 50% offset. */
+export function hackMostGenerous(inp: AffordInput, rent: number, units: Units, rules: HackRules, h: HousingRates, s: StressTest) {
+  const a = affordability({ ...inp, hack: hackAddBack(rent, units, rules) }, h, s);
+  const b = affordability({ ...inp, hack: hackOffset(rent, units, rules) }, h, s);
+  return a.maxPrice >= b.maxPrice ? { r: a, method: "addBack" as const } : { r: b, method: "offset" as const };
+}
+
+/** Monthly rent (counted the careful way, half added to income) needed to buy `target`, or null if rent alone can't do it. */
+export function rentNeeded(target: number, inp: AffordInput, units: Units, rules: HackRules, h: HousingRates, s: StressTest): number | null {
+  const ok = (rent: number) => checkPrice(target, { ...inp, hack: hackCareful(rent, units, rules) }, h, s).ok;
+  let lo = 0, hi = 20000;
+  if (!ok(hi)) return null;
+  if (ok(lo)) return 0;
+  while (hi - lo > 1) { const m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; }
+  return Math.ceil(hi / 10) * 10;
 }

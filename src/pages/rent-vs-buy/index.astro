@@ -7,6 +7,7 @@ import { formatDate, money, percent } from "../../lib/site";
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
 const D = Hs.defaults;
+const HH = Hs.houseHack;
 const city = Hs.cities[0];
 const input: RentBuyInput = {
   price: city.price, downPct: D.downPct, rate: Hs.mortgageRate.rate, amortYears: D.amortYears, rent: city.rent,
@@ -117,6 +118,19 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
           <label class="om-check-row"><input type="checkbox" id="first" /> I'm a first-time buyer</label>
         </div>
 
+        <div class="om-field">
+          <label class="om-check-row"><input type="checkbox" id="hackOn" /> I'll rent out part of it</label>
+          <div class="om-hack" id="hackBox" hidden>
+            <div class="om-seg" role="radiogroup" aria-label="What you'd rent out">
+              <input type="radio" name="units" id="uSuite" value="suite" checked /><label for="uSuite">A suite</label>
+              <input type="radio" name="units" id="uDuplex" value="duplex" /><label for="uDuplex">Half a duplex</label>
+            </div>
+            <label for="hackRent">Rent you'd charge <span class="om-help">per month</span></label>
+            <div class="om-money"><input class="om-input" id="hackRent" inputmode="numeric" value={HH.defaultRent.toLocaleString("en-CA")} autocomplete="off" /></div>
+            <span class="om-help" id="hackHelp">We assume it sits empty {percent(HH.vacancy, 0)} of the time, the suite is {percent(HH.rentalShare.suite, 0)} of the home, and the rent is taxed at your tax rate after its share of interest, property tax, insurance and upkeep.</span>
+          </div>
+        </div>
+
         <details class="om-more" id="more">
           <summary>Rates, growth and running costs</summary>
           <div class="om-more-body">
@@ -159,7 +173,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
                 <input type="radio" name="shelter" id="sTax" value="tax" /><label for="sTax">Taxable account</label>
               </div>
             </div>
-            <div class="om-field" id="salaryField" hidden><label for="salary">Your yearly salary, for the tax on gains</label><div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div></div>
+            <div class="om-field" id="salaryField" hidden><label for="salary" id="salaryLbl">Your yearly salary, for the tax on gains</label><div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div></div>
           </div>
         </details>
 
@@ -178,6 +192,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
           </div>
           <div style="display:grid;gap:8px">
             <p class="om-plain" id="plain1">{r.breakEvenYear ? `Buying catches up in year ${r.breakEvenYear}.` : "Buying never catches up within 30 years at these numbers."}</p>
+            <p class="om-plain" id="plain3" hidden></p>
             <p class="om-plain" id="plain2">Month one, owning costs {money(r.monthOne.own)} and renting {money(r.monthOne.renting)}. The renter invests the {money(r.monthOne.own - r.monthOne.renting)} difference.</p>
           </div>
         </section>
@@ -219,7 +234,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
           <div class="om-working-body">
             <p class="om-help">Both people start with the same cash and spend the same each month. The buyer pays the down payment and closing costs, then the mortgage, property tax, upkeep, insurance and condo fees. The renter invests that cash instead, pays rent, and invests the difference each month when owning costs more (when renting costs more, the buyer invests the difference). Wealth is what each would walk away with: the home's value less the mortgage left and the cost of selling, or the investments.</p>
             <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
-            <p class="om-help">Mortgage interest compounds twice a year, as Canadian law requires. Selling costs assume a 5% commission plus HST and {money(D.sellingFixed)} in legal fees. Property tax and upkeep grow with the home's value; insurance and condo fees grow 2% a year. Your home's gain is tax-free as a principal residence. Not included: moving costs, renovations, the Non-Resident Speculation Tax, or the FHSA and Home Buyers' Plan for the down payment.</p>
+            <p class="om-help">Mortgage interest compounds twice a year, as Canadian law requires. Selling costs assume a 5% commission plus HST and {money(D.sellingFixed)} in legal fees. Property tax and upkeep grow with the home's value; insurance and condo fees grow 2% a year. Your home's gain is tax-free as a principal residence. Not included: moving costs, renovations, the Non-Resident Speculation Tax, or the FHSA and Home Buyers' Plan for the down payment. If you rent out part of the home, the owner invests the rent left after 5% vacancy, the rented part's share of costs, and tax on the profit (a loss isn't used to cut your other tax). Not included for a rental: the tax that may be due on the rented part's share of the gain when you sell, and capital cost allowance, which we leave out on purpose because claiming it can cost you part of the principal residence exemption. Ontario's Residential Tenancies Act applies to your tenant.</p>
           </div>
         </details>
 
