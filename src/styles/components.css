@@ -289,6 +289,35 @@ a:hover { color: var(--brand-strong); }
 .om-note[hidden] { display: none; }
 .om-split { min-width: 0; font-family: var(--font-body); } .om-split td, .om-split th { padding: 6px 4px; }
 
+/* ---------- TFSA room: deposit checker, waterfall, tracker log ---------- */
+.om-check { display: grid; gap: var(--sp-2); padding-top: var(--sp-3); border-top: 1px solid var(--line-2); }
+.om-check .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; }
+.om-check .row .om-money { flex: 1 1 160px; max-width: 220px; }
+.om-fall { width: 100%; height: auto; display: block; overflow: visible; }
+.om-fall .grid { stroke: var(--grid, var(--line-2)); stroke-width: 1; }
+.om-fall .ax { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.om-fall .add { fill: var(--s1); opacity: .45; } .om-fall .use { fill: var(--s2); } .om-fall .tot { fill: var(--keep); } .om-fall .over { fill: var(--bad); }
+.om-fall .link { stroke: var(--ink-3); stroke-dasharray: 3 3; stroke-width: 1; }
+.om-fall .v { font-size: 12px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.om-fall .k { font-size: 11px; fill: var(--ink-2); }
+.om-log { display: grid; gap: var(--sp-3); }
+.om-log .add-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.om-log .add-row .om-money { flex: 1 1 140px; max-width: 200px; }
+.om-log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.om-log li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto auto; gap: var(--sp-3); align-items: center; font-size: var(--t-sm); padding: 6px 0; border-bottom: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.om-log li .d { color: var(--ink-3); font-size: var(--t-xs); }
+.om-log li .a { font-weight: 700; text-align: right; }
+.om-log li .x { font: inherit; font-size: var(--t-xs); background: none; border: 0; color: var(--ink-3); cursor: pointer; padding: 4px 6px; min-height: 32px; }
+.om-log li .x:hover { color: var(--bad); }
+.om-log .empty { font-size: var(--t-sm); color: var(--ink-3); }
+.om-yrs td .bar { display: inline-block; height: 8px; border-radius: 3px; background: var(--s1); vertical-align: middle; margin-right: 6px; }
+.om-yrs tr.off td { color: var(--ink-3); } .om-yrs tr.off .bar { background: var(--line); }
+.om-yrs tr.now td { font-weight: 700; }
+.om-yrs tr.next td { font-style: italic; }
+.om-reasons { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }
+.om-group { display: grid; gap: var(--sp-4); }
+.om-inputs [hidden], .om-log [hidden] { display: none !important; }
+.om-linkbtn { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; color: var(--brand); text-decoration: underline; cursor: pointer; }
 /* ---------- Rent vs buy: horizon marker, crossover, 3×3 grid, city chips ---------- */
 .om-lines .hz { stroke: var(--ink-3); stroke-dasharray: 3 4; stroke-width: 1; }
 .om-lines .hzt { font-size: 11px; fill: var(--ink-2); font-weight: 600; }

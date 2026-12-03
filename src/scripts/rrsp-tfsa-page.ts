@@ -40,7 +40,8 @@ const setPct = (r: HTMLInputElement) => r.style.setProperty("--pct", ((+r.value 
 // ---------- share link + shared profile ----------
 const KEYS: [keyof State, string][] = [["salary", "salary"], ["cash", "save"], ["yearly", "yearly"], ["invest", "invest"], ["later", "later"], ["years", "years"], ["growth", "growth"], ["rrspRoom", "rrsproom"], ["tfsaRoom", "tfsaroom"]];
 function fromUrl(): Partial<State> | null {
-  const q = new URLSearchParams(location.search); if (!q.has("save") && !q.has("salary")) return null;
+  const q = new URLSearchParams(location.search);
+  if (!q.has("save") && !q.has("salary")) return q.has("tfsaroom") ? { ...(loadProfile() ?? {}), tfsaRoom: num(q.get("tfsaroom")) } : null;
   const s: Record<string, number | boolean> = {};
   for (const [k, p] of KEYS) if (q.has(p)) s[k] = k === "yearly" || k === "invest" ? q.get(p) === "1" : k === "later" || k === "growth" ? num(q.get(p)) / 100 : num(q.get(p));
   return s as Partial<State>;

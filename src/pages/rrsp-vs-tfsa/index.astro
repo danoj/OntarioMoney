@@ -103,7 +103,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
               <span class="om-help">The same for both accounts. Growth doesn't change which one wins, only by how much.</span>
             </div>
             <div class="om-field"><label for="rrspRoom">Your RRSP room <span class="om-help">(from CRA My Account)</span></label><div class="om-money"><input class="om-input" id="rrspRoom" inputmode="numeric" placeholder={room.toLocaleString("en-CA")} /></div></div>
-            <div class="om-field"><label for="tfsaRoom">Your TFSA room</label><div class="om-money"><input class="om-input" id="tfsaRoom" inputmode="numeric" placeholder={L.tfsaAnnualLimit.toLocaleString("en-CA")} /></div></div>
+            <div class="om-field"><label for="tfsaRoom">Your TFSA room <a class="om-help" href="/tfsa-room/">(work it out)</a></label><div class="om-money"><input class="om-input" id="tfsaRoom" inputmode="numeric" placeholder={L.tfsaAnnualLimit.toLocaleString("en-CA")} /></div></div>
           </div>
         </details>
 
@@ -168,7 +168,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
           <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
           <div class="om-next">
             <a href="/salary-after-tax-ontario/" id="nx1"><span class="t">See your take-home pay</span><span class="d" id="nx1d">What {money(SALARY)} leaves you after tax, and what an RRSP contribution saves.</span></a>
-            <a href="/"><span class="t">How much TFSA room do I have?</span><span class="d">Track your room and get a warning before you over-contribute.</span><span class="soon">Coming soon</span></a>
+            <a href="/tfsa-room/"><span class="t">How much TFSA room do I have?</span><span class="d">Track your room and get a warning before you over-contribute.</span></a>
           </div>
         </section>
       </div>
