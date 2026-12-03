@@ -311,8 +311,10 @@ function render(opts: { save?: boolean } = {}) {
   ["priceR", "down", "years", "rate", "renewal", "hg", "ir", "rg"].forEach((id) => setPct(inp(id)));
   $("salaryField").hidden = !s.taxed;
   const c = Hs.cities.find((x) => x.id === s.city);
-  $("rentHelp").textContent = c ? `Filled in with ${c.name}'s average 2-bedroom apartment rent (${money(c.rent)}, ${c.rentAsOf}). Renting a house usually costs more, so use the rent for the kind of home you'd buy.` : "Use the rent for the kind of home you'd buy. Renting a house usually costs more than an apartment.";
-  $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceArea}, ${c.priceAsOf}) and average 2-bedroom apartment rent ${money(c.rent)} (${c.rentAsOf}). Property tax ${percent(c.propertyTaxRate, 3)}${c.taxYear < 2026 ? ` (${c.taxYear} rate)` : ""}. Change any of these to match yours.` : "Your own numbers.";
+  $("rentHelp").textContent = !c ? "Use the rent for the kind of home you'd live in. Renting a house usually costs more than an apartment."
+    : c.rentBasis === "direct" ? `Filled in with ${c.name}'s average 3-bedroom apartment rent (${money(c.rent)}, ${c.rentAsOf}). If you'd rent a house instead, it usually costs more, so use the rent for the kind of home you'd live in.`
+    : `Filled in with an estimate for a 3-bedroom apartment in ${c.name} (${money(c.rent)}): its 2-bedroom average of ${money(c.rent2)} (${c.rentAsOf}), raised by the ${Math.round((Hs.rent3Ratio.value - 1) * 100)}% more that 3-bedrooms cost across Ontario. Use your own figure if you have one.`;
+  $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceArea}, ${c.priceAsOf}) and 3-bedroom apartment rent ${money(c.rent)}${c.rentBasis === "estimate" ? " (estimate)" : ""}. Property tax ${percent(c.propertyTaxRate, 3)}${c.taxYear < 2026 ? ` (${c.taxYear} rate)` : ""}. Change any of these to match yours.` : "Your own numbers.";
   $("nx1d").textContent = `Check whether lenders would approve a ${money(s.price)} home, and what's comfortable.`;
 
   renderCompare(s, r);
