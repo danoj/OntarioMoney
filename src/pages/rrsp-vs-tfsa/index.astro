@@ -1,0 +1,194 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import type { RatesYear } from "../../lib/calc/salary";
+import { rrspVsTfsa, grossUp, bracketRateAt, newRrspRoom } from "../../lib/calc/rrsp-vs-tfsa";
+import { formatDate, money, percent } from "../../lib/site";
+
+const R = rates as RatesYear & typeof rates;
+const L = rates.registered;
+const SALARY = 75000, CASH = 7000, YEARS = 25, GROWTH = 0.05;
+const LATER = bracketRateAt(55000, R); // 23.15%: federal 14% + Ontario 9.15%
+const g = grossUp(SALARY, CASH, R);
+const r = rrspVsTfsa({ cash: CASH, years: YEARS, growth: GROWTH, rateNow: g.rate, rateLater: LATER, yearly: true });
+const checked = formatDate(R.checked);
+const deadline = formatDate(L.rrspDeadline);
+const room = newRrspRoom(SALARY, L.rrspDollarLimit);
+const chips = [40000, 55000, 80000, 130000].map((inc) => ({ inc, rate: bracketRateAt(inc, R) }));
+
+const faqs = [
+  { q: "Is an RRSP or a TFSA better in Ontario?",
+    a: `It comes down to one comparison: your tax rate when you put money in versus when you take it out. If your rate in retirement will be lower than today, the RRSP wins, as long as you invest the tax refund. If it will be the same or higher, or you'd spend the refund, the TFSA wins. On a $75,000 Ontario salary the RRSP refund is worth about ${percent(g.rate)} of each dollar you put in.` },
+  { q: `What are the RRSP and TFSA limits for ${R.taxYear}?`,
+    a: `The ${R.taxYear} RRSP limit is ${money(L.rrspDollarLimit)} (18% of your 2025 earned income, up to that cap, plus any unused room). The TFSA limit is ${money(L.tfsaAnnualLimit)} for ${R.taxYear}, and ${money(L.next.tfsaAnnualLimit)} for ${L.next.year}. If you were 18 or older and living in Canada since 2009, your total TFSA room through ${R.taxYear} is ${money(L.tfsaCumulativeSince2009)}, or ${money(L.next.tfsaCumulativeSince2009)} from January 1, ${L.next.year}.` },
+  { q: `When is the RRSP deadline for the ${R.taxYear} tax year?`,
+    a: `${deadline}. Contributions made up to that day can be deducted on your ${R.taxYear} tax return.` },
+  { q: "What does \"invest the refund\" mean?",
+    a: "An RRSP contribution gets you a tax refund. The RRSP only comes out ahead if that refund is saved too. If the refund gets spent, you're comparing a smaller RRSP against the same TFSA, and the TFSA usually wins." },
+  { q: "What tax rate will I pay on RRSP withdrawals?",
+    a: `Withdrawals are added to your income in the year you take them out, so the rate depends on your total retirement income: CPP, OAS, any pension and the RRSP itself. In Ontario, retirement income of around $55,000 a year is taxed at ${percent(LATER, 2)} on the next dollar. Above ${money(L.oasRecovery.threshold)} (${L.oasRecovery.incomeYear} income), OAS is clawed back at 15%, which raises the real rate.` },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "RRSP vs TFSA calculator (Ontario)", url: "https://ontariomoney.ca/rrsp-vs-tfsa/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `Compare an RRSP and a TFSA after tax with your own Ontario ${R.taxYear} tax rate, refund invested or spent, and see the break-even rate.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
+---
+<Base
+  title={`RRSP vs TFSA ${R.taxYear}: Which Leaves You More in Ontario? | Ontario Money`}
+  description={`RRSP or TFSA? Compare both after tax with your own Ontario tax rate, refund invested or spent. ${R.taxYear} limits: RRSP ${money(L.rrspDollarLimit)}, TFSA ${money(L.tfsaAnnualLimit)}. Checked ${checked}.`}
+  current="rrsp-tfsa"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">{winnerName} ahead by</span><strong id="pinVal">{money(Math.abs(r.gap))}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">RRSP vs TFSA · Ontario · {R.taxYear}</span>
+      <h1>Should I put my savings in an RRSP or a TFSA?</h1>
+      <p class="lede">Same money out of your pocket, two accounts. See which one leaves you more after tax, using your own Ontario tax rate.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="salary">Your yearly salary, before tax</label>
+          <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div>
+          <p class="om-help" id="rateNowTxt">An RRSP contribution gets you back about <strong>{percent(g.rate)}</strong> in tax at this salary.</p>
+        </div>
+
+        <div class="om-field">
+          <label for="cash">Money you can set aside</label>
+          <div class="om-money"><input class="om-input" id="cash" inputmode="numeric" value="7,000" autocomplete="off" /></div>
+          <div class="om-seg" role="radiogroup" aria-label="How often">
+            <input type="radio" name="often" id="oYear" value="year" checked /><label for="oYear">Every year</label>
+            <input type="radio" name="often" id="oOnce" value="once" /><label for="oOnce">Just once</label>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="refLbl">The RRSP tax refund</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="refLbl">
+            <input type="radio" name="refund" id="rInvest" value="invest" checked /><label for="rInvest">I'll invest it</label>
+            <input type="radio" name="refund" id="rSpend" value="spend" /><label for="rSpend">I'll spend it</label>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <label for="later">Tax rate when you take it out <output id="laterOut" for="later">{percent(LATER, 2)}</output></label>
+          <div class="om-bereange">
+            <input class="om-range" id="later" type="range" min="0" max="0.55" step="0.0005" value={LATER} style={`--pct:${(LATER / 0.55 * 100).toFixed(2)}%`} />
+            <span class="om-bemark" id="beMark" style={`left:${(g.rate / 0.55 * 100).toFixed(2)}%`}><span id="beMarkTxt">Break-even {percent(g.rate)}</span></span>
+          </div>
+          <div class="om-range-ends" aria-hidden="true"><span>0%</span><span>55%</span></div>
+          <span class="om-help">Not sure? Pick your income in retirement:</span>
+          <div class="om-chips" id="chips">
+            {chips.map((c) => <button type="button" data-rate={c.rate}>{`$${c.inc / 1000}k`} <span>{percent(c.rate, 2)}</span></button>)}
+          </div>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Years, growth and your room</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="years">Years until you take it out <output id="yearsOut" for="years">{YEARS}</output></label>
+              <input class="om-range" id="years" type="range" min="1" max="45" step="1" value={YEARS} style={`--pct:${((YEARS - 1) / 44 * 100).toFixed(2)}%`} />
+            </div>
+            <div class="om-field">
+              <label for="growth">Yearly growth <output id="growthOut" for="growth">5.0%</output></label>
+              <input class="om-range" id="growth" type="range" min="0" max="0.1" step="0.0025" value={GROWTH} style="--pct:50%" />
+              <span class="om-help">The same for both accounts. Growth doesn't change which one wins, only by how much.</span>
+            </div>
+            <div class="om-field"><label for="rrspRoom">Your RRSP room <span class="om-help">(from CRA My Account)</span></label><div class="om-money"><input class="om-input" id="rrspRoom" inputmode="numeric" placeholder={room.toLocaleString("en-CA")} /></div></div>
+            <div class="om-field"><label for="tfsaRoom">Your TFSA room</label><div class="om-money"><input class="om-input" id="tfsaRoom" inputmode="numeric" placeholder={L.tfsaAnnualLimit.toLocaleString("en-CA")} /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Limits checked {checked}</span><span>Tax year {R.taxYear}</span><a href={rates.sources.limits.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <p class="om-answer-sentence" id="heroSentence"><span id="heroWinner">The {winnerName}</span> leaves you
+            <span class="big"><span id="heroGap">{money(Math.abs(r.gap))}</span><span class="unit"> more</span></span>
+            <span id="heroSub">after tax in {YEARS} years, if you invest the refund.</span></p>
+          <div class="om-periods om-duo" id="duo">
+            <div class={r.winner !== "tfsa" ? "is-on" : ""}><span class="k">RRSP, after tax</span><span class="v">{money(r.rrspInvested)}</span></div>
+            <div class={r.winner === "tfsa" ? "is-on" : ""}><span class="k">TFSA</span><span class="v">{money(r.tfsa)}</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1"><span>The RRSP wins as long as your tax rate in retirement stays below <strong>{percent(g.rate)}</strong>. You picked {percent(LATER, 2)}.</span></p>
+            <p class="om-plain" id="plain2">Spend the refund instead and the TFSA wins by {money(r.tfsa - r.rrspSpent)}.</p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Tax refund</span><span class="v" id="stRefund">{money(g.refund)}</span><span class="p" id="stRefundP">a year, on a {money(g.contribution)} RRSP contribution</span></div>
+          <div class="om-stat"><span class="k">Break-even rate</span><span class="v" id="stBe">{percent(g.rate)}</span><span class="p">RRSP wins below this</span></div>
+          <div class="om-stat"><span class="k">RRSP room used</span><span class="v" id="stRoom">{percent(g.contribution / room, 0)}</span><span class="p" id="stRoomP">{money(g.contribution)} of about {money(room)}</span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">What each is worth to you, year by year</h2><span class="om-help">After tax, if you cashed out that year</span></div>
+          <svg class="om-lines" id="lines" viewBox="0 0 640 300" role="img" aria-labelledby="linesDesc"><desc id="linesDesc"></desc></svg>
+          <div class="om-sheet-scroll"><table class="om-sheet om-split" id="splitTable">
+            <caption class="sr-only">Refund invested versus refund spent</caption>
+            <thead><tr><th>After {YEARS} years</th><th class="r">Refund invested</th><th class="r">Refund spent</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="wcH">
+          <div class="om-card-head"><h2 id="wcH">What would change this</h2><span class="om-help">“Try it” puts it in your numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+          <div class="om-note warn" id="oasNote"><span class="ic" aria-hidden="true">!</span><span>Retiring on more than {money(L.oasRecovery.threshold)} a year? Every RRSP dollar above that also cuts your OAS by 15 cents, so your real rate on withdrawals is about 15 points higher. TFSA withdrawals don't count as income.</span></div>
+          <div class="om-note info" id="gisNote"><span class="ic" aria-hidden="true">i</span><span>Expecting a low income in retirement? RRSP withdrawals can reduce the Guaranteed Income Supplement (GIS), often by 50 cents per dollar. TFSA withdrawals don't. If that's you, the TFSA is usually better.</span></div>
+          <div class="om-note warn" id="roomNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Both accounts get the same money from your pocket. The RRSP also gets the tax refund (if you invest it), then pays tax when you take it out. Your refund is worked out from the real {R.taxYear} federal and Ontario tax on your salary, including the Ontario surtax and Health Premium.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Assumes contributions at the start of each year, the same growth in both accounts, and one withdrawal at the end. Your salary and tax rate are assumed to stay the same each year. Pension income splitting, the pension credit and the age amount are not included.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/salary-after-tax-ontario/" id="nx1"><span class="t">See your take-home pay</span><span class="d" id="nx1d">What {money(SALARY)} leaves you after tax, and what an RRSP contribution saves.</span></a>
+            <a href="/"><span class="t">How much TFSA room do I have?</span><span class="d">Track your room and get a warning before you over-contribute.</span><span class="soon">Coming soon</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>RRSP or TFSA: the one question that decides it</h2>
+      <p>An <strong>RRSP</strong> gives you a tax refund now and taxes the money when you take it out. A <strong>TFSA</strong> gives you nothing now and never taxes it again. So the whole choice comes down to one comparison: <strong>your tax rate today versus your tax rate when you withdraw</strong>. If you'll be in a lower bracket in retirement, the RRSP wins. If not, the TFSA does.</p>
+      <p>There's a catch most calculators hide. The RRSP only wins if you <strong>invest the refund</strong>. Spend it and you've put less away, and the TFSA comes out ahead. That's why this page shows both, side by side.</p>
+      <p>Your rate today is worked out from your salary, not guessed. On {money(SALARY)} in Ontario, each RRSP dollar gets you back about {percent(g.rate)}. Your rate later is harder to know. It depends on your total retirement income, including CPP and OAS. As a guide, Ontario retirement income of $40,000 is taxed at {percent(chips[0].rate, 2)} on the next dollar, $55,000 at {percent(chips[1].rate, 2)}, and $80,000 at {percent(chips[2].rate, 2)}.</p>
+      <p>Room matters too. In {R.taxYear} you can add up to {money(L.rrspDollarLimit)} to an RRSP (18% of last year's earned income, up to that cap) and {money(L.tfsaAnnualLimit)} to a TFSA. The TFSA limit rises to {money(L.next.tfsaAnnualLimit)} on January 1, {L.next.year}. The deadline for {R.taxYear} RRSP contributions is {deadline}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initRrspTfsaPage } from "../../scripts/rrsp-tfsa-page";
+  initRrspTfsaPage();
+</script>

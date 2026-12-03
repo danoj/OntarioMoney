@@ -189,6 +189,7 @@ function render(opts: { save?: boolean } = {}) {
 
   $("nx1").textContent = `How much home ${money(s.salary)} can get you approved for.`;
   $("nx2").textContent = `At a ${percent(marg, 2)} marginal rate, see which one leaves you richer.`;
+  ($("nx2a") as HTMLAnchorElement).href = `/rrsp-vs-tfsa/?salary=${Math.round(s.salary)}`;
   $("rrspOut").textContent = money(s.rrsp);
   setPct($("rrsp") as HTMLInputElement); setPct($("salaryRange") as HTMLInputElement);
 

@@ -262,3 +262,29 @@ a:hover { color: var(--brand-strong); }
 .om-nav span.soon { font-size: var(--t-sm); color: var(--ink-3); padding: 6px 10px; white-space: nowrap; }
 .om-share { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; }
 .om-share .om-help[data-state="ok"] { color: var(--good); }
+
+/* ---------- RRSP vs TFSA: rate slider with break-even marker, quick-pick chips ---------- */
+.om-bereange { position: relative; padding-top: 22px; }
+.om-bemark { position: absolute; top: 0; bottom: 6px; width: 0; border-left: 2px dashed var(--ink-3); pointer-events: none; }
+.om-bemark span { position: absolute; top: -2px; left: 0; transform: translateX(-50%); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); white-space: nowrap; background: var(--surface); padding: 0 4px; }
+.om-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.om-chips button { font: inherit; font-size: var(--t-xs); font-weight: 600; min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+.om-chips button span { color: var(--ink-3); font-weight: 400; margin-left: 2px; }
+.om-chips button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.om-chips button:focus-visible { box-shadow: var(--focus); outline: none; }
+.om-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- Line chart (growth lines, labelled at the ends) ---------- */
+.om-lines { width: 100%; height: auto; display: block; overflow: visible; }
+.om-lines .grid { stroke: var(--grid, var(--line-2)); stroke-width: 1; }
+.om-lines .ax { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.om-lines .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; opacity: .35; }
+.om-lines .ln.is-on { opacity: 1; stroke-width: 3; }
+.om-lines .l1 { stroke: var(--s1); fill: var(--s1); } .om-lines .l2 { stroke: var(--s2); fill: var(--s2); } .om-lines .l3 { stroke: var(--s1); fill: var(--s1); }
+.om-lines path.l3 { stroke-dasharray: 6 5; }
+.om-lines path.ln { fill: none; }
+.om-lines text.lb { stroke: none; font-size: 12px; opacity: .6; } .om-lines text.lb.is-on { opacity: 1; }
+.om-lines text.lb .n { font-weight: 700; font-variant-numeric: tabular-nums; } .om-lines text.lb .s { font-size: 11px; fill: var(--ink-2); }
+.om-lines .dt { stroke: var(--surface); stroke-width: 2; }
+.om-note[hidden] { display: none; }
+.om-split { min-width: 0; font-family: var(--font-body); } .om-split td, .om-split th { padding: 6px 4px; }

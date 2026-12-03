@@ -9,7 +9,29 @@
     "formulas": {
       "name": "CRA T4127, Payroll Deductions Formulas",
       "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html"
+    },
+    "limits": {
+      "name": "CRA, MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE (page modified Dec 1, 2026)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+    },
+    "oas": {
+      "name": "Service Canada, Old Age Security pension recovery tax",
+      "url": "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html"
     }
+  },
+  "registered": {
+    "rrspDollarLimit": 33810,
+    "rrspRoomRate": 0.18,
+    "rrspDeadline": "2027-03-01",
+    "tfsaAnnualLimit": 7000,
+    "tfsaCumulativeSince2009": 109000,
+    "next": { "year": 2027, "rrspDollarLimit": 35390, "tfsaAnnualLimit": 7500, "tfsaCumulativeSince2009": 116500 },
+    "tfsaLimitsByYear": {
+      "2009": 5000, "2010": 5000, "2011": 5000, "2012": 5000, "2013": 5500, "2014": 5500, "2015": 10000,
+      "2016": 5500, "2017": 5500, "2018": 5500, "2019": 6000, "2020": 6000, "2021": 6000, "2022": 6000,
+      "2023": 6500, "2024": 7000, "2025": 7000, "2026": 7000, "2027": 7500
+    },
+    "oasRecovery": { "incomeYear": 2026, "threshold": 95323, "rate": 0.15 }
   },
   "federal": {
     "brackets": [
