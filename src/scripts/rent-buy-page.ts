@@ -268,8 +268,8 @@ function render(opts: { save?: boolean } = {}) {
   // Sensitivity grid
   const sg = sensitivity(I, H);
   const cell = (g: number, me: boolean) => `<td class="${Math.abs(g) < 1 ? "" : g > 0 ? "buy" : "rent"}${me ? " me" : ""}"><span class="w">${Math.abs(g) < 1 ? "Tie" : g > 0 ? "Buy" : "Rent"}</span><span class="a">${short(Math.abs(g))}</span></td>`;
-  ($("grid") as HTMLTableElement).innerHTML = `<thead><tr><th></th>${sg.investReturn.map((v) => `<th>Investments ${percent(v)}</th>`).join("")}</tr></thead><tbody>` +
-    sg.homeGrowth.slice().reverse().map((g, ri) => `<tr><th class="row">Homes ${percent(g)}</th>${sg.gap[2 - ri].map((v, ci) => cell(v, ri === 1 && ci === 1)).join("")}</tr>`).join("") + "</tbody>";
+  ($("grid") as HTMLTableElement).innerHTML = `<thead><tr><th class="row">Homes ↓</th><th colspan="3">Investments earn →</th></tr><tr><th></th>${sg.investReturn.map((v) => `<th>${percent(v)}</th>`).join("")}</tr></thead><tbody>` +
+    sg.homeGrowth.slice().reverse().map((g, ri) => `<tr><th class="row">${percent(g)}</th>${sg.gap[2 - ri].map((v, ci) => cell(v, ri === 1 && ci === 1)).join("")}</tr>`).join("") + "</tbody>";
   $("gdSub").textContent = `After ${yrs}. Your numbers are outlined.`;
 
   // Worksheet

@@ -338,3 +338,5 @@ a:hover { color: var(--brand-strong); }
 .om-inputs .om-check-row input { width: 18px; height: 18px; accent-color: var(--brand); }
 .om-field > label.om-check-row { justify-content: flex-start; align-items: center; font-weight: 500; }
 .om-field > label.om-check-row .om-help { font-weight: 400; }
+.om-grid3 { table-layout: fixed; } .om-grid3 th.row { width: 64px; }
+@media (max-width: 560px) { .om-grid3 { border-spacing: 3px; font-size: var(--t-xs); } .om-grid3 td { padding: 8px 2px; } .om-grid3 th.row { width: 52px; } }
