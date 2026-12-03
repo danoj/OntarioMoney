@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import { tools } from "../lib/site";
+const blurbs: Record<string, string> = {
+  salary: "Your take-home pay, every tax and deduction shown.",
+  "rrsp-tfsa": "Which one leaves you richer, with your real tax rate.",
+  tfsa: "How much you can put in today, and on January 1.",
+  "rent-buy": "Which leaves you wealthier, and what would flip it.",
+  afford: "How much you can borrow, and what limits you.",
+  mortgage: "Your payment and the cash you need on closing day.",
+  ltt: "Ontario and Toronto land transfer tax, with rebates.",
+};
+---
+<Base title="Ontario Money: Ontario money, worked out" description="Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, rent vs buy, mortgage affordability and land transfer tax. Up-to-date rates, every line shown.">
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Ontario money, worked out</span>
+      <h1>Your money, in order</h1>
+      <p class="lede">Seven connected calculators for Ontario, with current rates and every number explained. Free, no sign-up, and your numbers stay in your browser.</p>
+    </section>
+    <div class="om-next">
+      {tools.map((t) => (
+        <a href={t.live ? t.href : "/"}>
+          <span class="t">{t.title}</span>
+          <span class="d">{blurbs[t.id]}</span>
+          {!t.live && <span class="soon">Coming soon</span>}
+        </a>
+      ))}
+    </div>
+  </main>
+</Base>

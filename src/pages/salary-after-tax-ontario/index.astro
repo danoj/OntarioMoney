@@ -1,0 +1,204 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { salaryAfterTax, marginalTaxRate, nextDollarsLost, type RatesYear } from "../../lib/calc/salary";
+import { formatDate, money, percent } from "../../lib/site";
+
+const R = rates as RatesYear;
+const DEFAULT = 75000;
+const r = salaryAfterTax({ salary: DEFAULT }, R);
+const marg = marginalTaxRate({ salary: DEFAULT }, R);
+const lost = nextDollarsLost({ salary: DEFAULT }, R);
+const checked = formatDate(R.checked);
+const r60 = salaryAfterTax({ salary: 60000 }, R), r100 = salaryAfterTax({ salary: 100000 }, R);
+
+const faqs = [
+  { q: "How much tax do I pay on $75,000 in Ontario?",
+    a: `In ${R.taxYear}, about ${money(r.incomeTax)} in income tax (${money(r.federal.tax)} federal and ${money(r.provincial.tax)} Ontario), plus ${money(r.cpp + r.cpp2)} CPP and ${money(r.ei)} EI. You keep about ${money(r.takeHome)} a year, or ${money(r.takeHome / 12)} a month.` },
+  { q: "What is the take-home pay on $60,000 or $100,000 in Ontario?",
+    a: `On $60,000 you keep about ${money(r60.takeHome)} a year (${money(r60.takeHome / 12)} a month). On $100,000 you keep about ${money(r100.takeHome)} a year (${money(r100.takeHome / 12)} a month). These are ${R.taxYear} estimates for a single person under 65.` },
+  { q: "Does an RRSP contribution lower my tax?",
+    a: "Yes. An RRSP contribution comes off your taxable income, so you save roughly your marginal tax rate on every dollar you put in, up to your RRSP room. Move the RRSP slider to see the saving." },
+  { q: "Why is my paycheque different from this?",
+    a: "Your employer may also take off benefits, a workplace pension or extra tax, and payroll tax is worked out per cheque. Your tax return evens it out over the year. This calculator shows the yearly result." },
+  { q: "What is the Ontario Health Premium?",
+    a: "An extra Ontario charge, collected through your income tax, of up to $900 a year. It starts once your taxable income is over $20,000 and reaches the $900 maximum at about $200,600." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Ontario salary after tax calculator", url: "https://ontariomoney.ca/salary-after-tax-ontario/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `Work out your take-home pay in Ontario for ${R.taxYear}, with federal and Ontario tax, CPP, CPP2 and EI shown line by line.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const parts = [
+  { k: "You keep", v: r.takeHome, c: "var(--s1)" },
+  { k: "Federal tax", v: r.federal.tax, c: "var(--s2)" },
+  { k: "Ontario tax", v: r.provincial.tax, c: "var(--s3)" },
+  { k: "CPP", v: r.cpp + r.cpp2, c: "var(--s4)" },
+  { k: "EI", v: r.ei, c: "var(--s5)" },
+];
+---
+<Base
+  title={`Salary After Tax Ontario ${R.taxYear}: Take-Home Pay Calculator | Ontario Money`}
+  description={`Ontario take-home pay for ${R.taxYear}, updated as you type. $75,000 a year leaves you ${money(r.takeHome)} after tax, CPP and EI. Every line shown, rates checked ${checked}.`}
+  current="salary"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>You keep</span><strong id="pinVal">{money(r.takeHome / 12)} / month</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Salary after tax · Ontario · {R.taxYear}</span>
+      <h1>How much of my salary do I keep in Ontario?</h1>
+      <p class="lede">Type your salary. Your take-home pay updates as you go, with every tax and deduction shown.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="salary">Yearly salary, before tax</label>
+          <div class="om-money"><input class="om-input" id="salary" name="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div>
+          <input class="om-range" id="salaryRange" type="range" min="30000" max="250000" step="1000" value={DEFAULT} aria-label="Yearly salary slider" style="--pct:20.45%" />
+          <div class="om-range-ends" aria-hidden="true"><span>$30k</span><span>$250k</span></div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="freqLbl">How often you're paid</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="freqLbl">
+            <input type="radio" name="freq" id="f52" value="52" /><label for="f52">Weekly</label>
+            <input type="radio" name="freq" id="f26" value="26" checked /><label for="f26">Every 2 wks</label>
+            <input type="radio" name="freq" id="f24" value="24" /><label for="f24">Twice a mo</label>
+            <input type="radio" name="freq" id="f12" value="12" /><label for="f12">Monthly</label>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <label for="rrsp">RRSP contribution this year <output id="rrspOut" for="rrsp">$0</output></label>
+          <input class="om-range" id="rrsp" type="range" min="0" max="33810" step="250" value="0" style="--pct:0%" />
+          <div class="om-range-ends" aria-hidden="true"><span>$0</span><span>$33,810 (2026 limit)</span></div>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Bonus, union dues, pension</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="bonus">Bonus or commission</label><div class="om-money"><input class="om-input" id="bonus" inputmode="numeric" value="0" /></div></div>
+            <div class="om-field"><label for="dues">Union dues per year</label><div class="om-money"><input class="om-input" id="dues" inputmode="numeric" value="0" /></div></div>
+            <div class="om-field"><label for="rpp">Workplace pension (RPP) per year</label><div class="om-money"><input class="om-input" id="rpp" inputmode="numeric" value="0" /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>Tax year {R.taxYear}</span><a href={rates.sources.payroll.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <p class="om-answer-sentence">You keep
+            <span class="big"><span id="heroYear">{money(r.takeHome)}</span><span class="unit"> a year</span></span>
+            that's <strong id="heroMonth">{money(r.takeHome / 12)}</strong> a month, or <strong id="heroPay">{money(r.takeHome / 26)}</strong> <span id="heroPayLbl">every two weeks</span>.</p>
+          <div class="om-periods" id="periods">
+            <div><span class="k">Year</span><span class="v">{money(r.takeHome)}</span></div>
+            <div><span class="k">Month</span><span class="v">{money(r.takeHome / 12)}</span></div>
+            <div class="is-on"><span class="k">Every 2 weeks</span><span class="v">{money(r.takeHome / 26)}</span></div>
+            <div><span class="k">Week</span><span class="v">{money(r.takeHome / 52)}</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1">Your next $1,000 of pay loses about {money(lost * 1000)} to tax, CPP and EI.</p>
+            <p class="om-plain" id="plain2">You work roughly the first {Math.round((r.incomeTax + r.cpp + r.cpp2 + r.ei) / r.gross * 260)} workdays of the year to cover your tax, CPP and EI.</p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Income tax</span><span class="v" id="stTax">{money(r.incomeTax)}</span><span class="p" id="stTaxP">Federal {money(r.federal.tax)} · Ontario {money(r.provincial.tax)}</span></div>
+          <div class="om-stat"><span class="k">Average tax rate</span><span class="v" id="stAvg">{percent(r.effectiveTaxRate)}</span><span class="p">Income tax ÷ pay</span></div>
+          <div class="om-stat"><span class="k">Marginal tax rate</span><span class="v" id="stMarg">{percent(marg, 2)}</span><span class="p">Income tax on your next dollar</span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="bdH">
+          <div class="om-card-head">
+            <h2 id="bdH">Where your salary goes</h2>
+            <div class="om-chartswitch" role="group" aria-label="Chart view">
+              <button type="button" aria-pressed="true" data-chart="donut">Breakdown</button>
+              <button type="button" aria-pressed="false" data-chart="hundred">Every $100</button>
+            </div>
+          </div>
+          <div class="om-breakdown" id="chartDonut">
+            <svg class="om-donut" id="donut" viewBox="0 0 220 220" role="img" aria-label="Salary breakdown chart"></svg>
+            <table class="om-legend" id="legend">
+              <caption class="sr-only">Where your salary goes</caption>
+              <tbody>
+                {parts.map((p) => <tr><td><span class="sw" style={`background:${p.c}`}></span>{p.k}</td><td class="amt">{money(p.v)}</td><td class="pct">{percent(p.v / r.gross)}</td></tr>)}
+                <tr class="total"><td>Salary</td><td class="amt">{money(r.gross)}</td><td class="pct">100%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="chartHundred" hidden>
+            <p class="om-help" id="hundredTxt" style="margin-bottom:12px"></p>
+            <div class="om-hundred" id="hundred" role="img"></div>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">What would change this</h2><span class="om-help">“Try it” puts it in your numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+          <div class="om-note info" id="bracketNote"><span class="ic" aria-hidden="true">i</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="cmpH">
+          <div class="om-card-head"><h2 id="cmpH">Compare a job offer</h2><span class="om-help">Same settings, different salary</span></div>
+          <div class="om-compare">
+            <div class="side"><span class="om-eyebrow">Now</span><span class="res" id="cmpA">{money(r.takeHome)}</span><span class="om-help" id="cmpAs">on {money(DEFAULT)}</span></div>
+            <span class="vs" aria-hidden="true">vs</span>
+            <div class="side">
+              <label class="om-eyebrow" for="offer">Offer</label>
+              <div class="om-money"><input class="om-input" id="offer" inputmode="numeric" value="85,000" /></div>
+              <span class="res" id="cmpB"></span>
+            </div>
+          </div>
+          <p class="om-delta" id="cmpDelta"></p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Line by line</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Each line uses the official {R.taxYear} rates from the Canada Revenue Agency. Five-digit numbers are the matching lines on your T1 tax return.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Line</th><th>Item</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <div class="om-ladder" id="ladder"></div>
+            <p class="om-help">Assumes one employee, single, under 65, no dependants, with a full year of the same pay. Not included yet: the age amount (65+), dependant credits, and credits such as tuition, medical and donations.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/"><span class="t">What this salary can buy</span><span class="d" id="nx1">How much home {money(DEFAULT)} can get you approved for.</span><span class="soon">Coming soon</span></a>
+            <a href="/"><span class="t">RRSP or TFSA?</span><span class="d" id="nx2">At a {percent(marg, 2)} marginal rate, see which one leaves you richer.</span><span class="soon">Coming soon</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How Ontario takes tax from your pay</h2>
+      <p>Your pay is taxed twice: once by the federal government and once by Ontario. Each uses <strong>tax brackets</strong>. Only the dollars inside a bracket pay that bracket's rate, so a raise never lowers your take-home pay. In {R.taxYear} the federal rates run from 14% to 33%, and Ontario's from 5.05% to 13.16%.</p>
+      <p>Every paycheque also has two payroll deductions. <strong>CPP</strong> (the Canada Pension Plan) builds your retirement pension. In {R.taxYear} you pay 5.95% of your pay between $3,500 and $74,600, then 4% more, called <strong>CPP2</strong>, on pay up to $85,000. <strong>EI</strong> (Employment Insurance) is 1.63% of your pay up to $68,900. Both stop for the year once you reach the maximum, which is why some people's December cheques are bigger.</p>
+      <p>Ontario adds two extras that many calculators skip: the <strong>Ontario surtax</strong>, which adds 20% and then 36% on top of higher Ontario tax bills, and the <strong>Ontario Health Premium</strong>, up to $900 a year. Both are included above.</p>
+      <p>The fastest way to keep more is an <strong>RRSP</strong> contribution. It comes off your taxable income, so each dollar saves you your marginal rate. Open "How we got this number" to check every line against your own return.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initSalaryPage } from "../../scripts/salary-page";
+  initSalaryPage();
+</script>

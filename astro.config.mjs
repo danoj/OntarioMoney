@@ -1,0 +1,10 @@
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  site: "https://ontariomoney.ca",
+  trailingSlash: "always",
+  build: { inlineStylesheets: "always" },
+  redirects: {
+    "/salary-calculator-ontario/": "/salary-after-tax-ontario/",
+  },
+});

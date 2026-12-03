@@ -157,7 +157,7 @@ a:hover { color: var(--brand-strong); }
 
 /* ---------- Bracket ladder ---------- */
 .om-ladder { display: grid; gap: 6px; }
-.om-ladder .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 92px; gap: var(--sp-3); align-items: center; font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.om-ladder .row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 92px; gap: var(--sp-3); align-items: center; font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
 .om-ladder .bar { height: 14px; background: var(--surface-2); border-radius: 4px; position: relative; overflow: hidden; }
 .om-ladder .bar i { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 4px; }
 .om-ladder .row.is-you .rate { color: var(--brand); font-weight: 700; }
@@ -255,3 +255,10 @@ a:hover { color: var(--brand-strong); }
 
 /* Display-size numbers: proportional figures read better large (tabular commas look gappy in the display face). Tables keep tabular. */
 .om-answer-sentence .big, .om-answer-sentence strong, .om-periods .v, .om-stat .v, .om-lever .then, .om-compare .res, .om-donut .c-big { font-variant-numeric: lining-nums proportional-nums; }
+
+/* ---------- Added at build: skip link, upcoming nav items, share button ---------- */
+.om-skip { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--brand); color: var(--brand-on); padding: 8px 14px; border-radius: var(--r-sm); text-decoration: none; }
+.om-skip:focus { top: 8px; color: var(--brand-on); }
+.om-nav span.soon { font-size: var(--t-sm); color: var(--ink-3); padding: 6px 10px; white-space: nowrap; }
+.om-share { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; }
+.om-share .om-help[data-state="ok"] { color: var(--good); }

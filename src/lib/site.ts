@@ -1,0 +1,21 @@
+export interface Tool { id: string; short: string; title: string; href: string; live: boolean }
+
+/** The seven tools, in build order. Flip `live` when a page ships. */
+export const tools: Tool[] = [
+  { id: "salary", short: "Salary after tax", title: "Salary after tax", href: "/salary-after-tax-ontario/", live: true },
+  { id: "rrsp-tfsa", short: "RRSP vs TFSA", title: "RRSP vs TFSA", href: "/rrsp-vs-tfsa/", live: false },
+  { id: "tfsa", short: "TFSA room", title: "TFSA room tracker", href: "/tfsa-room/", live: false },
+  { id: "rent-buy", short: "Rent vs buy", title: "Rent vs buy", href: "/rent-vs-buy/", live: false },
+  { id: "afford", short: "Affordability", title: "How much mortgage can I afford?", href: "/how-much-mortgage-can-i-afford/", live: false },
+  { id: "mortgage", short: "Mortgage", title: "Mortgage payment + closing costs", href: "/mortgage-payment-calculator/", live: false },
+  { id: "ltt", short: "Land transfer tax", title: "Ontario land transfer tax", href: "/land-transfer-tax-ontario/", live: false },
+];
+
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+export const money = (n: number, digits = 0) =>
+  (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-CA", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+export const percent = (n: number, digits = 1) => (n * 100).toFixed(digits) + "%";
