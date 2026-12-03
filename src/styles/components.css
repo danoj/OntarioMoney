@@ -431,8 +431,7 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 /* ---------- Page 8: house hack ---------- */
 .om-fall .pay { fill: var(--ink-2); }
 
-/* =====================================================================
-   HOME / HUB  (v0.2, 2026-12-03): hero with a live tool, trust strip,
+/* ==============================================================   HOME / HUB  (v0.2, 2026-12-03): hero with a live tool, trust strip,
    bento tiles with a real preview per tool. Tokens only.
    ===================================================================== */
 .om-mono { font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: .04em; color: var(--ink-3); }
@@ -473,11 +472,11 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-live-out .big { font-family: var(--font-display); font-size: clamp(2.5rem, 1.8rem + 2.4vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: var(--keep); }
 .om-live-out .sub { font-size: var(--t-sm); color: var(--ink-2); }
 .om-live-out .sub b { color: var(--ink); }
-.om-stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--surface-2); }
-.om-stack i { display: block; min-width: 2px; transition: flex-grow .25s ease; }
-.om-stack-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-xs); color: var(--ink-2); }
-.om-stack-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
-.om-stack-key b { color: var(--ink); font-weight: 600; }
+.om-paybar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--surface-2); }
+.om-paybar i { display: block; min-width: 2px; transition: flex-grow .25s ease; }
+.om-paykey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-xs); color: var(--ink-2); }
+.om-paykey i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+.om-paykey b { color: var(--ink); font-weight: 600; }
 .om-live-links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); border-top: 1px solid var(--line-2); padding-top: var(--sp-4); font-size: var(--t-sm); font-weight: 600; }
 .om-live-links a { text-decoration: none; }
 .om-live-links a::after { content: " →"; }
@@ -628,10 +627,24 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 @media (max-width: 560px) { .om-tile.side { grid-template-columns: minmax(0, 1fr); } }
 
 /* Three equal tiles */
-.om-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
-.om-trio .om-ltt { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
-.om-trio .om-ltt-total .v { font-size: 1.8rem; }
-@media (max-width: 960px) { .om-trio { grid-template-columns: minmax(0, 1fr); } }
+.om-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.om-three .om-ltt { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.om-three .om-ltt-total .v { font-size: 1.8rem; }
+@media (max-width: 960px) { .om-three { grid-template-columns: minmax(0, 1fr); } }
 .om-split.flip { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
 @media (max-width: 900px) { .om-split.flip { grid-template-columns: minmax(0, 1fr); } }
 .om-bars { max-height: 120px; }
+/* ---------- RESP calculator: three-part answer + stacked bars by age ---------- */
+.om-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) { .om-trio { grid-template-columns: minmax(0, 1fr); } .om-trio > div { border-left: 0; } .om-trio > div + div { border-top: 1px solid var(--line); } }
+.om-trio .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+.om-stack .b1, .om-trio .sw.b1, .om-arealegend .sw.b1 { fill: var(--s1); background: var(--s1); }
+.om-stack .b2, .om-trio .sw.b2, .om-arealegend .sw.b2 { fill: var(--s2); background: var(--s2); }
+.om-stack .b3, .om-trio .sw.b3, .om-arealegend .sw.b3 { fill: var(--s3); background: var(--s3); }
+.om-stack .tot { font-size: 12px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.om-stack .wait { fill: var(--surface-2); }
+.om-stack .waitln { stroke: var(--ink-3); stroke-dasharray: 3 4; stroke-width: 1; }
+.om-stack .waitt { font-size: 11px; fill: var(--ink-2); font-weight: 600; }
+.om-tile.wide-side { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); padding: var(--sp-6); }
+.om-resp { display: grid; gap: var(--sp-3); }
+@media (max-width: 560px) { .om-tile.wide-side { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); } }

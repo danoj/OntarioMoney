@@ -44,15 +44,15 @@ const hScale = (v: number) => (v / hMax) * 118;
 
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "Ontario Money", url: "https://ontariomoney.ca/", inLanguage: "en-CA",
-    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, rent vs buy, mortgage affordability, mortgage payment, land transfer tax and house hacking." },
+    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking and RESP savings." },
   { "@context": "https://schema.org", "@type": "ItemList", name: "Ontario Money calculators", itemListElement: [
     ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
     ["How much mortgage can I afford?", "/how-much-mortgage-can-i-afford/"], ["Mortgage payment + closing costs", "/mortgage-payment-calculator/"],
-    ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"],
+    ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/kids/resp-calculator/"],
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
 ];
 ---
-<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators for take-home pay, RRSP vs TFSA, TFSA room, rent vs buy, mortgage affordability, mortgage payments, land transfer tax and house hacking. ${year} rates, checked ${checked}. Every line shown, no sign-up.`} jsonLd={jsonLd}>
+<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators for take-home pay, RRSP vs TFSA, TFSA room, rent vs buy, mortgage affordability, mortgage payments, land transfer tax, house hacking and RESP savings. ${year} rates, checked ${checked}. Every line shown, no sign-up.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
     <section class="om-hero">
@@ -63,7 +63,7 @@ const jsonLd = [
           <p class="lede">Pay, savings and buying a home, with this year's CRA and city rates. Every line shown, nothing to sign up for, and your numbers never leave your browser.</p>
           <div class="om-hero-cta">
             <a class="om-btn" href="/salary-after-tax-ontario/">Start with your salary</a>
-            <a class="om-btn ghost" href="#tools">See all 8 calculators</a>
+            <a class="om-btn ghost" href="#tools">See all 9 calculators</a>
           </div>
           <ul class="om-ticks">
             <li>{year} rates, checked {checked}</li>
@@ -87,10 +87,10 @@ const jsonLd = [
             <span class="big" id="liveTake">{money(P.salary.takeHome)}</span>
             <span class="sub"><b class="num" id="liveMonth">{money(P.salary.monthly)}</b> a month · <b class="num" id="liveCheque">{money(P.salary.takeHome / 26)}</b> every two weeks</span>
           </p>
-          <div class="om-stack" id="liveStack" role="img" aria-label={P.salary.parts.map((p) => `${p.k} ${money(p.v)}`).join(", ")}>
+          <div class="om-paybar" id="liveStack" role="img" aria-label={P.salary.parts.map((p) => `${p.k} ${money(p.v)}`).join(", ")}>
             {P.salary.parts.map((p) => <i style={`flex-grow:${p.v.toFixed(0)};background:${p.c}`}></i>)}
           </div>
-          <ul class="om-stack-key" id="liveKey">
+          <ul class="om-paykey" id="liveKey">
             {P.salary.parts.map((p) => <li><i style={`background:${p.c}`}></i>{p.k} <b class="num">{money(p.v)}</b></li>)}
           </ul>
           <div class="om-live-links">
@@ -126,6 +126,7 @@ const jsonLd = [
               <li>Take-home per year, month and paycheque</li>
               <li>Your marginal rate and the next bracket</li>
               <li>"What can this salary buy?" in one click</li>
+              <li>Then RRSP, TFSA and your child's RESP</li>
             </ul>
             <a class="om-btn" href="/salary-after-tax-ontario/">Work out my take-home</a>
           </div>
@@ -137,7 +138,7 @@ const jsonLd = [
               <div class="om-hundred-mini" role="img" aria-label={P.salary.parts.map((p) => `${p.squares} dollars ${p.k.toLowerCase()}`).join(", ")}>
                 {P.salary.parts.flatMap((p) => Array.from({ length: p.squares }, () => <i style={`background:${p.c}`}></i>))}
               </div>
-              <ul class="om-stack-key">
+              <ul class="om-paykey">
                 {P.salary.parts.map((p) => <li><i style={`background:${p.c}`}></i>{p.k} <b class="num">${p.squares}</b></li>)}
               </ul>
             </div>
@@ -181,6 +182,27 @@ const jsonLd = [
             </div>
           </a>
         </div>
+        <a class="om-tile side wide-side" href="/kids/resp-calculator/">
+          <div class="om-side-copy">
+            <span class="om-tile-no">09 / RESP</span>
+            <h3>What will my child's RESP be worth at 18?</h3>
+            <p>Your contributions, the free 20% government grant, and the growth, year by year, with how to get every grant dollar.</p>
+            <span class="om-tile-cta">Plan my child's RESP</span>
+          </div>
+          <div class="om-tile-viz">
+            <div class="om-resp">
+              <div class="om-tfsa-big"><span>{money(P.resp.total)}</span><small>at 18, starting at birth with {money(P.resp.yearly)} a year</small></div>
+              <div class="om-paybar" role="img" aria-label={`Your money ${money(P.resp.own)}, free grant ${money(P.resp.grant)}, growth ${money(P.resp.growth)}.`}>
+                <i style={`flex-grow:${P.resp.own.toFixed(0)};background:var(--s1)`}></i><i style={`flex-grow:${P.resp.grant.toFixed(0)};background:var(--s2)`}></i><i style={`flex-grow:${P.resp.growth.toFixed(0)};background:var(--s3)`}></i>
+              </div>
+              <ul class="om-paykey">
+                <li><i style="background:var(--s1)"></i>Your money <b class="num">{money(P.resp.own)}</b></li>
+                <li><i style="background:var(--s2)"></i>Free grant <b class="num">{money(P.resp.grant)}</b></li>
+                <li><i style="background:var(--s3)"></i>Growth <b class="num">{money(P.resp.growth)}</b></li>
+              </ul>
+            </div>
+          </div>
+        </a>
       </section>
 
       <!-- ================= 02 BUY A HOME ================= -->
@@ -214,7 +236,7 @@ const jsonLd = [
             </div>
           </a>
         </div>
-        <div class="om-trio">
+        <div class="om-three">
           <a class="om-tile" href="/how-much-mortgage-can-i-afford/">
             <span class="om-tile-no">05 / Affordability</span>
             <h3>How much house can I afford?</h3>

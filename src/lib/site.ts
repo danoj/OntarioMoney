@@ -1,6 +1,6 @@
 export interface Tool { id: string; short: string; title: string; href: string; live: boolean }
 
-/** The eight tools, in build order. Flip `live` when a page ships. */
+/** The tools (eight adult pages, then RESP), in build order. Flip `live` when a page ships. */
 export const tools: Tool[] = [
   { id: "salary", short: "Salary after tax", title: "Salary after tax", href: "/salary-after-tax-ontario/", live: true },
   { id: "rrsp-tfsa", short: "RRSP vs TFSA", title: "RRSP vs TFSA", href: "/rrsp-vs-tfsa/", live: true },
@@ -10,6 +10,7 @@ export const tools: Tool[] = [
   { id: "mortgage", short: "Mortgage", title: "Mortgage payment + closing costs", href: "/mortgage-payment-calculator/", live: true },
   { id: "ltt", short: "Land transfer tax", title: "Ontario land transfer tax", href: "/land-transfer-tax-ontario/", live: true },
   { id: "hack", short: "House hack", title: "House hack calculator", href: "/house-hack-calculator/", live: true },
+  { id: "resp", short: "RESP", title: "RESP calculator", href: "/kids/resp-calculator/", live: true },
 ];
 
 export function formatDate(iso: string): string {

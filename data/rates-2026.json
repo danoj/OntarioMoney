@@ -77,6 +77,14 @@
     "mlttRebate": {
       "name": "City of Toronto, MLTT rebate opportunities (modified Dec 18, 2025)",
       "url": "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/municipal-land-transfer-tax-mltt-rebate-opportunities/"
+    },
+    "cesg": {
+      "name": "ESDC, How much money can be added to Registered Education Savings Plans (modified Aug 10, 2026); InfoCapsules 11 and 12 (modified Sep 18, 2025)",
+      "url": "https://www.canada.ca/en/services/benefits/education/education-savings/estimating-amounts.html"
+    },
+    "resp": {
+      "name": "CRA, Registered Education Savings Plans (RESPs)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps.html"
     }
   },
   "registered": {
@@ -721,6 +729,36 @@
       "legal": 1800,
       "inspection": 500,
       "other": 200
+    }
+  },
+  "resp": {
+    "_note": "Checked 2026-12-03 against ESDC (sources.cesg). Income thresholds are for 2026 and match the federal tax brackets.",
+    "cesgRate": 0.2,
+    "cesgMatchedPerYear": 2500,
+    "cesgRoomPerYear": 500,
+    "cesgMaxPerYear": 1000,
+    "cesgLifetime": 7200,
+    "additional": {
+      "firstDollars": 500,
+      "lowRate": 0.2,
+      "midRate": 0.1,
+      "lowIncomeMax": 58523,
+      "midIncomeMax": 117045
+    },
+    "lastGrantAge": 17,
+    "age16Rule": {
+      "minTotal": 2000,
+      "minYearly": 100,
+      "years": 4,
+      "byAge": 15
+    },
+    "contributionLifetime": 50000,
+    "clb": {
+      "first": 500,
+      "yearly": 100,
+      "lifetime": 2000,
+      "incomeMax1to3Kids": 58523,
+      "lastAge": 15
     }
   }
 }

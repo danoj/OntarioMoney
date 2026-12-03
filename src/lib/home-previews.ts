@@ -105,3 +105,10 @@ export const hack = (() => {
 })();
 
 export const stamp = { checked: R.checked, taxYear: YEAR, rateAsOf: Hs.mortgageRate.asOf, marketsAsOf: Hs.marketsRefreshed };
+
+// ---------- RESP (newborn, $2,500 a year, 5%) ----------
+import { respProject, type RespRules } from "./calc/resp";
+export const resp = (() => {
+  const r = respProject({ age: 0, yearly: 2500, growth: 0.05, cesg: true, income: "high" }, (rates as unknown as { resp: RespRules }).resp);
+  return { yearly: 2500, total: r.total, own: r.balance + r.contributions, grant: r.grant, growth: r.growth };
+})();
