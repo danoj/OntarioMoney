@@ -73,7 +73,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
             <option value="">More Ontario cities…</option>
             {Hs.cities.filter((c) => !c.featured).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option value={c.id}>{c.name}</option>)}
           </select>
-          <span class="om-help" id="cityHelp">Typical home {money(city.price)} ({city.priceArea}, {city.priceAsOf}) and average 2-bedroom rent {money(city.rent)} ({city.rentAsOf}). Change either to match yours.</span>
+          <span class="om-help" id="cityHelp">Typical home {money(city.price)} ({city.priceArea}, {city.priceAsOf}) and average 2-bedroom apartment rent {money(city.rent)} ({city.rentAsOf}). Change either to match yours.</span>
         </div>
 
         <div class="om-field">
@@ -97,8 +97,9 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
         </div>
 
         <div class="om-field">
-          <label for="rent">Rent for a similar place, per month</label>
+          <label for="rent">Rent for a home like this, per month</label>
           <div class="om-money"><input class="om-input" id="rent" inputmode="numeric" value={city.rent.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <span class="om-help" id="rentHelp">Filled in with {city.name}'s average 2-bedroom apartment rent ({money(city.rent)}, {city.rentAsOf}). Renting a house usually costs more, so use the rent for the kind of home you'd buy.</span>
         </div>
 
         <div class="om-field">

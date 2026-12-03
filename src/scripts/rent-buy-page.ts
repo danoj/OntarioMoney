@@ -253,7 +253,7 @@ function render(opts: { save?: boolean } = {}) {
       investReturn: `You picked ${percent(s.investReturn)}. That's what the renter's savings earn.`, rate: `You picked ${percent(s.rate, 2)}.` }[c.key];
     const key = { rent: "rent", price: "price", homeGrowth: "homeGrowth", investReturn: "investReturn", rate: "rate" }[c.key] as keyof State;
     Ls.push({ if: what, then: `${res.winner === "buy" ? "Buying" : "Renting"} wins`, up: res.winner === "buy", why: `${why} This flips the answer to ${towards}.`,
-      act: () => { writeForm({ [key]: nudge } as Partial<State>); if (key === "price" || key === "rent") showCity(""); } });
+      act: () => { writeForm({ [key]: nudge } as Partial<State>); } });
   }
   const shock = Math.min(0.09, s.rate + 0.02);
   const rs = rentVsBuy({ ...I, renewalRate: shock }, H);
@@ -311,7 +311,8 @@ function render(opts: { save?: boolean } = {}) {
   ["priceR", "down", "years", "rate", "renewal", "hg", "ir", "rg"].forEach((id) => setPct(inp(id)));
   $("salaryField").hidden = !s.taxed;
   const c = Hs.cities.find((x) => x.id === s.city);
-  $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceArea}, ${c.priceAsOf}) and average 2-bedroom rent ${money(c.rent)} (${c.rentAsOf}). Property tax ${percent(c.propertyTaxRate, 3)}${c.taxYear < 2026 ? ` (${c.taxYear} rate)` : ""}. Change any of these to match yours.` : "Your own numbers.";
+  $("rentHelp").textContent = c ? `Filled in with ${c.name}'s average 2-bedroom apartment rent (${money(c.rent)}, ${c.rentAsOf}). Renting a house usually costs more, so use the rent for the kind of home you'd buy.` : "Use the rent for the kind of home you'd buy. Renting a house usually costs more than an apartment.";
+  $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceArea}, ${c.priceAsOf}) and average 2-bedroom apartment rent ${money(c.rent)} (${c.rentAsOf}). Property tax ${percent(c.propertyTaxRate, 3)}${c.taxYear < 2026 ? ` (${c.taxYear} rate)` : ""}. Change any of these to match yours.` : "Your own numbers.";
   $("nx1d").textContent = `Check whether lenders would approve a ${money(s.price)} home, and what's comfortable.`;
 
   renderCompare(s, r);
@@ -342,8 +343,8 @@ export function initRentBuyPage() {
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start);
   const moneyField = (id: string, clearCity = false) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); if (clearCity) showCity(""); render(); }); };
-  moneyField("price", true); moneyField("rent", true);
-  inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); showCity(""); render(); });
+  moneyField("price"); moneyField("rent");
+  inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); render(); });
   ["condo", "hins", "tins", "close", "salary"].forEach((id) => moneyField(id));
   ["ptax", "maint"].forEach((id) => inp(id).addEventListener("input", () => render()));
   ["down", "years", "rate", "hg", "ir", "rg"].forEach((id) => inp(id).addEventListener("input", () => {
