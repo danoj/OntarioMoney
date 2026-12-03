@@ -342,3 +342,32 @@ a:hover { color: var(--brand-strong); }
 @media (max-width: 560px) { .om-grid3 { border-spacing: 3px; font-size: var(--t-xs); } .om-grid3 td { padding: 8px 2px; } .om-grid3 th.row { width: 52px; } }
 @media (max-width: 560px) { .om-grid3 .half { display: none; } }
 select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); background-color: var(--surface); color: var(--ink); }
+
+/* ---------- Page 5: what limits you, GDS/TDS gauges ---------- */
+.om-limits { display: grid; gap: var(--sp-4); }
+.om-limits .row { display: grid; gap: 6px; }
+.om-limits .hd { display: flex; justify-content: space-between; gap: var(--sp-3); align-items: baseline; font-size: var(--t-sm); }
+.om-limits .n { font-weight: 600; color: var(--ink); }
+.om-limits .t, .om-gauges .t { font-weight: 400; color: var(--ink-3); font-size: var(--t-xs); }
+.om-limits .v { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.om-limits .bar { height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.om-limits .bar i { display: block; height: 100%; background: var(--line); border-radius: 4px; transition: width .2s ease; }
+.om-limits .w { font-size: var(--t-xs); color: var(--ink-2); }
+.om-limits .row.is-limit .bar i { background: var(--brand); }
+.om-limits .row.is-limit .v { color: var(--brand); font-size: var(--t-lg); }
+.om-limits .row.is-limit .w strong { color: var(--brand); }
+.om-tverdict { font-size: var(--t-md); margin: var(--sp-2) 0 0; }
+.om-tverdict .yes { color: var(--keep); } .om-tverdict .no { color: var(--bad); }
+.om-gauges { display: grid; gap: var(--sp-4); }
+.om-gauges .g { display: grid; gap: 6px; }
+.om-gauges .hd { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-sm); font-weight: 600; }
+.om-gauges .v { font-variant-numeric: tabular-nums; color: var(--keep); }
+.om-gauges .g.over .v { color: var(--bad); }
+.om-gauges .bar { position: relative; height: 12px; background: var(--surface-2); border-radius: 4px; }
+.om-gauges .bar i { position: absolute; inset: 0 auto 0 0; background: var(--keep); border-radius: 4px; transition: width .2s ease; }
+.om-gauges .g.over .bar i { background: var(--bad); }
+.om-gauges .bar b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 1px; }
+.om-gauges .w { font-size: var(--t-xs); color: var(--ink-2); }
+.om-subhead { font-size: var(--t-md); margin: var(--sp-2) 0 0; }
+.om-subhead[hidden] { display: none; }
+.om-heat td { padding: 12px 4px; }

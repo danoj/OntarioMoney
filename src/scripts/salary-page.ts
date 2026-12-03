@@ -188,6 +188,7 @@ function render(opts: { save?: boolean } = {}) {
     `<div class="row${x.you ? " is-you" : ""}"><span class="rate">${x.lbl} ${+(x.rate * 100).toFixed(2)}%</span><span class="bar"><i style="width:${((x.amt / Math.max(1, r.taxableIncome)) * 100).toFixed(1)}%"></i></span><span class="amt">${money(x.amt)}</span></div>`).join("");
 
   $("nx1").textContent = `How much home ${money(s.salary)} can get you approved for.`;
+  ($("nx1a") as HTMLAnchorElement).href = `/how-much-mortgage-can-i-afford/?salary=${Math.round(s.salary)}`;
   $("nx2").textContent = `At a ${percent(marg, 2)} marginal rate, see which one leaves you richer.`;
   ($("nx2a") as HTMLAnchorElement).href = `/rrsp-vs-tfsa/?salary=${Math.round(s.salary)}`;
   $("rrspOut").textContent = money(s.rrsp);

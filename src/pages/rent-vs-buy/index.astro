@@ -122,12 +122,12 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
           <div class="om-more-body">
             <div class="om-field">
               <label for="rate">Mortgage rate <output id="rateOut" for="rate">{percent(Hs.mortgageRate.rate, 2)}</output></label>
-              <input class="om-range" id="rate" type="range" min="0.02" max="0.08" step="0.0005" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.08)}`} />
+              <input class="om-range" id="rate" type="range" min="0.02" max="0.08" step="0.0001" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.08)}`} />
               <span class="om-help">Default is the {Hs.mortgageRate.label} rate on {rateDate}. Use the rate you've been offered.</span>
             </div>
             <div class="om-field">
               <label for="renewal">Rate at renewal, after 5 years <output id="renewalOut" for="renewal">same</output></label>
-              <input class="om-range" id="renewal" type="range" min="0.02" max="0.09" step="0.0005" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.09)}`} />
+              <input class="om-range" id="renewal" type="range" min="0.02" max="0.09" step="0.0001" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.09)}`} />
             </div>
             <div class="om-field">
               <span class="om-label" id="amLbl">Amortization</span>
@@ -231,7 +231,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
         <section aria-labelledby="nxH" style="display:grid;gap:12px">
           <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
           <div class="om-next">
-            <a href="/"><span class="t">How much mortgage can I afford?</span><span class="d" id="nx1d">Check whether lenders would approve a {money(city.price)} home, and what's comfortable.</span><span class="soon">Coming soon</span></a>
+            <a href="/how-much-mortgage-can-i-afford/" id="nx1a"><span class="t">How much mortgage can I afford?</span><span class="d" id="nx1d">Check whether lenders would approve a {money(city.price)} home, and what's comfortable.</span></a>
             <a href="/"><span class="t">Mortgage payment and closing costs</span><span class="d">Your payment, CMHC tier and the full closing-day bill.</span><span class="soon">Coming soon</span></a>
             <a href="/salary-after-tax-ontario/"><span class="t">See your take-home pay</span><span class="d">What you keep after tax, to see what you can save each month.</span></a>
           </div>

@@ -316,6 +316,7 @@ function render(opts: { save?: boolean } = {}) {
     : `Filled in with an estimate for a 3-bedroom apartment in ${c.name} (${money(c.rent)}): its 2-bedroom average of ${money(c.rent2)} (${c.rentAsOf}), raised by the ${Math.round((Hs.rent3Ratio.value - 1) * 100)}% more that 3-bedrooms cost across Ontario. Use your own figure if you have one.`;
   $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceArea}, ${c.priceAsOf}) and 3-bedroom apartment rent ${money(c.rent)}${c.rentBasis === "estimate" ? " (estimate)" : ""}. Property tax ${percent(c.propertyTaxRate, 3)}${c.taxYear < 2026 ? ` (${c.taxYear} rate)` : ""}. Change any of these to match yours.` : "Your own numbers.";
   $("nx1d").textContent = `Check whether lenders would approve a ${money(s.price)} home, and what's comfortable.`;
+  ($("nx1a") as HTMLAnchorElement).href = `/how-much-mortgage-can-i-afford/?price=${Math.round(s.price)}&down=${Math.round(s.price * s.downPct)}${s.city ? `&city=${s.city}` : ""}`;
 
   renderCompare(s, r);
 

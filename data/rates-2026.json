@@ -39,20 +39,28 @@
       "url": "https://www.ontario.ca/page/residential-rent-increases"
     },
     "prices": {
-      "name": "MLS\u00ae Home Price Index benchmark prices from local boards via CREA (months shown per city)",
+      "name": "MLS® Home Price Index benchmark prices from local boards via CREA (months shown per city)",
       "url": "https://payotte.com/en/ontario-real-estate-prices"
     },
     "rents": {
-      "name": "Rentals.ca National Rent Report, Nov 2026 (Oct data): 3-bedroom apartment rent for Toronto and Ottawa; other cities estimated from their 2-bedroom average \u00d7 Ontario's 3-bed/2-bed ratio",
+      "name": "Rentals.ca National Rent Report, Nov 2026 (Oct data): 3-bedroom apartment rent for Toronto and Ottawa; other cities estimated from their 2-bedroom average × Ontario's 3-bed/2-bed ratio",
       "url": "https://rentals.ca/national-rent-report"
     },
     "mortgageRate": {
-      "name": "Ratehub, lowest 5-year fixed (insured), Dec 2, 2026",
+      "name": "Ratehub, lowest 5-year fixed (insured) 4.34%, Dec 3, 2026 (Wowa Ontario: 4.34% insured, 4.39% with 20%+ down, Dec 2, 2026)",
       "url": "https://www.ratehub.ca/best-mortgage-rates/5-year/fixed"
     },
     "propertyTax": {
       "name": "2026 residential tax rates incl. education from each city's rate by-law; where 2026 isn't published yet (Barrie, Kingston, Vaughan, Waterloo), Ontario Financial Information Return 2025",
       "url": "https://wealthnorth.ca/taxes/property-tax/"
+    },
+    "stressTest": {
+      "name": "OSFI, Minimum qualifying rate for uninsured mortgages (modified Jan 29, 2026); CMHC, Calculating GDS/TDS (39%/44%, rate + 2% or 5.25%, 50% of condo fees)",
+      "url": "https://www.osfi-bsif.gc.ca/en/supervision/financial-institutions/banks/minimum-qualifying-rate-uninsured-mortgages"
+    },
+    "gdsTds": {
+      "name": "CMHC, Calculating GDS / TDS",
+      "url": "https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/calculating-gds-tds"
     }
   },
   "registered": {
@@ -327,7 +335,7 @@
     },
     "mortgageRate": {
       "rate": 0.0434,
-      "asOf": "2026-12-02",
+      "asOf": "2026-12-03",
       "label": "lowest 5-year fixed, insured"
     },
     "defaults": {
@@ -343,7 +351,9 @@
       "costGrowth": 0.02,
       "closingCosts": 2500,
       "sellingPct": 0.0565,
-      "sellingFixed": 1500
+      "sellingFixed": 1500,
+      "heat": 100,
+      "comfortPct": 0.3
     },
     "cities": [
       {
@@ -635,7 +645,14 @@
     "marketsRefreshed": "2026-12-03",
     "rent3Ratio": {
       "value": 1.2234,
-      "basis": "Ontario average asking rent, all property types, Oct 2026 (Rentals.ca): 3-bed $2,957 \u00f7 2-bed $2,417"
+      "basis": "Ontario average asking rent, all property types, Oct 2026 (Rentals.ca): 3-bed $2,957 ÷ 2-bed $2,417"
+    },
+    "stressTest": {
+      "buffer": 0.02,
+      "floor": 0.0525,
+      "gdsMax": 0.39,
+      "tdsMax": 0.44,
+      "checked": "2026-12-03"
     }
   }
 }

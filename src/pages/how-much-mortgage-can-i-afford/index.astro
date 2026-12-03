@@ -1,0 +1,232 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import type { HousingRates } from "../../lib/calc/rent-vs-buy";
+import { affordability, type AffordInput, type StressTest } from "../../lib/calc/affordability";
+import { formatDate, money, percent } from "../../lib/site";
+
+const Hs = rates.housing;
+const H = Hs as unknown as HousingRates;
+const S = Hs.stressTest as StressTest;
+const D = Hs.defaults;
+const city = Hs.cities[0];
+const RATE = Hs.mortgageRate.rate;
+const input: AffordInput = {
+  income: 100000, down: 100000, debts: 0, propertyTaxRate: city.propertyTaxRate!, heat: D.heat, condoFees: 0,
+  rate: RATE, amortYears: D.amortYears, comfortPct: D.comfortPct, closingCosts: D.closingCosts, firstTimeBuyer: false, toronto: true,
+};
+const r = affordability(input, H, S);
+const checked = formatDate(Hs.stressTest.checked);
+const rateDate = formatDate(Hs.mortgageRate.asOf);
+const limitText = { gds: "Your housing costs are what stop you.", tds: "Your other debts are what stop you.", down: "Your down payment is what stops you." }[r.limit];
+const qr = percent(r.qualRate, 2);
+
+// FAQ examples, worked out by the same engine.
+const ex = (income: number) => affordability({ ...input, income, down: 200000, propertyTaxRate: 0.01, toronto: false }, H, S);
+const e100 = ex(100000), e150 = ex(150000);
+
+const faqs = [
+  { q: "How much house can I afford on a $100,000 salary in Ontario?",
+    a: `About ${money(Math.floor(e100.maxPrice / 1000) * 1000)}, if you have ${money(200000)} down, no other debts, property tax of 1% and a ${percent(RATE, 2)} rate. Lenders test you at ${percent(e100.qualRate, 2)}. On ${money(150000)} of household income it's about ${money(Math.floor(e150.maxPrice / 1000) * 1000)}. Car payments, credit cards and a smaller down payment all bring it down.` },
+  { q: "What is the mortgage stress test?",
+    a: `Lenders check that you could still make your payments if rates were higher. They use the greater of your rate plus 2% or 5.25%. At today's ${percent(RATE, 2)} that's ${percent(Math.max(RATE + 0.02, 0.0525), 2)}. It applies to insured mortgages (under 20% down) and to uninsured mortgages from banks. OSFI reviewed it in January 2026 and kept it the same.` },
+  { q: "What are GDS and TDS?",
+    a: "GDS (gross debt service) is your housing costs as a share of your income before tax: the mortgage payment at the stress-test rate, property tax, heating and half of any condo fees. It can be up to 39%. TDS (total debt service) adds your other debt payments, like car loans, student loans and credit cards (at 3% of the balance a month). It can be up to 44%." },
+  { q: "How much of my income should go to housing?",
+    a: "CMHC calls housing affordable when it takes less than 30% of your income before tax. Lenders will go up to 39%, which leaves much less for everything else. This calculator shows both: what you'd be approved for, and what stays comfortable." },
+  { q: "How much down payment do I need in Ontario?",
+    a: `5% of the first $500,000 and 10% of the part above it, so a $600,000 home needs $35,000. Homes at ${money(H.insuredPriceCap)} or more need 20%. With less than 20% down you pay CMHC insurance, which is added to the mortgage, and 8% Ontario sales tax on it in cash.` },
+  { q: "Does my partner's income count?",
+    a: "Yes. If you both sign the mortgage, lenders add your incomes together, and they add both of your debts too." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Mortgage affordability calculator (Ontario)", url: "https://ontariomoney.ca/how-much-mortgage-can-i-afford/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "How much home you can afford in Ontario: the lender maximum under the stress test, a comfortable price, which limit (GDS, TDS or down payment) stops you, and what it would take to buy the home you want." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+---
+<Base
+  title="How Much Mortgage Can I Afford? Ontario Calculator 2026 | Ontario Money"
+  description={`See the most a lender would approve under the stress test, a comfortable price, and exactly what limits you (GDS, TDS or down payment). Ontario property tax by city. Checked ${checked}.`}
+  current="afford"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Lenders approve up to</span><strong id="pinVal">{money(r.maxPrice)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Mortgage affordability · Ontario · {rates.taxYear}</span>
+      <h1>How much mortgage can I afford?</h1>
+      <p class="lede">The most a lender would approve, what's comfortable, and exactly what's holding you back.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="income">Your yearly income <span class="om-help">before tax</span></label>
+          <div class="om-money"><input class="om-input" id="income" inputmode="numeric" value="100,000" autocomplete="off" /></div>
+          <input class="om-range" id="incomeR" type="range" min="30000" max="400000" step="1000" value="100000" style={`--pct:${pct(100000, 30000, 400000)}`} aria-label="Income slider" />
+          <div class="om-range-ends" aria-hidden="true"><span>$30k</span><span>$400k</span></div>
+          <span class="om-help" id="incomeHelp">Salary, bonus you get every year, and steady self-employed income.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="co">Buying with someone? Their income <span class="om-help">before tax</span></label>
+          <div class="om-money"><input class="om-input" id="co" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+        </div>
+
+        <div class="om-field">
+          <label for="down">Down payment</label>
+          <div class="om-money"><input class="om-input" id="down" inputmode="numeric" value="100,000" autocomplete="off" /></div>
+          <input class="om-range" id="downR" type="range" min="5000" max="600000" step="1000" value="100000" style={`--pct:${pct(100000, 5000, 600000)}`} aria-label="Down payment slider" />
+          <div class="om-range-ends" aria-hidden="true"><span>$5k</span><span>$600k</span></div>
+          <span class="om-help">The cash you'll put down. Closing costs come on top, shown on the right.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="debts">Other debt payments <span class="om-help">per month</span></label>
+          <div class="om-money"><input class="om-input" id="debts" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          <span class="om-help">Car loan or lease, student loan, line of credit. For credit cards, lenders count 3% of the balance.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="rate">Mortgage rate <output id="rateOut" for="rate">{percent(RATE, 2)}</output></label>
+          <input class="om-range" id="rate" type="range" min="0.02" max="0.08" step="0.0001" value={RATE} style={`--pct:${pct(RATE, 0.02, 0.08)}`} />
+          <span class="om-help" id="rateHelp">Default is the {Hs.mortgageRate.label} rate on {rateDate}. Lenders test you at {qr}.</span>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="cityLbl">Where are you buying?</span>
+          <div class="om-chips" id="cities" role="group" aria-labelledby="cityLbl">
+            {Hs.cities.filter((c) => c.featured).map((c, i) => <button type="button" data-city={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
+          </div>
+          <select class="om-input" id="moreCity" aria-label="More Ontario cities">
+            <option value="">More Ontario cities…</option>
+            {Hs.cities.filter((c) => !c.featured).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option value={c.id}>{c.name}</option>)}
+          </select>
+          <span class="om-help" id="cityHelp">Sets the property tax rate ({percent(city.propertyTaxRate!, 3)} in Toronto) and Toronto's extra land transfer tax.</span>
+          <label class="om-check-row"><input type="checkbox" id="first" /> I'm a first-time buyer</label>
+        </div>
+
+        <div class="om-field">
+          <label for="comfort">Comfortable means housing under <output id="comfortOut" for="comfort">{percent(D.comfortPct, 0)}</output> of income</label>
+          <input class="om-range" id="comfort" type="range" min="0.25" max="0.39" step="0.01" value={D.comfortPct} style={`--pct:${pct(D.comfortPct, 0.25, 0.39)}`} />
+          <div class="om-range-ends" aria-hidden="true"><span>25%</span><span>39% (lender max)</span></div>
+          <span class="om-help">CMHC calls under 30% affordable. Housing here means the payment at your rate, property tax, heat and condo fees.</span>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Amortization, property tax, heat and condo fees</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <span class="om-label" id="amLbl">Amortization</span>
+              <div class="om-seg" role="radiogroup" aria-labelledby="amLbl">
+                <input type="radio" name="amort" id="a25" value="25" checked /><label for="a25">25 years</label>
+                <input type="radio" name="amort" id="a30" value="30" /><label for="a30">30 years</label>
+              </div>
+              <span class="om-help">30 years lowers the payment. With under 20% down it's only for first-time buyers and new builds, and adds 0.20% to the CMHC premium.</span>
+            </div>
+            <div class="om-field"><label for="ptax">Property tax, % of home value a year <span class="om-help">(set by the city)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(3)} autocomplete="off" /></div>
+            <div class="om-field"><label for="heat">Heating, per month</label><div class="om-money"><input class="om-input" id="heat" inputmode="numeric" value={String(D.heat)} autocomplete="off" /></div><span class="om-help">Lenders ask for a fair estimate for the home. $100 is common; use more for a big or older house.</span></div>
+            <div class="om-field"><label for="condo">Condo fees, per month</label><div class="om-money"><input class="om-input" id="condo" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">Lenders count half of condo fees.</span></div>
+            <div class="om-field"><label for="close">Legal, inspection and other closing costs</label><div class="om-money"><input class="om-input" id="close" inputmode="numeric" value={D.closingCosts.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Mortgage rate {rateDate}</span><a href={rates.sources.gdsTds.url} rel="noopener" target="_blank">Source: CMHC, OSFI</a></div>
+          <p class="om-answer-sentence">Lenders would approve a home up to
+            <span class="big" id="heroMax">{money(r.maxPrice)}</span>
+            <span id="heroSub">{limitText}</span></p>
+          <div class="om-periods om-duo" id="duo">
+            <div class="is-on"><span class="k">Lender maximum</span><span class="v">{money(r.maxPrice)}</span></div>
+            <div><span class="k">Comfortable ({percent(D.comfortPct, 0)})</span><span class="v">{money(r.comfortPrice)}</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1">That's a {money(r.atMax.mortgage)} mortgage. At {percent(RATE, 2)} it costs {money(r.atMax.payment)} a month, but lenders check you could pay {money(r.atMax.qualPayment)} at {qr}.</p>
+            <p class="om-plain" id="plain2">To keep housing under {percent(D.comfortPct, 0)} of your income, look at homes up to {money(r.comfortPrice)}.</p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Stress-test rate</span><span class="v" id="stQr">{qr}</span><span class="p" id="stQrP">your rate + 2%, or 5.25% if higher</span></div>
+          <div class="om-stat"><span class="k">Payment at the maximum</span><span class="v" id="stPay">{money(r.atMax.payment)}</span><span class="p" id="stPayP">a month at your rate</span></div>
+          <div class="om-stat"><span class="k">Cash to close</span><span class="v" id="stCash">{money(r.atMax.cashToClose)}</span><span class="p" id="stCashP">down payment plus taxes and fees</span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="limH">
+          <div class="om-card-head"><h2 id="limH">What limits you</h2><span class="om-help">Lenders go by whichever rule allows the least</span></div>
+          <div class="om-limits" id="limits"></div>
+          <div class="om-note info" id="cliffNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+          <div class="om-note warn" id="warnNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="tgH">
+          <div class="om-card-head"><h2 id="tgH">Can I buy this home?</h2><span class="om-help">Try a price you've seen</span></div>
+          <div class="om-field">
+            <label for="target">Home price</label>
+            <div class="om-money"><input class="om-input" id="target" inputmode="numeric" value={city.price.toLocaleString("en-CA")} autocomplete="off" /></div>
+            <input class="om-range" id="targetR" type="range" min="200000" max="2500000" step="5000" value={city.price} style={`--pct:${pct(city.price, 200000, 2500000)}`} aria-label="Home price slider" />
+            <div class="om-range-ends" aria-hidden="true"><span>$200k</span><span>$2.5M</span></div>
+          </div>
+          <p class="om-tverdict" id="tVerdict"></p>
+          <div class="om-gauges" id="gauges"></div>
+          <h3 class="om-subhead" id="wtH">What would it take?</h3>
+          <div class="om-levers" id="levers"></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="gdH">
+          <div class="om-card-head"><h2 id="gdH">If your income or rate were different</h2><span class="om-help" id="gdSub">Lender maximum. Your numbers are outlined.</span></div>
+          <div class="om-sheet-scroll"><table class="om-grid3 om-heat" id="grid"><caption class="sr-only">Lender maximum price for different incomes and mortgage rates</caption></table></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Lenders check three rules and go by whichever allows the least. Here is the check at your maximum price.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Mortgage interest compounds twice a year, as Canadian law requires. Lenders also look at your credit history, job and savings; this calculator only covers the math. Rental income, support payments and self-employed income have their own rules, so ask a lender about those.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/rent-vs-buy/" id="nx1"><span class="t">Should I rent or buy?</span><span class="d" id="nx1d">See whether buying a {money(city.price)} home beats renting and investing.</span></a>
+            <a href="/"><span class="t">Mortgage payment and closing costs</span><span class="d">Your payment, CMHC tier and the full closing-day bill.</span><span class="soon">Coming soon</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">See your take-home pay</span><span class="d">What you keep after tax, to see what a payment really costs you.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How lenders decide how much you can borrow</h2>
+      <p>Lenders don't start with the price of a home. They start with your <strong>income before tax</strong> and work out the biggest monthly payment they think you can carry. Two rules do that. Your <strong>housing costs</strong> (mortgage, property tax, heating and half of any condo fees) can take up to 39% of your income. That's called GDS. Your housing costs <strong>plus your other debts</strong> can take up to 44%. That's TDS.</p>
+      <p>The catch is the <strong>stress test</strong>. The mortgage payment in those rules isn't worked out at your rate. It's worked out at your rate plus 2%, or 5.25% if that's higher. So a {percent(RATE, 2)} mortgage is tested at {qr}, which is why you can be approved for less than the payment you'd actually make suggests.</p>
+      <p>The third rule is your <strong>down payment</strong>: 5% of the first $500,000 and 10% of the rest, and 20% for homes at {money(H.insuredPriceCap)} or more. With less than 20% down, CMHC insurance is added to your mortgage, and lenders test the payment on the bigger loan.</p>
+      <p>Approved isn't the same as comfortable. At 39% of your income before tax, housing can take well over half of your take-home pay. Most people are better off aiming lower, and keeping some room for rates to rise at renewal.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initAffordPage } from "../../scripts/afford-page";
+  initAffordPage();
+</script>
