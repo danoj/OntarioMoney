@@ -1,0 +1,26 @@
+{
+  "name": "ontariomoney",
+  "version": "0.1.0",
+  "description": "Ontario money, worked out. Ontario money calculators at ontariomoney.ca.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danoj/ontariomoney.git"
+  },
+  "dependencies": {
+    "astro": "7.4.12"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "vitest": "5.1.1"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "taxYear": 2026,
+  "checked": "2026-12-03",
+  "sources": {
+    "payroll": {
+      "name": "CRA T4032-ON, Payroll Deductions Tables, Ontario, effective January 1, 2026 (general information)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html"
+    },
+    "formulas": {
+      "name": "CRA T4127, Payroll Deductions Formulas",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html"
+    }
+  },
+  "federal": {
+    "brackets": [
+      { "upTo": 58523, "rate": 0.14 },
+      { "upTo": 117045, "rate": 0.205 },
+      { "upTo": 181440, "rate": 0.26 },
+      { "upTo": 258482, "rate": 0.29 },
+      { "upTo": null, "rate": 0.33 }
+    ],
+    "creditRate": 0.14,
+    "basicPersonalAmount": { "max": 16452, "min": 14829, "phaseOutFrom": 181440, "phaseOutTo": 258482 },
+    "canadaEmploymentAmount": 1501
+  },
+  "payroll": {
+    "cpp": {
+      "ympe": 74600,
+      "basicExemption": 3500,
+      "baseRate": 0.0495,
+      "firstAdditionalRate": 0.01,
+      "maxContribution": 4230.45
+    },
+    "cpp2": { "yampe": 85000, "rate": 0.04, "maxContribution": 416.0 },
+    "ei": { "rate": 0.0163, "maxInsurableEarnings": 68900, "maxPremium": 1123.07 }
+  },
+  "provinces": {
+    "ontario": {
+      "name": "Ontario",
+      "brackets": [
+        { "upTo": 53891, "rate": 0.0505 },
+        { "upTo": 107785, "rate": 0.0915 },
+        { "upTo": 150000, "rate": 0.1116 },
+        { "upTo": 220000, "rate": 0.1216 },
+        { "upTo": null, "rate": 0.1316 }
+      ],
+      "creditRate": 0.0505,
+      "basicPersonalAmount": 12989,
+      "surtax": [
+        { "over": 5818, "rate": 0.2 },
+        { "over": 7446, "rate": 0.36 }
+      ],
+      "taxReduction": { "basicAmount": 300, "perDependant": 575 },
+      "healthPremium": [
+        { "from": 20000, "to": 36000, "base": 0, "rate": 0.06, "max": 300 },
+        { "from": 36000, "to": 48000, "base": 300, "rate": 0.06, "max": 450 },
+        { "from": 48000, "to": 72000, "base": 450, "rate": 0.25, "max": 600 },
+        { "from": 72000, "to": 200000, "base": 600, "rate": 0.25, "max": 750 },
+        { "from": 200000, "to": null, "base": 750, "rate": 0.25, "max": 900 }
+      ]
+    }
+  }
+}
