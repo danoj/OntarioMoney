@@ -1,0 +1,232 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { tfsaRoom } from "../../lib/calc/tfsa";
+import { formatDate, money } from "../../lib/site";
+
+const L = rates.registered;
+const LIM = L.tfsaLimitsByYear as Record<string, number>;
+const YEAR = rates.taxYear, NEXT = YEAR + 1;
+const checked = formatDate(rates.checked);
+// Default example: born 1990, here since 2009 or earlier, nothing put in yet.
+const D = { birthYear: 1990, residentSince: 0, year: YEAR, contributedBefore: 0, withdrawnBefore: 0, contributedThisYear: 0, withdrawnThisYear: 0 };
+const r = tfsaRoom(D, LIM);
+const sinceYears = Array.from({ length: YEAR - 2009 }, (_, i) => 2010 + i);
+const limitRows = Object.entries(LIM).map(([y, v]) => ({ y: +y, v }));
+const cum = L.tfsaCumulativeSince2009, cumNext = L.next.tfsaCumulativeSince2009;
+
+const faqs = [
+  { q: "How much TFSA room do I have?",
+    a: `If you were 18 or older and living in Canada in 2009 and have never put money in a TFSA, you have ${money(cum)} of room in ${YEAR}. From January 1, ${NEXT} that becomes ${money(cumNext)}. Otherwise, add up the yearly limits since the year you turned 18 (or arrived in Canada), add back what you've taken out in past years, and subtract everything you've put in. This calculator does that for you.` },
+  { q: `What is the TFSA limit for ${YEAR} and ${NEXT}?`,
+    a: `${money(LIM[YEAR])} for ${YEAR}, and ${money(LIM[NEXT])} for ${NEXT}. The limit is indexed to inflation and rounded to the nearest $500.` },
+  { q: "If I take money out, can I put it back the same year?",
+    a: `Only if you have other unused room. A withdrawal is added back to your room on January 1 of the next year, not right away. Putting it back sooner can create an over-contribution, which costs 1% a month.` },
+  { q: "What happens if I put in too much?",
+    a: "CRA charges 1% a month on the highest excess in your TFSA each month, from the first dollar, until you take the excess out or new room on January 1 covers it. A month counts even if you fix it later that month. You also have to file an RC243 TFSA return." },
+  { q: "Why is my number different from CRA My Account?",
+    a: "CRA shows your room as of January 1, and only counts deposits and withdrawals after your bank reports them, usually by the end of February. So deposits you made this year are not subtracted yet, and early in the year the figure can be out of date. This page counts this year's deposits as you log them." },
+  { q: "Do I get TFSA room if I'm not living in Canada?",
+    a: "Room builds for each year you are 18 or older and a resident of Canada at any time in the year. A year spent outside Canada for the whole year adds no room. New residents earn the full limit for the year they arrive." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "TFSA contribution room calculator and tracker", url: "https://ontariomoney.ca/tfsa-room/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `Work out your TFSA room today and on January 1, ${NEXT}, check a deposit before you make it, and log contributions and withdrawals. ${YEAR} limit ${money(LIM[YEAR])}, ${NEXT} limit ${money(LIM[NEXT])}.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`TFSA Contribution Room Calculator ${YEAR}: How Much Can I Put In? | Ontario Money`}
+  description={`How much TFSA room do you have? Your room today and on January 1, ${NEXT}, an over-contribution check, and a tracker that remembers. ${YEAR} limit ${money(LIM[YEAR])}, ${NEXT} limit ${money(LIM[NEXT])}, ${money(cum)} total since 2009. Checked ${checked}.`}
+  current="tfsa"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">TFSA room today</span><strong id="pinVal">{money(r.roomToday)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">TFSA room · {YEAR} and {NEXT}</span>
+      <h1>How much can I put in my TFSA?</h1>
+      <p class="lede">Your room today and on January 1, a check before you deposit, and a tracker that remembers your deposits and withdrawals.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="modeLbl">Start from</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="modeLbl">
+            <input type="radio" name="mode" id="mHist" value="hist" checked /><label for="mHist">My history</label>
+            <input type="radio" name="mode" id="mCra" value="cra" /><label for="mCra">CRA's number</label>
+          </div>
+        </div>
+
+        <div id="histFields" class="om-group">
+          <div class="om-field">
+            <label for="born">Year you were born</label>
+            <input class="om-input" id="born" inputmode="numeric" value="1990" autocomplete="bday-year" maxlength="4" />
+            <p class="om-help" id="bornTxt">Your room started in 2009, the year TFSAs began.</p>
+          </div>
+          <div class="om-field">
+            <label for="since">Living in Canada since</label>
+            <select class="om-input" id="since">
+              <option value="0" selected>2009 or earlier</option>
+              {sinceYears.map((y) => <option value={y}>{y}</option>)}
+            </select>
+          </div>
+          <div class="om-field">
+            <label for="cin"><span>Total you've put in, up to the end of <span class="yrPrev">{YEAR - 1}</span></span></label>
+            <div class="om-money"><input class="om-input" id="cin" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          </div>
+          <div class="om-field">
+            <label for="cout"><span>Total you've taken out, up to the end of <span class="yrPrev">{YEAR - 1}</span></span></label>
+            <div class="om-money"><input class="om-input" id="cout" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+            <p class="om-help">Not sure? Your bank's yearly statements, or CRA My Account under "TFSA", list them.</p>
+          </div>
+        </div>
+
+        <div id="craFields" class="om-field" hidden>
+          <label for="cra"><span>Your TFSA room on January 1, <span class="yr">{YEAR}</span></span></label>
+          <div class="om-money"><input class="om-input" id="cra" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          <p class="om-help">From CRA My Account, "TFSA" tab, "Contribution room on January 1". Don't use a figure that already counts this year's deposits.</p>
+        </div>
+
+        <div class="om-field">
+          <label for="yin"><span>Put in so far in <span class="yr">{YEAR}</span></span></label>
+          <div class="om-money"><input class="om-input" id="yin" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+        </div>
+        <div class="om-field">
+          <label for="yout"><span>Taken out so far in <span class="yr">{YEAR}</span></span></label>
+          <div class="om-money"><input class="om-input" id="yout" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          <p class="om-help">Comes back as room on January 1, <span class="ny">{NEXT}</span>, not before.</p>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Years abroad and CRA check</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="away">Whole years you lived outside Canada since then</label>
+              <input class="om-input" id="away" inputmode="numeric" placeholder="0" autocomplete="off" maxlength="2" />
+              <span class="om-help">A full calendar year as a non-resident adds no room. Part of a year in Canada still counts.</span>
+            </div>
+            <div class="om-field" id="checkField">
+              <label for="craCheck"><span>CRA's room on January 1, <span class="yr">{YEAR}</span></span> <span class="om-help">(optional)</span></label>
+              <div class="om-money"><input class="om-input" id="craCheck" inputmode="numeric" placeholder="" autocomplete="off" /></div>
+            </div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Limits checked {checked}</span><span>Tax year <span class="yr">{YEAR}</span></span><a href={rates.sources.limits.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <p class="om-answer-sentence" id="heroSentence"><span id="heroLead">You can put</span>
+            <span class="big"><span id="heroVal">{money(r.roomToday)}</span></span>
+            <span id="heroSub">in your TFSA today, tax-free.</span></p>
+          <div class="om-periods om-duo">
+            <div><span class="k">Room on January 1, <span class="yr">{YEAR}</span></span><span class="v" id="vJan1">{money(r.roomJan1)}</span></div>
+            <div class="is-on"><span class="k">Room on January 1, <span class="ny">{NEXT}</span></span><span class="v" id="vNext">{money(r.roomNextJan1 ?? 0)}</span></div>
+          </div>
+          <p class="om-plain" id="plain1"><span>On January 1, <span class="ny">{NEXT}</span> you get {money(LIM[NEXT])} of new room, plus anything you took out this year.</span></p>
+
+          <div class="om-check">
+            <label for="amt" class="om-label">Can I put this in today?</label>
+            <div class="row">
+              <div class="om-money"><input class="om-input" id="amt" inputmode="numeric" placeholder="7,000" autocomplete="off" /></div>
+            </div>
+            <div class="om-note good" id="checkNote" hidden><span class="ic" aria-hidden="true">✓</span><span></span></div>
+          </div>
+        </section>
+
+        <div class="om-note warn" id="overNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        <div class="om-note info" id="backNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+
+        <section class="om-card" aria-labelledby="logH">
+          <div class="om-card-head"><h2 id="logH">Log a deposit or withdrawal</h2><span class="om-help">Saved in this browser</span></div>
+          <div class="om-log">
+            <div class="add-row">
+              <div class="om-money"><input class="om-input" id="logAmt" inputmode="numeric" placeholder="500" autocomplete="off" aria-label="Amount" /></div>
+              <button class="om-btn" type="button" id="logIn">I put it in</button>
+              <button class="om-btn ghost" type="button" id="logOut">I took it out</button>
+            </div>
+            <ul id="logList"></ul>
+            <p class="empty" id="logEmpty">Nothing logged yet this year. Each entry updates your room above. On January 1 your year rolls into your history by itself.</p>
+            <div class="om-share"><button class="om-btn ghost" type="button" id="ics">Add a January 1 reminder to my calendar</button><span class="om-help">A calendar file. No email needed.</span></div>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">How your room adds up</h2><span class="om-help">Up to today</span></div>
+          <svg class="om-fall" id="fall" viewBox="0 0 640 260" role="img" aria-labelledby="fallDesc"><desc id="fallDesc"></desc></svg>
+          <details class="om-more">
+            <summary><span>Year by year, 2009 to <span class="ny">{NEXT}</span></span></summary>
+            <div class="om-sheet-scroll"><table class="om-sheet om-yrs" id="yrs">
+              <thead><tr><th>Year</th><th class="r">Your age</th><th>Limit</th><th class="r">Room earned so far</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </details>
+        </section>
+
+        <section class="om-card" aria-labelledby="crH">
+          <div class="om-card-head"><h2 id="crH">Why CRA might show a different number</h2></div>
+          <div class="om-note info" id="cmpNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+          <ul class="om-reasons">
+            <li><strong>CRA shows January 1.</strong> Its figure doesn't subtract what you've put in this year. Compare it with "Room on January 1" above, not with today.</li>
+            <li><strong>CRA updates once a year.</strong> Banks report your deposits and withdrawals by the end of February, so CRA's number can be out of date until spring.</li>
+            <li><strong>Withdrawals come back late.</strong> Money you take out is added back on January 1 of the next year, on both CRA's figure and ours.</li>
+            <li><strong>Years abroad and transfers.</strong> A whole year outside Canada adds no room. A direct transfer between your own TFSAs isn't a withdrawal; cashing out and re-depositing is.</li>
+          </ul>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Over-contribution tax is CRA's 1% a month on the highest excess in each month, counted from the month it starts until it is taken out or covered by new room on January 1. This is an estimate, not advice. CRA's records are the final word.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/rrsp-vs-tfsa/" id="nx1"><span class="t">RRSP or TFSA?</span><span class="d" id="nx1d">See which one leaves you more after tax, with your TFSA room filled in.</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">See your take-home pay</span><span class="d">Your Ontario pay after tax, and what an RRSP contribution saves.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How TFSA room works</h2>
+      <p>You earn new TFSA room every January 1, for every year you're 18 or older and living in Canada, starting in 2009. Room you don't use never expires. It just carries forward. If you've been eligible since 2009 and never put anything in, you have <strong>{money(cum)}</strong> of room in {YEAR}, and <strong>{money(cumNext)}</strong> from January 1, {NEXT}.</p>
+      <p>Your room is: <strong>all the limits you've earned</strong>, plus <strong>everything you took out in past years</strong>, minus <strong>everything you've put in</strong>. The catch is timing. Money you take out only comes back as room on January 1 of the next year. Take out $5,000 in March and put it back in June, and you may be over the limit until January.</p>
+      <p>Going over costs 1% a month on the excess, from the first dollar. There's no $2,000 buffer like the RRSP has. That's why this page checks a deposit before you make it.</p>
+      <h3>TFSA limits by year</h3>
+      <div class="om-sheet-scroll"><table class="om-sheet" style="min-width:0">
+        <thead><tr><th>Year</th><th class="r">Limit</th><th>Year</th><th class="r">Limit</th></tr></thead>
+        <tbody>
+          {limitRows.slice(0, 10).map((a, i) => { const b = limitRows[i + 10]; return <tr><td>{a.y}</td><td class="r">{money(a.v)}</td><td>{b?.y ?? ""}</td><td class="r">{b ? money(b.v) : ""}</td></tr>; })}
+          <tr class="sum"><td colspan="3">Total, 2009 to {YEAR} (to {NEXT})</td><td class="r">{money(cum)} ({money(cumNext)})</td></tr>
+        </tbody>
+      </table></div>
+      <p class="om-help">Source: <a href={rates.sources.limits.url} rel="noopener" target="_blank">CRA, TFSA dollar limits</a>, checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initTfsaPage } from "../../scripts/tfsa-page";
+  initTfsaPage();
+</script>

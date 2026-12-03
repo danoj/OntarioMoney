@@ -6,5 +6,6 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   redirects: {
     "/salary-calculator-ontario/": "/salary-after-tax-ontario/",
+    "/tfsa-contribution-room-calculator/": "/tfsa-room/",
   },
 });
