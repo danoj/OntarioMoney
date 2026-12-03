@@ -430,3 +430,15 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 
 /* ---------- Page 8: house hack ---------- */
 .om-fall .pay { fill: var(--ink-2); }
+
+/* ---------- RESP calculator: three-part answer + stacked bars by age ---------- */
+.om-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) { .om-trio { grid-template-columns: minmax(0, 1fr); } .om-trio > div { border-left: 0; } .om-trio > div + div { border-top: 1px solid var(--line); } }
+.om-trio .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+.om-stack .b1, .om-trio .sw.b1, .om-arealegend .sw.b1 { fill: var(--s1); background: var(--s1); }
+.om-stack .b2, .om-trio .sw.b2, .om-arealegend .sw.b2 { fill: var(--s2); background: var(--s2); }
+.om-stack .b3, .om-trio .sw.b3, .om-arealegend .sw.b3 { fill: var(--s3); background: var(--s3); }
+.om-stack .tot { font-size: 12px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.om-stack .wait { fill: var(--surface-2); }
+.om-stack .waitln { stroke: var(--ink-3); stroke-dasharray: 3 4; stroke-width: 1; }
+.om-stack .waitt { font-size: 11px; fill: var(--ink-2); font-weight: 600; }

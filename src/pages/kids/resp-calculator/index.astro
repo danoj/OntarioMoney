@@ -1,0 +1,187 @@
+---
+import Base from "../../../layouts/Base.astro";
+import rates from "../../../../data/rates-2026.json";
+import { respProject, yearlyForMaxGrant } from "../../../lib/calc/resp";
+import { formatDate, money } from "../../../lib/site";
+
+const R = rates.resp;
+const A = R.additional;
+const AGE = 0, YEARLY = 2500, GROWTH = 0.05;
+const r = respProject({ age: AGE, yearly: YEARLY, growth: GROWTH, cesg: true, income: "high" }, R);
+const late = respProject({ age: 9, yearly: YEARLY, growth: GROWTH, cesg: true, income: "high" }, R);
+const full = yearlyForMaxGrant({ age: AGE, growth: GROWTH, cesg: true, income: "high" }, R);
+const checked = formatDate(rates.checked);
+
+const faqs = [
+  { q: "How much is the RESP grant (CESG)?",
+    a: `The government adds 20% to the first ${money(R.cesgMatchedPerYear)} you put in each year, so up to ${money(R.cesgRoomPerYear)} a year. Each child can get up to ${money(R.cesgLifetime)} in total. Families with lower incomes get an extra 10% or 20% on the first ${money(A.firstDollars)} each year (the Additional CESG).` },
+  { q: "Can I catch up on grant I missed?",
+    a: `Yes, partly. Grant room of ${money(R.cesgRoomPerYear)} builds up every year from birth, even before you open an RESP. You can catch up by putting in up to ${money(R.cesgMaxPerYear / R.cesgRate)} in a year, which gets up to ${money(R.cesgMaxPerYear)} of grant. The extra grant for lower incomes can't be caught up.` },
+  { q: "When does the grant stop?",
+    a: `The grant is paid on money put in up to December 31 of the year your child turns ${R.lastGrantAge}. At 16 and 17 there's a catch: the grant only continues if, by the end of the year they turned 15, you'd put in at least ${money(R.age16Rule.minTotal)} in total, or at least ${money(R.age16Rule.minYearly)} in any ${R.age16Rule.years} years.` },
+  { q: "How much can I put in an RESP?",
+    a: `There's no yearly limit, but the lifetime limit is ${money(R.contributionLifetime)} per child. Only the first ${money(R.cesgMatchedPerYear)} a year (or ${money(R.cesgMaxPerYear / R.cesgRate)} when catching up) gets the grant.` },
+  { q: "Is RESP money taxed?",
+    a: "What you put in isn't tax-deductible, and you can take it back out tax-free. The grant and the growth are paid out as Educational Assistance Payments, which are taxed in your child's hands when they're a student. Most students pay little or no tax on them." },
+  { q: "What is the Canada Learning Bond?",
+    a: `For lower-income families, the government puts ${money(rates.resp.clb.first)} into the RESP the first year, then ${money(rates.resp.clb.yearly)} a year up to age ${rates.resp.clb.lastAge}, up to ${money(rates.resp.clb.lifetime)}. You don't need to put in any money of your own, just open the RESP. For 1 to 3 children, it's for adjusted family incomes of ${money(rates.resp.clb.incomeMax1to3Kids)} or less (July 2026 to June 2027).` },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "RESP calculator (Canada)", url: "https://ontariomoney.ca/kids/resp-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "See what your child's RESP could be worth at 18, with the government grant (CESG), catch-up room and the cost of starting later." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="RESP Calculator Canada 2026: Grant, Growth and the Cost of Waiting | Ontario Money"
+  description={`See what your child's RESP could be worth at 18. The government adds 20% (up to ${money(R.cesgLifetime)} per child), with catch-up room and the cost of starting later. Checked ${checked}.`}
+  current="resp"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>At 18</span><strong id="pinVal">{money(r.total)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">RESP · Saving for your child · 2026</span>
+      <h1>How much will my child's RESP be worth at 18?</h1>
+      <p class="lede">Put money in, and the government adds 20% on top. See what it grows to, how much is free grant, and what starting later costs.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="age">Your child's age today <output id="ageOut" for="age">Newborn</output></label>
+          <input class="om-range" id="age" type="range" min="0" max="17" step="1" value={AGE} style="--pct:0%" />
+          <div class="om-range-ends" aria-hidden="true"><span>Newborn</span><span>17</span></div>
+        </div>
+
+        <div class="om-field">
+          <label for="amount">You put in</label>
+          <div class="om-money"><input class="om-input" id="amount" inputmode="numeric" value="2,500" autocomplete="off" /></div>
+          <div class="om-seg" role="radiogroup" aria-label="How often">
+            <input type="radio" name="often" id="oMonth" value="month" /><label for="oMonth">A month</label>
+            <input type="radio" name="often" id="oYear" value="year" checked /><label for="oYear">A year</label>
+          </div>
+          <span class="om-help">Quick picks:</span>
+          <div class="om-chips" id="chips">
+            <button type="button" data-y="1200">$100/mo</button>
+            <button type="button" data-y="2500">$2,500/yr <span>max yearly grant</span></button>
+            <button type="button" data-y="5000">$5,000/yr <span>catch-up</span></button>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="gLbl">Government grant (CESG)</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="gLbl">
+            <input type="radio" name="cesg" id="gOn" value="on" checked /><label for="gOn">Include it</label>
+            <input type="radio" name="cesg" id="gOff" value="off" /><label for="gOff">Leave it out</label>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="incLbl">Family net income</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="incLbl">
+            <input type="radio" name="inc" id="iLow" value="low" /><label for="iLow">Up to $58.5k</label>
+            <input type="radio" name="inc" id="iMid" value="mid" /><label for="iMid">$58.5k–$117k</label>
+            <input type="radio" name="inc" id="iHigh" value="high" checked /><label for="iHigh">Over $117k</label>
+          </div>
+          <span class="om-help" id="incHelp">Lower incomes get extra grant on the first {money(A.firstDollars)} a year.</span>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Growth, and money already saved</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="growth">Yearly growth <output id="growthOut" for="growth">5.0%</output></label>
+              <input class="om-range" id="growth" type="range" min="0" max="0.08" step="0.0025" value={GROWTH} style="--pct:62.5%" />
+              <span class="om-help">A guess, not a promise. A balanced fund has often grown 4–6% a year over long periods. GICs pay less.</span>
+            </div>
+            <div class="om-field"><label for="balance">Already in the RESP</label><div class="om-money"><input class="om-input" id="balance" inputmode="numeric" placeholder="0" /></div></div>
+            <div class="om-field"><label for="grantSoFar">Grant already received <span class="om-help">(on your RESP statement)</span></label><div class="om-money"><input class="om-input" id="grantSoFar" inputmode="numeric" placeholder="0" /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grant rules checked {checked}</span><span>2026</span><a href={rates.sources.cesg.url} rel="noopener" target="_blank">Source: Government of Canada</a></div>
+          <p class="om-answer-sentence">Your child's RESP could be worth
+            <span class="big" id="heroTotal">{money(r.total)}</span>
+            <span id="heroSub">when they turn 18.</span></p>
+          <div class="om-periods om-trio" id="trio">
+            <div><span class="k"><span class="sw b1"></span>Your money</span><span class="v">{money(r.contributions)}</span></div>
+            <div class="is-on"><span class="k"><span class="sw b2"></span>Free grant</span><span class="v">{money(r.grant)}</span></div>
+            <div><span class="k"><span class="sw b3"></span>Growth</span><span class="v">{money(r.growth)}</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1"><span>The government adds <strong>20%</strong> to the first {money(R.cesgMatchedPerYear)} you put in each year: up to {money(R.cesgRoomPerYear)} a year, {money(R.cesgLifetime)} per child.</span></p>
+            <p class="om-plain" id="plain2"><span>Wait until age 9 to start and you'd have <strong>{money(r.total - late.total)} less</strong> at 18.</span></p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Grant this year</span><span class="v" id="stYear">{money(r.years[0].grant)}</span><span class="p" id="stYearP">on {money(YEARLY)} put in</span></div>
+          <div class="om-stat"><span class="k">Grant left on the table</span><span class="v" id="stLeft">{money(r.grantLeft)}</span><span class="p" id="stLeftP">of the {money(R.cesgLifetime)} lifetime grant</span></div>
+          <div class="om-stat"><span class="k">Least for the full grant</span><span class="v" id="stFull">{money(full.yearly)}</span><span class="p" id="stFullP">a year, from now to 17</span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">How it grows, birthday by birthday</h2><span class="om-help">Value on each birthday</span></div>
+          <div class="om-arealegend" aria-hidden="true"><span><span class="sw b1"></span>Your money</span><span><span class="sw b2"></span>Grant</span><span><span class="sw b3"></span>Growth</span></div>
+          <svg class="om-lines om-stack" id="stack" viewBox="0 0 640 300" role="img" aria-labelledby="stackDesc"><desc id="stackDesc"></desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="wcH">
+          <div class="om-card-head"><h2 id="wcH">What would change this</h2><span class="om-help">“Try it” puts it in your numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+          <div class="om-note warn" id="lateNote" hidden><span class="ic" aria-hidden="true">!</span><span>No grant at 16 and 17 here. The grant only continues at those ages if, by the end of the year your child turned 15, at least {money(R.age16Rule.minTotal)} went in, or at least {money(R.age16Rule.minYearly)} in any {R.age16Rule.years} years.</span></div>
+          <div class="om-note warn" id="limitNote" hidden><span class="ic" aria-hidden="true">!</span><span>This goes over the {money(R.contributionLifetime)} lifetime limit per child. Over-contributions are taxed 1% a month.</span></div>
+          <div class="om-note info" id="clbNote" hidden><span class="ic" aria-hidden="true">i</span><span>You may also get the <strong>Canada Learning Bond</strong>: {money(R.clb.first)} the first year, then {money(R.clb.yearly)} a year to age {R.clb.lastAge}, up to {money(R.clb.lifetime)}, with no money of your own needed. It isn't in the total above. For 1 to 3 children, adjusted family income must be {money(R.clb.incomeMax1to3Kids)} or less.</span></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Year by year</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Each year: what you put in, the grant on it, and the value on the next birthday. Grant = 20% of what you put in, limited by unused grant room ({money(R.cesgRoomPerYear)} a year since birth, minus grant already received), at most {money(R.cesgMaxPerYear)} a year, plus any extra grant for lower incomes, until the {money(R.cesgLifetime)} lifetime limit.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Age</th><th class="r">You put in</th><th class="r">Grant</th><th class="r">Value at next birthday</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Assumes the yearly amount goes in as 12 equal monthly deposits, the grant arrives with it, growth is the same every year and compounds monthly, and each year of age counts as one calendar year. Fees aren't included. The Canada Learning Bond and provincial grants aren't included (Ontario has none).</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next</h2>
+          <div class="om-next">
+            <a href="/tfsa-room/"><span class="t">Saving for yourself too?</span><span class="d">Check how much TFSA room you have before you add more.</span></a>
+            <a href="/rrsp-vs-tfsa/"><span class="t">RRSP or TFSA for your own savings?</span><span class="d">See which one leaves you more after tax, at your Ontario tax rate.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>The RESP grant is free money. Here's how to get all of it.</h2>
+      <p>A <strong>Registered Education Savings Plan (RESP)</strong> is a savings account for your child's education after high school. Its best feature is the <strong>Canada Education Savings Grant (CESG)</strong>: the government adds 20% to the first {money(R.cesgMatchedPerYear)} you put in each year. That's {money(R.cesgRoomPerYear)} a year of free money, up to {money(R.cesgLifetime)} per child.</p>
+      <p>Put in {money(YEARLY)} a year from birth at 5% growth and the RESP could be worth about <strong>{money(r.total)}</strong> at 18: {money(r.contributions)} of your money, {money(r.grant)} of grant and {money(r.growth)} of growth. Start the same {money(YEARLY)} a year at age 9 and it's about {money(late.total)}. Starting early matters more than the amount.</p>
+      <p>Started late? Unused grant room carries forward. You can put in up to {money(R.cesgMaxPerYear / R.cesgRate)} in a year to get up to {money(R.cesgMaxPerYear)} of grant until you've caught up. Use the "least for the full grant" number above to see what it takes from your child's age.</p>
+      <p>Lower-income families get more: an extra 20% on the first {money(A.firstDollars)} a year if family net income is up to {money(A.lowIncomeMax)}, or 10% up to {money(A.midIncomeMax)} (2026 figures). They may also get the Canada Learning Bond, with no money of their own needed.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initRespPage } from "../../../scripts/resp-page";
+  initRespPage();
+</script>
