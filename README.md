@@ -3,7 +3,7 @@
 Ontario money, worked out. Seven connected Ontario money calculators at **ontariomoney.ca**.
 
 - **Domain:** ontariomoney.ca (primary) and ontariomoney.com (to 301-redirect to .ca). Registered at Webnames on Dec 3, 2026, auto-renew on, expires around **Dec 3, 2027**.
-- **Hosting:** static site, free tier. Recommended: Cloudflare Pages (build command `npm run build`, output folder `dist`, Node 22). Netlify or Vercel work the same way. `public/_redirects` holds the 301 redirects. Then point ontariomoney.ca at the host with DNS at Webnames.
+- **Hosting:** Cloudflare Workers (static assets, free tier), deployed from GitHub. Build command `npm run build`, deploy command `npx wrangler deploy`. Settings live in `wrangler.jsonc` (serves `dist/`). `public/_redirects` holds the 301 redirects. Then point ontariomoney.ca at it from the Worker's Domains settings.
 - **Stack:** Astro (static output), plain CSS design library, hand-built SVG charts, Vitest. No backend, no database, no login.
 
 ## Run it on your computer
