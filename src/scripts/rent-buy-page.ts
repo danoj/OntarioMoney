@@ -49,7 +49,7 @@ function writeForm(s: Partial<State>) {
   if (s.downPct != null) inp("down").value = String(clamp(s.downPct, 0.05, 0.5));
   if (s.rent != null) inp("rent").value = fmt(s.rent) || "0";
   if (s.years != null) inp("years").value = String(clamp(Math.round(s.years), 1, 30));
-  if (s.toronto != null) inp("toronto").checked = s.toronto;
+  if (s.toronto != null) inp(s.toronto ? "toronto" : "elsewhere").checked = true;
   if (s.first != null) inp("first").checked = s.first;
   if (s.rate != null) inp("rate").value = String(clamp(s.rate, 0.02, 0.08));
   if (s.renewal != null) inp("renewal").value = String(clamp(s.renewal, 0.02, 0.09));
@@ -266,10 +266,11 @@ function render(opts: { save?: boolean } = {}) {
   const dn = $("downNote"); dn.hidden = !notes.length; (dn.lastElementChild as HTMLElement).textContent = notes.join(" ");
 
   // Sensitivity grid
-  const sg = sensitivity(I, H);
-  const cell = (g: number, me: boolean) => `<td class="${Math.abs(g) < 1 ? "" : g > 0 ? "buy" : "rent"}${me ? " me" : ""}"><span class="w">${Math.abs(g) < 1 ? "Tie" : g > 0 ? "Buy" : "Rent"}</span><span class="a">${short(Math.abs(g))}</span></td>`;
-  ($("grid") as HTMLTableElement).innerHTML = `<thead><tr><th class="row">Homes ↓</th><th colspan="3">Investments earn →</th></tr><tr><th></th>${sg.investReturn.map((v) => `<th>${percent(v)}</th>`).join("")}</tr></thead><tbody>` +
-    sg.homeGrowth.slice().reverse().map((g, ri) => `<tr><th class="row">${percent(g)}</th>${sg.gap[2 - ri].map((v, ci) => cell(v, ri === 1 && ci === 1)).join("")}</tr>`).join("") + "</tbody>";
+  const OFF = [-0.01, -0.005, 0, 0.005, 0.01], half = (i: number) => (i === 1 || i === 3 ? " half" : "");
+  const sg = sensitivity(I, H, OFF);
+  const cell = (g: number, me: boolean, extra = "") => `<td class="${Math.abs(g) < 1 ? "" : g > 0 ? "buy" : "rent"}${me ? " me" : ""}${extra}"><span class="w">${Math.abs(g) < 1 ? "Tie" : g > 0 ? "Buy" : "Rent"}</span><span class="a">${short(Math.abs(g))}</span></td>`;
+  ($("grid") as HTMLTableElement).innerHTML = `<thead><tr><th class="row">Homes ↓</th><th colspan="5">Investments earn →</th></tr><tr><th></th>${sg.investReturn.map((v, i) => `<th class="${half(i).trim()}">${percent(v)}</th>`).join("")}</tr></thead><tbody>` +
+    sg.homeGrowth.map((g, gi) => ({ g, gi })).reverse().map(({ g, gi }) => `<tr class="${half(gi).trim()}"><th class="row">${percent(g)}</th>${sg.gap[gi].map((v, ci) => cell(v, gi === 2 && ci === 2, half(ci))).join("")}</tr>`).join("") + "</tbody>";
   $("gdSub").textContent = `After ${yrs}. Your numbers are outlined.`;
 
   // Worksheet
@@ -298,10 +299,11 @@ function render(opts: { save?: boolean } = {}) {
   $("yearsOut").textContent = yrs;
   $("rateOut").textContent = percent(s.rate, 2);
   $("renewalOut").textContent = Math.abs(s.renewal - s.rate) < 0.0001 ? "same" : percent(s.renewal, 2);
-  $("hgOut").textContent = percent(s.homeGrowth);
+  $("hgOut").textContent = `${percent(s.homeGrowth)} a year`;
   $("irOut").textContent = percent(s.investReturn);
   $("rgOut").textContent = percent(s.rentGrowth);
-  ["down", "years", "rate", "renewal", "hg", "ir", "rg"].forEach((id) => setPct(inp(id)));
+  inp("priceR").value = String(clamp(s.price, 200000, 2500000));
+  ["priceR", "down", "years", "rate", "renewal", "hg", "ir", "rg"].forEach((id) => setPct(inp(id)));
   $("salaryField").hidden = !s.taxed;
   const c = Hs.cities.find((x) => x.id === s.city);
   $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceAsOf}) and average 2-bedroom rent ${money(c.rent)}. Change either to match yours.` : "Your own numbers.";
@@ -336,6 +338,7 @@ export function initRentBuyPage() {
   if (start) writeForm(start);
   const moneyField = (id: string, clearCity = false) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); if (clearCity) document.querySelectorAll("#cities button").forEach((b) => b.setAttribute("aria-pressed", "false")); render(); }); };
   moneyField("price", true); moneyField("rent", true);
+  inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); document.querySelectorAll("#cities button").forEach((b) => b.setAttribute("aria-pressed", "false")); render(); });
   ["condo", "hins", "tins", "close", "salary"].forEach((id) => moneyField(id));
   ["ptax", "maint"].forEach((id) => inp(id).addEventListener("input", () => render()));
   ["down", "years", "rate", "hg", "ir", "rg"].forEach((id) => inp(id).addEventListener("input", () => {
@@ -343,7 +346,7 @@ export function initRentBuyPage() {
     render();
   }));
   inp("renewal").addEventListener("input", () => { renewalSame = Math.abs(+inp("renewal").value - +inp("rate").value) < 0.0001; render(); });
-  document.querySelectorAll('input[name="amort"], input[name="shelter"], #toronto, #first').forEach((el) => el.addEventListener("change", () => render()));
+  document.querySelectorAll('input[name="amort"], input[name="shelter"], input[name="where"], #first').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("cities").addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;

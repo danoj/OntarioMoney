@@ -340,3 +340,4 @@ a:hover { color: var(--brand-strong); }
 .om-field > label.om-check-row .om-help { font-weight: 400; }
 .om-grid3 { table-layout: fixed; } .om-grid3 th.row { width: 64px; }
 @media (max-width: 560px) { .om-grid3 { border-spacing: 3px; font-size: var(--t-xs); } .om-grid3 td { padding: 8px 2px; } .om-grid3 th.row { width: 52px; } }
+@media (max-width: 560px) { .om-grid3 .half { display: none; } }

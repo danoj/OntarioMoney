@@ -75,6 +75,15 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
         <div class="om-field">
           <label for="price">Home price</label>
           <div class="om-money"><input class="om-input" id="price" inputmode="numeric" value={city.price.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <input class="om-range" id="priceR" type="range" min="200000" max="2500000" step="5000" value={city.price} style={`--pct:${pct(city.price, 200000, 2500000)}`} aria-label="Home price slider" />
+          <div class="om-range-ends" aria-hidden="true"><span>$200k</span><span>$2.5M</span></div>
+        </div>
+
+        <div class="om-field">
+          <label for="hg">Home price growth <output id="hgOut" for="hg">{percent(D.homeGrowth)} a year</output></label>
+          <input class="om-range" id="hg" type="range" min="-0.02" max="0.08" step="0.0025" value={D.homeGrowth} style={`--pct:${pct(D.homeGrowth, -0.02, 0.08)}`} />
+          <div class="om-range-ends" aria-hidden="true"><span>−2%</span><span>8%</span></div>
+          <span class="om-help">How fast the home's value goes up (appreciation). Ontario prices fell about 4% over the past year (CREA, Oct 2026); 3% a year is a middle guess for the long run.</span>
         </div>
 
         <div class="om-field">
@@ -94,7 +103,12 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
         </div>
 
         <div class="om-field">
-          <label class="om-check-row"><input type="checkbox" id="toronto" checked /> The home is in the City of Toronto</label>
+          <span class="om-label" id="whereLbl">Where is the home?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="whereLbl">
+            <input type="radio" name="where" id="toronto" value="toronto" checked /><label for="toronto">City of Toronto</label>
+            <input type="radio" name="where" id="elsewhere" value="other" /><label for="elsewhere">Elsewhere in Ontario</label>
+          </div>
+          <span class="om-help">Toronto charges its own land transfer tax on top of Ontario's. Mississauga, Vaughan and the rest of the GTA don't.</span>
           <label class="om-check-row"><input type="checkbox" id="first" /> I'm a first-time buyer</label>
         </div>
 
@@ -117,10 +131,6 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
                 <input type="radio" name="amort" id="a30" value="30" /><label for="a30">30 years</label>
               </div>
               <span class="om-help" id="amHelp">30 years with under 20% down is for first-time buyers and new builds, and adds 0.20% to the CMHC premium.</span>
-            </div>
-            <div class="om-field">
-              <label for="hg">Home prices grow <output id="hgOut" for="hg">{percent(D.homeGrowth)}</output> a year</label>
-              <input class="om-range" id="hg" type="range" min="-0.02" max="0.08" step="0.0025" value={D.homeGrowth} style={`--pct:${pct(D.homeGrowth, -0.02, 0.08)}`} />
             </div>
             <div class="om-field">
               <label for="ir">Investments earn <output id="irOut" for="ir">{percent(D.investReturn)}</output> a year</label>

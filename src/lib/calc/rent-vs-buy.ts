@@ -222,10 +222,10 @@ export function rentVsBuy(inp: RentBuyInput, h: HousingRates): RentBuyResult {
   };
 }
 
-/** Buy − rent at the horizon for a 3×3 grid of home growth × investment return (±step). */
-export function sensitivity(inp: RentBuyInput, h: HousingRates, step = 0.01) {
-  const gs = [inp.homeGrowth - step, inp.homeGrowth, inp.homeGrowth + step];
-  const rs = [inp.investReturn - step, inp.investReturn, inp.investReturn + step];
+/** Buy − rent at the horizon for a grid of home growth × investment return (offsets from your numbers). */
+export function sensitivity(inp: RentBuyInput, h: HousingRates, offsets: number[] = [-0.01, 0, 0.01]) {
+  const gs = offsets.map((o) => inp.homeGrowth + o);
+  const rs = offsets.map((o) => inp.investReturn + o);
   return { homeGrowth: gs, investReturn: rs, gap: gs.map((g) => rs.map((r) => rentVsBuy({ ...inp, homeGrowth: g, investReturn: r }, h).gap)) };
 }
 
