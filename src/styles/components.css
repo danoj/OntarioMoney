@@ -288,3 +288,24 @@ a:hover { color: var(--brand-strong); }
 .om-lines .dt { stroke: var(--surface); stroke-width: 2; }
 .om-note[hidden] { display: none; }
 .om-split { min-width: 0; font-family: var(--font-body); } .om-split td, .om-split th { padding: 6px 4px; }
+
+/* ---------- Rent vs buy: horizon marker, crossover, 3×3 grid, city chips ---------- */
+.om-lines .hz { stroke: var(--ink-3); stroke-dasharray: 3 4; stroke-width: 1; }
+.om-lines .hzt { font-size: 11px; fill: var(--ink-2); font-weight: 600; }
+.om-lines .xo { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.om-lines .xot { font-size: 11px; font-weight: 700; fill: var(--ink); }
+.om-grid3 { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.om-grid3 th { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; padding: 4px; text-align: center; }
+.om-grid3 th.row { text-align: right; white-space: nowrap; }
+.om-grid3 td { text-align: center; padding: 10px 4px; border-radius: var(--r-sm); background: var(--surface-2); line-height: 1.25; }
+.om-grid3 td .w { display: block; font-size: var(--t-xs); color: var(--ink-2); }
+.om-grid3 td .a { font-family: var(--font-display); font-weight: 700; }
+.om-grid3 td.buy { background: var(--keep-soft); } .om-grid3 td.buy .w { color: var(--keep); font-weight: 600; }
+.om-grid3 td.rent { background: var(--brand-soft); } .om-grid3 td.rent .w { color: var(--brand); font-weight: 600; }
+.om-grid3 td.me { outline: 2px solid var(--ink); outline-offset: -2px; }
+.om-cost { min-width: 0; font-family: var(--font-body); } .om-cost td, .om-cost th { padding: 6px 4px; }
+.om-cost td.g { color: var(--ink-3); font-size: var(--t-xs); }
+.om-inputs .om-check-row { display: flex; gap: var(--sp-2); align-items: center; font-size: var(--t-sm); min-height: 36px; }
+.om-inputs .om-check-row input { width: 18px; height: 18px; accent-color: var(--brand); }
+.om-field > label.om-check-row { justify-content: flex-start; align-items: center; font-weight: 500; }
+.om-field > label.om-check-row .om-help { font-weight: 400; }

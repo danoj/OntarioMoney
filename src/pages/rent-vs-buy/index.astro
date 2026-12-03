@@ -1,0 +1,244 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { rentVsBuy, landTransferTax, type HousingRates, type RentBuyInput } from "../../lib/calc/rent-vs-buy";
+import { formatDate, money, percent } from "../../lib/site";
+
+const Hs = rates.housing;
+const H = Hs as unknown as HousingRates;
+const D = Hs.defaults;
+const city = Hs.cities[0];
+const input: RentBuyInput = {
+  price: city.price, downPct: D.downPct, rate: Hs.mortgageRate.rate, amortYears: D.amortYears, rent: city.rent,
+  homeGrowth: D.homeGrowth, investReturn: D.investReturn, rentGrowth: D.rentGrowth, years: D.years,
+  propertyTaxRate: city.propertyTaxRate!, maintenancePct: D.maintenancePct, homeInsurance: D.homeInsurance, condoFees: 0,
+  tenantInsurance: D.tenantInsurance, costGrowth: D.costGrowth, closingCosts: D.closingCosts, sellingPct: D.sellingPct,
+  sellingFixed: D.sellingFixed, firstTimeBuyer: false, toronto: true,
+};
+const r = rentVsBuy(input, H);
+const checked = formatDate(rates.checked);
+const rateDate = formatDate(Hs.mortgageRate.asOf);
+const rentWins = r.winner === "rent";
+const lead = rentWins ? "Renting" : "Buying";
+const ltt800 = landTransferTax(800000, false, false, H).net;
+const ltt800T = landTransferTax(800000, true, false, H).net;
+const ltt800TF = landTransferTax(800000, true, true, H).net;
+
+const faqs = [
+  { q: "Is it better to rent or buy in Ontario?",
+    a: `It depends on three things more than anything else: how fast home prices grow, what your savings would earn instead, and how high rent is compared with the price (the price-to-rent ratio). With late-2026 prices and a ${percent(Hs.mortgageRate.rate, 2)} mortgage, renting and investing the difference comes out ahead in most big Ontario cities over 10 years at 3% home growth and a 5% return. Buying pulls ahead when rent is high for the price, when home prices grow faster than your investments, or when you stay put for a long time.` },
+  { q: "What is a good price-to-rent ratio?",
+    a: "Divide the home price by a year of rent. Under about 15 usually favours buying, 15 to 20 is a toss-up, and above 20 usually favours renting. Toronto is around 26 right now." },
+  { q: "How much is land transfer tax in Ontario?",
+    a: `On an ${money(800000)} home it's ${money(ltt800)} outside Toronto. In Toronto you also pay the city's tax, for ${money(ltt800T)} in total. First-time buyers get up to ${money(H.ontarioFirstTimeRebateMax)} back from Ontario and up to ${money(H.torontoFirstTimeRebateMax)} from Toronto, so a first-time buyer in Toronto pays ${money(ltt800TF)}.` },
+  { q: "Does this include CMHC mortgage insurance?",
+    a: `Yes. With less than 20% down the premium (2.80% to 4.00% of the loan, plus 0.20% for a 30-year amortization) is added to your mortgage, and Ontario's 8% sales tax on it is paid in cash on closing day. Homes priced at ${money(H.insuredPriceCap)} or more need 20% down.` },
+  { q: "Why does the renter invest money?",
+    a: "To compare fairly, both people spend the same. The cash the buyer puts into a down payment and closing costs is invested by the renter instead, and so is the monthly difference whenever owning costs more than renting. If that money gets spent instead, buying usually wins. That's the honest catch with renting." },
+  { q: "Is the gain on my home taxed?",
+    a: "No. Your principal residence is tax-free when you sell. The renter's investments are tax-free too if they're in a TFSA or FHSA; you can switch to a taxable account in the settings to see the difference." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Rent vs buy calculator (Ontario)", url: "https://ontariomoney.ca/rent-vs-buy/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Compare buying a home with renting and investing the difference in Ontario: net wealth, break-even year, land transfer tax, CMHC and city presets." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+---
+<Base
+  title="Rent vs Buy Calculator Ontario 2026: Which Leaves You Richer? | Ontario Money"
+  description={`Should you rent or buy in Ontario? See your net wealth either way, the year buying catches up, and Toronto, Ottawa, Hamilton, KW and London presets. Includes land transfer tax and CMHC. Checked ${checked}.`}
+  current="rent-buy"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">{lead} ahead by</span><strong id="pinVal">{money(Math.abs(r.gap))}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Rent vs buy · Ontario · {rates.taxYear}</span>
+      <h1>Should I rent or buy a home?</h1>
+      <p class="lede">Same money, two lives: buy a home, or rent and invest what you'd have spent. See who ends up richer, and the year buying catches up.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="cityLbl">Start from a city</span>
+          <div class="om-chips" id="cities" role="group" aria-labelledby="cityLbl">
+            {Hs.cities.map((c, i) => <button type="button" data-city={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
+          </div>
+          <span class="om-help" id="cityHelp">Typical home {money(city.price)} ({city.priceAsOf}) and average 2-bedroom rent {money(city.rent)}. Change either to match yours.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="price">Home price</label>
+          <div class="om-money"><input class="om-input" id="price" inputmode="numeric" value={city.price.toLocaleString("en-CA")} autocomplete="off" /></div>
+        </div>
+
+        <div class="om-field">
+          <label for="down">Down payment <output id="downOut" for="down">{percent(D.downPct, 0)} · {money(r.downPayment)}</output></label>
+          <input class="om-range" id="down" type="range" min="0.05" max="0.5" step="0.01" value={D.downPct} style={`--pct:${pct(D.downPct, 0.05, 0.5)}`} />
+          <span class="om-help" id="downHelp">Under 20% down, CMHC insurance of {percent(r.cmhcRate, 2)} ({money(r.cmhcPremium)}) is added to your mortgage.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="rent">Rent for a similar place, per month</label>
+          <div class="om-money"><input class="om-input" id="rent" inputmode="numeric" value={city.rent.toLocaleString("en-CA")} autocomplete="off" /></div>
+        </div>
+
+        <div class="om-field">
+          <label for="years">How long you'd stay <output id="yearsOut" for="years">{D.years} years</output></label>
+          <input class="om-range" id="years" type="range" min="1" max="30" step="1" value={D.years} style={`--pct:${pct(D.years, 1, 30)}`} />
+        </div>
+
+        <div class="om-field">
+          <label class="om-check-row"><input type="checkbox" id="toronto" checked /> The home is in the City of Toronto <span class="om-help">(adds Toronto's land transfer tax)</span></label>
+          <label class="om-check-row"><input type="checkbox" id="first" /> I'm a first-time buyer <span class="om-help">(rebates, 30-year option)</span></label>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Rates, growth and running costs</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="rate">Mortgage rate <output id="rateOut" for="rate">{percent(Hs.mortgageRate.rate, 2)}</output></label>
+              <input class="om-range" id="rate" type="range" min="0.02" max="0.08" step="0.0005" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.08)}`} />
+              <span class="om-help">Default is the {Hs.mortgageRate.label} rate on {rateDate}. Use the rate you've been offered.</span>
+            </div>
+            <div class="om-field">
+              <label for="renewal">Rate at renewal, after 5 years <output id="renewalOut" for="renewal">same</output></label>
+              <input class="om-range" id="renewal" type="range" min="0.02" max="0.09" step="0.0005" value={Hs.mortgageRate.rate} style={`--pct:${pct(Hs.mortgageRate.rate, 0.02, 0.09)}`} />
+            </div>
+            <div class="om-field">
+              <span class="om-label" id="amLbl">Amortization</span>
+              <div class="om-seg" role="radiogroup" aria-labelledby="amLbl">
+                <input type="radio" name="amort" id="a25" value="25" checked /><label for="a25">25 years</label>
+                <input type="radio" name="amort" id="a30" value="30" /><label for="a30">30 years</label>
+              </div>
+              <span class="om-help" id="amHelp">30 years with under 20% down is for first-time buyers and new builds, and adds 0.20% to the CMHC premium.</span>
+            </div>
+            <div class="om-field">
+              <label for="hg">Home prices grow <output id="hgOut" for="hg">{percent(D.homeGrowth)}</output> a year</label>
+              <input class="om-range" id="hg" type="range" min="-0.02" max="0.08" step="0.0025" value={D.homeGrowth} style={`--pct:${pct(D.homeGrowth, -0.02, 0.08)}`} />
+            </div>
+            <div class="om-field">
+              <label for="ir">Investments earn <output id="irOut" for="ir">{percent(D.investReturn)}</output> a year</label>
+              <input class="om-range" id="ir" type="range" min="0" max="0.1" step="0.0025" value={D.investReturn} style={`--pct:${pct(D.investReturn, 0, 0.1)}`} />
+            </div>
+            <div class="om-field">
+              <label for="rg">Rent goes up <output id="rgOut" for="rg">{percent(D.rentGrowth)}</output> a year</label>
+              <input class="om-range" id="rg" type="range" min="0" max="0.06" step="0.0025" value={D.rentGrowth} style={`--pct:${pct(D.rentGrowth, 0, 0.06)}`} />
+              <span class="om-help">Ontario's cap on rent increases is {percent(Hs.rentGuideline["2026"])} for 2026 and {percent(Hs.rentGuideline["2027"])} for 2027, but units first lived in after Nov 15, 2018 aren't capped, and rent resets when you move.</span>
+            </div>
+            <div class="om-field"><label for="ptax">Property tax, % of home value <span class="om-help">(set by the city preset)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(3)} autocomplete="off" /></div>
+            <div class="om-field"><label for="maint">Upkeep and repairs, % of home value a year</label><input class="om-input" id="maint" inputmode="decimal" value="1" autocomplete="off" /></div>
+            <div class="om-field"><label for="condo">Condo fees, per month</label><div class="om-money"><input class="om-input" id="condo" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="hins">Home insurance, per month</label><div class="om-money"><input class="om-input" id="hins" inputmode="numeric" value={String(D.homeInsurance)} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="tins">Tenant insurance, per month</label><div class="om-money"><input class="om-input" id="tins" inputmode="numeric" value={String(D.tenantInsurance)} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="close">Legal, inspection and other closing costs</label><div class="om-money"><input class="om-input" id="close" inputmode="numeric" value={D.closingCosts.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+            <div class="om-field">
+              <span class="om-label" id="taxLbl">The renter's investments are in</span>
+              <div class="om-seg" role="radiogroup" aria-labelledby="taxLbl">
+                <input type="radio" name="shelter" id="sFree" value="free" checked /><label for="sFree">TFSA / FHSA</label>
+                <input type="radio" name="shelter" id="sTax" value="tax" /><label for="sTax">Taxable account</label>
+              </div>
+            </div>
+            <div class="om-field" id="salaryField" hidden><label for="salary">Your yearly salary, for the tax on gains</label><div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>Mortgage rate {rateDate}</span><a href={rates.sources.ltt.url} rel="noopener" target="_blank">Source: Ontario, CMHC</a></div>
+          <p class="om-answer-sentence"><span id="heroWho">{lead}</span> leaves you
+            <span class="big"><span id="heroGap">{money(Math.abs(r.gap))}</span><span class="unit"> richer</span></span>
+            <span id="heroSub">after {D.years} years.</span></p>
+          <div class="om-periods om-duo" id="duo">
+            <div class={!rentWins ? "is-on" : ""}><span class="k">Buy, then sell</span><span class="v">{money(r.atHorizon.buy)}</span></div>
+            <div class={rentWins ? "is-on" : ""}><span class="k">Rent and invest</span><span class="v">{money(r.atHorizon.rent)}</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="plain1">{r.breakEvenYear ? `Buying catches up in year ${r.breakEvenYear}.` : "Buying never catches up within 30 years at these numbers."}</p>
+            <p class="om-plain" id="plain2">Month one, owning costs {money(r.monthOne.own)} and renting {money(r.monthOne.renting)}. The renter invests the {money(r.monthOne.own - r.monthOne.renting)} difference.</p>
+          </div>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Break-even year</span><span class="v" id="stBe">{r.breakEvenYear ? `Year ${r.breakEvenYear}` : "Never"}</span><span class="p" id="stBeP">{r.breakEvenYear ? "when buying pulls ahead" : "in 30 years"}</span></div>
+          <div class="om-stat"><span class="k">Cash to buy</span><span class="v" id="stCash">{money(r.upfront)}</span><span class="p" id="stCashP">down payment plus {money(r.upfront - r.downPayment)} in closing costs</span></div>
+          <div class="om-stat"><span class="k">Price-to-rent</span><span class="v" id="stPr">{r.priceToRent.toFixed(1)}</span><span class="p" id="stPrP">over 20 usually favours renting</span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">What you'd walk away with, year by year</h2><span class="om-help">If you sold or cashed out that year</span></div>
+          <svg class="om-lines" id="lines" viewBox="0 0 640 300" role="img" aria-labelledby="linesDesc"><desc id="linesDesc"></desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="m1H">
+          <div class="om-card-head"><h2 id="m1H">Month one, side by side</h2><span class="om-help">Only the interest, tax, upkeep and fees are gone for good</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="m1"><caption class="sr-only">Cost of owning and renting in the first month</caption><tbody></tbody></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="wcH">
+          <div class="om-card-head"><h2 id="wcH">What would change this</h2><span class="om-help">“Try it” puts it in your numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+          <div class="om-note warn" id="downNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="gdH">
+          <div class="om-card-head"><h2 id="gdH">If homes or markets do better or worse</h2><span class="om-help" id="gdSub">After {D.years} years. Your numbers are outlined.</span></div>
+          <div class="om-sheet-scroll"><table class="om-grid3" id="grid"><caption class="sr-only">Who comes out ahead for different home growth and investment returns</caption></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="cmpH">
+          <div class="om-card-head"><h2 id="cmpH">Compare two scenarios</h2><span class="om-help">Save this one, change anything, see both</span></div>
+          <div id="cmp"><button class="om-btn ghost" type="button" id="keep">Keep these numbers as scenario A</button></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Both people start with the same cash and spend the same each month. The buyer pays the down payment and closing costs, then the mortgage, property tax, upkeep, insurance and condo fees. The renter invests that cash instead, pays rent, and invests the difference each month when owning costs more (when renting costs more, the buyer invests the difference). Wealth is what each would walk away with: the home's value less the mortgage left and the cost of selling, or the investments.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Mortgage interest compounds twice a year, as Canadian law requires. Selling costs assume a 5% commission plus HST and {money(D.sellingFixed)} in legal fees. Property tax and upkeep grow with the home's value; insurance and condo fees grow 2% a year. Your home's gain is tax-free as a principal residence. Not included: moving costs, renovations, the Non-Resident Speculation Tax, or the FHSA and Home Buyers' Plan for the down payment.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/"><span class="t">How much mortgage can I afford?</span><span class="d" id="nx1d">Check whether lenders would approve a {money(city.price)} home, and what's comfortable.</span><span class="soon">Coming soon</span></a>
+            <a href="/"><span class="t">Mortgage payment and closing costs</span><span class="d">Your payment, CMHC tier and the full closing-day bill.</span><span class="soon">Coming soon</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">See your take-home pay</span><span class="d">What you keep after tax, to see what you can save each month.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>Renting isn't throwing money away, if you invest the difference</h2>
+      <p>Owning costs more than the mortgage. Property tax, upkeep, insurance and condo fees never come back, and neither does the interest. Renting costs the rent. The fair way to compare them is <strong>net wealth</strong>: what you'd walk away with after selling, versus what a renter would have if they invested the down payment and every dollar the owner spent on top of the rent.</p>
+      <p>Three numbers decide most of it. <strong>How fast home prices grow</strong>, because you own the whole home on a small down payment. <strong>What your investments earn instead.</strong> And the <strong>price-to-rent ratio</strong>: when homes are expensive compared with rent, as in Toronto today, renting and investing tends to win. Time matters too. Buying costs a lot up front (land transfer tax, legal fees) and again on the way out (realtor commission), so short stays almost always favour renting.</p>
+      <p>Ontario adds its own costs. <strong>Land transfer tax</strong> is charged on every purchase, and in Toronto you pay it twice, once to the province and once to the city. First-time buyers get up to {money(H.ontarioFirstTimeRebateMax + H.torontoFirstTimeRebateMax)} back in Toronto. With under 20% down you also pay <strong>CMHC insurance</strong>, plus 8% Ontario sales tax on it in cash.</p>
+      <p>The catch with renting is discipline. Renting only wins if the difference really gets invested. If it would get spent, buying forces you to save, and that's worth something real.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initRentBuyPage } from "../../scripts/rent-buy-page";
+  initRentBuyPage();
+</script>
