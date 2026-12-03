@@ -65,6 +65,18 @@
     "houseHack": {
       "name": "CMHC, Rental income (published May 22, 2024): up to 100% of gross rent on owner-occupied 2 units, up to 50% on 3-4 units; CMHC Purchase: 3-4 units max 90% LTV (10% down), under $1.5M for 1-4 units",
       "url": "https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/mortgage-loan-insurance-homeownership-programs/rental-income"
+    },
+    "nrst": {
+      "name": "Ontario Ministry of Finance, Non-Resident Speculation Tax (25% since Oct 25, 2022); City of Toronto, Municipal Non-Resident Speculation Tax (10% since Jan 1, 2025)",
+      "url": "https://www.ontario.ca/document/non-resident-speculation-tax"
+    },
+    "lttRefund": {
+      "name": "Ontario Ministry of Finance, Land transfer tax refunds for first-time homebuyers",
+      "url": "https://www.ontario.ca/document/land-transfer-tax/land-transfer-tax-refunds-first-time-homebuyers"
+    },
+    "mlttRebate": {
+      "name": "City of Toronto, MLTT rebate opportunities (modified Dec 18, 2025)",
+      "url": "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/municipal-land-transfer-tax-mltt-rebate-opportunities/"
     }
   },
   "registered": {
@@ -674,6 +686,16 @@
       "multiUnitMinDown": 0.1,
       "checked": "2026-12-03",
       "carefulAddBack": 0.5
+    },
+    "lttChecked": "2026-12-03",
+    "nonResident": {
+      "ontarioNrst": 0.25,
+      "torontoMnrst": 0.1
+    },
+    "closing": {
+      "legal": 1800,
+      "inspection": 500,
+      "other": 200
     }
   }
 }

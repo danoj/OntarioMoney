@@ -1,0 +1,252 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import type { HousingRates } from "../../lib/calc/rent-vs-buy";
+import { mortgageCalc, FREQ, type MortgageInput, type Frequency } from "../../lib/calc/mortgage";
+import { formatDate, money, percent } from "../../lib/site";
+
+const Hs = rates.housing;
+const H = Hs as unknown as HousingRates;
+const D = Hs.defaults;
+const CL = Hs.closing;
+const city = Hs.cities[0];
+const RATE = Hs.mortgageRate.rate;
+const input: MortgageInput = {
+  price: city.price, down: Math.round(city.price * D.downPct), rate: RATE, amortYears: D.amortYears, termYears: 5, frequency: "monthly",
+  firstTimeBuyer: false, toronto: city.toronto, propertyTaxRate: city.propertyTaxRate!, legal: CL.legal, inspection: CL.inspection, other: CL.other,
+};
+const r = mortgageCalc(input, H);
+const checked = formatDate(Hs.lttChecked);
+const rateDate = formatDate(Hs.mortgageRate.asOf);
+
+// FAQ examples, worked out by the same engine.
+const ex = (price: number, downPct: number) => mortgageCalc({ ...input, price, down: price * downPct, toronto: false }, H);
+const e500 = ex(500000, 0.05), e800 = ex(800000, 0.2), e650 = ex(650000, 0.1);
+const acc = mortgageCalc({ ...input, frequency: "accbiweekly" }, H);
+
+const faqs = [
+  { q: "What is the mortgage payment on a $500,000 house in Ontario?",
+    a: `With 5% down (${money(25000)}) at ${percent(RATE, 2)} over 25 years, it's about ${money(e500.payment)} a month. That includes CMHC insurance of ${money(e500.cmhcPremium)} added to the mortgage. You'd also pay ${money(e500.cmhcPst)} in sales tax on the insurance at closing, in cash.` },
+  { q: "What is the monthly payment on an $800,000 mortgage?",
+    a: `An $800,000 home with 20% down is a ${money(640000)} mortgage with no CMHC insurance. At ${percent(RATE, 2)} over 25 years that's about ${money(e800.payment)} a month, plus property tax.` },
+  { q: "How much cash do I need to close on a house in Ontario?",
+    a: `Your down payment, plus land transfer tax, plus about ${money(CL.legal + CL.inspection + CL.other)} for the lawyer, title insurance and an inspection, plus 8% sales tax on any CMHC insurance. On a ${money(650000)} home outside Toronto with 10% down, that's about ${money(e650.cashToClose)} in total. In Toronto you pay a second land transfer tax to the city.` },
+  { q: "How is CMHC insurance calculated?",
+    a: "With less than 20% down, your mortgage has to be insured. The premium is a share of the loan: 4.00% with 5% to 9.99% down, 3.10% with 10% to 14.99%, and 2.80% with 15% to 19.99%. It's added to your mortgage, so you pay interest on it. A 30-year amortization adds 0.20%. In Ontario you also pay 8% sales tax on the premium, in cash, at closing." },
+  { q: "Why are Canadian mortgage payments different from US calculators?",
+    a: "Canadian law makes fixed-rate mortgages compound interest twice a year, not every month. That makes the payment a little lower than a US calculator shows for the same rate. This calculator uses the Canadian method." },
+  { q: "Do accelerated bi-weekly payments really save money?",
+    a: `Yes. You pay half your monthly payment every two weeks. That's 26 half-payments a year, the same as 13 monthly payments instead of 12. On the example above it pays the mortgage off in about ${acc.life.years.toFixed(1)} years instead of 25, and saves about ${money(Math.round(acc.interestSaved / 1000) * 1000)} in interest.` },
+  { q: "What happens to my payment at renewal?",
+    a: "Your rate is only fixed for the term, usually 5 years. At renewal you get a new rate on what you still owe. If rates are 1% higher then, your payment goes up. The renewal table on this page shows by how much." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Mortgage payment calculator (Ontario)", url: "https://ontariomoney.ca/mortgage-payment-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Canadian mortgage payment with CMHC insurance, Ontario and Toronto land transfer tax, and the full cash you need on closing day. Balance at renewal, renewal rate shock and prepayments." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+const DLO = 0.05, DHI = 0.35;
+const freqs = Object.entries(FREQ) as [Frequency, (typeof FREQ)[Frequency]][];
+---
+<Base
+  title="Mortgage Payment Calculator Ontario 2026, with CMHC and Closing Costs | Ontario Money"
+  description={`Your mortgage payment with CMHC insurance, plus every dollar you need on closing day: land transfer tax, Toronto tax, rebates, sales tax on CMHC. Canadian compounding. Checked ${checked}.`}
+  current="mortgage"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Your payment</span><strong id="pinVal">{money(r.payment)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Mortgage payment · Ontario · {rates.taxYear}</span>
+      <h1>Mortgage payment and closing costs</h1>
+      <p class="lede">Your payment, your CMHC insurance, and every dollar you need on closing day.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="price">Home price</label>
+          <div class="om-money"><input class="om-input" id="price" inputmode="numeric" value={city.price.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <input class="om-range" id="priceR" type="range" min="100000" max="2500000" step="5000" value={city.price} style={`--pct:${pct(city.price, 100000, 2500000)}`} aria-label="Home price slider" />
+          <div class="om-range-ends" aria-hidden="true"><span>$100k</span><span>$2.5M</span></div>
+        </div>
+
+        <div class="om-field">
+          <label for="down">Down payment <output id="downOut" for="downR">{percent(D.downPct, 0)}</output></label>
+          <div class="om-money"><input class="om-input" id="down" inputmode="numeric" value={input.down.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <div class="om-tickwrap">
+            <input class="om-range" id="downR" type="range" min={DLO} max={DHI} step="0.001" value={D.downPct} style={`--pct:${pct(D.downPct, DLO, DHI)}`} aria-label="Down payment slider, percent of price" />
+            <div class="om-ticks" id="ticks" aria-hidden="true">
+              {[0.1, 0.15, 0.2].map((t) => <span style={`left:${pct(t, DLO, DHI)}`}><i></i>{(t * 100).toFixed(0)}%</span>)}
+            </div>
+          </div>
+          <span class="om-help" id="downHelp">Marks show where CMHC insurance gets cheaper (10%, 15%) and disappears (20%).</span>
+        </div>
+
+        <div class="om-field">
+          <label for="rate">Mortgage rate <output id="rateOut" for="rate">{percent(RATE, 2)}</output></label>
+          <input class="om-range" id="rate" type="range" min="0.02" max="0.08" step="0.0001" value={RATE} style={`--pct:${pct(RATE, 0.02, 0.08)}`} />
+          <span class="om-help">Default is the {Hs.mortgageRate.label} rate on {rateDate}.</span>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="amLbl">Amortization</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="amLbl">
+            <input type="radio" name="amort" id="a25" value="25" checked /><label for="a25">25 years</label>
+            <input type="radio" name="amort" id="a30" value="30" /><label for="a30">30 years</label>
+          </div>
+          <span class="om-help" id="amHelp">The years to pay it all off. 30 years with under 20% down is only for first-time buyers and new builds.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="freq">How often you pay</label>
+          <select class="om-input" id="freq">
+            {freqs.map(([k, f]) => <option value={k} selected={k === "monthly"}>{f.label}</option>)}
+          </select>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="cityLbl">Where are you buying?</span>
+          <div class="om-chips" id="cities" role="group" aria-labelledby="cityLbl">
+            {Hs.cities.filter((c) => c.featured).map((c, i) => <button type="button" data-city={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
+          </div>
+          <select class="om-input" id="moreCity" aria-label="More Ontario cities">
+            <option value="">More Ontario cities…</option>
+            {Hs.cities.filter((c) => !c.featured).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option value={c.id}>{c.name}</option>)}
+          </select>
+          <span class="om-help" id="cityHelp">Sets the property tax rate and Toronto's extra land transfer tax.</span>
+          <label class="om-check-row"><input type="checkbox" id="first" /> I'm a first-time buyer</label>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Term, property tax and closing fees</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="term">Term <span class="om-help">(how long your rate is locked)</span></label>
+              <select class="om-input" id="term">
+                {[1, 2, 3, 4, 5, 7, 10].map((t) => <option value={t} selected={t === 5}>{t} year{t > 1 ? "s" : ""}</option>)}
+              </select>
+            </div>
+            <div class="om-field"><label for="ptax">Property tax, % of home value a year <span class="om-help">(set by the city)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(3)} autocomplete="off" /></div>
+            <div class="om-field"><label for="legal">Lawyer, title insurance, registration</label><div class="om-money"><input class="om-input" id="legal" inputmode="numeric" value={CL.legal.toLocaleString("en-CA")} autocomplete="off" /></div><span class="om-help">Usually $1,500 to $2,500 including HST.</span></div>
+            <div class="om-field"><label for="inspect">Home inspection and appraisal</label><div class="om-money"><input class="om-input" id="inspect" inputmode="numeric" value={String(CL.inspection)} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="other">Other closing costs</label><div class="om-money"><input class="om-input" id="other" inputmode="numeric" value={String(CL.other)} autocomplete="off" /></div><span class="om-help">Property tax and utility adjustments, moving.</span></div>
+          </div>
+        </details>
+
+        <details class="om-more" id="prepay">
+          <summary>Pay it off faster</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="lump">Extra lump sum, once a year</label><div class="om-money"><input class="om-input" id="lump" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">Most lenders let you prepay 10% to 20% of the original mortgage a year without a penalty.</span></div>
+            <div class="om-field"><label for="extra">Extra with every payment</label><div class="om-money"><input class="om-input" id="extra" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Mortgage rate {rateDate}</span><a href={rates.sources.cmhc.url} rel="noopener" target="_blank">Source: CMHC, Ontario, Toronto</a></div>
+          <p class="om-answer-sentence">Your mortgage payment is
+            <span class="big" id="heroPay">{money(r.payment)}</span>
+            <span id="heroSub">a month, on a {money(r.mortgage)} mortgage.</span></p>
+          <div class="om-periods om-duo" id="duo">
+            <div class="is-on"><span class="k" id="duoPayK">Payment, monthly</span><span class="v" id="duoPay">{money(r.payment)}</span></div>
+            <div><span class="k">Cash you need on closing day</span><span class="v" id="duoCash">{money(r.cashToClose)}</span></div>
+          </div>
+          <p class="om-plain" id="plain1"></p>
+          <p class="om-plain" id="plain2"></p>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">CMHC insurance</span><span class="v" id="stCmhc">{money(r.cmhcPremium)}</span><span class="p" id="stCmhcP">{percent(r.cmhcRate, 2)} of the loan, added to the mortgage</span></div>
+          <div class="om-stat"><span class="k" id="stBalK">Owing after 5 years</span><span class="v" id="stBal">{money(r.term.balance)}</span><span class="p" id="stBalP">when you renew</span></div>
+          <div class="om-stat"><span class="k">Total interest</span><span class="v" id="stInt">{money(r.life.interest)}</span><span class="p" id="stIntP">over 25 years, at this rate</span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="rcH">
+          <div class="om-card-head"><h2 id="rcH">Closing-day receipt</h2><span class="om-help">The cash you need when the keys change hands</span></div>
+          <div class="om-receipt" id="receipt"></div>
+          <div class="om-rbar" id="rbar" role="img"></div>
+          <div class="om-note info" id="rcNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="tiH">
+          <div class="om-card-head"><h2 id="tiH">Would a bigger down payment pay off?</h2><span class="om-help">CMHC insurance drops at 10%, 15% and 20% down</span></div>
+          <div class="om-tiers" id="tiers"></div>
+          <div class="om-note good" id="tierNote" hidden><span class="ic" aria-hidden="true">✓</span><span></span></div>
+          <div class="om-note warn" id="downWarn" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="amH">
+          <div class="om-card-head"><h2 id="amH">Where your payments go</h2><span class="om-help" id="amSub">Interest and principal paid each year</span></div>
+          <svg class="om-lines om-area" id="area" role="img" aria-labelledby="areaDesc"></svg>
+          <div class="om-arealegend"><span><i class="sw a1"></i>Principal (pays down what you owe)</span><span><i class="sw a2"></i>Interest (the cost of borrowing)</span></div>
+          <h3 class="om-subhead">Your first payment</h3>
+          <div class="om-breakdown">
+            <svg class="om-donut" id="donut" viewBox="0 0 220 220" role="img" aria-label="First payment breakdown"></svg>
+            <table class="om-legend" id="legend"><tbody></tbody></table>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="rnH">
+          <div class="om-card-head"><h2 id="rnH">When you renew</h2><span class="om-help" id="rnSub">Your rate is only locked for the term</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="renew"><thead><tr><th>If rates at renewal are</th><th class="r">Monthly payment</th><th class="r">Change</th></tr></thead><tbody></tbody></table></div>
+          <p class="om-help" id="rnHelp"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="fqH">
+          <div class="om-card-head"><h2 id="fqH">How often you pay</h2><span class="om-help">Same mortgage, same rate</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="freqT"><thead><tr><th>Schedule</th><th class="r">Payment</th><th class="r">Paid off in</th><th class="r">Total interest</th></tr></thead><tbody></tbody></table></div>
+          <p class="om-help">Accelerated schedules pay half (or a quarter) of the monthly payment every 2 weeks (or every week). That adds up to one extra monthly payment a year, which all goes to principal.</p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Canadian fixed-rate mortgages compound interest twice a year (the Interest Act), so the monthly rate is (1 + rate ÷ 2)<sup>1/6</sup> − 1, not rate ÷ 12. Variable-rate mortgages can differ. Closing fees are estimates; your lawyer gives you the exact statement of adjustments.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/land-transfer-tax-ontario/" id="nx1"><span class="t">Land transfer tax, line by line</span><span class="d" id="nx1d">Every bracket, the first-time buyer rebates and who qualifies.</span></a>
+            <a href="/how-much-mortgage-can-i-afford/" id="nx2"><span class="t">Can I afford this home?</span><span class="d">What lenders would approve on your income, and what limits you.</span></a>
+            <a href="/rent-vs-buy/" id="nx3"><span class="t">Should I rent or buy?</span><span class="d">Whether buying this home beats renting and investing.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>What goes into a mortgage payment</h2>
+      <p>Your payment depends on four things: <strong>how much you borrow</strong>, the <strong>rate</strong>, the <strong>amortization</strong> (the years to pay it all off, usually 25), and <strong>how often you pay</strong>. Early on, most of each payment is interest. Each payment chips away at what you owe, so the interest part shrinks and the principal part grows.</p>
+      <p>If you put down less than 20%, your mortgage must be insured, usually by CMHC. The insurance premium is added to what you borrow: 4.00% of the loan with under 10% down, 3.10% with 10% to 14.99%, and 2.80% with 15% to 19.99%. That's why a slightly bigger down payment can save thousands. Ontario charges 8% sales tax on the premium, and that part has to be paid in cash at closing.</p>
+      <h2>The cash you need on closing day</h2>
+      <p>The down payment is only part of it. You also pay <strong>Ontario land transfer tax</strong> (and Toronto's tax too, if you buy in the city), the <strong>lawyer</strong>, title insurance and registration, and usually a home inspection. First-time buyers get up to {money(H.ontarioFirstTimeRebateMax)} back from Ontario and up to {money(H.torontoFirstTimeRebateMax)} from Toronto. The receipt above adds it all up.</p>
+      <h2>Your term isn't your amortization</h2>
+      <p>Your rate is usually locked for a <strong>5-year term</strong>. After that you renew at whatever rates are then, on the balance you still owe. That's why this page shows what you'll owe at renewal, and what your payment would be if rates are 1% or 2% higher.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initMortgagePage } from "../../scripts/mortgage-page";
+  initMortgagePage();
+</script>

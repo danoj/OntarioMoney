@@ -1,0 +1,160 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import type { HousingRates } from "../../lib/calc/rent-vs-buy";
+import { landTransfer } from "../../lib/calc/mortgage";
+import { formatDate, money, percent } from "../../lib/site";
+
+const Hs = rates.housing;
+const H = Hs as unknown as HousingRates;
+const NR = Hs.nonResident;
+const PRICE = 800000;
+const r = landTransfer({ price: PRICE, toronto: true, firstTimeBuyer: false }, H);
+const checked = formatDate(Hs.lttChecked);
+const lt = (p: number, t: boolean, f: boolean) => landTransfer({ price: p, toronto: t, firstTimeBuyer: f }, H);
+const common = [300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1250000, 1500000, 2000000, 3000000];
+const cover = r.fullyCoveredUpTo;
+
+const faqs = [
+  { q: "How much is land transfer tax on an $800,000 home in Toronto?",
+    a: `${money(lt(800000, true, false).gross)}: ${money(lt(800000, true, false).ontario)} to Ontario and ${money(lt(800000, true, false).toronto)} to the City of Toronto. A first-time buyer gets ${money(lt(800000, true, true).rebates)} back, so pays ${money(lt(800000, true, true).net)}. The city also charges a processing fee of about ${money(H.torontoAdminFee, 2)}.` },
+  { q: "How much is land transfer tax in Ontario outside Toronto?",
+    a: `Only the Ontario tax applies. On ${money(500000)} it's ${money(lt(500000, false, false).ontario)}, on ${money(700000)} it's ${money(lt(700000, false, false).ontario)}, and on ${money(1000000)} it's ${money(lt(1000000, false, false).ontario)}. Mississauga, Ottawa, Hamilton and every other Ontario city have no second tax.` },
+  { q: "What is the first-time buyer land transfer tax rebate in Ontario?",
+    a: `Ontario refunds up to ${money(H.ontarioFirstTimeRebateMax)}, which covers all the tax on a home up to about ${money(Math.round(cover.ontario))}. Toronto adds up to ${money(H.torontoFirstTimeRebateMax)}, which covers all the city tax up to ${money(Math.round(cover.toronto))}. Together that's up to ${money(H.ontarioFirstTimeRebateMax + H.torontoFirstTimeRebateMax)} in Toronto. Your lawyer usually claims it when the sale is registered.` },
+  { q: "Who counts as a first-time buyer?",
+    a: "You must be at least 18, a Canadian citizen or permanent resident (or become one within 18 months), move in within 9 months, and never have owned a home anywhere in the world. If your spouse owned a home while you were together, neither of you qualifies. If you buy with someone who isn't a first-time buyer, the rebate is cut to your share." },
+  { q: "When do I pay land transfer tax?",
+    a: "On closing day. Your lawyer collects it from you and pays it when the transfer is registered. It can't be added to your mortgage, so it comes out of your savings along with the down payment." },
+  { q: "Do Toronto's new luxury rates apply to me?",
+    a: `Only on homes over ${money(3000000)}. Since April 1, 2026, Toronto charges 4.40% on the part between ${money(3000000)} and ${money(4000000)}, rising in steps to 8.60% above ${money(20000000)}. Below ${money(3000000)} the city rates match Ontario's.` },
+  { q: "Do foreign buyers pay more?",
+    a: `Yes. Buyers who aren't Canadian citizens or permanent residents pay Ontario's Non-Resident Speculation Tax of ${percent(NR.ontarioNrst, 0)} of the price, on top of land transfer tax. In Toronto there's also a ${percent(NR.torontoMnrst, 0)} city tax. There are exemptions, so get legal advice. This calculator doesn't work these out.` },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Ontario land transfer tax calculator", url: "https://ontariomoney.ca/land-transfer-tax-ontario/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Ontario and Toronto land transfer tax with the 2026 Toronto rates, first-time buyer rebates and a bracket-by-bracket breakdown." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+---
+<Base
+  title="Ontario Land Transfer Tax Calculator 2026, with Toronto and Rebates | Ontario Money"
+  description={`Ontario and Toronto land transfer tax, with first-time buyer rebates (up to $8,475) and Toronto's 2026 rates above $3M. Every bracket shown. Checked ${checked}.`}
+  current="ltt"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Land transfer tax</span><strong id="pinVal">{money(r.net)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Land transfer tax · Ontario · {rates.taxYear}</span>
+      <h1>Ontario land transfer tax calculator</h1>
+      <p class="lede">What you'll pay to Ontario, and to Toronto if you buy in the city, after any first-time buyer rebate.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="price">Home price</label>
+          <div class="om-money"><input class="om-input" id="price" inputmode="numeric" value={PRICE.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <input class="om-range" id="priceR" type="range" min="100000" max="3500000" step="5000" value={PRICE} style={`--pct:${pct(PRICE, 100000, 3500000)}`} aria-label="Home price slider" />
+          <div class="om-range-ends" aria-hidden="true"><span>$100k</span><span>$3.5M</span></div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="whereLbl">Where is the home?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="whereLbl">
+            <input type="radio" name="where" id="wTo" value="1" checked /><label for="wTo">City of Toronto</label>
+            <input type="radio" name="where" id="wOn" value="0" /><label for="wOn">Elsewhere in Ontario</label>
+          </div>
+          <span class="om-help">Only the City of Toronto charges a second tax. Mississauga, Vaughan, Markham and the rest of the GTA don't.</span>
+        </div>
+
+        <div class="om-field">
+          <label class="om-check-row"><input type="checkbox" id="first" /> I'm a first-time buyer</label>
+          <label class="om-check-row"><input type="checkbox" id="nonres" /> A buyer isn't a Canadian citizen or permanent resident</label>
+        </div>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><a href={rates.sources.ltt.url} rel="noopener" target="_blank">Source: Ontario</a><a href={rates.sources.mltt.url} rel="noopener" target="_blank">Toronto</a></div>
+          <p class="om-answer-sentence">You'll pay
+            <span class="big" id="heroTax">{money(r.net)}</span>
+            <span id="heroSub">in land transfer tax, on closing day.</span></p>
+          <div class="om-periods om-duo3" id="duo">
+            <div><span class="k">Ontario</span><span class="v" id="dOn">{money(r.ontario)}</span></div>
+            <div id="dToBox"><span class="k">City of Toronto</span><span class="v" id="dTo">{money(r.toronto)}</span></div>
+            <div class="is-on" id="dRebBox"><span class="k">First-time rebates</span><span class="v" id="dReb">{money(0)}</span></div>
+          </div>
+          <p class="om-plain" id="plain1"></p>
+          <div class="om-note warn" id="nrNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="brH">
+          <div class="om-card-head"><h2 id="brH">Bracket by bracket</h2><span class="om-help">Each rate only applies to the part of the price in its band</span></div>
+          <h3 class="om-subhead">Ontario land transfer tax</h3>
+          <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="onT"><thead><tr><th>Part of the price</th><th class="r">Rate</th><th class="r">Taxed</th><th class="r">Tax</th></tr></thead><tbody></tbody></table></div>
+          <h3 class="om-subhead" id="toH">City of Toronto land transfer tax</h3>
+          <div class="om-sheet-scroll" id="toWrap"><table class="om-sheet om-cost" id="toT"><thead><tr><th>Part of the price</th><th class="r">Rate</th><th class="r">Taxed</th><th class="r">Tax</th></tr></thead><tbody></tbody></table></div>
+          <p class="om-help" id="toHelp">Toronto's rates above {money(3000000)} took effect April 1, 2026. The city also charges a processing fee of {money(H.torontoAdminFee, 2)} (including HST).</p>
+        </section>
+
+        <section class="om-card" aria-labelledby="ftH">
+          <div class="om-card-head"><h2 id="ftH">Do you qualify as a first-time buyer?</h2><span class="om-help">For both the Ontario and Toronto rebates</span></div>
+          <ul class="om-checklist">
+            <li>You're at least 18.</li>
+            <li>You're a Canadian citizen or permanent resident, or become one within 18 months of buying.</li>
+            <li>You'll live in the home within 9 months of buying.</li>
+            <li>You've never owned a home, or part of one, anywhere in the world.</li>
+            <li>Your spouse hasn't owned a home while you've been together. If they have, neither of you qualifies.</li>
+          </ul>
+          <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span>Buying with someone who isn't a first-time buyer? The rebate is cut to your share: a 50/50 purchase gets half. Your lawyer usually claims the rebate at closing; otherwise you have 18 months to apply.</span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="cmH">
+          <div class="om-card-head"><h2 id="cmH">Land transfer tax at common prices</h2><span class="om-help">Toronto includes the Ontario tax</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="common"><thead><tr><th>Price</th><th class="r">Ontario</th><th class="r">Ontario, first-time</th><th class="r">Toronto</th><th class="r">Toronto, first-time</th></tr></thead>
+            <tbody>
+              {common.map((p) => <tr data-p={p}><td>{money(p)}</td><td class="r">{money(lt(p, false, false).net)}</td><td class="r">{money(lt(p, false, true).net)}</td><td class="r">{money(lt(p, true, false).net)}</td><td class="r">{money(lt(p, true, true).net)}</td></tr>)}
+            </tbody></table></div>
+        </section>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/mortgage-payment-calculator/" id="nx1"><span class="t">Mortgage payment and closing costs</span><span class="d" id="nx1d">Your payment and the full closing-day bill, with this tax included.</span></a>
+            <a href="/how-much-mortgage-can-i-afford/"><span class="t">How much can I afford?</span><span class="d">What lenders would approve on your income.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How Ontario land transfer tax works</h2>
+      <p>Land transfer tax is charged when you buy a home, and it's paid on closing day. It works like income tax brackets: each rate applies only to the part of the price in its band. For a home with one or two units, Ontario charges 0.5% on the first {money(55000)}, 1% up to {money(250000)}, 1.5% up to {money(400000)}, 2% up to {money(2000000)}, and 2.5% above that.</p>
+      <p>If the home is in the <strong>City of Toronto</strong>, you pay a second, municipal land transfer tax on top. Up to {money(3000000)} its rates are the same as Ontario's, so a Toronto buyer pays roughly double. Above {money(3000000)} Toronto's rates are higher, from 4.40% up to 8.60%.</p>
+      <h2>First-time buyer rebates</h2>
+      <p>First-time buyers get up to <strong>{money(H.ontarioFirstTimeRebateMax)}</strong> back from Ontario. That covers the whole tax on a home up to about {money(Math.round(cover.ontario / 1000) * 1000)}. In Toronto, the city adds up to <strong>{money(H.torontoFirstTimeRebateMax)}</strong>, which covers its tax up to {money(cover.toronto)}. Above those prices you pay the rest.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initLttPage } from "../../scripts/ltt-page";
+  initLttPage();
+</script>
