@@ -33,7 +33,7 @@ const DEFAULTS: State = {
 function readForm(): State {
   const pressed = document.querySelector<HTMLButtonElement>('#cities button[aria-pressed="true"]');
   return {
-    city: pressed?.dataset.city ?? "", price: num(inp("price").value), downPct: +inp("down").value, rent: num(inp("rent").value),
+    city: pressed?.dataset.city ?? $<HTMLSelectElement>("moreCity").value, price: num(inp("price").value), downPct: +inp("down").value, rent: num(inp("rent").value),
     years: +inp("years").value, toronto: inp("toronto").checked, first: inp("first").checked,
     rate: +inp("rate").value, renewal: +inp("renewal").value, amort: inp("a30").checked ? 30 : 25,
     homeGrowth: +inp("hg").value, investReturn: +inp("ir").value, rentGrowth: +inp("rg").value,
@@ -43,8 +43,13 @@ function readForm(): State {
   };
 }
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+function showCity(id: string) {
+  document.querySelectorAll<HTMLButtonElement>("#cities button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.city === id)));
+  const sel = $<HTMLSelectElement>("moreCity"); const c = Hs.cities.find((x) => x.id === id);
+  sel.value = c && !c.featured ? id : "";
+}
 function writeForm(s: Partial<State>) {
-  if (s.city !== undefined) document.querySelectorAll<HTMLButtonElement>("#cities button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.city === s.city)));
+  if (s.city !== undefined) showCity(s.city);
   if (s.price != null) inp("price").value = fmt(s.price) || "0";
   if (s.downPct != null) inp("down").value = String(clamp(s.downPct, 0.05, 0.5));
   if (s.rent != null) inp("rent").value = fmt(s.rent) || "0";
@@ -248,7 +253,7 @@ function render(opts: { save?: boolean } = {}) {
       investReturn: `You picked ${percent(s.investReturn)}. That's what the renter's savings earn.`, rate: `You picked ${percent(s.rate, 2)}.` }[c.key];
     const key = { rent: "rent", price: "price", homeGrowth: "homeGrowth", investReturn: "investReturn", rate: "rate" }[c.key] as keyof State;
     Ls.push({ if: what, then: `${res.winner === "buy" ? "Buying" : "Renting"} wins`, up: res.winner === "buy", why: `${why} This flips the answer to ${towards}.`,
-      act: () => { writeForm({ [key]: nudge } as Partial<State>); if (key === "price" || key === "rent") document.querySelectorAll("#cities button").forEach((b) => b.setAttribute("aria-pressed", "false")); } });
+      act: () => { writeForm({ [key]: nudge } as Partial<State>); if (key === "price" || key === "rent") showCity(""); } });
   }
   const shock = Math.min(0.09, s.rate + 0.02);
   const rs = rentVsBuy({ ...I, renewalRate: shock }, H);
@@ -306,7 +311,7 @@ function render(opts: { save?: boolean } = {}) {
   ["priceR", "down", "years", "rate", "renewal", "hg", "ir", "rg"].forEach((id) => setPct(inp(id)));
   $("salaryField").hidden = !s.taxed;
   const c = Hs.cities.find((x) => x.id === s.city);
-  $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceAsOf}) and average 2-bedroom rent ${money(c.rent)}. Change either to match yours.` : "Your own numbers.";
+  $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceArea}, ${c.priceAsOf}) and average 2-bedroom rent ${money(c.rent)} (${c.rentAsOf}). Property tax ${percent(c.propertyTaxRate, 3)}${c.taxYear < 2026 ? ` (${c.taxYear} rate)` : ""}. Change any of these to match yours.` : "Your own numbers.";
   $("nx1d").textContent = `Check whether lenders would approve a ${money(s.price)} home, and what's comfortable.`;
 
   renderCompare(s, r);
@@ -336,9 +341,9 @@ function renderCompare(s: State, r: RentBuyResult) {
 export function initRentBuyPage() {
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start);
-  const moneyField = (id: string, clearCity = false) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); if (clearCity) document.querySelectorAll("#cities button").forEach((b) => b.setAttribute("aria-pressed", "false")); render(); }); };
+  const moneyField = (id: string, clearCity = false) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); if (clearCity) showCity(""); render(); }); };
   moneyField("price", true); moneyField("rent", true);
-  inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); document.querySelectorAll("#cities button").forEach((b) => b.setAttribute("aria-pressed", "false")); render(); });
+  inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); showCity(""); render(); });
   ["condo", "hins", "tins", "close", "salary"].forEach((id) => moneyField(id));
   ["ptax", "maint"].forEach((id) => inp(id).addEventListener("input", () => render()));
   ["down", "years", "rate", "hg", "ir", "rg"].forEach((id) => inp(id).addEventListener("input", () => {
@@ -348,12 +353,9 @@ export function initRentBuyPage() {
   inp("renewal").addEventListener("input", () => { renewalSame = Math.abs(+inp("renewal").value - +inp("rate").value) < 0.0001; render(); });
   document.querySelectorAll('input[name="amort"], input[name="shelter"], input[name="where"], #first').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
-  $("cities").addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
-    const c = Hs.cities.find((x) => x.id === b.dataset.city); if (!c) return;
-    writeForm({ city: c.id, price: c.price, rent: c.rent, ptax: c.propertyTaxRate!, toronto: c.toronto });
-    render();
-  });
+  const pick = (id: string) => { const c = Hs.cities.find((x) => x.id === id); if (!c) return; writeForm({ city: c.id, price: c.price, rent: c.rent, ptax: c.propertyTaxRate!, toronto: c.toronto }); render(); };
+  $("cities").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (b) pick(b.dataset.city!); });
+  $<HTMLSelectElement>("moreCity").addEventListener("change", (e) => { const v = (e.target as HTMLSelectElement).value; if (v) pick(v); else { showCity(""); render(); } });
   $("clear").addEventListener("click", () => {
     try { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(SCEN_KEY); } catch { /* ignore */ }
     writeForm(DEFAULTS); render({ save: false }); history.replaceState(null, "", location.pathname);

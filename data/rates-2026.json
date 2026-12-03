@@ -39,8 +39,8 @@
       "url": "https://www.ontario.ca/page/residential-rent-increases"
     },
     "prices": {
-      "name": "CREA MLS\u00ae Home Price Index benchmark prices by board (Oct/Nov 2026)",
-      "url": "https://creastats.crea.ca/"
+      "name": "MLS\u00ae Home Price Index benchmark prices from local boards via CREA (months shown per city)",
+      "url": "https://payotte.com/en/ontario-real-estate-prices"
     },
     "rents": {
       "name": "Rentals.ca National Rent Report, November 2026 (October data), 2-bedroom average asking rent",
@@ -51,8 +51,8 @@
       "url": "https://www.ratehub.ca/best-mortgage-rates/5-year/fixed"
     },
     "propertyTax": {
-      "name": "2026 municipal residential tax rates incl. education (Toronto, Hamilton, Kitchener, London: each city's rate by-law; Ottawa urban rate incl. transit)",
-      "url": "https://payotte.com/en/property-tax-by-city-canada"
+      "name": "2026 residential tax rates incl. education from each city's rate by-law; where 2026 isn't published yet (Barrie, Kingston, Vaughan, Waterloo), Ontario Financial Information Return 2025",
+      "url": "https://wealthnorth.ca/taxes/property-tax/"
     }
   },
   "registered": {
@@ -351,46 +351,249 @@
         "name": "Toronto",
         "price": 926200,
         "priceAsOf": "Nov 2026",
+        "priceArea": "City of Toronto",
         "rent": 2965,
+        "rentAsOf": "Oct 2026",
         "propertyTaxRate": 0.007673,
-        "toronto": true
+        "taxYear": 2026,
+        "toronto": true,
+        "featured": true
       },
       {
         "id": "ottawa",
         "name": "Ottawa",
         "price": 616900,
         "priceAsOf": "Oct 2026",
+        "priceArea": "Ottawa board",
         "rent": 2462,
+        "rentAsOf": "Oct 2026",
         "propertyTaxRate": 0.012721,
-        "toronto": false
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true
       },
       {
         "id": "hamilton",
         "name": "Hamilton",
         "price": 711200,
         "priceAsOf": "Nov 2026",
+        "priceArea": "Hamilton-Burlington board area",
         "rent": 2075,
+        "rentAsOf": "Oct 2026",
         "propertyTaxRate": 0.01557,
-        "toronto": false
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true
       },
       {
         "id": "kw",
         "name": "Kitchener-Waterloo",
         "price": 607100,
         "priceAsOf": "Nov 2026",
+        "priceArea": "Kitchener-Waterloo",
         "rent": 2078,
+        "rentAsOf": "Oct 2026",
         "propertyTaxRate": 0.01406,
-        "toronto": false
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true
       },
       {
         "id": "london",
         "name": "London",
         "price": 538000,
         "priceAsOf": "Oct 2026",
+        "priceArea": "London-St. Thomas board",
         "rent": 1994,
+        "rentAsOf": "Oct 2026",
         "propertyTaxRate": 0.017271,
-        "toronto": false
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true
+      },
+      {
+        "id": "barrie",
+        "name": "Barrie",
+        "price": 679400,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Barrie board",
+        "rent": 2430,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.014117,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "brampton",
+        "name": "Brampton",
+        "price": 818700,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Brampton",
+        "rent": 2338,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.012534,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "brantford",
+        "name": "Brantford",
+        "price": 621000,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Brantford and Brant County",
+        "rent": 1944,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.015951,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "burlington",
+        "name": "Burlington",
+        "price": 838200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Burlington",
+        "rent": 2428,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.010153,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "guelph",
+        "name": "Guelph",
+        "price": 713300,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Guelph board",
+        "rent": 2290,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.014944,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "kingston",
+        "name": "Kingston",
+        "price": 534000,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Kingston and area",
+        "rent": 2260,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.014962,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "mississauga",
+        "name": "Mississauga",
+        "price": 853300,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Mississauga",
+        "rent": 2412,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.010879,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "oakville",
+        "name": "Oakville",
+        "price": 1044000,
+        "priceAsOf": "Aug 2026",
+        "priceArea": "Oakville, Milton and Halton Hills",
+        "rent": 2735,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.00851,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "oshawa",
+        "name": "Oshawa",
+        "price": 691200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Oshawa",
+        "rent": 2015,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.015753,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "stcatharines",
+        "name": "St. Catharines",
+        "price": 528500,
+        "priceAsOf": "Jul 2026",
+        "priceArea": "City of St. Catharines",
+        "rent": 1889,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.018422,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "sudbury",
+        "name": "Greater Sudbury",
+        "price": 498000,
+        "priceAsOf": "Sep 2026",
+        "priceArea": "Greater Sudbury",
+        "rent": 2100,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.019072,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "vaughan",
+        "name": "Vaughan",
+        "price": 1093200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Vaughan",
+        "rent": 2458,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.007337,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "waterloo",
+        "name": "Waterloo",
+        "price": 607100,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "Kitchener-Waterloo",
+        "rent": 2292,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.013654,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false
+      },
+      {
+        "id": "windsor",
+        "name": "Windsor",
+        "price": 561600,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Windsor-Essex",
+        "rent": 1851,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.020965,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false
       }
-    ]
+    ],
+    "marketsRefreshed": "2026-12-03"
   }
 }

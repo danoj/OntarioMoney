@@ -67,9 +67,13 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
         <div class="om-field">
           <span class="om-label" id="cityLbl">Start from a city</span>
           <div class="om-chips" id="cities" role="group" aria-labelledby="cityLbl">
-            {Hs.cities.map((c, i) => <button type="button" data-city={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
+            {Hs.cities.filter((c) => c.featured).map((c, i) => <button type="button" data-city={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
           </div>
-          <span class="om-help" id="cityHelp">Typical home {money(city.price)} ({city.priceAsOf}) and average 2-bedroom rent {money(city.rent)}. Change either to match yours.</span>
+          <select class="om-input" id="moreCity" aria-label="More Ontario cities">
+            <option value="">More Ontario cities…</option>
+            {Hs.cities.filter((c) => !c.featured).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option value={c.id}>{c.name}</option>)}
+          </select>
+          <span class="om-help" id="cityHelp">Typical home {money(city.price)} ({city.priceArea}, {city.priceAsOf}) and average 2-bedroom rent {money(city.rent)} ({city.rentAsOf}). Change either to match yours.</span>
         </div>
 
         <div class="om-field">
