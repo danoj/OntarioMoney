@@ -1,11 +1,26 @@
-// Cloudflare Workers: serve the built static site from ./dist (no server code).
+// Cloudflare Workers: the static site from ./dist, plus a small Worker for the suggestion board.
+// Only /api/* and /admin/* run the Worker; every other request is served straight from ./dist.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ontariomoney",
+  "main": "src/worker/index.ts",
   "compatibility_date": "2026-11-15",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+  // Suggestion board storage (plan v2.2 §16). Tables are created by the Worker on first use.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ontariomoney-suggestions", "database_id": "90dbbf6c-659e-4235-ba13-6ac07fd41d5c" }
+  ],
+  // Admin lock. Cloudflare Access (team domain + app audience tag) is preferred;
+  // if these are empty, the Worker falls back to the ADMIN_PASSWORD secret (set in the dashboard).
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  },
+  "observability": { "enabled": true }
 }

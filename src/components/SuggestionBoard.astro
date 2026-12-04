@@ -1,0 +1,63 @@
+---
+/**
+ * Suggestion board (build plan v2.2 §16): "Suggest an improvement" form + approved ideas with upvotes.
+ * Shown on the homepage and the 8 adult tool pages only. Never on /kids/ (see boardSlugFor).
+ */
+import { MAX_LEN } from "../lib/board";
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+<section class="om-wrap om-board" aria-labelledby="boardH" data-board={slug}>
+  <div class="om-board-grid">
+    <div class="om-board-ask">
+      <h2 id="boardH">How could this page be better?</h2>
+      <p class="om-help">Tell us what's missing or confusing. We read every one, and good ideas are posted here for others to vote on. No name or email needed.</p>
+      <form class="om-board-form" data-board-form novalidate>
+        <label class="sr-only" for="boardText">Your suggestion</label>
+        <textarea class="om-input" id="boardText" name="text" rows="3" maxlength={MAX_LEN} required placeholder="e.g. Let me compare two salaries side by side"></textarea>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="om-board-row">
+          <span class="om-help" data-board-count>0 / {MAX_LEN}</span>
+          <button class="om-btn" type="submit">Send suggestion</button>
+        </div>
+        <p class="om-help om-board-msg" data-board-msg role="status"></p>
+        <p class="om-help om-board-fine">Plain text only, links are removed. Suggestions are checked by a person before they appear.</p>
+      </form>
+    </div>
+    <div class="om-board-list">
+      <h3>Ideas from visitors</h3>
+      <ol data-board-list aria-live="polite"></ol>
+      <p class="om-help" data-board-empty>No ideas posted for this page yet. Yours could be the first.</p>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .om-board { margin-top: var(--sp-7); }
+  .om-board-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-5); }
+  @media (max-width: 760px) { .om-board-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); } }
+  .om-board h2 { font-size: var(--t-lg); margin-bottom: var(--sp-2); }
+  .om-board h3 { font-size: var(--t-md); margin-bottom: var(--sp-3); }
+  .om-board-ask { display: grid; gap: var(--sp-3); align-content: start; }
+  .om-board-form { display: grid; gap: var(--sp-2); }
+  .om-board-form textarea.om-input { font-weight: 400; font-size: var(--t-md); resize: vertical; min-height: 88px; line-height: 1.45; }
+  .om-board-row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+  .om-board-msg:empty { display: none; }
+  .om-board-msg.ok { color: var(--good); font-weight: 600; }
+  .om-board-msg.err { color: var(--bad); font-weight: 600; }
+  .om-board-fine { font-size: var(--t-xs); }
+  .om-board .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .om-board-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+  .om-board-list li { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3); border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg); }
+  .om-board-list li p { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .om-vote { flex: none; display: inline-flex; flex-direction: column; align-items: center; min-width: 48px; min-height: 48px; justify-content: center; font: inherit; font-weight: 700; font-size: var(--t-sm); line-height: 1.1; color: var(--brand); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .om-vote::before { content: "▲"; font-size: 0.7rem; }
+  .om-vote:hover { border-color: var(--brand); }
+  .om-vote[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-on); cursor: default; }
+  .om-board-list [data-board-empty][hidden] { display: none; }
+</style>
+
+<script>
+  import { initBoards } from "../scripts/board";
+  initBoards();
+</script>
