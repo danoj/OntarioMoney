@@ -4,6 +4,8 @@ import "../styles/tokens.css";
 import "../styles/components.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import SuggestionBoard from "../components/SuggestionBoard.astro";
+import { boardSlugFor } from "../lib/board";
 
 interface Props {
   title: string;
@@ -14,6 +16,8 @@ interface Props {
 }
 const { title, description, current, section, jsonLd = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Suggestion board: homepage + adult tools only, never on /kids/ (plan v2.2 §16).
+const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
 ---
 <!doctype html>
 <html lang="en-CA">
@@ -40,6 +44,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <a class="om-skip" href="#main">Skip to the calculator</a>
     <SiteHeader current={current} section={section} />
     <slot />
+    {boardSlug && <SuggestionBoard slug={boardSlug} />}
     <SiteFooter />
   </body>
 </html>

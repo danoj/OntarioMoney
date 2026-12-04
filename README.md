@@ -4,7 +4,9 @@ Ontario money, worked out. Seven connected Ontario money calculators at **ontari
 
 - **Domain:** ontariomoney.ca (primary) and ontariomoney.com (to 301-redirect to .ca). Registered at Webnames on Dec 3, 2026, auto-renew on, expires around **Dec 3, 2027**.
 - **Hosting:** Cloudflare Workers (static assets, free tier), deployed from GitHub. Build command `npm run build`, deploy command `npx wrangler deploy`. Settings live in `wrangler.jsonc` (serves `dist/`). `public/_redirects` holds the 301 redirects. Then point ontariomoney.ca at it from the Worker's Domains settings.
-- **Stack:** Astro (static output), plain CSS design library, hand-built SVG charts, Vitest. No backend, no database, no login.
+- **Stack:** Astro (static output), plain CSS design library, hand-built SVG charts, Vitest. One small Worker (`src/worker/`) runs only the suggestion board (`/api/*`, `/admin/`), storing in Cloudflare D1 (`ontariomoney-suggestions`). No login for visitors.
+- **Suggestion board (plan v2.2 §16):** form + upvotes on the home page and the 8 adult tools, never on `/kids/`. Nothing shows until approved at https://ontariomoney.ca/admin/ (locked by Cloudflare Access, or the `ADMIN_PASSWORD` Worker secret if Access is not set up). Tables are created automatically.
+- **Analytics:** Cloudflare Web Analytics (free, cookieless), switched on in the Cloudflare dashboard with automatic setup, so there is no snippet in the code.
 
 ## Run it on your computer
 
