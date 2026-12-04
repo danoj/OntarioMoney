@@ -1,27 +1,119 @@
 ---
-import { tools, kidsNav } from "../lib/site";
+import { mainNav, kidsNav, isGroup, type NavItem } from "../lib/site";
 interface Props { current?: string; section?: "kids" }
 const { current, section } = Astro.props;
 const kids = section === "kids";
+
+// Kids pages keep their own short menu (plan v1.7 §14), with a way back to the grown-up tools.
+const items: NavItem[] = kids
+  ? [...kidsNav, { id: "back", label: "Grown-up tools", href: "/", blurb: "Salary, savings and home buying calculators" }]
+  : mainNav;
+const has = (i: NavItem) => (isGroup(i) ? i.links.some((l) => l.id === current) : i.id === current);
+const cur = (id: string) => (id === current ? "page" : undefined);
 ---
-<header class:list={["om-header", { "is-kids": kids }]}>
+<header class:list={["om-header", { "is-kids": kids }]} data-om-header>
   <div class="om-wrap">
     <a class="om-logo" href={kids ? "/kids/" : "/"} aria-label={kids ? "Ontario Money Kids home" : "Ontario Money home"}>
       <svg class="om-logo-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--brand)"></rect><rect x="6" y="16" width="4" height="6" rx="1.5" fill="var(--brand-on)"></rect><rect x="12" y="12" width="4" height="10" rx="1.5" fill="var(--brand-on)"></rect><rect x="18" y="7" width="4" height="15" rx="1.5" fill="var(--brand-on)" opacity=".7"></rect></svg>
       <span>Ontario <b>Money</b></span>{kids && <span class="kids">Kids</span>}
     </a>
-    {kids ? (
-      <nav class="om-nav" aria-label="Kids and classroom">
-        {kidsNav.map((t) => <a href={t.href} aria-current={current === t.id ? "page" : undefined}>{t.short}</a>)}
-        <a class="back" href="/">Grown-up tools</a>
-      </nav>
-    ) : (
-      <nav class="om-nav" aria-label="Tools">
-        {tools.map((t) => t.live
-          ? <a href={t.href} aria-current={current === t.id ? "page" : undefined}>{t.short}</a>
-          : <span class="soon" title="Coming soon">{t.short}</span>)}
-        <a class="kids-link" href="/kids/">Kids</a>
-      </nav>
-    )}
+
+    <nav class="om-nav" aria-label={kids ? "Kids and classroom" : "Tools"}>
+      <ul>
+        {items.map((it) => isGroup(it) ? (
+          <li class="om-dd">
+            <button type="button" class:list={["om-dd-btn", { "is-current": has(it) }]} aria-expanded="false">
+              {it.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="om-dd-panel">
+              {it.links.map((l) => (
+                <a href={l.href} aria-current={cur(l.id)}><b>{l.label}</b>{l.blurb && <span>{l.blurb}</span>}</a>
+              ))}
+            </div>
+          </li>
+        ) : (
+          <li><a href={it.href} aria-current={cur(it.id)} class:list={{ back: it.id === "back" }}>{it.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <button type="button" class="om-menu-btn" aria-expanded="false" aria-controls="om-menu">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="l1" d="M3 6h14"/><path class="l2" d="M3 10h14"/><path class="l3" d="M3 14h14"/></svg>
+      <span>Menu</span>
+    </button>
+  </div>
+
+  <div class="om-menu" id="om-menu" hidden>
+    <div class="om-menu-inner">
+      {items.map((it) => isGroup(it) ? (
+        <section>
+          <h2>{it.label}</h2>
+          {it.links.map((l) => (
+            <a href={l.href} aria-current={cur(l.id)}><b>{l.label}</b>{l.blurb && <span>{l.blurb}</span>}</a>
+          ))}
+        </section>
+      ) : (
+        <section class="single">
+          <a href={it.href} aria-current={cur(it.id)}><b>{it.label}</b>{"blurb" in it && it.blurb && <span>{it.blurb}</span>}</a>
+        </section>
+      ))}
+    </div>
   </div>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-om-header]");
+  if (header) {
+    const dds = [...header.querySelectorAll<HTMLButtonElement>(".om-dd-btn")];
+    const closeAll = (except?: HTMLButtonElement) =>
+      dds.forEach((b) => b !== except && b.setAttribute("aria-expanded", "false"));
+    dds.forEach((b) => {
+      const li = b.parentElement!;
+      let hovering = false;
+      let timer: number | undefined;
+      // With a mouse, a dropdown opens on hover and closes shortly after the pointer leaves.
+      li.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        hovering = true;
+        clearTimeout(timer);
+        closeAll(b);
+        b.setAttribute("aria-expanded", "true");
+      });
+      li.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
+        hovering = false;
+        timer = window.setTimeout(() => b.setAttribute("aria-expanded", "false"), 200);
+      });
+      // Tap (touch) or keyboard toggles; a mouse click while hovering keeps it open.
+      b.addEventListener("click", () => {
+        const open = hovering || b.getAttribute("aria-expanded") !== "true";
+        closeAll(b);
+        b.setAttribute("aria-expanded", String(open));
+      });
+    });
+
+    const menuBtn = header.querySelector<HTMLButtonElement>(".om-menu-btn")!;
+    const menu = header.querySelector<HTMLElement>(".om-menu")!;
+    const setMenu = (open: boolean) => {
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.querySelector("span")!.textContent = open ? "Close" : "Menu";
+      menu.hidden = !open;
+      document.documentElement.classList.toggle("om-menu-open", open);
+    };
+    menuBtn.addEventListener("click", () => setMenu(menu.hidden));
+    // A link to a spot on the same page (like "For teachers") should close the menu too.
+    menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) setMenu(false); });
+
+    document.addEventListener("click", (e) => {
+      if (!(e.target as Element).closest(".om-dd")) closeAll();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const openDd = dds.find((b) => b.getAttribute("aria-expanded") === "true");
+      if (openDd) { closeAll(); openDd.focus(); }
+      if (!menu.hidden) { setMenu(false); menuBtn.focus(); }
+    });
+    // Leaving phone width with the menu open: close it.
+    matchMedia("(min-width: 761px)").addEventListener("change", (m) => m.matches && setMenu(false));
+  }
+</script>

@@ -13,12 +13,57 @@ export const tools: Tool[] = [
   { id: "resp", short: "RESP", title: "RESP calculator", href: "/kids/resp-calculator/", live: true },
 ];
 
-/** Kids cluster navigation (its own nav and tone, plan v1.7 §14). */
-export const kidsNav = [
-  { id: "kids", short: "Kids home", href: "/kids/" },
-  { id: "allowance", short: "Allowance jar", href: "/kids/allowance-compounder/" },
-  { id: "resp", short: "RESP (parents)", href: "/kids/resp-calculator/" },
-  { id: "teachers", short: "For teachers", href: "/kids/#teachers" },
+/** One-line blurbs shown under each link in the menus. */
+export const blurbs: Record<string, string> = {
+  salary: "Take-home pay after tax, CPP and EI",
+  "rrsp-tfsa": "Which account leaves you with more",
+  tfsa: "How much you can still put in",
+  "rent-buy": "Side by side, over the years you stay",
+  afford: "The price lenders will approve",
+  mortgage: "Monthly payment and cash to close",
+  ltt: "Ontario and Toronto tax, with rebates",
+  hack: "Rent out part of the home you buy",
+  resp: "Grants and growth for a child's education",
+  kids: "Money lessons by grade, for home and class",
+  allowance: "Watch a weekly allowance grow",
+};
+
+export interface NavLink { id: string; label: string; href: string; blurb?: string }
+export interface NavGroup { label: string; links: NavLink[]; foot?: NavLink }
+export type NavItem = NavLink | NavGroup;
+export const isGroup = (i: NavItem): i is NavGroup => "links" in i;
+
+const toolLink = (id: string): NavLink => {
+  const t = tools.find((x) => x.id === id)!;
+  return { id, label: t.title, href: t.href, blurb: blurbs[id] };
+};
+
+/** Main menu, grouped the same way as the home page. Add new kids tools to the Kids group. */
+export const mainNav: NavItem[] = [
+  { label: "Earn & save", links: ["salary", "rrsp-tfsa", "tfsa"].map(toolLink) },
+  { label: "Buy a home", links: ["rent-buy", "afford", "mortgage", "ltt"].map(toolLink) },
+  { id: "hack", label: "House hack", href: "/house-hack-calculator/", blurb: blurbs.hack },
+  {
+    label: "Kids",
+    links: [
+      { id: "kids", label: "Kids home", href: "/kids/", blurb: blurbs.kids },
+      { id: "allowance", label: "Allowance jar", href: "/kids/allowance-compounder/", blurb: blurbs.allowance },
+      toolLink("resp"),
+    ],
+  },
+];
+
+/** Kids cluster navigation (its own nav and tone, plan v1.7 §14). Add new kids tools to the Tools group. */
+export const kidsNav: NavItem[] = [
+  { id: "kids", label: "Kids home", href: "/kids/", blurb: blurbs.kids },
+  {
+    label: "Tools",
+    links: [
+      { id: "allowance", label: "Allowance jar", href: "/kids/allowance-compounder/", blurb: blurbs.allowance },
+      { id: "resp", label: "RESP (for parents)", href: "/kids/resp-calculator/", blurb: blurbs.resp },
+    ],
+  },
+  { id: "teachers", label: "For teachers", href: "/kids/#teachers", blurb: "Lesson sheets and curriculum codes" },
 ];
 
 export function formatDate(iso: string): string {
