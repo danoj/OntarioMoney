@@ -7,9 +7,17 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 function save(patch: Record<string, unknown>) { try { const prev = JSON.parse(localStorage.getItem(KEY) || "{}"); localStorage.setItem(KEY, JSON.stringify({ ...prev, version: 1, ...patch })); } catch { /* blocked */ } }
 function load(): { level?: Level; view?: View } { try { const p = JSON.parse(localStorage.getItem(KEY) || "null"); return p && p.version === 1 ? { level: p.coinLevel, view: p.coinView } : {}; } catch { return {}; } }
 
-const setQs = (level: Level, set: number) => { const r = rng(level * 1000 + set); return Array.from({ length: PER_SET }, () => question(level, r)); };
+/** A set of questions with no repeats inside it. */
+const setQs = (level: Level, set: number) => {
+  const r = rng(level * 1000 + set), out: Question[] = [], seen = new Set<string>();
+  for (let tries = 0; out.length < PER_SET && tries < 500; tries++) { const q = question(level, r), k = JSON.stringify(q); if (seen.has(k)) continue; seen.add(k); out.push(q); }
+  return out;
+};
+/** Grade 2 coin amounts are in cents (the curriculum works to 200¢); bills stay in whole dollars. */
+const inCents = (q: Question) => q.level === 2 && q.allowed.includes(5);
+const amt = (q: Question, c: number) => (inCents(q) ? `${c}¢` : fmt(c));
 const coinHtml = (c: number, extra = "") => { const d = byCents(c); return `<button type="button" class="om-money-${d.kind} c${c}${extra}" data-c="${c}" aria-label="${d.name}"><span>${d.label}</span></button>`; };
-const qText = (q: Question) => q.level === 1 ? (q.ask === "name" ? `Which one is the ${byCents(q.answer).name}?` : "Which is worth more?") : q.level === 2 ? `Make ${fmt(q.target)}.` : `A ${q.item} costs ${fmt(q.price)}. You pay with a ${byCents(q.paid).name}. What's your change?`;
+const qText = (q: Question) => q.level === 1 ? (q.ask === "name" ? `Which one is the ${byCents(q.answer).name}?` : "Which is worth more?") : q.level === 2 ? `Make ${amt(q, q.target)}.` : `${/^[aeiou]/.test(q.item) ? "An" : "A"} ${q.item} costs ${fmt(q.price)}. You pay with a ${byCents(q.paid).name}. What's your change?`;
 
 let level: Level = 2, set = 1, qs = setQs(2, 1), i = 0, tray: number[] = [], firstWay: number[] | null = null, results: boolean[] = [], solved = false;
 
@@ -32,16 +40,16 @@ function draw() {
   if (q.level === 1) {
     pickrow.hidden = false; build.hidden = true; check.hidden = true; clear.hidden = true;
     pickrow.innerHTML = coinHtml(q.a, " big") + `<span class="or">or</span>` + coinHtml(q.b, " big");
-    if (!solved) msg.textContent = q.ask === "name" ? "Tap the one with that name." : "Tap the one that's worth more money.";
+    if (!solved && !msg.textContent) msg.textContent = q.ask === "name" ? "Tap the one with that name." : "Tap the one that's worth more money.";
     return;
   }
   pickrow.hidden = true; build.hidden = false; clear.hidden = solved;
   const allowed = q.level === 2 ? q.allowed : [5, 10, 25, 50, 100, 200];
   root.querySelectorAll<HTMLButtonElement>("[data-add]").forEach((b) => (b.hidden = !allowed.includes(+b.dataset.add!)));
   x("[data-tray]").innerHTML = tray.length ? tray.map((c, k) => coinHtml(c, `" data-k="${k}`)).join("") : `<span class="empty">Empty</span>`;
-  x("[data-sum]").textContent = fmt(sum(tray));
+  x("[data-sum]").textContent = amt(q, sum(tray));
   check.hidden = solved; check.textContent = firstWay ? "Check the new way" : "Check";
-  if (!solved && !msg.textContent) msg.textContent = q.level === 2 ? `Add coins until the tray shows ${fmt(q.target)}.` : `Count up from ${fmt(q.price)} to ${fmt(q.paid)}.`;
+  if (!solved && !msg.textContent) msg.textContent = q.level === 2 ? `Add coins until the tray shows ${amt(q, q.target)}.` : `Count up from ${fmt(q.price)} to ${fmt(q.paid)}.`;
 }
 
 function setMsg(html: string, cls = "") { const m = $("game").querySelector("[data-msg]") as HTMLElement; m.className = "om-jar-msg" + (cls ? " " + cls : ""); m.innerHTML = html; }
@@ -53,16 +61,17 @@ function checkBuild() {
   if (got === target) {
     if (q.level === 2 && !firstWay) {
       record(true); firstWay = [...tray]; tray = [];
-      setMsg(`<span class="star" aria-hidden="true">★</span><span>Yes! That's ${fmt(target)}. Bonus: can you make it a <b>different way</b>? Or go to the next question.</span>`, "is-done");
+      setMsg(`<span class="star" aria-hidden="true">★</span><span>Yes! That's ${amt(q, target)}. Bonus: can you make it a <b>different way</b>? Or go to the next question.</span>`, "is-done");
       solved = false; draw(); return;
     }
     if (q.level === 2 && firstWay && sameWay(firstWay, tray)) { setMsg(`<span class="star" aria-hidden="true">🤔</span><span>That's the same coins as last time. Try swapping a coin for smaller ones.</span>`, "is-big"); draw(); return; }
     record(true); solved = true;
     setMsg(`<span class="star" aria-hidden="true">★</span><span>${q.level === 3 ? `Right! ${fmt(q.paid)} − ${fmt(q.price)} = ${fmt(q.change)} change.` : "Two different ways! Great thinking."}</span>`, "is-done");
   } else {
-    record(false);
     const diff = target - got;
-    setMsg(`<span class="star" aria-hidden="true">↺</span><span>${diff > 0 ? `Not yet: you need ${fmt(diff)} more.` : `Too much: take out ${fmt(-diff)}.`}${q.level === 3 ? ` Hint: count up from ${fmt(q.price)}.` : ""}</span>`, "is-big");
+    // Checking a tray that is still short is a progress check, not a wrong answer: only "too much" counts as a miss.
+    if (diff < 0) record(false);
+    setMsg(`<span class="star" aria-hidden="true">↺</span><span>${diff > 0 ? `Not yet: you need ${amt(q, diff)} more.` : `Too much: take out ${amt(q, -diff)}.`}${q.level === 3 ? ` Hint: count up from ${fmt(q.price)}.` : ""}</span>`, "is-big");
   }
   draw();
 }

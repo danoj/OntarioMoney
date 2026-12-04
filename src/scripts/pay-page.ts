@@ -32,7 +32,7 @@ function drawQuiz(picked?: MethodId) {
   if (!picked) { msg.textContent = "Read it, then pick one."; next.hidden = true; return; }
   const ok = picked === item.answer, nm = METHODS.find((m) => m.id === item.answer)!.name;
   msg.classList.add(ok ? "is-done" : "is-big");
-  msg.innerHTML = `<span class="star" aria-hidden="true">${ok ? "✓" : "↺"}</span><span><b>${ok ? "Yes!" : `It's ${nm.toLowerCase()}.`}</b> ${item.why}</span>`;
+  msg.innerHTML = `<span class="star" aria-hidden="true">${ok ? "✓" : "↺"}</span><span><b>${ok ? "Yes!" : `It's ${{ cash: "cash", debit: "a debit card", credit: "a credit card", etransfer: "an e-transfer" }[item.answer] ?? nm.toLowerCase()}.`}</b> ${item.why}</span>`;
   next.hidden = false; next.textContent = idx === PAY_QUIZ.length - 1 ? "See how you did" : "Next question";
 }
 

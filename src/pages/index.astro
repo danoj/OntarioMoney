@@ -62,7 +62,7 @@ const jsonLd = [
           <h1>Your Ontario money, <span class="om-mark">worked out.</span></h1>
           <p class="lede">Pay, savings and buying a home, with this year's CRA and city rates. Every line shown, nothing to sign up for, and your numbers never leave your browser.</p>
           <div class="om-hero-cta">
-            <a class="om-btn" href="/salary-after-tax-ontario/">Start with your salary</a>
+            <a class="om-btn" id="liveStart" href="/salary-after-tax-ontario/">Start with your salary</a>
             <a class="om-btn ghost" href="#tools">See all 9 calculators</a>
           </div>
           <ul class="om-ticks">
@@ -373,6 +373,7 @@ const jsonLd = [
     $("liveKey").innerHTML = parts.map((v, i) => `<li><i style="background:${COLORS[i]}"></i>${LABELS[i]} <b class="num">${money(v)}</b></li>`).join("");
     const s = Math.round(salary);
     $<HTMLAnchorElement>("liveLines").href = `/salary-after-tax-ontario/?salary=${s}`;
+    $<HTMLAnchorElement>("liveStart").href = `/salary-after-tax-ontario/?salary=${s}`;
     $<HTMLAnchorElement>("liveBuy").href = `/how-much-mortgage-can-i-afford/?salary=${s}`;
   }
   function syncRange(v: number) {

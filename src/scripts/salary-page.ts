@@ -1,4 +1,5 @@
 import rates from "../../data/rates-2026.json";
+import { clearProfile } from "./clear-profile";
 import { salaryAfterTax, marginalTaxRate, nextDollarsLost, nextBracket, type RatesYear, type SalaryInput } from "../lib/calc/salary";
 import { money, percent } from "../lib/site";
 
@@ -114,6 +115,8 @@ function render(opts: { save?: boolean } = {}) {
   const periods: [string, number][] = [["Year", 1], ["Month", 12], [s.freq === 24 ? "Twice a month" : "Every 2 weeks", s.freq === 24 ? 24 : 26], ["Week", 52]];
   $("periods").innerHTML = periods.map(([k, n]) => `<div class="${n === s.freq ? "is-on" : ""}"><span class="k">${k}</span><span class="v">${money(net / n)}</span></div>`).join("");
 
+  $("plain2").hidden = !(r.gross > 0);
+  if (!(r.gross > 0)) $("plain1").textContent = "Type a salary above to see where each dollar goes.";
   if (r.gross > 0) {
     $("plain1").textContent = `Your next $1,000 of pay loses about ${money(nextDollarsLost(input, R) * 1000)} to tax, CPP and EI.`;
     $("plain2").textContent = `You work roughly the first ${Math.round(((r.incomeTax + r.cpp + r.cpp2 + r.ei) / r.gross) * 260)} workdays of the year to cover your tax, CPP and EI.`;
@@ -212,7 +215,7 @@ export function initSalaryPage() {
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
 
   $("clear").addEventListener("click", () => {
-    try { localStorage.removeItem(PROFILE_KEY); } catch { /* ignore */ }
+    if (!clearProfile()) return;
     writeForm({ salary: 75000, rrsp: 0, freq: 26, bonus: 0, unionDues: 0, rpp: 0, offer: 85000 });
     render({ save: false }); history.replaceState(null, "", location.pathname);
   });

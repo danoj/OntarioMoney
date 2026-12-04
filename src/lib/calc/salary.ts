@@ -39,6 +39,7 @@ export interface SalaryInput {
   rpp?: number;     // registered pension plan contributions
   unionDues?: number;
   province?: string; // default "ontario"
+  noCpp?: boolean;   // under 18: no CPP is deducted, so there is no CPP credit or deduction either
 }
 
 export interface SalaryResult {
@@ -102,7 +103,8 @@ export function salaryAfterTax(input: SalaryInput, r: RatesYear): SalaryResult {
   const employment = clamp0(input.salary) + clamp0(input.bonus ?? 0);
   const rrsp = clamp0(input.rrsp ?? 0), rpp = clamp0(input.rpp ?? 0), dues = clamp0(input.unionDues ?? 0);
 
-  const p = payrollDeductions(employment, r);
+  const p0 = payrollDeductions(employment, r);
+  const p = input.noCpp ? { ...p0, cpp: 0, cppBase: 0, cppFirstAdditional: 0, cpp2: 0 } : p0;
   // Enhanced CPP (first additional) and CPP2 are deductions; base CPP and EI are credits.
   const taxable = clamp0(employment - rrsp - rpp - dues - p.cppFirstAdditional - p.cpp2);
 

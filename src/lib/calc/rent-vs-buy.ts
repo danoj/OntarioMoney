@@ -154,7 +154,7 @@ export function rentVsBuy(inp: RentBuyInput, h: HousingRates): RentBuyResult {
   const minDown = hk ? minDownForUnits(price, hk.units, h, hk.rules) : minimumDown(price, h);
   const loan = price - down;
   const ltv = price ? loan / price : 0;
-  const cRate = cmhcRate(ltv, inp.amortYears, h);
+  const cRate = price >= h.insuredPriceCap ? 0 : cmhcRate(ltv, inp.amortYears, h);
   const premium = loan * cRate;
   const pst = premium * h.cmhcPstRate;
   const mortgage = loan + premium;

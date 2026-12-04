@@ -93,7 +93,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
 
         <div class="om-field">
           <label for="down">Down payment <output id="downOut" for="down">{percent(D.downPct, 0)} · {money(r.downPayment)}</output></label>
-          <input class="om-range" id="down" type="range" min="0.05" max="0.5" step="0.01" value={D.downPct} style={`--pct:${pct(D.downPct, 0.05, 0.5)}`} />
+          <input class="om-range" id="down" type="range" min="0.05" max="0.5" step="0.001" value={D.downPct} style={`--pct:${pct(D.downPct, 0.05, 0.5)}`} />
           <span class="om-help" id="downHelp">Under 20% down, CMHC insurance of {percent(r.cmhcRate, 2)} ({money(r.cmhcPremium)}) is added to your mortgage.</span>
         </div>
 
@@ -161,7 +161,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
               <input class="om-range" id="rg" type="range" min="0" max="0.06" step="0.0025" value={D.rentGrowth} style={`--pct:${pct(D.rentGrowth, 0, 0.06)}`} />
               <span class="om-help">Ontario's cap on rent increases is {percent(Hs.rentGuideline["2026"])} for 2026 and {percent(Hs.rentGuideline["2027"])} for 2027, but units first lived in after Nov 15, 2018 aren't capped, and rent resets when you move.</span>
             </div>
-            <div class="om-field"><label for="ptax">Property tax, % of home value <span class="om-help">(set by the city preset)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(3)} autocomplete="off" /></div>
+            <div class="om-field"><label for="ptax">Property tax, % of home value <span class="om-help">(set by the city preset)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(4).replace(/0+$/, "")} autocomplete="off" /></div>
             <div class="om-field"><label for="maint">Upkeep and repairs, % of home value a year</label><input class="om-input" id="maint" inputmode="decimal" value="1" autocomplete="off" /></div>
             <div class="om-field"><label for="condo">Condo fees, per month</label><div class="om-money"><input class="om-input" id="condo" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
             <div class="om-field"><label for="hins">Home insurance, per month</label><div class="om-money"><input class="om-input" id="hins" inputmode="numeric" value={String(D.homeInsurance)} autocomplete="off" /></div></div>

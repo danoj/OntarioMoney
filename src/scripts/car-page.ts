@@ -33,7 +33,7 @@ function draw() {
   html("kKey", parts.map(([k, v]) => `<li><i style="background:${COLORS[k][1]}"></i>${COLORS[k][0]} <b class="num">${money(v / (S.years * 12))}/mo</b></li>`).join(""));
   const biggest = parts.sort((a, b) => b[1] - a[1])[0];
   const m = $("kMsg"); m.className = "om-jar-msg is-big";
-  m.textContent = `The loan payment is ${money(c.payment)}, but the real cost is ${money(c.perMonth)} a month. The biggest piece: ${COLORS[biggest[0]][0].toLowerCase()}, ${money(biggest[1])} over ${S.years} years.`;
+  m.textContent = `With ${money(S.down)} down, the loan payment is ${money(c.payment)}, but the real cost is ${money(c.perMonth)} a month. The biggest piece: ${COLORS[biggest[0]][0].toLowerCase()}, ${money(biggest[1])} over ${S.years} years.`;
   html("aLead", `Over ${S.years} years this car costs <span class="big">${money(c.perMonth)} a month</span> all in, or ${Math.round(c.perKm * 100)}¢ a kilometre.`);
   html("trio", `<div><span class="k">Loan payment</span><span class="v">${money(c.payment)}</span></div><div><span class="k">Worth at the end</span><span class="v">${money(c.value)}</span></div><div class="is-on"><span class="k">Total cost</span><span class="v">${money(c.total)}</span></div>`);
   const how: Record<string, string> = {

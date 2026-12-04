@@ -24,16 +24,24 @@ function draw() {
   if (!bill) { pay.hidden = true; ask.hidden = true; msg.classList.add("is-big"); msg.textContent = `That's more than $50. Put something back.`; return; }
   pay.hidden = false; ask.hidden = false;
   pay.innerHTML = `<span aria-hidden="true">💵</span><span>You pay with <b>${fmt(bill)}</b>${grade === 5 ? " cash" : ""}.</span>`;
+  if (!answered) misses = 0;
   if (!answered) { msg.textContent = "Count up from the total to the bill. Type the change and press Check."; (ask.querySelector("input") as HTMLInputElement).value = ""; }
 }
 
+let misses = 0;
 function check() {
   const r = receipt([...basket], grade), bill = billFor(r.cash)!; const want = bill - r.cash;
   const got = Math.round(num((document.getElementById("chg") as HTMLInputElement).value) * 100);
   const msg = $("shop").querySelector("[data-msg]") as HTMLElement; msg.className = "om-jar-msg"; answered = true;
   const cu = countUp(r.cash, bill);
   if (got === want) { msg.classList.add("is-done"); msg.innerHTML = `<span class="star" aria-hidden="true">✓</span><span><b>Right! ${d(want)} change.</b> ${cu.steps.map(d).join(" → ")}</span>`; }
-  else { msg.classList.add("is-big"); msg.innerHTML = `<span class="star" aria-hidden="true">↺</span><span>Not quite. Count up: ${cu.steps.map(d).join(" → ")}. Try again.</span>`; }
+  else {
+    // First miss: a nudge (too much / too little) and the first count-up step. Second miss: the whole path.
+    misses++;
+    const dir = got > want ? "That's too much change." : "That's not enough change.";
+    const path = misses > 1 ? `Count up: ${cu.steps.map(d).join(" → ")}.` : `Start counting up: ${cu.steps.slice(0, 2).map(d).join(" → ")} → …`;
+    msg.classList.add("is-big"); msg.innerHTML = `<span class="star" aria-hidden="true">↺</span><span>Not quite. ${dir} ${path} Try again.</span>`;
+  }
 }
 
 export function initShopPage() {

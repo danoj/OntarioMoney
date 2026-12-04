@@ -207,6 +207,13 @@ function render(opts: { save?: boolean } = {}) {
   const mine = log.filter((e) => +e.d.slice(0, 4) === YEAR).sort((a, b) => b.d.localeCompare(a.d));
   $("logList").innerHTML = mine.map((e) => `<li><span class="d">${new Date(e.d + "T12:00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric" })}</span><span>${e.t === "in" ? "Put in" : "Took out"}</span><span class="a">${e.t === "in" ? "" : "−"}${money(e.a)}</span><button type="button" class="x" data-i="${log.indexOf(e)}" aria-label="Remove this entry">Remove</button></li>`).join("");
   $("logEmpty").hidden = mine.length > 0;
+  // The log and the "so far this year" boxes should agree: the room uses the boxes.
+  const logIn = mine.filter((e) => e.t === "in").reduce((a, e) => a + e.a, 0), logOut = mine.filter((e) => e.t === "out").reduce((a, e) => a + e.a, 0);
+  const lw = $("logWarn"), off: string[] = [];
+  if (Math.round(logIn) !== Math.round(s.yin)) off.push(`your log adds up to ${money(logIn)} put in, but the box above says ${money(s.yin)}`);
+  if (Math.round(logOut) !== Math.round(s.yout)) off.push(`your log adds up to ${money(logOut)} taken out, but the box above says ${money(s.yout)}`);
+  lw.hidden = !mine.length || !off.length;
+  lw.innerHTML = off.length ? `Heads up: ${off.join("; ")}. Your room uses the boxes. <button type="button" class="om-linkbtn" id="useLog">Use the log's totals</button>` : "";
   if (mine.length) $("logEmpty").hidden = true;
 
   waterfall(s, r);
@@ -284,11 +291,20 @@ export function initTfsaPage() {
   $("logOut").addEventListener("click", () => addLog("out"));
   $("logList").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".x"); if (b) removeLog(+b.dataset.i!); });
   $("ics").addEventListener("click", downloadIcs);
+  $("logWarn").addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "useLog") {
+      const mine = log.filter((x) => +x.d.slice(0, 4) === YEAR);
+      inp("yin").value = blankZero(mine.filter((x) => x.t === "in").reduce((a, x) => a + x.a, 0));
+      inp("yout").value = blankZero(mine.filter((x) => x.t === "out").reduce((a, x) => a + x.a, 0));
+      render();
+    }
+  });
   $("cmpNote").addEventListener("click", (e) => {
     if ((e.target as HTMLElement).id !== "useCra") return;
     inp("cra").value = inp("craCheck").value; inp("mCra").checked = true; render();
   });
   $("clear").addEventListener("click", () => {
+    if (!window.confirm("This clears your TFSA numbers and your deposit log on this device. Clear them?")) return;
     try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); delete p.tfsa; delete p.tfsaRoom; localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* ignore */ }
     log = []; writeForm(DEFAULTS); render({ save: false }); history.replaceState(null, "", location.pathname);
   });

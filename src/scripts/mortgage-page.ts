@@ -1,5 +1,7 @@
 import rates from "../../data/rates-2026.json";
+import { clearProfile } from "./clear-profile";
 import type { HousingRates } from "../lib/calc/rent-vs-buy";
+import { minimumDown } from "../lib/calc/rent-vs-buy";
 import { mortgageCalc, FREQ, type Frequency, type MortgageInput, type MortgageResult } from "../lib/calc/mortgage";
 import { money, percent } from "../lib/site";
 
@@ -61,7 +63,7 @@ function writeForm(s: Partial<State>) {
   if (s.first != null) inp("first").checked = s.first;
   if (s.toronto != null) toronto = s.toronto;
   if (s.term != null) sel("term").value = String(s.term);
-  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
   if (s.legal != null) inp("legal").value = fmt(s.legal) || "0";
   if (s.inspect != null) inp("inspect").value = fmt(s.inspect) || "0";
   if (s.other != null) inp("other").value = fmt(s.other) || "0";
@@ -116,14 +118,14 @@ function loadProfile(): Partial<State> | null {
   try {
     const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     if (!p || p.version !== 1) return null;
-    const s: Partial<State> = {};
+    // This page's own settings first, then the answers shared by every tool (newer, so they win).
+    const s: Partial<State> = { ...(p.mortgage ?? {}) };
     if (p.homePrice) s.price = p.homePrice;
     if (p.downPayment) s.down = p.downPayment;
     if (p.mortgageRate) s.rate = p.mortgageRate;
     if (p.firstTimeBuyer != null) s.first = !!p.firstTimeBuyer;
     const c = Hs.cities.find((x) => x.id === p.city);
     if (c) Object.assign(s, { city: c.id, ptax: c.propertyTaxRate, toronto: c.toronto });
-    if (p.mortgage) Object.assign(s, p.mortgage);
     return Object.keys(s).length ? s : null;
   } catch { return null; }
 }
@@ -155,6 +157,7 @@ function receipt(r: MortgageResult) {
 function tiers(r: MortgageResult, s: State) {
   const box = $("tiers");
   if (r.needs20) {
+    $("tierNote").hidden = true;
     box.innerHTML = `<div class="row is-you"><span class="p">20%+</span><span class="d">Homes at ${money(H.insuredPriceCap)} or more can't be insured, so you need at least 20% down (${money(r.minDown)}). No CMHC insurance.</span><span class="c">$0</span></div>`;
     return;
   }
@@ -269,7 +272,7 @@ function render(opts: { save?: boolean } = {}) {
 
   area(r, s);
   donut([
-    { k: "Principal", v: r.firstPayment.principal * f.perYear / 12, sub: "you own more" },
+    { k: "Principal", v: r.firstPayment.principal * f.perYear / 12, sub: "your equity grows" },
     { k: "Interest", v: r.firstPayment.interest * f.perYear / 12, sub: "to the lender" },
     { k: "Property tax", v: r.monthlyPropertyTax, sub: "to the city" },
   ]);
@@ -310,7 +313,7 @@ function render(opts: { save?: boolean } = {}) {
   ($("nx1") as HTMLAnchorElement).href = `/land-transfer-tax-ontario/?price=${Math.round(s.price)}&toronto=${s.toronto ? 1 : 0}&first=${s.first ? 1 : 0}`;
   $("nx1d").textContent = `Every bracket on ${money(s.price)}${s.toronto ? " in Toronto" : ""}, the first-time buyer rebates and who qualifies.`;
   ($("nx2") as HTMLAnchorElement).href = `/how-much-mortgage-can-i-afford/?down=${Math.round(s.down)}&price=${Math.round(s.price)}${cc ? `&city=${cc.id}` : ""}&rate=${(s.rate * 100).toFixed(2)}`;
-  ($("nx3") as HTMLAnchorElement).href = `/rent-vs-buy/?price=${Math.round(s.price)}&down=${(clamp(r.downPct * 100, 5, 50)).toFixed(1)}${cc ? `&city=${cc.id}&rent=${cc.rent}` : ""}`;
+  ($("nx3") as HTMLAnchorElement).href = `/rent-vs-buy/?price=${Math.round(s.price)}&down=${(clamp(r.downPct * 100, 5, 50)).toFixed(3)}${cc ? `&city=${cc.id}&rent=${cc.rent}` : ""}`;
 
   if (opts.save !== false) {
     saveProfile(s);
@@ -329,7 +332,8 @@ export function initMortgagePage() {
   };
   // Price keeps the down payment's percent, like a real search.
   let downPct = clamp(num(inp("down").value) / Math.max(1, num(inp("price").value)), 0, 1);
-  const keepPct = () => { inp("down").value = fmt(downPct * num(inp("price").value)) || "0"; };
+  // ...but never below the legal minimum (20% from the insured-price cap up).
+  const keepPct = () => { const p = num(inp("price").value); inp("down").value = fmt(Math.max(downPct * p, Math.ceil(minimumDown(p, H)))) || "0"; };
   moneyField("price", keepPct);
   inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); keepPct(); render(); });
   moneyField("down", () => { downPct = clamp(num(inp("down").value) / Math.max(1, num(inp("price").value)), 0, 1); });
@@ -345,7 +349,7 @@ export function initMortgagePage() {
   document.querySelectorAll('input[name="amort"], #first').forEach((el) => el.addEventListener("change", () => render()));
   ["freq", "term"].forEach((id) => sel(id).addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
-  const pick = (id: string) => { const c = Hs.cities.find((x) => x.id === id); if (!c) return; writeForm({ city: c.id, ptax: c.propertyTaxRate!, toronto: c.toronto }); render(); };
+  const pick = (id: string) => { const c = Hs.cities.find((x) => x.id === id); if (!c) return; inp("price").value = fmt(c.price); keepPct(); writeForm({ city: c.id, price: c.price, ptax: c.propertyTaxRate!, toronto: c.toronto }); render(); };
   $("cities").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (b) pick(b.dataset.city!); });
   sel("moreCity").addEventListener("change", (e) => { const v = (e.target as HTMLSelectElement).value; if (v) pick(v); });
   $("tiers").addEventListener("click", (e) => {
@@ -353,7 +357,7 @@ export function initMortgagePage() {
     inp("down").value = fmt(+b.dataset.down!); downPct = +b.dataset.down! / Math.max(1, num(inp("price").value)); render();
   });
   $("clear").addEventListener("click", () => {
-    try { localStorage.removeItem(PROFILE_KEY); } catch { /* ignore */ }
+    if (!clearProfile()) return;
     writeForm(DEFAULTS); downPct = D.downPct; render({ save: false }); history.replaceState(null, "", location.pathname);
   });
   $("share").addEventListener("click", async () => {

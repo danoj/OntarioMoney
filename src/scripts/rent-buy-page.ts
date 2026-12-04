@@ -1,4 +1,5 @@
 import rates from "../../data/rates-2026.json";
+import { clearProfile } from "./clear-profile";
 import type { RatesYear } from "../lib/calc/salary";
 import { bracketRateAt } from "../lib/calc/rrsp-vs-tfsa";
 import { rentVsBuy, sensitivity, flipPoint, type HousingRates, type RentBuyInput, type RentBuyResult } from "../lib/calc/rent-vs-buy";
@@ -67,7 +68,7 @@ function writeForm(s: Partial<State>) {
   if (s.homeGrowth != null) inp("hg").value = String(clamp(s.homeGrowth, -0.02, 0.08));
   if (s.investReturn != null) inp("ir").value = String(clamp(s.investReturn, 0, 0.1));
   if (s.rentGrowth != null) inp("rg").value = String(clamp(s.rentGrowth, 0, 0.06));
-  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
   if (s.maint != null) inp("maint").value = String(+(s.maint * 100).toFixed(2));
   if (s.condo != null) inp("condo").value = fmt(s.condo);
   if (s.hins != null) inp("hins").value = fmt(s.hins) || "0";
@@ -114,7 +115,7 @@ function fromUrl(): Partial<State> | null {
     s[k] = STR.has(k) ? v : BOOL.has(k) ? v === "1" : PCT.has(k) ? num(v) / 100 : num(v);
   }
   const c = Hs.cities.find((x) => x.id === s.city);
-  if (c && s.price == null) Object.assign(s, { price: c.price, rent: s.rent ?? c.rent, ptax: s.ptax ?? c.propertyTaxRate, toronto: s.toronto ?? c.toronto });
+  if (c) Object.assign(s, { price: s.price ?? c.price, rent: s.rent ?? c.rent, ptax: s.ptax ?? c.propertyTaxRate, toronto: s.toronto ?? c.toronto });
   return s as Partial<State>;
 }
 function shareUrl(s: State) {
@@ -133,13 +134,15 @@ function loadProfile(): Partial<State> | null {
   try {
     const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     if (!p || p.version !== 1) return null;
-    const s: Partial<State> = {};
+    // This page's own settings first, then the answers shared by every tool (newer, so they win).
+    const s: Partial<State> = { ...(p.rentVsBuy ?? {}) };
     if (p.salary) s.salary = p.salary;
     if (p.homePrice) s.price = p.homePrice;
-    if (p.rent) s.rent = p.rent;
     if (p.homePrice && p.downPayment) s.downPct = p.downPayment / p.homePrice;
-    const t = p.rentVsBuy;
-    if (t) Object.assign(s, t);
+    const c = Hs.cities.find((x) => x.id === p.city);
+    if (c) Object.assign(s, { city: c.id, ptax: c.propertyTaxRate, toronto: c.toronto, rent: c.rent });
+    if (p.rent) s.rent = p.rent;
+    if (p.firstTimeBuyer != null) s.first = !!p.firstTimeBuyer;
     return Object.keys(s).length ? s : null;
   } catch { return null; }
 }
@@ -147,7 +150,9 @@ function saveProfile(s: State) {
   try {
     const prev = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
     const { price, rent, salary, ...rest } = s;
-    const next = { ...prev, version: 1, homePrice: price, downPayment: Math.round(price * s.downPct), rent, city: s.city || prev.city, rentVsBuy: rest } as Record<string, unknown>;
+    // A city's average rent isn't the person's rent: only share a rent they typed.
+    const cityRent = Hs.cities.find((x) => x.id === s.city)?.rent;
+    const next = { ...prev, version: 1, homePrice: price, downPayment: Math.round(price * s.downPct), rent: rent === cityRent ? undefined : rent, city: s.city || prev.city, firstTimeBuyer: s.first, rentVsBuy: rest } as Record<string, unknown>;
     if (s.taxed && salary) next.salary = salary;
     localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
   } catch { /* storage blocked: the page still works */ }
@@ -324,10 +329,10 @@ function render(opts: { save?: boolean } = {}) {
     ["14", "Buy: what you walk away with", r.atHorizon.buy, true],
     ["15", `Rent: cash to buy + monthly differences, invested at ${percent(s.investReturn)}${s.taxed ? ", after tax on gains" : ", tax-free"}`, r.atHorizon.rent, true],
   ];
-  ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = rows.map(([ln, k, v, sum]) => `<tr class="${sum ? "sum" : ""}"><td class="ln">${ln}</td><td>${k}</td><td class="r">${money(v)}</td></tr>`).join("");
+  ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = rows.map(([, k, v, sum], i) => `<tr class="${sum ? "sum" : ""}"><td class="ln">${i + 1}</td><td>${k}</td><td class="r">${money(v)}</td></tr>`).join("");
 
   // Slider labels
-  $("downOut").textContent = `${percent(s.downPct, 0)} · ${money(r.downPayment)}`;
+  $("downOut").textContent = `${percent(s.downPct, Math.abs(s.downPct * 100 - Math.round(s.downPct * 100)) > 0.05 ? 1 : 0)} · ${money(r.downPayment)}`;
   $("downHelp").textContent = r.cmhcRate ? `Under 20% down, CMHC insurance of ${percent(r.cmhcRate, 2)} (${money(r.cmhcPremium)}) is added to your mortgage.` : "20% or more down: no CMHC insurance.";
   $("yearsOut").textContent = yrs;
   $("rateOut").textContent = percent(s.rate, 2);
@@ -394,7 +399,8 @@ export function initRentBuyPage() {
   $("cities").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (b) pick(b.dataset.city!); });
   $<HTMLSelectElement>("moreCity").addEventListener("change", (e) => { const v = (e.target as HTMLSelectElement).value; if (v) pick(v); else { showCity(""); render(); } });
   $("clear").addEventListener("click", () => {
-    try { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(SCEN_KEY); } catch { /* ignore */ }
+    if (!clearProfile()) return;
+    try { localStorage.removeItem(SCEN_KEY); } catch { /* ignore */ }
     writeForm(DEFAULTS); render({ save: false }); history.replaceState(null, "", location.pathname);
   });
   $("levers").addEventListener("click", (e) => {

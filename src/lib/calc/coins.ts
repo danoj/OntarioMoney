@@ -46,7 +46,8 @@ export type Question =
   | { level: 3; item: string; price: number; paid: number; change: number };
 
 const G1 = [5, 10, 25, 50, 100, 200, 500, 1000, 2000, 5000];
-const ITEMS: [string, number][] = [["juice box", 135], ["pencil", 85], ["apple", 60], ["comic book", 450], ["bag of popcorn", 275], ["sticker pack", 120], ["ball", 700], ["notebook", 315]];
+const ITEMS: [string, number][] = [["juice box", 135], ["pencil", 85], ["apple", 60], ["comic book", 450], ["bag of popcorn", 275], ["sticker pack", 120], ["ball", 700], ["notebook", 315],
+  ["eraser", 45], ["banana", 35], ["muffin", 195], ["toy car", 380], ["skipping rope", 560], ["box of crayons", 240], ["yo-yo", 165], ["puzzle", 825]];
 
 export function question(level: Level, rand: () => number): Question {
   const pick = <T,>(a: T[]) => a[Math.floor(rand() * a.length)];
@@ -61,6 +62,8 @@ export function question(level: Level, rand: () => number): Question {
     const target = 100 * (5 + Math.floor(rand() * 196)); return { level, target: Math.min(target, 20000), allowed: [100, 200, 500, 1000, 2000, 5000, 10000] }; // up to $200
   }
   const [item, price] = pick(ITEMS);
-  const paid = [100, 200, 500, 1000].find((p) => p > price)!;
+  // Pay with the next coin or bill up, or sometimes the one after it, so the same item gives different change.
+  const ups = [100, 200, 500, 1000].filter((p) => p > price);
+  const paid = ups.length > 1 && rand() < 0.35 ? ups[1] : ups[0];
   return { level, item, price, paid, change: paid - price };
 }

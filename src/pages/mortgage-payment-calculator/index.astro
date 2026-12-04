@@ -131,7 +131,7 @@ const freqs = Object.entries(FREQ) as [Frequency, (typeof FREQ)[Frequency]][];
                 {[1, 2, 3, 4, 5, 7, 10].map((t) => <option value={t} selected={t === 5}>{t} year{t > 1 ? "s" : ""}</option>)}
               </select>
             </div>
-            <div class="om-field"><label for="ptax">Property tax, % of home value a year <span class="om-help">(set by the city)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(3)} autocomplete="off" /></div>
+            <div class="om-field"><label for="ptax">Property tax, % of home value a year <span class="om-help">(set by the city)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(4).replace(/0+$/, "")} autocomplete="off" /></div>
             <div class="om-field"><label for="legal">Lawyer, title insurance, registration</label><div class="om-money"><input class="om-input" id="legal" inputmode="numeric" value={CL.legal.toLocaleString("en-CA")} autocomplete="off" /></div><span class="om-help">Usually $1,500 to $2,500 including HST.</span></div>
             <div class="om-field"><label for="inspect">Home inspection and appraisal</label><div class="om-money"><input class="om-input" id="inspect" inputmode="numeric" value={String(CL.inspection)} autocomplete="off" /></div></div>
             <div class="om-field"><label for="other">Other closing costs</label><div class="om-money"><input class="om-input" id="other" inputmode="numeric" value={String(CL.other)} autocomplete="off" /></div><span class="om-help">Property tax and utility adjustments, moving.</span></div>

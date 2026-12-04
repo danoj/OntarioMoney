@@ -25,7 +25,7 @@ function drawCard() {
   if (done) {
     const s = scoreSort(picks);
     q("[data-count]").textContent = "All sorted";
-    q("[data-icon]").textContent = "🎉"; q("[data-name]").textContent = `${s.matched} of ${s.total} match`;
+    q("[data-icon]").textContent = "🎉"; q("[data-name]").textContent = `${s.matched} of ${s.total} match most people`;
     q(".om-sort-q").textContent = "Nice sorting!";
     msg.classList.add("is-done");
     msg.innerHTML = `<span class="star" aria-hidden="true">★</span><span>You matched ${s.matched} of ${s.total}. Remember: the sneakers and the phone could go either way. Now try the budget challenge.</span>`;

@@ -1,4 +1,5 @@
 import rates from "../../data/rates-2026.json";
+import { clearProfile } from "./clear-profile";
 import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import { landTransfer, type BracketRow } from "../lib/calc/mortgage";
 import { money, percent } from "../lib/site";
@@ -76,7 +77,10 @@ function render(opts: { save?: boolean } = {}) {
   const pr = inp("priceR"); pr.style.setProperty("--pct", ((+pr.value - +pr.min) / (+pr.max - +pr.min) * 100) + "%");
   $("heroTax").textContent = money(r.net);
   $("pinVal").textContent = money(r.net);
-  $("heroSub").textContent = r.rebates > 0 && r.net < 0.5 ? "in land transfer tax. Your first-time buyer rebates cover all of it." : `in land transfer tax${s.toronto ? ", to Ontario and the City of Toronto" : ""}, on closing day.`;
+  const nrTax = s.nonres ? s.price * (NR.ontarioNrst + (s.toronto ? NR.torontoMnrst : 0)) : 0;
+  $("heroSub").textContent = r.rebates > 0 && r.net < 0.5 ? "in land transfer tax. Your first-time buyer rebates cover all of it."
+    : s.nonres ? `in land transfer tax. As a non-resident you'd also pay about ${money(nrTax)} in non-resident tax: ${money(r.net + nrTax)} in all, on closing day.`
+    : `in land transfer tax${s.toronto ? ", to Ontario and the City of Toronto" : ""}, on closing day.`;
   $("dOn").textContent = money(r.ontario);
   $("dTo").textContent = money(r.toronto);
   $("dToBox").style.opacity = s.toronto ? "1" : ".45";
@@ -96,7 +100,7 @@ function render(opts: { save?: boolean } = {}) {
   $("plain1").textContent = plain;
   const nr = $("nrNote");
   nr.hidden = !s.nonres;
-  nr.querySelector("span:last-child")!.textContent = `Buyers who aren't citizens or permanent residents also pay Ontario's Non-Resident Speculation Tax of ${percent(NR.ontarioNrst, 0)} of the price${s.toronto ? `, plus Toronto's ${percent(NR.torontoMnrst, 0)} city tax` : ""}. Exemptions exist and the rules are detailed, so get legal advice. These aren't included above.`;
+  nr.querySelector("span:last-child")!.textContent = `Buyers who aren't citizens or permanent residents also pay Ontario's Non-Resident Speculation Tax of ${percent(NR.ontarioNrst, 0)} of the price${s.toronto ? `, plus Toronto's ${percent(NR.torontoMnrst, 0)} city tax` : ""}. Exemptions exist and the rules are detailed, so get legal advice. They're in the total at the top, but not in the tables below.`;
 
   rows($<HTMLTableElement>("onT"), r.ontarioRows, r.ontario);
   $("toH").hidden = !s.toronto; $("toWrap").hidden = !s.toronto; $("toHelp").hidden = !s.toronto;
@@ -122,7 +126,7 @@ export function initLttPage() {
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("common").addEventListener("click", (e) => { const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-p]"); if (tr) { writeForm({ price: +tr.dataset.p! }); render(); $("answer").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
   $("clear").addEventListener("click", () => {
-    try { localStorage.removeItem(PROFILE_KEY); } catch { /* ignore */ }
+    if (!clearProfile()) return;
     writeForm(DEFAULTS); render({ save: false }); history.replaceState(null, "", location.pathname);
   });
   $("share").addEventListener("click", async () => {

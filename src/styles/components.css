@@ -64,7 +64,7 @@ html.om-menu-open { overflow: hidden; }
 /* ---------- Date stamp (required on every tool) ---------- */
 .om-stamp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--t-xs); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 8px; }
 .om-stamp .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); flex: none; }
-.om-stamp a { color: var(--ink-2); }
+.om-stamp a { color: var(--ink-2); padding-block: 12px; margin-block: -12px; }
 
 /* ---------- Tool page head ---------- */
 .om-toolhead { padding-block: var(--sp-6) var(--sp-5); display: grid; gap: var(--sp-3); }
@@ -376,7 +376,7 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-limits .hd { display: flex; justify-content: space-between; gap: var(--sp-3); align-items: baseline; font-size: var(--t-sm); }
 .om-limits .n { font-weight: 600; color: var(--ink); }
 .om-limits .t, .om-gauges .t { font-weight: 400; color: var(--ink-3); font-size: var(--t-xs); }
-.om-limits .v { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.om-limits .v { font-family: var(--font-display); font-weight: 700; font-variant-numeric: lining-nums proportional-nums; color: var(--ink-2); }
 .om-limits .bar { height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
 .om-limits .bar i { display: block; height: 100%; background: var(--line); border-radius: 4px; transition: width .2s ease; }
 .om-limits .w { font-size: var(--t-xs); color: var(--ink-2); }
@@ -729,7 +729,7 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-jar-msg .star { color: var(--s3); font-size: 1.3em; line-height: 1; flex: none; }
 .om-jar-btns { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .om-btn.big { font-size: 1.125rem; min-height: 56px; padding-inline: 28px; border-radius: 999px; }
-.om-btn.big::after { content: " ▸"; }
+.om-btn.big::after { content: "▸"; margin-left: .4em; display: inline-block; }
 .om-btn.big[disabled] { opacity: .45; cursor: default; }
 .om-btn.ghost.round { border-radius: 999px; }
 .om-years { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -948,7 +948,7 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 .om-stub th { font-weight: 600; font-size: var(--t-xs); color: var(--ink-3); text-align: left; padding: 4px 0; }
 .om-stub td { padding: 6px 0; border-top: 1px solid var(--line-2); }
 .om-stub .r { text-align: right; }
-.om-stub td small { display: block; font-size: 10px; color: var(--ink-3); }
+.om-stub td small { display: block; font-size: var(--t-xs); color: var(--ink-3); }
 .om-stub tr.ded td { color: var(--ink-2); }
 .om-stub tr.net td { font-weight: 700; color: var(--keep); border-top: 2px solid var(--ink); font-size: var(--t-md); }
 @media (max-width: 680px) { .om-paystage { grid-template-columns: minmax(0, 1fr); justify-items: stretch; } .om-stub { padding: var(--sp-3); } }
@@ -1121,3 +1121,8 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
   .om-lessons .mn { grid-column: 2; grid-row: 1; }
   .om-lessons em { display: none; }
 }
+a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-size: .85em; text-decoration: none; }
+.om-lesson { scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+.om-privacy button { padding: 12px 4px; margin: -12px -4px; }
+.om-plain[hidden] { display: none; }
+.om-events button { font-size: var(--t-sm); min-height: 44px; }

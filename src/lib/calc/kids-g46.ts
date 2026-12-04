@@ -24,7 +24,7 @@ export const PAY_QUIZ: { q: string; answer: MethodId; why: string }[] = [
   { q: "The bank pays the store now. You pay the bank back when the bill comes next month.", answer: "credit", why: "That's borrowing. A credit card company lends you the money until you pay the bill." },
   { q: "You tap a card and the money comes out of your own bank account right away.", answer: "debit", why: "A debit card uses money that's already in your account. No borrowing." },
   { q: "Paying this way can cost extra, called interest, if you don't pay the whole bill on time.", answer: "credit", why: "Credit cards charge interest on what you don't pay back by the due date." },
-  { q: "You can only spend what's in your account, and you can't hold it in your hand.", answer: "debit", why: "Debit and e-transfer both use your bank account. Tapping a card at a store is debit." },
+  { q: "At the store, you pay with a card that can only spend what's already in your bank account.", answer: "debit", why: "A card that uses your own bank money is a debit card. (An e-transfer also uses your bank account, but it sends money to a person, not a store till.)" },
 ];
 
 /* ---------- Shopping and change (Gr 4 F1.2, Gr 5 F1.2) ---------- */

@@ -144,7 +144,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
               </div>
               <span class="om-help">30 years lowers the payment. With under 20% down it's only for first-time buyers and new builds, and adds 0.20% to the CMHC premium.</span>
             </div>
-            <div class="om-field"><label for="ptax">Property tax, % of home value a year <span class="om-help">(set by the city)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(3)} autocomplete="off" /></div>
+            <div class="om-field"><label for="ptax">Property tax, % of home value a year <span class="om-help">(set by the city)</span></label><input class="om-input" id="ptax" inputmode="decimal" value={(city.propertyTaxRate! * 100).toFixed(4).replace(/0+$/, "")} autocomplete="off" /></div>
             <div class="om-field"><label for="heat">Heating, per month</label><div class="om-money"><input class="om-input" id="heat" inputmode="numeric" value={String(D.heat)} autocomplete="off" /></div><span class="om-help">Lenders ask for a fair estimate for the home. $100 is common; use more for a big or older house.</span></div>
             <div class="om-field"><label for="condo">Condo fees, per month</label><div class="om-money"><input class="om-input" id="condo" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">Lenders count half of condo fees.</span></div>
             <div class="om-field"><label for="close">Legal, inspection and other closing costs</label><div class="om-money"><input class="om-input" id="close" inputmode="numeric" value={D.closingCosts.toLocaleString("en-CA")} autocomplete="off" /></div></div>

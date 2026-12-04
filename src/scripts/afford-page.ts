@@ -1,4 +1,5 @@
 import rates from "../../data/rates-2026.json";
+import { clearProfile } from "./clear-profile";
 import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import { affordability, checkPrice, whatItTakes, sensitivity, hackCareful, hackMostGenerous, rentNeeded, type AffordInput, type AffordResult, type StressTest } from "../lib/calc/affordability";
 import type { HackRules, Units } from "../lib/calc/house-hack";
@@ -59,7 +60,7 @@ function writeForm(s: Partial<State>) {
   if (s.first != null) inp("first").checked = s.first;
   if (s.comfort != null) inp("comfort").value = String(clamp(s.comfort, 0.25, 0.39));
   if (s.amort != null) inp(s.amort === 30 ? "a30" : "a25").checked = true;
-  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
   if (s.heat != null) inp("heat").value = fmt(s.heat) || "0";
   if (s.condo != null) inp("condo").value = fmt(s.condo);
   if (s.close != null) inp("close").value = fmt(s.close) || "0";
@@ -118,13 +119,14 @@ function loadProfile(): Partial<State> | null {
   try {
     const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     if (!p || p.version !== 1) return null;
-    const s: Partial<State> = {};
+    // This page's own settings first, then the answers shared by every tool (newer, so they win).
+    const s: Partial<State> = { ...(p.affordability ?? {}) };
     if (p.salary) s.income = p.salary;
     if (p.downPayment) s.down = p.downPayment;
     if (p.homePrice) s.target = p.homePrice;
     const c = Hs.cities.find((x) => x.id === p.city);
     if (c) Object.assign(s, { city: c.id, ptax: c.propertyTaxRate, toronto: c.toronto });
-    if (p.affordability) Object.assign(s, p.affordability);
+    if (p.firstTimeBuyer != null) s.first = !!p.firstTimeBuyer;
     return Object.keys(s).length ? s : null;
   } catch { return null; }
 }
@@ -132,7 +134,7 @@ function saveProfile(s: State, r: AffordResult) {
   try {
     const prev = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
     const { down, target, city, ...rest } = s;
-    const next = { ...prev, version: 1, downPayment: down, homePrice: target, city: city || prev.city, maxPrice: r.maxPrice, mortgageRate: s.rate, affordability: rest };
+    const next = { ...prev, version: 1, downPayment: down, homePrice: target, city: city || prev.city, maxPrice: r.maxPrice, mortgageRate: s.rate, firstTimeBuyer: s.first, affordability: rest };
     localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
   } catch { /* storage blocked: the page still works */ }
 }
@@ -270,7 +272,7 @@ function render(opts: { save?: boolean } = {}) {
     ["15", "Legal, inspection and other closing costs", money(s.close)],
     ["16", "Cash to close", money(m.cashToClose), true],
   ];
-  ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = rows.map(([ln, k, v, sum]) => `<tr class="${sum ? "sum" : ""}"><td class="ln">${ln}</td><td>${k}</td><td class="r">${v}</td></tr>`).join("");
+  ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = rows.map(([, k, v, sum], i) => `<tr class="${sum ? "sum" : ""}"><td class="ln">${i + 1}</td><td>${k}</td><td class="r">${v}</td></tr>`).join("");
 
   // Labels and sliders
   $("rateOut").textContent = percent(s.rate, 2);
@@ -288,7 +290,7 @@ function render(opts: { save?: boolean } = {}) {
   const cc = Hs.cities.find((x) => x.id === s.city);
   $("cityHelp").textContent = cc ? `Property tax in ${cc.name}: ${percent(cc.propertyTaxRate!, 3)} of the home's value a year${cc.taxYear < 2026 ? ` (${cc.taxYear} rate)` : ""}.${cc.toronto ? " Toronto adds its own land transfer tax." : ""}` : `Your own property tax rate${s.toronto ? ", with Toronto's land transfer tax" : ""}.`;
   $("nx1d").textContent = `See whether buying a ${money(T || maxP)} home beats renting and investing.`;
-  ($("nx1") as HTMLAnchorElement).href = `/rent-vs-buy/?price=${Math.round(T || maxP)}&down=${(Math.min(50, Math.max(5, (s.down / Math.max(1, T || maxP)) * 100))).toFixed(1)}${cc ? `&city=${cc.id}&rent=${cc.rent}` : ""}`;
+  ($("nx1") as HTMLAnchorElement).href = `/rent-vs-buy/?price=${Math.round(T || maxP)}&down=${(Math.min(50, Math.max(5, (s.down / Math.max(1, T || maxP)) * 100))).toFixed(3)}${cc ? `&city=${cc.id}&rent=${cc.rent}` : ""}`;
 
   if (opts.save !== false) {
     saveProfile(s, r);
@@ -312,11 +314,11 @@ export function initAffordPage() {
   moneyField("hackRent");
   document.querySelectorAll('input[name="amort"], input[name="units"], #first, #hackOn').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
-  const pick = (id: string) => { const c = Hs.cities.find((x) => x.id === id); if (!c) return; writeForm({ city: c.id, ptax: c.propertyTaxRate!, toronto: c.toronto }); render(); };
+  const pick = (id: string) => { const c = Hs.cities.find((x) => x.id === id); if (!c) return; writeForm({ city: c.id, ptax: c.propertyTaxRate!, toronto: c.toronto, target: c.price }); render(); };
   $("cities").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (b) pick(b.dataset.city!); });
   $<HTMLSelectElement>("moreCity").addEventListener("change", (e) => { const v = (e.target as HTMLSelectElement).value; if (v) pick(v); });
   $("clear").addEventListener("click", () => {
-    try { localStorage.removeItem(PROFILE_KEY); } catch { /* ignore */ }
+    if (!clearProfile()) return;
     writeForm(DEFAULTS); render({ save: false }); history.replaceState(null, "", location.pathname);
   });
   $("levers").addEventListener("click", (e) => {

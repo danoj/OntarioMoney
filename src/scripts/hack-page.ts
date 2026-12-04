@@ -1,4 +1,5 @@
 import rates from "../../data/rates-2026.json";
+import { clearProfile } from "./clear-profile";
 import type { RatesYear } from "../lib/calc/salary";
 import { bracketRateAt } from "../lib/calc/rrsp-vs-tfsa";
 import { rentVsBuy, type HousingRates, type RentBuyResult } from "../lib/calc/rent-vs-buy";
@@ -37,7 +38,7 @@ const C0 = Hs.cities[0];
 function unitRent(units: Units, cityId: string): number {
   const c = Hs.cities.find((x) => x.id === cityId);
   if (units === "suite" || !c) return units === "triplex" ? HX.suiteRentDefault * 2 : HX.suiteRentDefault;
-  return Math.round(c.rent2 * (units === "triplex" ? 2 : 1) / 25) * 25;
+  return Math.round(c.rent2 * (units === "triplex" ? 2 : 1));
 }
 const DEFAULTS: State = {
   city: C0.id, units: "suite", price: C0.price, downPct: D.downPct, hackRent: HX.suiteRentDefault, vacancy: HX.vacancy, share: HX.rentalShare.suite,
@@ -85,7 +86,7 @@ function writeForm(s: Partial<State>) {
   if (s.homeGrowth != null) inp("hg").value = String(clamp(s.homeGrowth, -0.02, 0.08));
   if (s.investReturn != null) inp("ir").value = String(clamp(s.investReturn, 0, 0.1));
   if (s.rentGrowth != null) inp("rg").value = String(clamp(s.rentGrowth, 0, 0.06));
-  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  if (s.ptax != null) inp("ptax").value = (s.ptax * 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
   if (s.maint != null) inp("maint").value = String(+(s.maint * 100).toFixed(2));
   for (const k of ["hins", "lins", "xup", "tins", "close"] as const) if (s[k] != null) inp(k).value = fmt(s[k]!) || "0";
   const moreKeys: (keyof State)[] = ["rate", "renewal", "amort", "homeGrowth", "investReturn", "rentGrowth", "maint", "hins", "lins", "xup", "tins", "close"];
@@ -145,14 +146,15 @@ function loadProfile(): Partial<State> | null {
   try {
     const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     if (!p || p.version !== 1) return null;
-    const s: Partial<State> = {};
+    // This page's own settings first, then the answers shared by every tool (newer, so they win).
+    const s: Partial<State> = { ...(p.houseHack ?? {}) };
     if (p.salary) s.salary = p.salary;
     if (p.homePrice) s.price = p.homePrice;
-    if (p.rent) s.rent = p.rent;
     if (p.homePrice && p.downPayment) s.downPct = p.downPayment / p.homePrice;
     const c = Hs.cities.find((x) => x.id === p.city);
-    if (c) Object.assign(s, { city: c.id, ptax: c.propertyTaxRate, toronto: c.toronto });
-    if (p.houseHack) Object.assign(s, p.houseHack);
+    if (c) Object.assign(s, { city: c.id, ptax: c.propertyTaxRate, toronto: c.toronto, rent: c.rent });
+    if (p.rent) s.rent = p.rent;
+    if (p.firstTimeBuyer != null) s.first = !!p.firstTimeBuyer;
     return Object.keys(s).length ? s : null;
   } catch { return null; }
 }
@@ -160,7 +162,7 @@ function saveProfile(s: State) {
   try {
     const prev = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
     const { price, rent, salary, city, ...rest } = s;
-    localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...prev, version: 1, homePrice: price, downPayment: Math.round(price * s.downPct), rent, salary, city: city || prev.city, houseHack: rest }));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...prev, version: 1, homePrice: price, downPayment: Math.round(price * s.downPct), rent: rent === Hs.cities.find((x) => x.id === city)?.rent ? undefined : rent, salary, city: city || prev.city, firstTimeBuyer: s.first, houseHack: rest }));
   } catch { /* storage blocked: the page still works */ }
 }
 
@@ -283,7 +285,7 @@ function render(opts: { save?: boolean } = {}) {
   // Down payment by unit count
   const md = minDownByUnits(s.price, H, HR);
   $("unitsHelp").innerHTML = `Minimum down on a ${money(s.price)} home: ${s.price >= H.insuredPriceCap ? `20% (${money(md.suite)}) whatever the units, at ${money(H.insuredPriceCap)} or more` : `<b>${money(md.suite)}</b> with a suite or as a duplex, <b>${money(md.triplex)}</b> as a triplex (flat 10%)`}. You must live in one of the units.`;
-  $("downOut").textContent = `${percent(s.downPct, 0)} · ${money(hack.downPayment)}`;
+  $("downOut").textContent = `${percent(s.downPct, Math.abs(s.downPct * 100 - Math.round(s.downPct * 100)) > 0.05 ? 1 : 0)} · ${money(hack.downPayment)}`;
   $("downHelp").textContent = hack.cmhcRate ? `Under 20% down, CMHC insurance of ${percent(hack.cmhcRate, 2)} (${money(hack.cmhcPremium)}) is added to your mortgage.` : "20% or more down: no CMHC insurance.";
   const notes: string[] = [];
   if (rep.downTooLow) notes.push(`The minimum down payment on a ${money(s.price)} ${s.units === "triplex" ? "triplex is 10%" : "home"}: ${money(rep.minDown)}. Move the down payment slider up to at least ${percent(Math.ceil(rep.minDown / Math.max(1, s.price) * 100) / 100, 0)}.`);
@@ -405,12 +407,13 @@ function render(opts: { save?: boolean } = {}) {
 
 export function initHackPage() {
   const start = fromUrl() ?? loadProfile();
+  let rentTyped = !!(start && start.hackRent != null && start.hackRent !== unitRent((start.units ?? "suite") as Units, start.city ?? ""));
   if (start) writeForm(start);
   const moneyField = (id: string, after?: () => void) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); after?.(); render(); }); };
-  moneyField("price", () => showCity("")); moneyField("rent"); moneyField("hackRent"); moneyField("salary");
+  moneyField("price", () => showCity("")); moneyField("rent"); moneyField("hackRent", () => { rentTyped = true; }); moneyField("salary");
   ["hins", "lins", "xup", "tins", "close"].forEach((id) => moneyField(id));
   inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); render(); });
-  inp("hackRentR").addEventListener("input", () => { inp("hackRent").value = (+inp("hackRentR").value).toLocaleString("en-CA"); render(); });
+  inp("hackRentR").addEventListener("input", () => { rentTyped = true; inp("hackRent").value = (+inp("hackRentR").value).toLocaleString("en-CA"); render(); });
   ["ptax", "maint"].forEach((id) => inp(id).addEventListener("input", () => render()));
   ["down", "vac", "share", "years", "rate", "hg", "ir", "rg"].forEach((id) => inp(id).addEventListener("input", () => {
     if (id === "rate" && renewalSame) inp("renewal").value = inp("rate").value;
@@ -418,10 +421,15 @@ export function initHackPage() {
   }));
   inp("renewal").addEventListener("input", () => { renewalSame = Math.abs(+inp("renewal").value - +inp("rate").value) < 0.0001; render(); });
   // Switching units resets the rental share and the suggested rent; the down payment rises to the new minimum if needed.
+  // A rent the person typed is kept (scaled when the number of rented units changes).
+  const rentedUnits = (u: Units) => (u === "triplex" ? 2 : 1);
+  let lastUnits = readForm().units;
   document.querySelectorAll('input[name="units"]').forEach((el) => el.addEventListener("change", () => {
     const s = readForm();
     const md = minDownByUnits(s.price, H, HR)[s.units];
-    writeForm({ share: HR.rentalShare[s.units], hackRent: unitRent(s.units, s.city), ...(s.downPct * s.price + 0.5 < md ? { downPct: Math.ceil(md / Math.max(1, s.price) * 100) / 100 } : {}) });
+    const hackRent = rentTyped ? Math.round(s.hackRent * rentedUnits(s.units) / rentedUnits(lastUnits)) : unitRent(s.units, s.city);
+    lastUnits = s.units;
+    writeForm({ share: HR.rentalShare[s.units], hackRent, ...(s.downPct * s.price + 0.5 < md ? { downPct: Math.ceil(md / Math.max(1, s.price) * 100) / 100 } : {}) });
     render();
   }));
   document.querySelectorAll('input[name="amort"], input[name="where"], #first').forEach((el) => el.addEventListener("change", () => render()));
@@ -429,19 +437,20 @@ export function initHackPage() {
   const pick = (id: string) => {
     const c = Hs.cities.find((x) => x.id === id); if (!c) return;
     const units = readForm().units;
-    writeForm({ city: c.id, price: c.price, rent: c.rent, ptax: c.propertyTaxRate!, toronto: c.toronto, hackRent: unitRent(units, c.id) }); render();
+    writeForm({ city: c.id, price: c.price, rent: c.rent, ptax: c.propertyTaxRate!, toronto: c.toronto, ...(rentTyped ? {} : { hackRent: unitRent(units, c.id) }) }); render();
   };
   $("cities").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (b) pick(b.dataset.city!); });
   $<HTMLSelectElement>("moreCity").addEventListener("change", (e) => { const v = (e.target as HTMLSelectElement).value; if (v) pick(v); else { showCity(""); render(); } });
   $("clear").addEventListener("click", () => {
-    try { localStorage.removeItem(PROFILE_KEY); } catch { /* ignore */ }
+    if (!clearProfile()) return;
+    rentTyped = false; lastUnits = DEFAULTS.units;
     writeForm(DEFAULTS); render({ save: false }); history.replaceState(null, "", location.pathname);
   });
   $("levers").addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".try"); if (!b) return;
     levers[+b.dataset.l!]?.(); render(); $("answer").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
-  $("share").addEventListener("click", async () => {
+  $("shareLink").addEventListener("click", async () => {
     const url = shareUrl(readForm()), msg = $("shareMsg");
     try { await navigator.clipboard.writeText(url); msg.textContent = "Link copied."; msg.dataset.state = "ok"; }
     catch { msg.textContent = url; msg.dataset.state = ""; }

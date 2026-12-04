@@ -1,4 +1,5 @@
 import rates from "../../data/rates-2026.json";
+import { clearProfile } from "./clear-profile";
 import type { RatesYear } from "../lib/calc/salary";
 import { rrspVsTfsa, grossUp, newRrspRoom, bracketRateAt, type RrspTfsaResult } from "../lib/calc/rrsp-vs-tfsa";
 import { money, percent } from "../lib/site";
@@ -204,6 +205,11 @@ function render(opts: { save?: boolean } = {}) {
   $("laterOut").textContent = percent(s.later, 2);
   $("yearsOut").textContent = String(s.years);
   $("growthOut").textContent = percent(s.growth);
+  $("proseSal").textContent = money(s.salary);
+  $("proseRate").textContent = percent(g.rate);
+  $("grossTxt").innerHTML = s.invest
+    ? `To compare fairly, both cost you the same ${money(s.cash)}. In the RRSP that means a bigger contribution of <strong>${money(contrib)}</strong>, because the tax refund pays for the rest.`
+    : `With the refund spent, the RRSP gets the same ${money(s.cash)} as the TFSA.`;
   $("rateNowTxt").innerHTML = `An RRSP contribution gets you back about <strong>${percent(g.rate)}</strong> in tax at this salary.`;
   $("beMark").style.left = (be / MAX_RATE * 100).toFixed(2) + "%";
   $("beMarkTxt").textContent = `Break-even ${percent(be)}`;
@@ -228,7 +234,7 @@ export function initRrspTfsaPage() {
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("chips").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return; inp("later").value = b.dataset.rate!; render(); });
   $("clear").addEventListener("click", () => {
-    try { localStorage.removeItem(PROFILE_KEY); } catch { /* ignore */ }
+    if (!clearProfile()) return;
     writeForm(DEFAULTS); render({ save: false }); history.replaceState(null, "", location.pathname);
   });
   $("levers").addEventListener("click", (e) => {

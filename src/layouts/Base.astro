@@ -45,10 +45,16 @@ const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
     <SiteHeader current={current} section={section} />
     <slot />
     {boardSlug && <SuggestionBoard slug={boardSlug} />}
-    <SiteFooter />
+    <SiteFooter kids={section === "kids" && !Astro.url.pathname.startsWith("/kids/resp-calculator")} />
     {section === "kids" && (
       <script is:inline>
         /* Lesson links (?view=grown#lesson) land on a section hidden until the page script switches to the teacher view. */
+        /* Kids pages: say when a link leaves the site, and open it in a new tab. */
+        document.querySelectorAll("main a[href^='http']").forEach(function (a) {
+          if (a.host === location.host) return;
+          a.target = "_blank"; a.rel = "noopener"; a.classList.add("om-ext"); a.title = "Opens another website";
+          var s = document.createElement("span"); s.className = "sr-only"; s.textContent = " (opens another website)"; a.appendChild(s);
+        });
         if (location.hash === "#lesson") addEventListener("load", function () { requestAnimationFrame(function () { var l = document.getElementById("lesson"); if (l) l.scrollIntoView(); }); });
       </script>
     )}

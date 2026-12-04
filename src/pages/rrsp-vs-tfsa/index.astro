@@ -67,6 +67,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
             <input type="radio" name="often" id="oYear" value="year" checked /><label for="oYear">Every year</label>
             <input type="radio" name="often" id="oOnce" value="once" /><label for="oOnce">Just once</label>
           </div>
+          <p class="om-help" id="grossTxt">To compare fairly, both cost you the same. In the RRSP that means a bigger contribution of <strong>{money(g.contribution)}</strong>, because the tax refund pays for the rest.</p>
         </div>
 
         <div class="om-field">
@@ -178,7 +179,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
       <h2>RRSP or TFSA: the one question that decides it</h2>
       <p>An <strong>RRSP</strong> gives you a tax refund now and taxes the money when you take it out. A <strong>TFSA</strong> gives you nothing now and never taxes it again. So the whole choice comes down to one comparison: <strong>your tax rate today versus your tax rate when you withdraw</strong>. If you'll be in a lower bracket in retirement, the RRSP wins. If not, the TFSA does.</p>
       <p>There's a catch most calculators hide. The RRSP only wins if you <strong>invest the refund</strong>. Spend it and you've put less away, and the TFSA comes out ahead. That's why this page shows both, side by side.</p>
-      <p>Your rate today is worked out from your salary, not guessed. On {money(SALARY)} in Ontario, each RRSP dollar gets you back about {percent(g.rate)}. Your rate later is harder to know. It depends on your total retirement income, including CPP and OAS. As a guide, Ontario retirement income of $40,000 is taxed at {percent(chips[0].rate, 2)} on the next dollar, $55,000 at {percent(chips[1].rate, 2)}, and $80,000 at {percent(chips[2].rate, 2)}.</p>
+      <p>Your rate today is worked out from your salary, not guessed. On <span id="proseSal">{money(SALARY)}</span> in Ontario, each RRSP dollar gets you back about <span id="proseRate">{percent(g.rate)}</span>. That's the refund averaged over your whole contribution, so it can differ a little from the salary page's tax on your next dollar of pay: extra pay also adds CPP, and a big RRSP deduction can lower your Ontario Health Premium. Your rate later is harder to know. It depends on your total retirement income, including CPP and OAS. As a guide, Ontario retirement income of $40,000 is taxed at {percent(chips[0].rate, 2)} on the next dollar, $55,000 at {percent(chips[1].rate, 2)}, and $80,000 at {percent(chips[2].rate, 2)}.</p>
       <p>Room matters too. In {R.taxYear} you can add up to {money(L.rrspDollarLimit)} to an RRSP (18% of last year's earned income, up to that cap) and {money(L.tfsaAnnualLimit)} to a TFSA. The TFSA limit rises to {money(L.next.tfsaAnnualLimit)} on January 1, {L.next.year}. The deadline for {R.taxYear} RRSP contributions is {deadline}.</p>
       <h2>Questions people ask</h2>
       <div class="om-faq">

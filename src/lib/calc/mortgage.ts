@@ -182,7 +182,8 @@ export function mortgageCalc(inp: MortgageInput, h: HousingRates): MortgageResul
   const ltv = price ? loan / price : 0;
   const minDown = minimumDown(price, h);
   const needs20 = price >= h.insuredPriceCap;
-  const cRate = cmhcRate(ltv, inp.amortYears, h);
+  // Homes at the cap or above can't be insured at all: never add CMHC, the 20% warning covers the shortfall.
+  const cRate = needs20 ? 0 : cmhcRate(ltv, inp.amortYears, h);
   const premium = loan * cRate;
   const pst = premium * h.cmhcPstRate;
   const mortgage = loan + premium;

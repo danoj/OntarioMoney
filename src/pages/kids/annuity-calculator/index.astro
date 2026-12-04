@@ -20,7 +20,7 @@ const faqs = [
   { q: "How is an annuity a geometric series?",
     a: "Each deposit grows for a different number of periods. The last earns nothing, the one before earns one period, and the first earns n − 1. Adding them: R + R(1 + i) + R(1 + i)² + … + R(1 + i)^(n−1). That's a geometric series with ratio (1 + i), and its sum is the future value formula." },
   { q: "Which Ontario courses does this fit?",
-    a: "Grade 11 and 12 math courses that cover financial applications, such as annuities with present and future value and geometric series. It also links to Grade 9 MTH1W F1.3 on how interest is calculated." },
+    a: "Grade 11 and 12 math courses that cover financial applications (MCR3U, MAP4C and MCT4C), such as annuities with present and future value and geometric series. It also links to Grade 9 MTH1W F1.3 on how interest is calculated." },
 ];
 const jsonLd = kidsLd({ name: "Annuity calculator for students: present value, future value and payment", path: "/kids/annuity-calculator/", level: "Grades 11–12", faqs,
   description: "Future value, present value and payment of an annuity, with the geometric series written out, the rate-and-period conversion, and a payment-by-payment table. Free classroom tool for Grades 11–12 with a printable lesson." });
@@ -59,7 +59,7 @@ const jsonLd = kidsLd({ name: "Annuity calculator for students: present value, f
 
     <div class="grown-only om-grown">
       <section class="om-answer" aria-live="polite">
-        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math</span><span>Grades 11–12 financial applications · Gr 9 MTH1W F1.3</span></div>
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math</span><span>MCR3U · MAP4C · MCT4C · Gr 9 MTH1W F1.3</span></div>
         <p class="om-answer-sentence" id="aLead"></p>
         <div class="om-periods om-trio" id="trio"></div>
         <p class="om-help">Change the numbers in the <button type="button" class="linkish" data-v="kid">student view</button>.</p>
@@ -75,7 +75,7 @@ const jsonLd = kidsLd({ name: "Annuity calculator for students: present value, f
       <section class="om-lesson" id="lesson" aria-labelledby="lsH">
         <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
         <h3 id="lsH">Annuities as a geometric series: a 50-minute lesson</h3>
-        <div class="om-curric"><span><b>Gr 11–12</b> financial applications</span></div>
+        <div class="om-curric"><span><b>Gr 11</b> MCR3U</span><span><b>Gr 12</b> MAP4C, MCT4C</span><span><b>Gr 9</b> MTH1W F1.3</span></div>
         <div class="grid">
           <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/annuity-calculator on the projector. Start with a short series: $100 a year for 5 years at 6%.</p></div>
           <div><h4>Ask first</h4><p>“Five deposits of $100. Does each one earn the same interest?” Draw a timeline.</p></div>

@@ -74,7 +74,7 @@ const jsonLd = kidsLd({ name: "Shopping and making change game for kids", path: 
       <section class="om-card" aria-labelledby="prH">
         <div class="om-card-head"><h2 id="prH">Prices in the shop</h2><span class="om-help">Grade 5 prices are before tax</span></div>
         <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Item</th><th class="r">Grade 4</th><th class="r">Grade 5</th><th class="r">Grade 5 with HST</th></tr></thead><tbody>
-          {SHOP.map((i) => <tr><td>{i.icon} {i.name}</td><td class="r">${i.g4}</td><td class="r">{d(i.g5)}</td><td class="r">{d(Math.round(i.g5 * 1.13))}</td></tr>)}
+          {SHOP.map((i) => <tr><td>{i.icon} {i.name}</td><td class="r">${i.g4}</td><td class="r">{d(i.g5)}</td><td class="r">{d(i.g5 + Math.round(i.g5 * 13 / 100))}</td></tr>)}
         </tbody></table></div>
       </section>
       <section class="om-card" aria-labelledby="wkH">

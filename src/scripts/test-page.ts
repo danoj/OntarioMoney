@@ -7,6 +7,13 @@ const tName = (id: string) => bank.topics.find((t) => t.id === id)!.name;
 let list: Q[] = bank.questions, idx = 0, mode: "full" | "topic" = "full";
 const picks: (number | undefined)[] = [];
 
+let attempt = 0;
+/** Retakes mix up the question order and the answer letters, so the second try isn't a memory test.
+ *  The first try keeps the printed answer key's order. */
+function shuffled<T>(a: T[]) { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+function mixed(qs: Q[]): Q[] {
+  return shuffled(qs).map((q) => { const order = shuffled(q.options.map((_, i) => i)); return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) }; });
+}
 function drawQ() {
   const root = $("test"), q = (s: string) => root.querySelector(s) as HTMLElement;
   q("[data-dots]").innerHTML = list.map((x, i) => `<i class="${picks[i] == null ? (i === idx ? "now" : "") : picks[i] === x.answer ? "done" : "miss"}"></i>`).join("");
@@ -34,7 +41,8 @@ function drawResult() {
 }
 function start(m: "full" | "topic", topic?: string) {
   mode = m; idx = 0; picks.length = 0;
-  list = m === "full" ? bank.questions : bank.questions.filter((x) => x.topic === (topic ?? bank.topics[0].id));
+  const base = m === "full" ? bank.questions : bank.questions.filter((x) => x.topic === (topic ?? bank.topics[0].id));
+  list = attempt > 0 ? mixed(base) : base;
   document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   $("topicPick").hidden = m !== "topic";
   document.querySelectorAll<HTMLButtonElement>("[data-topic]").forEach((b) => b.setAttribute("aria-pressed", String(m === "topic" && b.dataset.topic === list[0].topic)));
@@ -45,7 +53,7 @@ export function initTestPage() {
   const root = $("test");
   root.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-o]"); if (b && !b.disabled && idx < list.length) { picks[idx] = +b.dataset.o!; drawQ(); } });
   root.querySelector("[data-next]")!.addEventListener("click", () => { idx++; drawQ(); root.scrollIntoView({ block: "nearest" }); });
-  root.querySelector("[data-restart]")!.addEventListener("click", () => start(mode, list[0].topic));
+  root.querySelector("[data-restart]")!.addEventListener("click", () => { attempt++; start(mode, mode === "topic" ? list[0].topic : undefined); });
   document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) => b.addEventListener("click", () => start(b.dataset.mode as "full" | "topic")));
   document.querySelectorAll<HTMLButtonElement>("[data-topic]").forEach((b) => b.addEventListener("click", () => start("topic", b.dataset.topic)));
   const t = q.get("topic");

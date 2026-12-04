@@ -21,14 +21,16 @@ describe("first paycheque (K6)", () => {
   });
   it("under 18: no CPP; EI 1.63% = $6.61 a pay; no income tax at this income", () => {
     expect(teen.cpp).toBe(0); expect(teen.cppApplies).toBe(false);
-    expect(teen.yearEi).toBeCloseTo(171.89, 2);
+    expect(teen.ei).toBeCloseTo(6.61, 2);
+    expect(teen.yearEi).toBeCloseTo(6.61 * 26, 2); // the year is 26 cent-rounded stubs
     expect(teen.ei).toBeCloseTo(6.61, 2);
     expect(teen.tax).toBe(0);
-    expect(teen.net).toBeCloseTo(405.6 - 171.89 / 26, 2);
+    expect(teen.net).toBeCloseTo(405.6 - 6.61, 2);
   });
   it("same job at 18: CPP 5.95% above the $3,500 exemption → $419.04 a year", () => {
     const a = paycheque({ wage: 16.9, hoursPerWeek: 12, age: 18 }, R);
-    expect(a.yearCpp).toBeCloseTo((10545.6 - 3500) * 0.0595, 2);
+    expect(a.cpp).toBeCloseTo(Math.round((10545.6 - 3500) * 0.0595 / 26 * 100) / 100, 2);
+    expect(a.yearCpp).toBeCloseTo(a.cpp * 26, 2);
     expect(a.net).toBeLessThan(teen.net);
   });
   it("net always = gross − CPP − EI − tax", () => {
@@ -55,5 +57,16 @@ describe("credit card payoff (K6)", () => {
   it("0% → paid = principal", () => {
     const p = payoff(500, 0, { kind: "fixed", amount: 50 });
     expect(p.months).toBe(10); expect(p.interest).toBe(0);
+  });
+  it("under 18 with more hours: no CPP, so no CPP tax credit or deduction either", () => {
+    const at = (age: number) => paycheque({ wage: 20, hoursPerWeek: 40, age }, R);
+    const t16 = at(16), t18 = at(18);
+    expect(t16.cpp).toBe(0);
+    expect(t16.tax).toBeGreaterThan(t18.tax + 10); // about $16.60 a pay more than at 18
+    expect(t16.tax).toBeCloseTo(195, -1);
+  });
+  it("adding up the stubs matches the year", () => {
+    const p = paycheque({ wage: 16.9, hoursPerWeek: 12, age: 16 }, R);
+    expect(p.yearNet).toBeCloseTo(p.net * 26, 2);
   });
 });

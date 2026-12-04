@@ -54,8 +54,9 @@ function load(): { s?: Partial<State>; view?: View } {
 }
 /** Balance at the end of month m (whole weeks, 52/12 weeks a month). */
 function atMonth(r: GoalResult, m: number) { const w = Math.min(r.path.length - 1, Math.round(m * WEEKS_PER_MONTH)); return r.path[w]; }
-function whenText(months: number) {
-  const d = new Date(); d.setMonth(d.getMonth() + months);
+/** The date the goal is reached, from the exact number of weeks (not the rounded-up months). */
+function whenText(weeks: number) {
+  const d = new Date(); d.setDate(d.getDate() + weeks * 7);
   return d.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
 }
 function name(s: State) { return GOALS[s.goal]?.name ?? "goal"; }
@@ -122,7 +123,7 @@ function render(opts: { save?: boolean } = {}) {
   set("hM", months == null ? "never, at this budget" : months === 0 ? "no time: you have it" : mo(months));
   if (r.weeks == null) { $("aLead").firstChild!.textContent = "At this budget you'll "; set("aM", "never get there"); set("aSub", "until something changes."); }
   else if (r.weeks === 0) { $("aLead").firstChild!.textContent = "You can "; set("aM", "buy it now"); set("aSub", "with what's saved."); }
-  else { $("aLead").firstChild!.textContent = `You'll have the ${name(s).toLowerCase()} in `; set("aM", mo(months!)); set("aSub", `(${r.weeks} weeks), around ${whenText(months!)}.`); }
+  else { $("aLead").firstChild!.textContent = `You'll have the ${name(s).toLowerCase()} in `; set("aM", mo(months!)); set("aSub", `(${r.weeks} weeks), around ${whenText(r.weeks)}.`); }
   $("trio").innerHTML =
     `<div><span class="k">Real cost${s.hst ? " with HST" : ""}</span><span class="v">${money(r.cost)}</span></div>` +
     `<div><span class="k">Still to save</span><span class="v">${money(r.need)}</span></div>` +
