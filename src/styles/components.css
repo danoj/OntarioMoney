@@ -938,3 +938,52 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 .om-lane.is-done .st span:first-child { color: var(--keep); }
 .om-lane-foot { display: grid; gap: var(--sp-3); justify-items: start; border-top: 1px solid var(--line-2); padding-top: var(--sp-4); }
 @media (max-width: 680px) { .om-lanes { justify-items: stretch; } .om-lane-foot { justify-items: center; } }
+
+/* =====================================================================
+   KIDS GRADES 1–3  (v0.7 draft, 2026-12-04): coins and bills (simplified
+   drawings, not real currency designs), tray, three jars. Coin colours are
+   material colours (silver, gold, two-tone) kept as local values.
+   ===================================================================== */
+.om-coinstage { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.om-q { display: grid; gap: var(--sp-2); }
+.om-q-text { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem); letter-spacing: -0.02em; color: var(--ink); }
+.om-q-pick { display: flex; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
+.om-q-pick .or { font-family: var(--font-display); font-weight: 700; color: var(--ink-3); }
+.om-tray-lab { font-size: var(--t-sm); color: var(--ink-2); margin-bottom: var(--sp-2); }
+.om-purse, .om-tray, .om-hand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.om-tray { min-height: 84px; margin-top: var(--sp-3); padding: var(--sp-3); border: 3px dashed var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.om-tray .empty, .om-hand .empty { color: var(--ink-3); font-size: var(--t-sm); }
+.om-tray-sum { margin-top: var(--sp-2); font-size: var(--t-lg); color: var(--ink-2); }
+.om-tray-sum b { font-family: var(--font-display); color: var(--ink); font-size: 1.4em; }
+.om-money-coin, .om-money-bill { font: inherit; cursor: pointer; display: inline-grid; place-items: center; border: 0; padding: 0; color: #1b2a30; font-family: var(--font-display); font-weight: 800; transition: transform .12s; }
+.om-money-coin:hover, .om-money-bill:hover { transform: translateY(-2px); }
+.om-money-coin:focus-visible, .om-money-bill:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.om-money-coin { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4f6f7, #b9c2c7 70%, #9aa5ab); box-shadow: inset 0 0 0 3px rgb(0 0 0 / .12), 0 2px 3px rgb(0 0 0 / .18); }
+.om-money-coin.c5 { width: 58px; height: 58px; font-size: 15px; }
+.om-money-coin.c10 { width: 46px; height: 46px; font-size: 13px; }
+.om-money-coin.c25 { width: 62px; height: 62px; font-size: 16px; }
+.om-money-coin.c50 { width: 70px; height: 70px; font-size: 16px; }
+.om-money-coin.c100 { width: 64px; height: 64px; font-size: 18px; border-radius: 30%; background: radial-gradient(circle at 35% 30%, #fbe7a1, #d9aa3a 70%, #b98a22); }
+.om-money-coin.c200 { width: 70px; height: 70px; font-size: 18px; background: radial-gradient(circle, #e7bd52 0 48%, #c9d0d4 50% 100%); }
+.om-money-coin.mini { width: 38px; height: 38px; font-size: 12px; cursor: default; }
+.om-money-bill { width: 104px; height: 54px; border-radius: 6px; font-size: 20px; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .35); box-shadow: inset 0 0 0 3px rgb(255 255 255 / .35), 0 2px 3px rgb(0 0 0 / .18); }
+.om-money-bill.c500 { background: #3d74c9; } .om-money-bill.c1000 { background: #8a4fb8; } .om-money-bill.c2000 { background: #2f8a5c; } .om-money-bill.c5000 { background: #c2453b; } .om-money-bill.c10000 { background: #9a7a2f; }
+.om-q-pick .big.om-money-coin { transform: scale(1.6); margin: 24px; }
+.om-q-pick .big.om-money-bill { transform: scale(1.3); margin: 12px 18px; }
+[hidden].om-money-coin, [hidden].om-money-bill, .om-q-pick[hidden], [data-buildrow][hidden] { display: none !important; }
+
+.om-jars3 { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+.om-jars3-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.om-jar3 { font: inherit; display: grid; justify-items: center; gap: 6px; background: none; border: 0; cursor: pointer; color: var(--ink); padding: var(--sp-2); border-radius: var(--r-md); }
+.om-jar3:hover { background: var(--surface-2); }
+.om-jar3:focus-visible { box-shadow: var(--focus); outline: none; }
+.om-jar3 .lab { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); }
+.om-jar3-glass { position: relative; width: 100%; max-width: 150px; aspect-ratio: 3 / 4; border: 3px solid var(--line); border-top-width: 10px; border-radius: 16px 16px 22px 22px; background: var(--surface-2); overflow: hidden; display: block; }
+.om-jar3-glass .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; transition: height .6s cubic-bezier(.2,.8,.2,1); }
+.om-jar3.spend .fill { background: var(--s2); } .om-jar3.save .fill { background: var(--s1); } .om-jar3.give .fill { background: var(--s3); }
+.om-jar3-glass .coins { position: absolute; inset: auto 6px 6px; font-size: 12px; color: #fff; text-align: center; letter-spacing: 1px; word-break: break-all; line-height: 1.1; }
+.om-jar3 .amt { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); font-variant-numeric: proportional-nums; }
+.om-jar3 .per { font-size: var(--t-sm); color: var(--ink-2); }
+.om-goalbar { display: grid; gap: 8px; font-size: var(--t-md); }
+@media (prefers-reduced-motion: reduce) { .om-jar3-glass .fill { transition: none; } }
+@media (max-width: 680px) { .om-coinstage, .om-jars3 { justify-items: stretch; } .om-jars3-row { gap: var(--sp-2); } .om-jar3 .lab { font-size: var(--t-md); } .om-money-bill { width: 84px; height: 46px; font-size: 17px; } }

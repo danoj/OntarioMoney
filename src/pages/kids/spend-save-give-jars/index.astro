@@ -1,0 +1,126 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { weeksToGoal } from "../../../lib/calc/jars";
+
+const D = { allowance: 10, spend: 5, save: 4, give: 1, goal: 30 };
+const wk = weeksToGoal(D.goal, D.save)!;
+const faqs = [
+  { q: "What are the spend, save and give jars?",
+    a: "Three jars for a kid's money. Spend is for now, Save is for something bigger later, and Give is for helping others. Splitting every allowance between them teaches that money has more than one job." },
+  { q: "How should kids split their allowance?",
+    a: `There's no single right answer. A common start with ${"$"}${D.allowance} is $${D.spend} to spend, $${D.save} to save and $${D.give} to give. With $${D.save} a week in the Save jar, a $${D.goal} toy takes ${wk} weeks. Save $5 and it takes 6.` },
+  { q: "Why use whole dollars?",
+    a: "Grades 1 to 3 don't use percentages yet. Moving one loonie at a time is something a six-year-old can see and count." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "It practises counting money from Grades 1 to 3 (F1.1), and leads into Grade 4 F1.3 (spending, saving, earning, investing and donating) and F1.4 (how spending and saving are connected)." },
+  { q: "Does this collect anything about my child?", a: "No. There are no accounts and no ads aimed at kids. Nothing leaves the browser." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Spend, save, give jars for kids", url: "https://ontariomoney.ca/kids/spend-save-give-jars/",
+    applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    educationalLevel: "Grades 1–4", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "Split a weekly allowance into spend, save and give jars, one loonie at a time, and watch the save jar reach a goal. Free classroom tool with a printable lesson." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Spend, Save, Give Jars for Kids: Allowance Split Game | Ontario Money Kids"
+  description={`Split a $${D.allowance} allowance into spend, save and give jars, one loonie at a time. Save $${D.save} a week and a $${D.goal} toy takes ${wk} weeks. Free for Grades 1–3, with a printable lesson.`}
+  current="jars"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grades 1–3 · Spend, save, give</span>
+      <h1>Where will your loonies go?</h1>
+      <p class="lede">You get <strong id="hA">${D.allowance}</strong> every week. Put each loonie in a jar: <strong>Spend</strong> now, <strong>Save</strong> for a toy, or <strong>Give</strong> to help someone.</p>
+      <div class="om-viewswitch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+        <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+      </div>
+    </section>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <section class="om-stage om-jars3" id="jars" aria-label="Three jars">
+        <div class="om-jars3-hand">
+          <p class="om-tray-lab" data-handlab>Your loonies this week. Tap a jar to drop one in.</p>
+          <div class="om-hand" data-hand aria-live="polite"></div>
+        </div>
+        <div class="om-jars3-row">
+          {["spend", "save", "give"].map((j) => (
+            <button type="button" class:list={["om-jar3", j]} data-jar={j} aria-label={`Put a loonie in ${j}`}>
+              <span class="lab">{j === "spend" ? "🛍️ Spend" : j === "save" ? "🎯 Save" : "💛 Give"}</span>
+              <span class="om-jar3-glass"><span class="fill" data-fill={j}></span><span class="coins" data-coins={j}></span></span>
+              <span class="amt" data-amt={j}>$0</span>
+              <span class="per" data-per={j}>$0 a week</span>
+            </button>
+          ))}
+        </div>
+        <div class="om-goalbar">
+          <p><b>Saving for:</b> 🧸 a ${D.goal} toy · <span data-goalmsg></span></p>
+          <div class="om-thermo" aria-hidden="true"><i class="in" data-goalbar></i><span class="flag">🏁</span></div>
+        </div>
+        <p class="om-jar-msg" data-msg aria-live="polite"></p>
+        <div class="om-jar-btns">
+          <button class="om-btn big" type="button" data-week>Wait a week</button>
+          <button class="om-btn ghost round" type="button" data-undo>Take one back</button>
+          <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+        </div>
+      </section>
+      <p class="om-help">Each week you split your loonies the same way. Grown-ups can change the allowance and the goal in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The numbers">
+        <div class="om-field">
+          <label for="allow">Allowance each week <output id="allowOut" for="allow">${D.allowance}</output></label>
+          <input class="om-range" id="allow" type="range" min="2" max="20" step="1" value={D.allowance} />
+        </div>
+        <div class="om-field">
+          <label for="goal">Saving goal <output id="goalOut" for="goal">${D.goal}</output></label>
+          <input class="om-range" id="goal" type="range" min="5" max="100" step="5" value={D.goal} />
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+      <div class="om-results">
+        <section class="om-answer">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 1–3 F1.1 · Gr 4 F1.3–F1.4</span></div>
+          <p class="om-answer-sentence">The more you save each week, the sooner you get there.</p>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="weeks"><thead><tr><th>Save each week</th><th class="r">Weeks to the goal</th><th class="r">Left to spend and give</th></tr></thead><tbody></tbody></table></div>
+        </section>
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">Spend, save, give: a 20-minute lesson on what money is for</h3>
+          <div class="om-curric"><span><b>Gr 1–3</b> F1.1</span><span><b>Gr 4</b> F1.3, F1.4</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/spend-save-give-jars on the projector. Three real jars and ten play loonies make it even better.</p></div>
+            <div><h4>Ask first</h4><p>“If you got <span data-l="a">${D.allowance}</span> this week, what would you do with it?” Sort the answers into spend, save and give.</p></div>
+            <div><h4>What to say</h4><ol><li>Let the class vote where each loonie goes.</li><li>Press “Wait a week” and count the Save jar together.</li><li>Ask: “How could we get the toy sooner?”</li></ol></div>
+            <div><h4>The question</h4><p>“You want a <span data-l="g">${D.goal}</span> toy. If you save <span data-l="s">${D.save}</span> a week, how many weeks will it take?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> count by <span data-l="s">${D.save}</span>s until you reach <span data-l="g">${D.goal}</span>: <span data-l="w">{wk} weeks</span>.</p></div>
+          </div>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids</p>
+        </section>
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
+          <div class="om-next">
+            <a href="/kids/canadian-money-game/"><span class="t">Count the money</span><span class="d">Coins, bills and change. Grades 1–3.</span></a>
+            <a href="/kids/allowance-compounder/"><span class="t">Make your savings grow</span><span class="d">What if the Save jar earned interest? Grades 4–6.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>Money has three jobs</h2>
+      <p>Spend money is for now. Save money is for something bigger later. Give money is for helping someone else. When a child splits ${D.allowance} into ${D.spend} to spend, ${D.save} to save and ${D.give} to give, the Save jar reaches a ${D.goal} toy in {wk} weeks. Save one more loonie a week and it takes {weeksToGoal(D.goal, D.save + 1)}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initJarsPage } from "../../../scripts/jars-page";
+  initJarsPage();
+</script>
