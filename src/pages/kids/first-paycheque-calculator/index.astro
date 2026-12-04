@@ -1,0 +1,172 @@
+---
+import Base from "../../../layouts/Base.astro";
+import rates from "../../../../data/rates-2026.json";
+import { paycheque } from "../../../lib/calc/paycheque";
+import type { RatesYear } from "../../../lib/calc/salary";
+import { money, formatDate } from "../../../lib/site";
+
+const R = rates as unknown as RatesYear;
+const MW = (rates as any).minimumWage.ontario as { general: number; student: number; effective: string };
+const D = { wage: MW.student, hoursPerWeek: 12, age: 16 };
+const p = paycheque(D, R);
+const p18 = paycheque({ ...D, wage: MW.general, age: 18 }, R);
+const m2 = (n: number) => money(n, 2);
+
+const faqs = [
+  { q: "What is the minimum wage for students in Ontario?",
+    a: `${m2(MW.student)} an hour since ${formatDate(MW.effective)}, for students under 18 who work 28 hours a week or less while school is in session, or during school breaks and summer. The general minimum wage is ${m2(MW.general)}.` },
+  { q: "What comes off a teenager's paycheque in Ontario?",
+    a: `EI (Employment Insurance) comes off at any age: 1.63% of pay. CPP (Canada Pension Plan) starts at 18. Income tax only comes off if you earn enough in a year, and a teen with a small part-time job usually gets any of it back by filing a tax return.` },
+  { q: "How much is a first paycheque at 12 hours a week?",
+    a: `At ${m2(D.wage)} an hour, 12 hours a week, paid every two weeks: ${m2(p.gross)} before deductions. A 16-year-old takes home ${m2(p.net)}. At 18 the general minimum wage of ${m2(MW.general)} applies and CPP starts: ${m2(p18.gross)} earned, ${m2(p18.net)} kept.` },
+  { q: "Should I file a tax return if I'm a teen?",
+    a: "Yes, it's a good idea. You get back any income tax taken off that you didn't owe, and you start building TFSA room the year you turn 18. Filing also gets you the GST/HST credit once you're 19." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 9 math (MTH1W) F1.4 (modify budgets for changes in circumstances) and F1.1 (use a financial situation to inform decisions), and the budgeting and financial management part of Grade 10 Career Studies (GLC2O)." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "First paycheque calculator for teens (Ontario)", url: "https://ontariomoney.ca/kids/first-paycheque-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    educationalLevel: "Grades 9–10", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "See a teen's first Ontario paycheque: student minimum wage, EI, CPP from 18 and income tax, on a real-looking pay stub. Free, with a printable lesson." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="First Paycheque Calculator for Teens in Ontario (2026) | Ontario Money Kids"
+  description={`Student minimum wage is ${m2(MW.student)}. At 12 hours a week, a 16-year-old's two-week paycheque is ${m2(p.gross)} and they keep ${m2(p.net)}. See EI, CPP and tax on a real pay stub. Free, no sign-up.`}
+  current="paycheque"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grades 9–10 · Your first job</span>
+      <h1>What will my first paycheque be?</h1>
+      <p class="lede"><span id="hWl">Ontario's student minimum wage is</span> <strong id="hW">{m2(MW.student)}</strong> an hour. Work <strong id="hH">12</strong> hours a week and every two weeks you earn <strong id="hG">{m2(p.gross)}</strong>. You keep <strong id="hN">{m2(p.net)}</strong>. Where does the rest go?</p>
+      <div class="om-viewswitch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+        <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+      </div>
+    </section>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-goalpick" role="group" aria-label="Hours a week" id="kidHours">
+        <button type="button" data-hours="8" aria-pressed="false">8 hours a week<small>a couple of shifts</small></button>
+        <button type="button" data-hours="12" aria-pressed="true">12 hours a week<small>weekends</small></button>
+        <button type="button" data-hours="20" aria-pressed="false">20 hours a week<small>a busy job</small></button>
+      </div>
+      <div class="om-modeswitch" role="group" aria-label="Your age">
+        <button type="button" data-age="16" aria-pressed="true">I'm under 18</button>
+        <button type="button" data-age="18" aria-pressed="false">I'm 18</button>
+      </div>
+      <section class="om-stage om-paystage" id="stubStage" aria-label="Your pay stub">
+        <div class="om-stub" aria-live="polite">
+          <div class="om-stub-head"><span>PAY STUB</span><span data-payno>Pay 1 of 26</span></div>
+          <p class="om-stub-sub" data-hrs>24 hours × {m2(D.wage)}</p>
+          <table>
+            <thead><tr><th></th><th class="r">This pay</th><th class="r">Year so far</th></tr></thead>
+            <tbody>
+              <tr class="gross"><td>You earned</td><td class="r" data-c="gross">{m2(p.gross)}</td><td class="r" data-y="gross">{m2(p.gross)}</td></tr>
+              <tr class="ded"><td>EI <small>Employment Insurance</small></td><td class="r" data-c="ei">−{m2(p.ei)}</td><td class="r" data-y="ei">−{m2(p.ei)}</td></tr>
+              <tr class="ded"><td>CPP <small data-cppnote>Starts at 18</small></td><td class="r" data-c="cpp">$0.00</td><td class="r" data-y="cpp">$0.00</td></tr>
+              <tr class="ded"><td>Income tax</td><td class="r" data-c="tax">$0.00</td><td class="r" data-y="tax">$0.00</td></tr>
+              <tr class="net"><td>You keep</td><td class="r" data-c="net">{m2(p.net)}</td><td class="r" data-y="net">{m2(p.net)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="om-stage-copy">
+          <p class="om-jar-total"><span class="k">In your account</span><span class="v" data-total>{m2(p.net)}</span></p>
+          <p class="om-jar-msg" data-msg aria-live="polite"></p>
+          <div class="om-jar-btns">
+            <button class="om-btn big" type="button" data-step>Next payday</button>
+            <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+          </div>
+          <div class="om-years" data-dots aria-hidden="true"></div>
+        </div>
+      </section>
+      <p class="om-help">Paid every two weeks at the student minimum wage, the same hours all year. Grown-ups can change the wage and hours in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The job">
+        <div class="om-field">
+          <label for="wage">Hourly wage</label>
+          <div class="om-money"><input class="om-input" id="wage" inputmode="decimal" value={D.wage.toFixed(2)} autocomplete="off" /></div>
+          <div class="om-chips" id="wages"><button type="button" data-w={MW.student}>{m2(MW.student)} <span>student min.</span></button><button type="button" data-w={MW.general}>{m2(MW.general)} <span>general min.</span></button><button type="button" data-w="20">$20.00</button></div>
+        </div>
+        <div class="om-field">
+          <label for="hours">Hours a week <output id="hoursOut" for="hours">12</output></label>
+          <input class="om-range" id="hours" type="range" min="2" max="40" step="1" value={D.hoursPerWeek} />
+          <div class="om-range-ends" aria-hidden="true"><span>2</span><span>40</span></div>
+          <span class="om-help">The student rate is for under-18s working 28 hours a week or less during school, or on breaks and summer.</span>
+        </div>
+        <div class="om-field">
+          <label for="age">Age <output id="ageOut" for="age">16</output></label>
+          <input class="om-range" id="age" type="range" min="14" max="21" step="1" value={D.age} />
+          <div class="om-range-ends" aria-hidden="true"><span>14</span><span>21</span></div>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {formatDate("2026-12-04")} · Tax year 2026</span><a href="https://www.ontario.ca/document/your-guide-employment-standards-act-0/minimum-wage" rel="noopener">Ontario minimum wage</a></div>
+          <p class="om-answer-sentence">Every two weeks you take home
+            <span class="big" id="aN">{m2(p.net)}</span>
+            <span id="aSub">from {m2(p.gross)} earned.</span></p>
+          <div class="om-periods om-trio" id="trio"></div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="p1"><span></span></p>
+            <p class="om-plain" id="p2"><span></span></p>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="ylH">
+          <div class="om-card-head"><h2 id="ylH">Pay, by pay and by year</h2><span class="om-help">Same rules as the salary after tax page</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th class="r">Every 2 weeks</th><th class="r">Month (avg)</th><th class="r">Year</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="agH">
+          <div class="om-card-head"><h2 id="agH">What changes at 18</h2><span class="om-help">Same wage, same hours</span></div>
+          <div class="om-levers" id="ages"></div>
+        </section>
+
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">Your first paycheque: a 30-minute lesson on gross pay, deductions and net pay</h3>
+          <div class="om-curric"><span><b>Gr 9</b> MTH1W F1.1, F1.4</span><span><b>Gr 10</b> GLC2O budgeting</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/first-paycheque-calculator on the projector. The job pays <span data-l="wage">{m2(D.wage)}</span> an hour, <span data-l="hrs">12</span> hours a week, every two weeks.</p></div>
+            <div><h4>Ask first</h4><p>“How much will you get every two weeks?” Most students multiply: <span data-l="wage">{m2(D.wage)}</span> × <span data-l="hpp">24</span> hours = <span data-l="gross">{m2(p.gross)}</span>. Then ask: “Will all of that land in your account?”</p></div>
+            <div><h4>What to say</h4><ol><li>Gross pay is what you earned. Net pay is what you keep.</li><li>Point to each deduction: EI at any age, CPP from 18, income tax only above a certain yearly income.</li><li>Switch to “I'm 18” and compare the two stubs.</li></ol></div>
+            <div><h4>The question</h4><p>“You want to save 25% of every paycheque. Do you take 25% of gross or of net, and how much is it?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> of net, because that's the money you actually have: 25% × <span data-l="net">{m2(p.net)}</span> = <span data-l="q">{m2(p.net * 0.25)}</span> a pay.</p></div>
+          </div>
+          <p class="ans"><b>The numbers:</b> earned <span data-l="gross">{m2(p.gross)}</span> − EI <span data-l="ei">{m2(p.ei)}</span> − CPP <span data-l="cpp">$0.00</span> − tax <span data-l="tax">$0.00</span> = <span data-l="net">{m2(p.net)}</span>.</p>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids · 2026 rates, Ontario.</p>
+        </section>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
+          <div class="om-next">
+            <a href="/tfsa-room/"><span class="t">Turning 18? Your TFSA starts</span><span class="d">You get TFSA room the year you turn 18. See how it adds up.</span></a>
+            <a href="/kids/credit-card-interest-calculator/"><span class="t">Before you get a credit card</span><span class="d">What a $500 purchase really costs at 19.99%.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>Gross pay, net pay, and the lines in between</h2>
+      <p>A first job at Ontario's student minimum wage of {m2(MW.student)}, 12 hours a week, earns {m2(p.gross)} every two weeks. That's <strong>gross pay</strong>. Before it reaches your account, your employer takes off <strong>EI</strong> (Employment Insurance, {m2(p.ei)}). From 18 they also take off <strong>CPP</strong> (Canada Pension Plan). Income tax only comes off once you earn enough in a year. What's left, {m2(p.net)}, is <strong>net pay</strong>.</p>
+      <p>At 18 the general minimum wage of {m2(MW.general)} applies, so the same hours earn {m2(p18.gross)}, and CPP starts. You keep {m2(p18.net)}. That money isn't gone: it builds your pension. And the year you turn 18 you also start getting TFSA room, a place to save where growth is never taxed.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initPaychequePage } from "../../../scripts/paycheque-page";
+  initPaychequePage();
+</script>

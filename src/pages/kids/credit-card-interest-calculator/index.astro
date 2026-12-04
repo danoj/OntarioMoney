@@ -1,0 +1,158 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { payoff } from "../../../lib/calc/payoff";
+import { money } from "../../../lib/site";
+
+const D = { price: 500, rate: 0.1999, fixed: 50, pct: 0.03, floor: 10 };
+const fx = payoff(D.price, D.rate, { kind: "fixed", amount: D.fixed });
+const mn = payoff(D.price, D.rate, { kind: "minimum", pct: D.pct, floor: D.floor });
+const yrs = (m: number) => { const y = Math.floor(m / 12), r = m % 12; return `${y ? `${y} year${y > 1 ? "s" : ""}` : ""}${y && r ? " and " : ""}${r ? `${r} month${r > 1 ? "s" : ""}` : ""}`; };
+
+const faqs = [
+  { q: "How much does a $500 purchase cost on a credit card?",
+    a: `Pay the bill in full and it costs ${money(D.price)}: no interest. At 19.99%, paying ${money(D.fixed)} a month takes ${fx.months} months and adds ${money(fx.interest, 2)} of interest. Paying only the minimum (3% or ${money(D.floor)}, whichever is more) takes ${yrs(mn.months!)} and adds ${money(mn.interest, 2)}.` },
+  { q: "Why does paying the minimum take so long?",
+    a: "The minimum shrinks as what you owe shrinks, and most of each early payment goes to interest. So the balance falls very slowly. The minimum is the least you can pay without a penalty, not a plan to pay it off." },
+  { q: "How is credit card interest worked out?",
+    a: "The yearly rate (like 19.99%) is split into small pieces. This page uses 1/12 a month, which is close to what cards do with a daily rate. Interest is charged on what you still owe, so it's compound interest working against you." },
+  { q: "Is there a way to use a credit card with no interest?",
+    a: "Yes. Pay the full statement balance by the due date every month. Then you pay no interest, and you build a credit history." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 9 math (MTH1W) F1.3: compare the effects of different interest rates, lengths of borrowing time and ways interest is calculated on the overall cost of a purchase. It also supports Grade 7 F1.5 and Grade 8 F1.6 (interest rates and credit cards)." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Credit card interest calculator for students", url: "https://ontariomoney.ca/kids/credit-card-interest-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    educationalLevel: "Grades 9–10", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "What a $500 purchase really costs at 19.99%: pay in full, pay $50 a month, or pay the minimum. A free classroom tool with a printable lesson, matched to Ontario Grade 9 math." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Credit Card Interest Calculator: What $500 Really Costs | Ontario Money Kids"
+  description={`A $500 purchase at 19.99%: pay ${money(D.fixed)} a month and it costs ${money(fx.paid, 2)}. Pay only the minimum and it takes ${yrs(mn.months!)} and ${money(mn.interest)} in interest. Free classroom tool for Grades 9–10.`}
+  current="borrow"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grades 9–10 · The cost of borrowing</span>
+      <h1>What does $500 on a credit card really cost?</h1>
+      <p class="lede">Buy something for <strong id="hP">{money(D.price)}</strong> on a card at <strong id="hR">19.99%</strong>. Pay it all at once and it costs {money(D.price)}. Pay only the minimum and it takes <strong id="hT">{yrs(mn.months!)}</strong> and costs <strong id="hC">{money(mn.paid)}</strong>.</p>
+      <div class="om-viewswitch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+        <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+      </div>
+    </section>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <p class="om-guess"><span aria-hidden="true">✋</span><span><b>Guess first:</b> if you only pay the minimum, how long until the {money(D.price)} is paid off?</span></p>
+      <section class="om-stage om-lanes" id="lanes" aria-label="Three ways to pay">
+        <div class="om-lane" data-lane="full"><p class="nm">💸 Pay it all now</p><div class="om-thermo is-owe" aria-hidden="true"><i class="in" data-bar></i></div><p class="st"><span data-owed>$0 owed</span><span data-int>$0 interest</span></p></div>
+        <div class="om-lane" data-lane="fixed"><p class="nm">📅 Pay {money(D.fixed)} a month</p><div class="om-thermo is-owe" aria-hidden="true"><i class="in" data-bar></i></div><p class="st"><span data-owed></span><span data-int></span></p></div>
+        <div class="om-lane" data-lane="min"><p class="nm">🐌 Pay only the minimum</p><div class="om-thermo is-owe" aria-hidden="true"><i class="in" data-bar></i></div><p class="st"><span data-owed></span><span data-int></span></p></div>
+        <div class="om-lane-foot">
+          <span class="om-age"><span data-mo>Month 0</span><small data-yr>Today</small></span>
+          <p class="om-jar-msg" data-msg aria-live="polite"></p>
+          <div class="om-jar-btns">
+            <button class="om-btn big" type="button" data-step>Wait a month</button>
+            <button class="om-btn ghost round" type="button" data-year>Skip a year</button>
+            <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+          </div>
+        </div>
+      </section>
+      <p class="om-help">Minimum payment here is 3% of what you owe or {money(D.floor)}, whichever is more. Cards differ, so check yours. Grown-ups can change the numbers in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The numbers">
+        <div class="om-field">
+          <label for="price">What you bought</label>
+          <div class="om-money"><input class="om-input" id="price" inputmode="decimal" value={D.price} autocomplete="off" /></div>
+          <div class="om-chips" id="prices"><button type="button" data-p="200">$200</button><button type="button" data-p="500">$500</button><button type="button" data-p="1500">$1,500</button></div>
+        </div>
+        <div class="om-field">
+          <label for="rate">Interest rate a year <output id="rateOut" for="rate">19.99%</output></label>
+          <input class="om-range" id="rate" type="range" min="0" max="0.3" step="0.0001" value={D.rate} />
+          <div class="om-chips" id="rates"><button type="button" data-r="0.1299">12.99% low-rate card</button><button type="button" data-r="0.1999">19.99% typical</button><button type="button" data-r="0.2999">29.99% store card</button></div>
+        </div>
+        <div class="om-field">
+          <label for="fixed">Fixed monthly payment</label>
+          <div class="om-money"><input class="om-input" id="fixed" inputmode="decimal" value={D.fixed} autocomplete="off" /></div>
+        </div>
+        <div class="om-field">
+          <label for="pct">Minimum payment <output id="pctOut" for="pct">3%</output></label>
+          <input class="om-range" id="pct" type="range" min="0.02" max="0.05" step="0.005" value={D.pct} />
+          <span class="om-help">Of what you owe, or {money(D.floor)}, whichever is more. Your card agreement says exactly how yours works.</span>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math</span><span>Gr 9 MTH1W F1.3 · Gr 7 F1.5 · Gr 8 F1.6</span></div>
+          <p class="om-answer-sentence" id="aLead">Paying only the minimum adds
+            <span class="big" id="aI">{money(mn.interest)}</span>
+            <span id="aSub">of interest over {yrs(mn.months!)}.</span></p>
+          <div class="om-periods om-trio" id="trio"></div>
+          <p class="om-plain" id="p1"><span></span></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">What you still owe, month by month</h2><span class="om-help">Steep is good</span></div>
+          <div class="om-arealegend" aria-hidden="true"><span><span class="sw" style="background:var(--s2)"></span>Fixed payment</span><span><span class="sw" style="background:var(--bad)"></span>Minimum only</span></div>
+          <svg class="om-lines om-racechart" id="chart" viewBox="0 0 640 280" role="img" aria-labelledby="chDesc"><desc id="chDesc">Balance owed each month.</desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="cpH">
+          <div class="om-card-head"><h2 id="cpH">Three ways to pay, side by side</h2><span class="om-help">Same purchase, same rate</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="cmp"><thead><tr><th></th><th class="r">Time</th><th class="r">Interest</th><th class="r">Total paid</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">The real price: a 30-minute lesson on the cost of borrowing</h3>
+          <div class="om-curric"><span><b>Gr 9</b> MTH1W F1.3</span><span><b>Gr 8</b> F1.6</span><span><b>Gr 7</b> F1.5</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/credit-card-interest-calculator on the projector, in Kid view. A <span data-l="p">{money(D.price)}</span> purchase on a card at <span data-l="r">19.99%</span>.</p></div>
+            <div><h4>Ask first</h4><p>“If you only pay the minimum each month, how long until it's paid off, and how much interest will you pay?” Write guesses on the board.</p></div>
+            <div><h4>What to say</h4><ol><li>Press “Wait a month” three times. Watch the minimum lane barely move.</li><li>Use “Skip a year” until the fixed lane finishes. Note its interest.</li><li>Keep skipping until the minimum lane finishes. Compare.</li></ol></div>
+            <div><h4>The question</h4><p>“Why does the minimum payment take so much longer, even though it's the same debt and the same rate?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> the minimum gets smaller as the balance gets smaller, and most of each early payment is interest. A fixed payment keeps chipping away at the same speed.</p></div>
+          </div>
+          <p class="ans"><b>The numbers:</b> pay in full <span data-l="p">{money(D.price)}</span>. <span data-l="f">{money(D.fixed)}</span> a month: <span data-l="fm">{fx.months} months</span>, <span data-l="fi">{money(fx.interest, 2)}</span> interest. Minimum: <span data-l="mm">{yrs(mn.months!)}</span>, <span data-l="mi">{money(mn.interest, 2)}</span> interest.</p>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids · Interest worked out monthly; cards use a daily rate, so real numbers differ slightly.</p>
+        </section>
+
+        <details class="om-working">
+          <summary>How we got these numbers <span class="tag">Month by month</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Each month: interest = what you owe × (yearly rate ÷ 12). Then the payment comes off. The minimum is a percentage of what you owed at the start of the month, or the dollar floor, whichever is more.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Month</th><th class="r">Interest</th><th class="r">Minimum paid</th><th class="r">Still owed</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </details>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
+          <div class="om-next">
+            <a href="/kids/compound-interest-calculator/?mode=borrow"><span class="t">Simple vs compound interest</span><span class="d">Why debt grows faster than you'd think.</span></a>
+            <a href="/kids/first-paycheque-calculator/"><span class="t">Your first paycheque</span><span class="d">How many hours of work is {money(mn.interest)} of interest?</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>The price tag isn't the price when you borrow</h2>
+      <p>Put {money(D.price)} on a credit card at 19.99%. If you pay the whole bill when it comes, it costs exactly {money(D.price)}. If you pay {money(D.fixed)} a month, it takes {fx.months} months and costs {money(fx.paid, 2)}. If you pay only the minimum, it takes <strong>{yrs(mn.months!)}</strong> and costs <strong>{money(mn.paid, 2)}</strong>, which is {money(mn.interest)} of interest on a {money(D.price)} purchase.</p>
+      <p>The minimum payment is the smallest amount you can pay without a penalty. It isn't a plan. Because it shrinks as your balance shrinks, most of it goes to interest for years.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initBorrowPage } from "../../../scripts/borrow-page";
+  initBorrowPage();
+</script>

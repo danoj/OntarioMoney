@@ -760,5 +760,18 @@
       "incomeMax1to3Kids": 58523,
       "lastAge": 15
     }
+  },
+  "minimumWage": {
+    "ontario": {
+      "general": 17.95,
+      "student": 16.9,
+      "effective": "2026-10-01",
+      "until": "2027-09-30",
+      "studentRule": "Students under 18 working 28 hours a week or less while school is in session, or during a school break or summer holidays",
+      "source": {
+        "name": "ontario.ca, Your guide to the Employment Standards Act: Minimum wage (checked 2026-12-04)",
+        "url": "https://www.ontario.ca/document/your-guide-employment-standards-act-0/minimum-wage"
+      }
+    }
   }
 }
