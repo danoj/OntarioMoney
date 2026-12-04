@@ -41,7 +41,7 @@ export function rng(seed: number) { let s = seed >>> 0 || 1; return () => ((s = 
 
 export type Level = 1 | 2 | 3;
 export type Question =
-  | { level: 1; a: number; b: number; answer: number }
+  | { level: 1; ask: "more" | "name"; a: number; b: number; answer: number }
   | { level: 2; target: number; allowed: number[] }
   | { level: 3; item: string; price: number; paid: number; change: number };
 
@@ -52,7 +52,9 @@ export function question(level: Level, rand: () => number): Question {
   const pick = <T,>(a: T[]) => a[Math.floor(rand() * a.length)];
   if (level === 1) {
     let a = pick(G1), b = pick(G1); while (b === a) b = pick(G1);
-    return { level, a, b, answer: Math.max(a, b) };
+    // Grade 1 F1.1: identify the coins and bills, and compare their values. Alternate the two.
+    if (rand() < 0.5) return { level, ask: "name", a, b, answer: rand() < 0.5 ? a : b };
+    return { level, ask: "more", a, b, answer: Math.max(a, b) };
   }
   if (level === 2) {
     if (rand() < 0.6) { const target = 5 * (5 + Math.floor(rand() * 36)); return { level, target, allowed: [5, 10, 25, 50, 100] }; } // 25¢–200¢ in coins

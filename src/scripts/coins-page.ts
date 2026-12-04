@@ -9,7 +9,7 @@ function load(): { level?: Level; view?: View } { try { const p = JSON.parse(loc
 
 const setQs = (level: Level, set: number) => { const r = rng(level * 1000 + set); return Array.from({ length: PER_SET }, () => question(level, r)); };
 const coinHtml = (c: number, extra = "") => { const d = byCents(c); return `<button type="button" class="om-money-${d.kind} c${c}${extra}" data-c="${c}" aria-label="${d.name}"><span>${d.label}</span></button>`; };
-const qText = (q: Question) => q.level === 1 ? "Which is worth more?" : q.level === 2 ? `Make ${fmt(q.target)}.` : `A ${q.item} costs ${fmt(q.price)}. You pay with a ${byCents(q.paid).name}. What's your change?`;
+const qText = (q: Question) => q.level === 1 ? (q.ask === "name" ? `Which one is the ${byCents(q.answer).name}?` : "Which is worth more?") : q.level === 2 ? `Make ${fmt(q.target)}.` : `A ${q.item} costs ${fmt(q.price)}. You pay with a ${byCents(q.paid).name}. What's your change?`;
 
 let level: Level = 2, set = 1, qs = setQs(2, 1), i = 0, tray: number[] = [], firstWay: number[] | null = null, results: boolean[] = [], solved = false;
 
@@ -32,7 +32,7 @@ function draw() {
   if (q.level === 1) {
     pickrow.hidden = false; build.hidden = true; check.hidden = true; clear.hidden = true;
     pickrow.innerHTML = coinHtml(q.a, " big") + `<span class="or">or</span>` + coinHtml(q.b, " big");
-    if (!solved) msg.textContent = "Tap the one that's worth more money.";
+    if (!solved) msg.textContent = q.ask === "name" ? "Tap the one with that name." : "Tap the one that's worth more money.";
     return;
   }
   pickrow.hidden = true; build.hidden = false; clear.hidden = solved;
@@ -80,7 +80,7 @@ function renderKey() {
   $("setOut").textContent = String(st);
   $("keyTitle").textContent = `Answer key: Grade ${lv}, set ${st}`;
   const names = (cs: number[]) => cs.map((c) => byCents(c).label).join(" + ");
-  ($("key") as HTMLTableElement).tBodies[0].innerHTML = setQs(lv, st).map((q, k) => `<tr><td>${k + 1}</td><td>${q.level === 1 ? `${fmt(q.a)} or ${fmt(q.b)}: which is more?` : qText(q)}</td><td>${q.level === 1 ? fmt(q.answer) : q.level === 2 ? names(fewest(q.target, q.allowed)) : `${fmt(q.change)} (${names(fewest(q.change, [5, 10, 25, 50, 100, 200]))})`}</td></tr>`).join("");
+  ($("key") as HTMLTableElement).tBodies[0].innerHTML = setQs(lv, st).map((q, k) => `<tr><td>${k + 1}</td><td>${q.level === 1 ? (q.ask === "name" ? `${fmt(q.a)} or ${fmt(q.b)}: which is the ${byCents(q.answer).name}?` : `${fmt(q.a)} or ${fmt(q.b)}: which is more?`) : qText(q)}</td><td>${q.level === 1 ? fmt(q.answer) : q.level === 2 ? names(fewest(q.target, q.allowed)) : `${fmt(q.change)} (${names(fewest(q.change, [5, 10, 25, 50, 100, 200]))})`}</td></tr>`).join("");
   const r = $("set") as HTMLInputElement; r.style.setProperty("--pct", ((st - 1) / 19 * 100) + "%");
 }
 
@@ -103,8 +103,8 @@ export function initCoinsPage() {
     const pick = t.closest<HTMLElement>("[data-pickrow] [data-c]");
     if (pick && q && q.level === 1 && !solved) {
       const c = +pick.dataset.c!, ok = c === q.answer; record(ok);
-      if (ok) { solved = true; setMsg(`<span class="star" aria-hidden="true">★</span><span>Yes! ${byCents(q.answer).label} is worth more than ${fmt(Math.min(q.a, q.b))}.</span>`, "is-done"); }
-      else setMsg(`<span class="star" aria-hidden="true">↺</span><span>Look again: ${fmt(c)} is less than ${fmt(q.answer)}. Size doesn't always tell you!</span>`, "is-big");
+      if (ok) { solved = true; setMsg(`<span class="star" aria-hidden="true">★</span><span>${q.ask === "name" ? `Yes! That's the ${byCents(q.answer).name}. It's worth ${fmt(q.answer)}.` : `Yes! ${byCents(q.answer).label} is worth more than ${fmt(Math.min(q.a, q.b))}.`}</span>`, "is-done"); }
+      else setMsg(`<span class="star" aria-hidden="true">↺</span><span>${q.ask === "name" ? `That's the ${byCents(c).name}. Look for the one worth ${fmt(q.answer)}.` : `Look again: ${fmt(c)} is less than ${fmt(q.answer)}. Size doesn't always tell you!`}</span>`, "is-big");
       draw(); return;
     }
     if (t.closest("[data-check]")) { checkBuild(); return; }

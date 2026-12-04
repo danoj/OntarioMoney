@@ -15,7 +15,7 @@ describe("Canadian money (K3)", () => {
   it("questions are valid for every level", () => {
     const r = rng(7);
     for (let i = 0; i < 200; i++) {
-      const a = question(1, r); expect(a.level === 1 && a.a !== a.b && a.answer === Math.max(a.a, a.b)).toBe(true);
+      const a = question(1, r); if (a.level === 1) { expect(a.a).not.toBe(a.b); expect(a.ask === "name" ? [a.a, a.b].includes(a.answer) : a.answer === Math.max(a.a, a.b)).toBe(true); }
       const b = question(2, r); if (b.level === 2) { expect(b.target % 5).toBe(0); expect(b.target).toBeLessThanOrEqual(20000); expect(fewest(b.target, b.allowed).length).toBeGreaterThan(0); }
       const c = question(3, r); if (c.level === 3) { expect(c.change).toBeGreaterThan(0); expect(c.change).toBe(c.paid - c.price); expect(c.change % 5).toBe(0); }
     }
