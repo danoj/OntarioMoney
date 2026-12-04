@@ -866,3 +866,46 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 .om-goal-cost, .om-race-total { font-variant-numeric: proportional-nums; }
 @media (max-width: 680px) { .om-race { grid-template-columns: minmax(0, 1fr); } .om-race-jars { width: 100%; gap: var(--sp-2); } .om-modeswitch button { font-size: var(--t-sm); padding: 8px 12px; } }
 @media (max-width: 680px) { .om-race .om-age { flex-direction: column; align-items: center; gap: 0; } }
+
+/* =====================================================================
+   KIDS GRADES 4–6  (v0.5 draft, 2026-12-04): needs/wants card sorter,
+   shopping-list budget challenge. Tokens only.
+   ===================================================================== */
+.om-sorter { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); }
+.om-card-big { display: grid; justify-items: center; align-content: center; gap: var(--sp-3); min-height: 280px; border-radius: var(--r-lg); border: 3px solid var(--line); background: var(--surface-2); padding: var(--sp-5); text-align: center; }
+.om-card-n { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.om-card-icon { font-size: 5rem; line-height: 1; }
+.om-card-name { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); color: var(--ink); }
+.om-sort-q { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); color: var(--ink); }
+.om-sort-btns { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.om-btn.big.need, .om-btn.big.want { min-width: 140px; justify-content: center; }
+.om-btn.big.need::after, .om-btn.big.want::after { content: none; }
+.om-btn.big.need { background: var(--s1); border-color: var(--s1); }
+.om-btn.big.want { background: var(--s2); border-color: var(--s2); }
+.om-btn.big.need[disabled], .om-btn.big.want[disabled] { opacity: .4; }
+.om-years i.miss { background: var(--s3); }
+.om-years i.now { background: var(--ink-3); }
+@media (max-width: 680px) { .om-sorter { grid-template-columns: minmax(0, 1fr); } .om-card-big { min-height: 200px; width: 100%; } .om-card-icon { font-size: 4rem; } .om-sort-btns { justify-content: center; } }
+
+.om-trip { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.om-shop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-2); }
+.om-shop button { font: inherit; width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; border-radius: var(--r-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
+.om-shop button .ic { font-size: 1.5rem; }
+.om-shop button .nm { font-weight: 600; }
+.om-shop button .pr { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.om-shop button[aria-pressed="true"] { border-color: var(--keep); background: var(--keep-soft); }
+.om-shop button[aria-pressed="true"] .nm::before { content: "✓ "; color: var(--keep); }
+.om-shop button:focus-visible { box-shadow: var(--focus); outline: none; }
+.om-wallet { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
+.om-wallet .k { display: block; font-size: var(--t-sm); color: var(--ink-2); font-weight: 600; }
+.om-wallet .v { display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); letter-spacing: -0.03em; color: var(--ink); }
+.om-wallet .v.is-over { color: var(--bad); }
+.om-thermo.is-wallet .grew { background: var(--s2); }
+.om-kind { display: inline-block; font-size: var(--t-xs); font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.om-kind.need { background: var(--keep-soft); color: var(--keep); }
+.om-kind.want { background: color-mix(in srgb, var(--s2) 14%, var(--surface)); color: var(--s2); }
+.om-kind.depends { background: color-mix(in srgb, var(--s3) 18%, var(--surface)); color: var(--warn); }
+[data-part-panel][hidden], .om-sort-btns [hidden], .om-jar-btns [hidden] { display: none !important; }
+.om-wallet-key { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--sp-4); font-size: var(--t-sm); color: var(--ink-2); }
+.om-wallet-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 680px) { .om-trip { justify-items: stretch; } .om-trip .om-wallet { justify-content: center; } .om-wallet-key { justify-content: center; } }

@@ -1,0 +1,168 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { DECK, TRIP, checkBudget } from "../../../lib/calc/needs-wants";
+import { money } from "../../../lib/site";
+
+const BUDGET = 40;
+const base = checkBudget(BUDGET, TRIP.filter((i) => i.need).map((i) => i.id));
+const label = { need: "Need", want: "Want", depends: "It depends" };
+
+const faqs = [
+  { q: "What is the difference between a need and a want?",
+    a: "A need is something you must have to be safe, healthy or get to school, like food, a warm coat or a place to live. A want is something nice to have, like a video game or a movie. Some things are both: shoes that fit are a need, but a famous brand name is a want." },
+  { q: "How do you teach needs vs wants to kids?",
+    a: "Sort real examples one at a time and talk about the reason, not just the answer. Then give a small budget and a shopping list, so kids see that needs come first and wants fit in what's left." },
+  { q: "What's the budget challenge?",
+    a: `Kids get ${money(BUDGET)} to pack for a class camping trip. The four needs cost ${money(base.needsTotal)}, which leaves ${money(base.left)} to choose wants or save. Everything on the list costs ${money(TRIP.reduce((s, i) => s + i.price, 0))}, so they can't have it all.` },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 4 Financial Literacy F1.3 (spending, saving, earning, investing and donating) and F1.4 (the relationship between spending and saving), Grade 5 F1.3 (design basic budgets), and Grade 6 F1.3 (factors that help or get in the way of reaching a goal)." },
+  { q: "Does this site collect anything about my child?",
+    a: "No. There are no accounts and no ads aimed at kids. Answers stay in this browser." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Needs vs wants game for kids", url: "https://ontariomoney.ca/kids/needs-vs-wants/",
+    applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    educationalLevel: "Grades 4–6", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "Sort needs and wants one card at a time, then plan a $40 budget for a class camping trip. A free classroom game with a printable lesson, matched to the Ontario math curriculum." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Needs vs Wants Game for Kids + Budget Challenge (Grades 4–6) | Ontario Money Kids"
+  description={`Is it a need or a want? Sort 10 cards, then pack for a class camping trip on ${money(BUDGET)}. A free classroom game for Grades 4–6 with a printable lesson. No sign-up.`}
+  current="needs"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grades 4–6 · Needs, wants and a budget</span>
+      <h1>Need it or want it?</h1>
+      <p class="lede">Sort ten things into <strong>needs</strong> and <strong>wants</strong>. Then pack for the class camping trip with <strong id="hB">{money(BUDGET)}</strong>. The needs cost <strong id="hN">{money(base.needsTotal)}</strong>. What will you do with the rest?</p>
+      <div class="om-viewswitch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+        <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+      </div>
+    </section>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="Which part">
+        <button type="button" data-part="sort" aria-pressed="true">1 · Sort the cards</button>
+        <button type="button" data-part="trip" aria-pressed="false">2 · Budget challenge</button>
+      </div>
+
+      <section class="om-stage om-sorter" id="sorter" aria-label="Needs or wants cards" data-part-panel="sort">
+        <div class="om-card-big" data-card>
+          <span class="om-card-n" data-count>Card 1 of {DECK.length}</span>
+          <span class="om-card-icon" data-icon aria-hidden="true">{DECK[0].icon}</span>
+          <p class="om-card-name" data-name>{DECK[0].name}</p>
+        </div>
+        <div class="om-stage-copy">
+          <p class="om-sort-q">Is it a need or a want?</p>
+          <div class="om-sort-btns">
+            <button class="om-btn big need" type="button" data-pick="need">Need</button>
+            <button class="om-btn big want" type="button" data-pick="want">Want</button>
+          </div>
+          <p class="om-jar-msg" data-msg aria-live="polite">A need keeps you safe, healthy or gets you to school. A want is nice to have.</p>
+          <div class="om-jar-btns">
+            <button class="om-btn" type="button" data-next hidden>Next card</button>
+            <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+          </div>
+          <div class="om-years" data-dots aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="om-stage om-trip" id="trip" aria-label="Camping trip budget" data-part-panel="trip" hidden>
+        <div class="om-trip-head">
+          <p class="om-goal-name">🏕️ Pack for the class camping trip</p>
+          <p class="om-goal-budget">You have <b data-budget>{money(BUDGET)}</b>. Tap what you'll buy. Anything left over goes in your savings jar.</p>
+        </div>
+        <ul class="om-shop" data-shop>
+          {TRIP.map((i) => <li><button type="button" data-item={i.id} aria-pressed="false"><span class="ic" aria-hidden="true">{i.icon}</span><span class="nm">{i.name}</span><span class="pr">{money(i.price)}</span></button></li>)}
+        </ul>
+        <div class="om-wallet">
+          <div><span class="k">Spent</span><span class="v" data-spent>$0</span></div>
+          <div><span class="k">Left to save</span><span class="v" data-left>{money(BUDGET)}</span></div>
+        </div>
+        <div class="om-thermo is-wallet" aria-hidden="true"><i class="in" data-bar="need"></i><i class="grew" data-bar="want"></i></div>
+        <ul class="om-wallet-key" aria-hidden="true"><li><i style="background:var(--s1)"></i>Needs</li><li><i style="background:var(--s2)"></i>Wants</li><li><i style="background:var(--surface-2);border:1px solid var(--line)"></i>Saved</li></ul>
+        <p class="om-jar-msg" data-tmsg aria-live="polite">Start with what you can't go without.</p>
+      </section>
+      <p class="om-help">There's no score for getting it "right". The reason matters more than the answer. Grown-ups can see every answer and change the trip budget in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The numbers">
+        <div class="om-field">
+          <label for="budget">Trip budget <output id="budgetOut" for="budget">{money(BUDGET)}</output></label>
+          <input class="om-range" id="budget" type="range" min="25" max="60" step="1" value={BUDGET} />
+          <div class="om-range-ends" aria-hidden="true"><span>$25</span><span>$60</span></div>
+          <span class="om-help">Below {money(base.needsTotal)}, the needs don't fit. That's a good discussion too: what would a family do?</span>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 4 F1.3–F1.4 · Gr 5 F1.3 · Gr 6 F1.3</span></div>
+          <p class="om-answer-sentence">With <span id="aB">{money(BUDGET)}</span>, needs take
+            <span class="big" id="aN">{money(base.needsTotal)}</span>
+            <span id="aSub">and leave {money(base.left)} for wants or saving.</span></p>
+          <div class="om-periods om-trio" id="trio"></div>
+          <p class="om-plain" id="p1"><span></span></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="dkH">
+          <div class="om-card-head"><h2 id="dkH">The cards and the reasons</h2><span class="om-help">Talk about the reason, not just the answer</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Card</th><th>Usually</th><th>Why</th></tr></thead><tbody>
+            {DECK.map((c) => <tr><td>{c.icon} {c.name}</td><td><span class:list={["om-kind", c.kind]}>{label[c.kind]}</span></td><td>{c.why}</td></tr>)}
+          </tbody></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="tpH">
+          <div class="om-card-head"><h2 id="tpH">The camping trip list</h2><span class="om-help">Needs first, then wants</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Item</th><th class="r">Price</th><th>Need or want</th></tr></thead><tbody>
+            {TRIP.map((i) => <tr><td>{i.icon} {i.name}</td><td class="r">{money(i.price)}</td><td><span class:list={["om-kind", i.need ? "need" : "want"]}>{i.need ? "Need" : "Want"}</span> {i.why}</td></tr>)}
+            <tr class="sum"><td>Needs</td><td class="r">{money(base.needsTotal)}</td><td></td></tr>
+            <tr class="sum"><td>Everything</td><td class="r">{money(TRIP.reduce((s, i) => s + i.price, 0))}</td><td></td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">Need it or want it? A 30-minute lesson on needs, wants and a first budget</h3>
+          <div class="om-curric"><span><b>Gr 4</b> F1.3, F1.4</span><span><b>Gr 5</b> F1.3</span><span><b>Gr 6</b> F1.3</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/needs-vs-wants on the projector, in Kid view. Students can vote with thumbs up (need) or thumbs down (want) before you tap.</p></div>
+            <div><h4>Ask first</h4><p>“What's the difference between something you need and something you want?” Take three answers. Then sort the ten cards together.</p></div>
+            <div><h4>What to say</h4><ol><li>For each card, ask one student for the reason before tapping.</li><li>Stop on the sneakers and the phone: both answers can be right. What makes it a need?</li><li>Switch to the budget challenge. Pack for camp with <span data-l="b">{money(BUDGET)}</span>.</li></ol></div>
+            <div><h4>The question</h4><p>“The four needs cost <span data-l="n">{money(base.needsTotal)}</span>. You have <span data-l="b">{money(BUDGET)}</span>. What will you do with the rest, and why?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> <span data-l="left">{money(base.left)}</span> is left. Any mix of wants and saving works, as long as the needs come first and the total isn't over <span data-l="b">{money(BUDGET)}</span>.</p></div>
+          </div>
+          <p class="ans"><b>Needs:</b> sleeping bag {money(10)} + water bottle {money(5)} + bug spray {money(6)} + flashlight {money(8)} = {money(base.needsTotal)}. <b>Everything:</b> {money(TRIP.reduce((s, i) => s + i.price, 0))}, so you can't have it all.</p>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids</p>
+        </section>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
+          <div class="om-next">
+            <a href="/kids/allowance-compounder/"><span class="t">Watch savings grow</span><span class="d">The allowance jar, one year at a time. Grades 4–6.</span></a>
+            <a href="/kids/savings-goal-calculator/"><span class="t">Save for a goal by a date</span><span class="d">A budget, 13% HST and a finish line.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>Needs first, then wants</h2>
+      <p>A <strong>need</strong> is something you must have to be safe, healthy or get to school: food, a warm coat in an Ontario winter, a place to live. A <strong>want</strong> is something nice to have: a new game, a movie, candy. Plenty of things are both. Shoes that fit are a need, and the famous logo on them is a want.</p>
+      <p>The budget challenge makes it real. With {money(BUDGET)} to pack for a camping trip, the needs cost {money(base.needsTotal)}, leaving {money(base.left)}. Everything on the list would cost {money(TRIP.reduce((s, i) => s + i.price, 0))}. Kids choose which wants to buy and whether to save the rest, and see that spending and saving come out of the same money.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initNeedsPage } from "../../../scripts/needs-page";
+  initNeedsPage();
+</script>
