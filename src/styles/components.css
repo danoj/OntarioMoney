@@ -792,3 +792,77 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-btn.big[disabled]::after { content: none; }
 .om-arealegend .sw.cx { background: var(--surface-2); border: 1px solid var(--line); }
 @media (max-width: 680px) { .om-jar, .om-stage.is-compact .om-jar { max-width: 140px; } .om-jar-btns, .om-years { justify-content: center; } .om-jar-key { justify-items: center; } }
+
+/* =====================================================================
+   KIDS GRADES 7–8  (v0.4 draft, 2026-12-04): interest race (two jars),
+   saving/borrowing switch, goal picker, progress bar to a goal, budget lines.
+   Borrowing re-maps the jar: grey = what you borrowed, red = interest owed.
+   ===================================================================== */
+.om-modeswitch { display: inline-grid; grid-auto-flow: column; gap: 6px; justify-self: start; }
+.om-modeswitch button { font: inherit; font-weight: 600; font-size: var(--t-md); min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.om-modeswitch button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
+.om-modeswitch button:focus-visible { box-shadow: var(--focus); outline: none; }
+
+.om-race { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.om-race-jars { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); align-items: end; }
+.om-race-col { display: grid; gap: var(--sp-2); justify-items: center; text-align: center; }
+.om-race-col .om-jar { max-width: 170px; }
+.om-race-name { font-family: var(--font-display); font-weight: 700; font-size: var(--t-md); color: var(--ink); display: grid; gap: 2px; }
+.om-race-name small { font-family: var(--font-body); font-weight: 400; font-size: var(--t-xs); color: var(--ink-2); }
+.om-race-total { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); letter-spacing: -0.03em; font-variant-numeric: proportional-nums; color: var(--ink); }
+.om-race-col.is-c .om-race-total { color: var(--s3); }
+.om-race .om-jar-key i[data-key="in"] { background: var(--s1); }
+.om-race .om-jar-key i[data-key="grew"] { background: var(--s3); }
+.om-race.is-borrow::before { background: var(--bad); }
+.om-race.is-borrow .om-jar-fill.in, .om-race.is-borrow .om-jar-key i[data-key="in"] { background: var(--ink-3); }
+.om-race.is-borrow .om-jar-fill.grew, .om-race.is-borrow .om-jar-key i[data-key="grew"] { background: var(--bad); }
+.om-race.is-borrow .om-race-col.is-c .om-race-total { color: var(--bad); }
+.om-race.is-borrow .om-jar-msg .star, .om-race.is-borrow .om-years i.big { color: var(--bad); }
+.om-race.is-borrow .om-years i.big { background: var(--bad); }
+.om-race.is-borrow .om-years i.done { background: var(--ink-3); }
+@media (max-width: 680px) { .om-race-col .om-jar { max-width: 120px; } }
+
+.om-racechart .rs { stroke: var(--s2); }
+.om-racechart .rc { stroke: var(--s3); }
+.om-racechart .wait { fill: var(--surface-2); }
+.om-racechart .star { fill: var(--s3); font-size: 16px; }
+.om-racechart .tot { font-size: 12px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.om-racechart .tot.sub { fill: var(--ink-2); }
+[data-mode="borrow"] .om-racechart .rc, [data-mode="borrow"] .om-trio .sw.b3 { stroke: var(--bad); background: var(--bad); }
+
+/* Goal planner */
+.om-goalpick { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.om-goalpick button { font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.om-goalpick button span { font-size: 1.3em; line-height: 1; }
+.om-goalpick button small { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.om-goalpick button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.om-goalpick button:focus-visible { box-shadow: var(--focus); outline: none; }
+.om-goalstage { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.om-goal-top { display: flex; align-items: center; gap: var(--sp-4); }
+.om-goal-icon { font-size: 3.2rem; line-height: 1; }
+.om-goal-name { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); color: var(--ink); }
+.om-goal-cost { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.om-goal-cost small { font-family: var(--font-body); font-weight: 400; font-size: var(--t-sm); color: var(--ink-3); }
+.om-thermo { position: relative; display: flex; height: 44px; border-radius: 999px; background: var(--surface-2); border: 3px solid var(--line); overflow: hidden; }
+.om-thermo i { display: block; height: 100%; transition: width .7s cubic-bezier(.2,.8,.2,1); width: 0; }
+.om-thermo .in { background: var(--s1); }
+.om-thermo .grew { background: var(--s3); }
+.om-thermo .flag { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; }
+@media (prefers-reduced-motion: reduce) { .om-thermo i { transition: none; } }
+.om-goal-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sp-4); }
+.om-goalstage .om-jar-total .v { font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.6rem); }
+.om-goal-budget { font-size: var(--t-md); color: var(--ink-2); }
+.om-goalstage.is-done::before { background: var(--s3); }
+@media (max-width: 680px) { .om-goalstage { justify-items: stretch; } .om-goal-row { justify-content: center; text-align: center; } }
+
+.om-tick { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); font-weight: 600; color: var(--ink); cursor: pointer; }
+.om-tick input { width: 18px; height: 18px; accent-color: var(--brand); }
+fieldset.om-budget { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
+.om-bline { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: var(--sp-2); align-items: center; font-size: var(--t-sm); color: var(--ink-2); }
+.om-bline + .om-bline { margin-top: 6px; }
+.om-race.is-borrow .om-jar-msg.is-done, .om-race.is-borrow .om-jar-msg.is-big { background: var(--bad-soft); }
+.om-field > label.om-tick { justify-content: flex-start; font-weight: 600; }
+.om-goal-cost, .om-race-total { font-variant-numeric: proportional-nums; }
+@media (max-width: 680px) { .om-race { grid-template-columns: minmax(0, 1fr); } .om-race-jars { width: 100%; gap: var(--sp-2); } .om-modeswitch button { font-size: var(--t-sm); padding: 8px 12px; } }
+@media (max-width: 680px) { .om-race .om-age { flex-direction: column; align-items: center; gap: 0; } }

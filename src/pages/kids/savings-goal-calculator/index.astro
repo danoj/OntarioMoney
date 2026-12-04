@@ -1,0 +1,193 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { goalPlan, weeklyNeeded, HST_ON } from "../../../lib/calc/goal";
+import { money } from "../../../lib/site";
+
+const GOALS = [
+  { id: "bike", icon: "🚲", name: "Bike", price: 450 },
+  { id: "laptop", icon: "💻", name: "Laptop", price: 1200 },
+  { id: "trip", icon: "🎒", name: "School trip", price: 800 },
+  { id: "console", icon: "🎮", name: "Game console", price: 600 },
+  { id: "car", icon: "🚗", name: "First car", price: 8000 },
+];
+const D = {
+  goal: "laptop", price: 1200, hst: true, saved: 100, rate: 0,
+  income: [{ label: "Allowance", amount: 15 }, { label: "Chores, babysitting, part-time job", amount: 10 }],
+  spending: [{ label: "Snacks and treats", amount: 6 }, { label: "Games, apps and music", amount: 4 }, { label: "Other", amount: 0 }],
+};
+const g = goalPlan(D);
+const months = Math.ceil(g.months!);
+const in12 = weeklyNeeded(g.cost, D.saved, 52, 0);
+
+const faqs = [
+  { q: "How long will it take to save for something?",
+    a: `Take the price, add 13% HST, subtract what you've already saved, and divide by what you save each week. A ${money(D.price)} laptop costs ${money(g.cost)} with HST. With ${money(D.saved)} saved and ${money(g.saveWeekly)} a week, that's ${g.weeks} weeks, about ${months} months.` },
+  { q: "Why add 13% to the price?",
+    a: "In Ontario most things are charged the 13% Harmonized Sales Tax (HST) at the till, on top of the price tag. A few things, like children's clothing and books, only pay the 5% federal part. Planning with the tax in means no surprise at the checkout." },
+  { q: "Does a savings account help?",
+    a: "A little. At 2.5% a year, interest on a few hundred dollars is only a few dollars over a year or two. For short goals, the budget does almost all the work. Interest matters more for long goals, like a first car." },
+  { q: "Do teens pay tax on a part-time job?",
+    a: "Usually EI is taken off every paycheque, and CPP starts at 18. Income tax may be taken off too, but a teen with a small income usually gets it back by filing a tax return. The salary after tax page shows the full picture." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 7 Financial Literacy F1.3 (create, track and adjust budgets for longer-term goals) and Grade 8 F1.2 (a financial plan to reach a long-term goal, accounting for income, expenses and tax) and F1.3 (balanced budgets and tracking). It also suits Grade 6 F1.2 (saving goals)." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Savings goal calculator for kids and teens", url: "https://ontariomoney.ca/kids/savings-goal-calculator/",
+    applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    educationalLevel: "Grades 6–8", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "Plan to reach a savings goal: a weekly budget, Ontario's 13% HST, and the date you'll get there. A classroom tool with a printable lesson, matched to the Ontario Grade 7 and 8 math curriculum." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Savings Goal Calculator for Kids and Teens (with HST) | Ontario Money Kids"
+  description={`How long to save for a ${money(D.price)} laptop? ${money(g.cost)} with 13% HST, ${money(g.saveWeekly)} a week, about ${months} months. Plan any goal with a weekly budget. Free classroom tool for Grades 7–8 with a printable lesson.`}
+  current="goal"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grades 7–8 · A plan to reach a goal</span>
+      <h1>How long will it take to save for it?</h1>
+      <p class="lede">A <strong id="hN">laptop</strong> costs <strong id="hP">{money(D.price)}</strong>, but at the till it's <strong id="hC">{money(g.cost)}</strong> with tax. Saving <strong id="hW">{money(g.saveWeekly)}</strong> a week, you'll have it in about <strong id="hM">{months} months</strong>. Want it sooner? Change the plan.</p>
+      <div class="om-viewswitch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+        <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+      </div>
+    </section>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-goalpick" role="group" aria-label="Pick a goal" id="kidGoals">
+        {GOALS.map((x) => <button type="button" data-goal={x.id} aria-pressed={String(x.id === D.goal)}><span aria-hidden="true">{x.icon}</span>{x.name}<small>{money(x.price)}</small></button>)}
+      </div>
+      <p class="om-guess"><span aria-hidden="true">✋</span><span><b>Guess first:</b> how many months until you can buy it? Then press the button.</span></p>
+      <section class="om-stage om-goalstage" id="goalStage" aria-label="Saving toward the goal">
+        <div class="om-goal-top">
+          <span class="om-goal-icon" data-icon aria-hidden="true">💻</span>
+          <div><p class="om-goal-name" data-name>Laptop</p><p class="om-goal-cost" data-cost>{money(g.cost)} <small>with 13% HST</small></p></div>
+        </div>
+        <div class="om-thermo" aria-hidden="true"><i class="in" data-bar="in"></i><i class="grew" data-bar="grew"></i><span class="flag">🏁</span></div>
+        <div class="om-goal-row">
+          <span class="om-age"><span data-mo>Start</span><small data-left>{money(g.cost - D.saved)} to go</small></span>
+          <p class="om-jar-total"><span class="k">Saved so far</span><span class="v" data-saved>{money(D.saved)}</span></p>
+        </div>
+        <p class="om-goal-budget" data-budget>You get {money(g.incomeWeekly)} a week, spend {money(g.spendWeekly)}, and save {money(g.saveWeekly)}.</p>
+        <p class="om-jar-msg" data-msg aria-live="polite"></p>
+        <div class="om-jar-btns">
+          <button class="om-btn big" type="button" data-step>Wait another month</button>
+          <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+        </div>
+      </section>
+      <p class="om-help">The plan: {money(D.saved)} already saved, {money(D.income[0].amount)} allowance plus {money(D.income[1].amount)} from chores each week, {money(g.spendWeekly)} spent on treats and games. Grown-ups can change the budget in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The plan">
+        <div class="om-field">
+          <span class="om-label">The goal</span>
+          <div class="om-chips" id="goals">{GOALS.map((x) => <button type="button" data-goal={x.id} aria-pressed={String(x.id === D.goal)}>{x.icon} {x.name}</button>)}</div>
+          <div class="om-money"><input class="om-input" id="price" inputmode="decimal" value={D.price} autocomplete="off" aria-label="Price on the tag" /></div>
+          <label class="om-tick"><input type="checkbox" id="hst" checked /> Add Ontario's 13% HST</label>
+        </div>
+        <div class="om-field">
+          <label for="saved">Already saved</label>
+          <div class="om-money"><input class="om-input" id="saved" inputmode="decimal" value={D.saved} autocomplete="off" /></div>
+        </div>
+        <fieldset class="om-field om-budget">
+          <legend class="om-label">Money in, each week</legend>
+          {D.income.map((l, i) => <label class="om-bline"><span>{l.label}</span><span class="om-money"><input class="om-input" data-in={i} inputmode="decimal" value={l.amount} autocomplete="off" /></span></label>)}
+        </fieldset>
+        <fieldset class="om-field om-budget">
+          <legend class="om-label">Money out, each week</legend>
+          {D.spending.map((l, i) => <label class="om-bline"><span>{l.label}</span><span class="om-money"><input class="om-input" data-out={i} inputmode="decimal" value={l.amount} autocomplete="off" /></span></label>)}
+        </fieldset>
+        <div class="om-field">
+          <span class="om-label" id="whereLbl">Where the savings sit</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="whereLbl">
+            <input type="radio" name="where" id="w0" value="0" checked /><label for="w0">Piggy bank</label>
+            <input type="radio" name="where" id="w25" value="0.025" /><label for="w25">Savings account 2.5%</label>
+          </div>
+        </div>
+        <div class="om-field">
+          <label for="by">I want it in <output id="byOut" for="by">12 months</output></label>
+          <input class="om-range" id="by" type="range" min="1" max="60" step="1" value="12" />
+          <div class="om-range-ends" aria-hidden="true"><span>1 month</span><span>5 years</span></div>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset the plan</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 7 F1.3 · Gr 8 F1.2 · Gr 8 F1.3</span></div>
+          <p class="om-answer-sentence" id="aLead">You'll reach your goal in
+            <span class="big" id="aM">{months} months</span>
+            <span id="aSub">({g.weeks} weeks).</span></p>
+          <div class="om-periods om-trio" id="trio"></div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="p1"><span></span></p>
+            <p class="om-plain" id="p2"><span>To have it in 12 months instead, save <strong>{money(in12, 2)}</strong> a week.</span></p>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">Your savings, month by month</h2><span class="om-help">The dashed line is the goal</span></div>
+          <svg class="om-lines om-stack" id="chart" viewBox="0 0 640 260" role="img" aria-labelledby="chDesc"><desc id="chDesc">Savings each month toward the goal.</desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="bH">
+          <div class="om-card-head"><h2 id="bH">The budget</h2><span class="om-help">Track it by week, month and year</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="budget"><thead><tr><th></th><th class="r">Week</th><th class="r">Month</th><th class="r">Year</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="wcH">
+          <div class="om-card-head"><h2 id="wcH">Adjust the plan</h2><span class="om-help">“Try it” puts it in the numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+        </section>
+
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">Plan to reach a goal: a 30-minute lesson on budgets and sales tax</h3>
+          <div class="om-curric"><span><b>Gr 7</b> F1.3</span><span><b>Gr 8</b> F1.2, F1.3</span><span><b>Gr 6</b> F1.2</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/savings-goal-calculator on the projector, in Kid view, and pick the <span data-l="name">laptop</span>. The price tag says <span data-l="price">{money(D.price)}</span>. The student has <span data-l="saved">{money(D.saved)}</span> saved and saves <span data-l="w">{money(g.saveWeekly)}</span> a week.</p></div>
+            <div><h4>Ask first</h4><p>“How many weeks until you can buy it?” Most students divide the tag price by the weekly saving and forget two things: what's already saved, and the 13% HST.</p></div>
+            <div><h4>What to say</h4><ol><li>Show the real cost: <span data-l="price">{money(D.price)}</span> + 13% HST = <span data-l="cost">{money(g.cost)}</span>.</li><li>Press “Wait another month” until the bar reaches the flag. Count the months.</li><li>In pairs, find two changes to the budget that get there 3 months sooner.</li></ol></div>
+            <div><h4>The question</h4><p>“You want it in 12 months. How much do you need to save each week, and where in the budget could it come from?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> (<span data-l="cost">{money(g.cost)}</span> − <span data-l="saved">{money(D.saved)}</span>) ÷ 52 weeks = <span data-l="need12">{money(in12, 2)}</span> a week. Spend less, earn more, or both.</p></div>
+          </div>
+          <p class="ans"><b>The numbers:</b> <span data-l="cost">{money(g.cost)}</span> − <span data-l="saved">{money(D.saved)}</span> = <span data-l="need">{money(g.need)}</span> to go. At <span data-l="w">{money(g.saveWeekly)}</span> a week that's <span data-l="weeks">{g.weeks} weeks</span>, about <span data-l="months">{months} months</span>.</p>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids</p>
+        </section>
+
+        <details class="om-working">
+          <summary>How we got this number <span class="tag">Week by week</span></summary>
+          <div class="om-working-body">
+            <p class="om-help">Cost = price × 1.13 when HST is on. Each week, money in minus money out is added at the end of the week. In a savings account, interest is added each week at the yearly rate ÷ 52. A month here is 52 ÷ 12 ≈ 4.33 weeks.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Month</th><th class="r">Put in</th><th class="r">Interest</th><th class="r">Saved</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </details>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
+          <div class="om-next">
+            <a href="/kids/compound-interest-calculator/"><span class="t">Simple vs compound interest</span><span class="d">Race the two, then flip to borrowing. Grades 7–8.</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">Got a part-time job?</span><span class="d">See what's taken off a paycheque in Ontario.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>A plan has three parts: the real cost, the budget, the date</h2>
+      <p>The price tag is not the price. In Ontario, {Math.round(HST_ON * 100)}% HST is added at the till, so a {money(D.price)} laptop costs <strong>{money(g.cost)}</strong>. Take away the {money(D.saved)} already saved and there's {money(g.need)} to go.</p>
+      <p>The budget decides the speed. {money(g.incomeWeekly)} a week in, {money(g.spendWeekly)} out, leaves {money(g.saveWeekly)} to save, so the laptop takes {g.weeks} weeks, about {months} months. Spending {money(5)} less a week, or earning {money(5)} more, gets there sooner. The parent and teacher view shows exactly how much.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initGoalPage } from "../../../scripts/goal-page";
+  initGoalPage();
+</script>

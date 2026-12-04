@@ -1,0 +1,192 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { interestRace } from "../../../lib/calc/interest";
+import { money } from "../../../lib/site";
+
+const D = { principal: 1000, rate: 0.06, years: 20, perYear: 1 as const };
+const B = { principal: 500, rate: 0.1999, years: 5, perYear: 12 as const };
+const r = interestRace(D);
+const card = interestRace(B);
+
+const faqs = [
+  { q: "What is the difference between simple and compound interest?",
+    a: `Simple interest is paid on the starting amount only, so you get the same dollars every year. Compound interest is added to your money and then earns interest too. ${money(D.principal)} at ${D.rate * 100}% for ${D.years} years grows to ${money(r.simple)} with simple interest and ${money(r.compound)} with compound interest.` },
+  { q: "How long does it take money to double?",
+    a: `At ${D.rate * 100}% compound interest, ${money(D.principal)} doubles in ${r.doubleCompound} years. With simple interest it takes ${r.doubleSimple}. A quick shortcut is the rule of 72: divide 72 by the rate. 72 ÷ 6 = 12 years.` },
+  { q: "Why does compound interest matter when you borrow?",
+    a: `It works against you. ${money(B.principal)} on a credit card at 19.99%, with nothing paid back, grows to about ${money(card.compound)} in ${B.years} years because interest is charged on the interest. Real cards also need a minimum payment every month.` },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 7 Financial Literacy F1.5 (how interest rates affect savings, investments and the cost of borrowing) and F1.6 (compare interest rates), and Grade 8 F1.4 (growth of simple and compound interest at various rates using digital tools)." },
+  { q: "Does this site collect anything about students?",
+    a: "No. There are no accounts and no ads aimed at kids. Numbers typed in stay in this browser." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Simple vs compound interest calculator for kids", url: "https://ontariomoney.ca/kids/compound-interest-calculator/",
+    applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    educationalLevel: "Grades 7–8", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "Race simple interest against compound interest, one year at a time, for saving and for borrowing. A classroom tool with a printable lesson, matched to the Ontario Grade 7 and 8 math curriculum." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Simple vs Compound Interest Calculator for Kids (Grades 7–8) | Ontario Money Kids"
+  description={`${money(D.principal)} at ${D.rate * 100}% for ${D.years} years: ${money(r.simple)} with simple interest, ${money(r.compound)} with compound. Race them one year at a time, then flip to borrowing. Free classroom tool with a printable lesson.`}
+  current="interest"
+  section="kids"
+  jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid" data-mode="save">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grades 7–8 · Interest</span>
+      <h1>Simple vs compound interest: which grows faster?</h1>
+      <p class="lede">Two jars each start with <strong id="hP">{money(D.principal)}</strong> at <strong id="hR">{D.rate * 100}%</strong> a year. One earns simple interest, one earns compound. After <strong id="hY">{D.years}</strong> years one has <strong id="hS">{money(r.simple)}</strong> and the other has <strong id="hC">{money(r.compound)}</strong>. Same money, same rate. What's different?</p>
+      <div class="om-viewswitch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+        <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+      </div>
+    </section>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="Saving or borrowing">
+        <button type="button" data-m="save" aria-pressed="true">💰 You're saving</button>
+        <button type="button" data-m="borrow" aria-pressed="false">💳 You're borrowing</button>
+      </div>
+      <p class="om-guess" id="guess"><span aria-hidden="true">✋</span><span><b>Guess first:</b> after {D.years} years, how much more will the compound jar have? Then press the button.</span></p>
+      <section class="om-stage om-race" id="race" aria-label="The interest race">
+        <div class="om-race-jars">
+          <div class="om-race-col">
+            <p class="om-race-name">Simple interest<small data-sub="s">Interest on the start only</small></p>
+            <div class="om-jar" aria-hidden="true"><div class="om-jar-lid"></div><div class="om-jar-neck"></div><div class="om-jar-body"><div class="om-jar-fill in" data-fill="sIn"></div><div class="om-jar-fill grew" data-fill="sGrew"></div></div></div>
+            <p class="om-race-total" data-total="s">$0</p>
+          </div>
+          <div class="om-race-col is-c">
+            <p class="om-race-name">Compound interest<small data-sub="c">Interest on the interest too</small></p>
+            <div class="om-jar" aria-hidden="true"><div class="om-jar-lid"></div><div class="om-jar-neck"></div><div class="om-jar-body"><div class="om-jar-fill in" data-fill="cIn"></div><div class="om-jar-fill grew" data-fill="cGrew"></div></div></div>
+            <p class="om-race-total" data-total="c">$0</p>
+          </div>
+        </div>
+        <div class="om-stage-copy">
+          <span class="om-age"><span data-yr>Start</span><small data-gap>Both jars are the same</small></span>
+          <ul class="om-jar-key">
+            <li><i data-key="in"></i><span data-keyin>The money you start with</span></li>
+            <li><i data-key="grew"></i><span data-keygrew>Interest</span></li>
+          </ul>
+          <p class="om-jar-msg" data-msg aria-live="polite"></p>
+          <div class="om-jar-btns">
+            <button class="om-btn big" type="button" data-step>Wait another year</button>
+            <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+          </div>
+          <div class="om-years" data-years aria-hidden="true"></div>
+        </div>
+      </section>
+      <p class="om-help">Saving: {money(D.principal)} at {D.rate * 100}% a year, interest added once a year. Borrowing: {money(B.principal)} on a credit card at 19.99%, interest added every month and nothing paid back. Grown-ups can change the numbers in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The numbers">
+        <div class="om-field">
+          <span class="om-label" id="modeLbl">Saving or borrowing?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="modeLbl">
+            <input type="radio" name="mode" id="mSave" value="save" checked /><label for="mSave">Saving</label>
+            <input type="radio" name="mode" id="mBorrow" value="borrow" /><label for="mBorrow">Borrowing</label>
+          </div>
+        </div>
+        <div class="om-field">
+          <label for="principal" id="pLbl">Starting amount</label>
+          <div class="om-money"><input class="om-input" id="principal" inputmode="decimal" value={D.principal} autocomplete="off" /></div>
+          <div class="om-chips" id="chips"><button type="button" data-p="100">$100</button><button type="button" data-p="500">$500</button><button type="button" data-p="1000">$1,000</button><button type="button" data-p="5000">$5,000</button></div>
+        </div>
+        <div class="om-field">
+          <label for="rate">Interest rate a year <output id="rateOut" for="rate">6.0%</output></label>
+          <input class="om-range" id="rate" type="range" min="0" max="0.3" step="0.0025" value={D.rate} />
+          <div class="om-chips" id="rates"><button type="button" data-r="0.025">2.5% savings</button><button type="button" data-r="0.06">6% invested</button><button type="button" data-r="0.1999">19.99% credit card</button></div>
+        </div>
+        <div class="om-field">
+          <label for="years">Years <output id="yearsOut" for="years">{D.years}</output></label>
+          <input class="om-range" id="years" type="range" min="1" max="40" step="1" value={D.years} />
+          <div class="om-range-ends" aria-hidden="true"><span>1</span><span>40</span></div>
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="freqLbl">Compound interest is added</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="freqLbl">
+            <input type="radio" name="freq" id="f1" value="1" checked /><label for="f1">Once a year</label>
+            <input type="radio" name="freq" id="f12" value="12" /><label for="f12">Every month</label>
+          </div>
+          <span class="om-help">Savings accounts and credit cards usually add interest monthly or daily. Once a year is easiest to check by hand.</span>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset the numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 7 F1.5 · Gr 7 F1.6 · Gr 8 F1.4</span></div>
+          <p class="om-answer-sentence" id="aLead">Compound interest ends
+            <span class="big" id="aGap">{money(r.compound - r.simple)}</span>
+            <span id="aSub">ahead after {D.years} years.</span></p>
+          <div class="om-periods om-trio" id="trio"></div>
+          <div style="display:grid;gap:8px">
+            <p class="om-plain" id="p1"><span></span></p>
+            <p class="om-plain" id="p2"><span></span></p>
+          </div>
+        </section>
+
+        <section class="om-card" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">The race, year by year</h2><span class="om-help">A straight line vs a curve</span></div>
+          <div class="om-arealegend" aria-hidden="true"><span><span class="sw" style="background:var(--s2)"></span>Simple</span><span><span class="sw b3"></span>Compound</span><span><span class="sw cx"></span>★ Compound ahead by more than a year's interest</span></div>
+          <svg class="om-lines om-racechart" id="chart" viewBox="0 0 640 300" role="img" aria-labelledby="chDesc"><desc id="chDesc">Simple and compound balances each year.</desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="r72H">
+          <div class="om-card-head"><h2 id="r72H">The rule of 72</h2><span class="om-help">A shortcut to check the computer</span></div>
+          <p id="r72" class="om-help" style="font-size:var(--t-md);color:var(--ink)"></p>
+          <div class="om-levers" id="rates72"></div>
+        </section>
+
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">The interest race: a 25-minute lesson on simple vs compound interest</h3>
+          <div class="om-curric"><span><b>Gr 7</b> F1.5, F1.6</span><span><b>Gr 8</b> F1.4</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/compound-interest-calculator on the projector, in Kid view. Two jars start with <span data-l="p">{money(D.principal)}</span> at <span data-l="r">6%</span> a year for <span data-l="y">{D.years}</span> years.</p></div>
+            <div><h4>Ask first</h4><p>“Simple interest pays <span data-l="yearly">{money(r.yearly)}</span> every year. After <span data-l="y">{D.years}</span> years, how much will each jar hold?” Most students get the simple jar right. Few get the compound one.</p></div>
+            <div><h4>What to say</h4><ol><li>Press “Wait another year” twice. The jars look the same. Ask why.</li><li>Keep pressing. Stop on the star: compound is now ahead by more than a whole year of interest.</li><li>Flip to “You're borrowing”. The same maths now works against you.</li></ol></div>
+            <div><h4>The question</h4><p>“Why does the compound jar earn more each year, when the rate never changes?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> the rate is the same, but it's applied to a bigger amount each year, because last year's interest is now part of the jar. Simple interest only ever counts the starting amount.</p></div>
+          </div>
+          <p class="ans"><b>The numbers:</b> simple <span data-l="s">{money(r.simple)}</span>, compound <span data-l="c">{money(r.compound)}</span>. Check by hand: simple = <span data-l="p">{money(D.principal)}</span> × (1 + <span data-l="rd">0.06</span> × <span data-l="y">{D.years}</span>). Compound = <span data-l="p">{money(D.principal)}</span> × <span data-l="cf">1.06</span><sup data-l="exp">{D.years}</sup>.</p>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids · Rates are examples, not promises.</p>
+        </section>
+
+        <details class="om-working">
+          <summary>How we got these numbers <span class="tag">Year by year</span></summary>
+          <div class="om-working-body">
+            <p class="om-help" id="wNote">Simple: start × (1 + rate × years). Compound: start × (1 + rate ÷ times a year) to the power of (times a year × years).</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th>Year</th><th class="r">Simple</th><th class="r">Compound</th><th class="r">Compound ahead by</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </details>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
+          <div class="om-next">
+            <a href="/kids/savings-goal-calculator/"><span class="t">Make a plan to reach a goal</span><span class="d">Budget, 13% HST and a date. The Grades 7–8 goal planner.</span></a>
+            <a href="/kids/resp-calculator/"><span class="t">For parents: the RESP</span><span class="d">Compound growth plus a 20% government grant, to age 18.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>Same money, same rate, different answer</h2>
+      <p>Put {money(D.principal)} away at {D.rate * 100}% a year. With <strong>simple interest</strong> you earn {money(r.yearly)} every year, so after {D.years} years you have {money(r.simple)}. With <strong>compound interest</strong> each year's interest joins the pile and earns interest too, so you end with <strong>{money(r.compound)}</strong>. That's {money(r.compound - r.simple)} more for doing nothing different.</p>
+      <p>For the first couple of years the two jars look the same. By year {r.starYear}, compound is ahead by more than a whole year of interest, and the gap keeps getting wider. Compound doubles your money in {r.doubleCompound} years. Simple takes {r.doubleSimple}.</p>
+      <h2>It works on debt too</h2>
+      <p>A credit card charges compound interest, usually added every month. {money(B.principal)} at 19.99%, with nothing paid back, becomes about <strong>{money(card.compound)}</strong> after {B.years} years. That's why the same idea that helps savers hurts borrowers.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initInterestPage } from "../../../scripts/interest-page";
+  initInterestPage();
+</script>
