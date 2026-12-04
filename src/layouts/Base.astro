@@ -46,5 +46,11 @@ const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
     <slot />
     {boardSlug && <SuggestionBoard slug={boardSlug} />}
     <SiteFooter />
+    {section === "kids" && (
+      <script is:inline>
+        /* Lesson links (?view=grown#lesson) land on a section hidden until the page script switches to the teacher view. */
+        if (location.hash === "#lesson") addEventListener("load", function () { requestAnimationFrame(function () { var l = document.getElementById("lesson"); if (l) l.scrollIntoView(); }); });
+      </script>
+    )}
   </body>
 </html>

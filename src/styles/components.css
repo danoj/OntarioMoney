@@ -1089,3 +1089,35 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 .om-chips[hidden], .om-field[hidden] { display: none !important; }
 .om-formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-4); align-items: end; }
 .om-stage.is-one .om-thermo { width: 100%; justify-self: stretch; }
+
+/* ===== KIDS PLAN v2.3 ADDITIONS (v0.9): full Strand F codes per band + For Teachers lesson index ===== */
+.om-strand { display: grid; gap: 4px; }
+.om-strand > div { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-family: var(--font-mono); font-size: var(--t-xs); }
+.om-strand b { color: var(--brand); min-width: 3.4em; }
+.om-strand span.is-y, .om-strand span.is-p, .om-strand span.is-n,
+.om-strand-key span { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; border-radius: 4px; padding: 2px 6px; border: 1px solid transparent; }
+.is-y:where(.om-strand span, .om-strand-key span) { background: var(--keep-soft); color: var(--ink); }
+.is-p:where(.om-strand span, .om-strand-key span) { background: var(--surface-2); color: var(--ink-2); border-color: var(--line); }
+.is-n:where(.om-strand span, .om-strand-key span) { background: transparent; color: var(--ink-3); border: 1px dashed var(--line); }
+.om-strand-key { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: var(--t-xs); color: var(--ink-3); }
+.om-strand-key span + span { margin-left: 6px; }
+.om-lessons { margin-top: var(--sp-7); display: grid; gap: var(--sp-4); }
+.om-lessons-head h3 { font-size: var(--t-lg); }
+.om-lessons-head p { font-size: var(--t-sm); color: var(--ink-2); margin-top: 4px; }
+.om-lessons-band { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--sp-4); border-top: 1px solid var(--line); padding-top: var(--sp-4); }
+.om-lessons-gr { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.om-lessons-gr small { display: block; font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.om-lessons ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.om-lessons li a { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 4.5em auto; gap: var(--sp-3); align-items: center; padding: 8px 10px; border-radius: var(--r-sm); text-decoration: none; color: var(--ink); font-size: var(--t-sm); }
+.om-lessons li a:hover, .om-lessons li a:focus-visible { background: var(--surface-2); }
+.om-lessons .nm { font-weight: 600; }
+.om-lessons .cd { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--ink-2); }
+.om-lessons .mn { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--ink-3); text-align: right; }
+.om-lessons em { font-style: normal; font-size: var(--t-xs); font-weight: 600; color: var(--brand); white-space: nowrap; }
+@media (max-width: 760px) {
+  .om-lessons-band { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .om-lessons li a { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .om-lessons .cd { grid-column: 1; }
+  .om-lessons .mn { grid-column: 2; grid-row: 1; }
+  .om-lessons em { display: none; }
+}
