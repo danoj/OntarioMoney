@@ -19,8 +19,8 @@
   // Admin lock. Cloudflare Access (team domain + app audience tag) is preferred;
   // if these are empty, the Worker falls back to the ADMIN_PASSWORD secret (set in the dashboard).
   "vars": {
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "late-shape-f53f.cloudflareaccess.com",
+    "ACCESS_AUD": "28ee2842f019bb304de70403df5eea208827e3efc7a8b582e0d04d2795cf481d"
   },
   "observability": { "enabled": true }
 }
