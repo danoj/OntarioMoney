@@ -1,0 +1,239 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { fhsaPlan, fhsaVsTfsa, closeByYear } from "../../lib/calc/fhsa";
+import { rrspRefund } from "../../lib/calc/rrsp-vs-tfsa";
+import { mortgage as M } from "../../lib/home-previews";
+import { formatDate, money, percent } from "../../lib/site";
+import type { RatesYear } from "../../lib/calc/salary";
+
+const R = rates as unknown as RatesYear;
+const F = rates.registered.fhsa;
+const L = { annual: F.annual, lifetime: F.lifetime, carryMax: F.carryMax, maxYears: F.maxYears };
+const YEAR = rates.taxYear;
+const checked = formatDate(rates.checked);
+// Defaults: opened this year, nothing in yet, $8,000 a year, buying in 3 years, 5%, $75,000 salary,
+// and the mortgage page's default down payment.
+const D = { openYear: YEAR, year: YEAR, past: {}, soFar: 0, perYear: F.annual, years: 3, rate: 0.05, balance: null, salary: 75000, down: Math.round(M.down) };
+const p = fhsaPlan(D, L);
+const taxRate = rrspRefund(D.salary, F.annual, R) / F.annual;
+const taxSaved = p.future.reduce((a, c) => a + rrspRefund(D.salary, c, R), 0);
+const vs = fhsaVsTfsa(p.future, taxRate, D.rate);
+const cover = Math.min(1, p.atPurchase / D.down);
+const openYears = Array.from({ length: YEAR - F.firstYear + 1 }, (_, i) => F.firstYear + i);
+const closeBy = closeByYear(YEAR, null, L);
+
+const faqs = [
+  { q: `How much FHSA room do I have in ${YEAR}?`,
+    a: `${money(F.annual)} in the year you open your first FHSA. After that, ${money(F.annual)} a year plus up to ${money(F.carryMax)} of unused room from the year before, so at most ${money(F.annual + F.carryMax)} in one year, and never more than ${money(F.lifetime)} in total. Room only starts once you open an account, so opening one early, even with $0 in it, starts the clock.` },
+  { q: "Does unused FHSA room carry forward?",
+    a: `Only for one year, and only up to ${money(F.carryMax)}. If you open an FHSA and put nothing in for three years, you don't have ${money(F.annual * 3)} waiting: you have ${money(F.annual + F.carryMax)}, and the rest is gone. That's different from a TFSA, where unused room carries forward forever.` },
+  { q: "Who can open an FHSA?",
+    a: "You must be 18 or older, a resident of Canada, and a first-time home buyer: you (and your spouse or common-law partner) haven't lived in a home that either of you owned at any time this year or in the previous four calendar years." },
+  { q: "Can I use the FHSA and the Home Buyers' Plan together?",
+    a: `Yes, for the same home. The FHSA gives up to ${money(F.lifetime)} that you never pay back. The Home Buyers' Plan lets you borrow up to ${money(F.hbpLimit)} from your RRSP, which you repay over ${F.hbpRepayYears} years. For withdrawals made from ${F.hbpDeferredFrom} to ${F.hbpDeferredTo}, repayments start in the fifth year after the withdrawal. Together that's up to ${money(F.lifetime + F.hbpLimit)} each, or double for a couple who both qualify.` },
+  { q: "FHSA or TFSA for a down payment?",
+    a: "If you qualify, the FHSA first. Both grow tax-free and both come out tax-free for a first home, but FHSA contributions are also tax-deductible, so the same pre-tax dollars buy more in the FHSA. The TFSA's edge is flexibility: you can take money out for anything and get the room back." },
+  { q: "What if I never buy a home?",
+    a: `You can move the money to your RRSP or RRIF tax-free, without using any RRSP room. Otherwise it comes out as taxable income. The account has to close by December 31 of the year of its 15th anniversary, the year you turn 71, or the year after your first home withdrawal, whichever comes first.` },
+  { q: "What happens if I put in too much?",
+    a: "CRA charges 1% a month on the highest excess amount in each month until you take it out or new room covers it on January 1. Money moved in from your RRSP counts against the same room." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "FHSA calculator: room, tax saved and down payment", url: "https://ontariomoney.ca/fhsa-room/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `Work out your FHSA room this year with the one-year carry-forward, the tax you save, what your FHSA covers of your down payment, FHSA vs TFSA, and FHSA plus the Home Buyers' Plan. ${money(F.annual)} a year, ${money(F.lifetime)} lifetime.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`FHSA Calculator ${YEAR}: Room, Tax Saved and Your Down Payment | Ontario Money`}
+  description={`How much FHSA room do you have, and how much of your down payment will it cover? ${money(F.annual)} a year, ${money(F.lifetime)} lifetime, the one-year carry-forward, tax saved, FHSA vs TFSA, and FHSA + Home Buyers' Plan. Checked ${checked}.`}
+  current="fhsa"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">FHSA room this year</span><strong id="pinVal">{money(p.roomToday)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">FHSA · First Home Savings Account · {YEAR}</span>
+      <h1>How much can my FHSA put toward a home?</h1>
+      <p class="lede">Your room this year, the tax you get back, and how much of your down payment it covers by the time you buy, with the Home Buyers' Plan on top.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="openLbl">Do you have an FHSA?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="openLbl">
+            <input type="radio" name="opened" id="oYes" value="yes" checked /><label for="oYes">Yes</label>
+            <input type="radio" name="opened" id="oNo" value="no" /><label for="oNo">Not yet</label>
+          </div>
+        </div>
+
+        <div id="openFields" class="om-group">
+          <div class="om-field">
+            <label for="openYear">Year you opened it</label>
+            <select class="om-input" id="openYear">
+              {openYears.map((y) => <option value={y} selected={y === YEAR}>{y}</option>)}
+            </select>
+          </div>
+          <div class="om-field" id="pastField" hidden>
+            <span class="om-label">Put in each year so far</span>
+            <div class="om-yearlist" id="pastList"></div>
+            <p class="om-help">Your yearly FHSA statements, or CRA My Account, list them. Count money moved in from an RRSP too.</p>
+          </div>
+          <div class="om-field">
+            <label for="soFar"><span>Put in so far in {YEAR}</span></label>
+            <div class="om-money"><input class="om-input" id="soFar" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          </div>
+        </div>
+        <p class="om-help" id="notYetTxt" hidden>We'll assume you open it this year. Opening one, even with $0 in it, starts your room.</p>
+
+        <div class="om-field">
+          <label for="perYear"><span>You'll put in each year, from {YEAR}</span></label>
+          <div class="om-money"><input class="om-input" id="perYear" inputmode="numeric" value={F.annual.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <p class="om-help" id="perYearTxt">Capped at your room each year. Most people can put in {money(F.annual)}.</p>
+        </div>
+
+        <div class="om-field">
+          <label for="years">Years until you buy <output id="yearsOut" for="years">{D.years}</output></label>
+          <input class="om-range" id="years" type="range" min="1" max="10" step="1" value={D.years} style={`--pct:${((D.years - 1) / 9 * 100).toFixed(2)}%`} />
+          <div class="om-range-ends" aria-hidden="true"><span>1 year</span><span>10 years</span></div>
+        </div>
+
+        <div class="om-field">
+          <label for="down">Down payment you'll need</label>
+          <div class="om-money"><input class="om-input" id="down" inputmode="numeric" value={D.down.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <p class="om-help" id="downTxt">From the <a href="/mortgage-payment-calculator/">mortgage calculator</a>'s example: 10% on {money(M.price)}.</p>
+        </div>
+
+        <div class="om-field">
+          <label for="salary">Your yearly salary, before tax</label>
+          <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value={D.salary.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <p class="om-help" id="rateTxt">Each {money(F.annual)} you put in gets you back about <strong>{percent(taxRate)}</strong> in tax.</p>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Growth, balance and your partner</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="growth">Yearly growth <output id="growthOut" for="growth">5.0%</output></label>
+              <input class="om-range" id="growth" type="range" min="0" max="0.1" step="0.0025" value={D.rate} style="--pct:50%" />
+              <span class="om-help">Savings for a home in a few years often sit in a GIC or high-interest savings, at 2% to 4%.</span>
+            </div>
+            <div class="om-field">
+              <label for="balance">Balance in your FHSA today <span class="om-help">(optional)</span></label>
+              <div class="om-money"><input class="om-input" id="balance" inputmode="numeric" placeholder="" autocomplete="off" /></div>
+              <span class="om-help">Leave blank to use what you've put in.</span>
+            </div>
+            <label class="om-check-row"><input type="checkbox" id="partner" /> My partner is a first-time buyer too, with the same plan</label>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Tax year {YEAR}</span><a href={rates.sources.fhsa.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">You can put</span>
+            <span class="big"><span id="heroVal">{money(p.roomToday)}</span></span>
+            <span id="heroSub">in your FHSA this year, and get about {money(rrspRefund(D.salary, p.roomToday, R))} back in tax.</span></p>
+          <div class="om-periods" id="periods">
+            <div><span class="k">Room this year</span><span class="v" id="vRoom">{money(p.roomThisYear)}</span></div>
+            <div><span class="k">Lifetime room left</span><span class="v" id="vLife">{money(p.lifetimeLeft)}</span></div>
+            <div class="is-on"><span class="k" id="kAt">In your FHSA by {p.purchaseYear}</span><span class="v" id="vAt">{money(p.atPurchase)}</span></div>
+            <div><span class="k">Tax you get back</span><span class="v" id="vTax">{money(taxSaved)}</span></div>
+          </div>
+          <p class="om-plain" id="plain1"></p>
+
+          <div class="om-cover" id="cover">
+            <p class="om-cover-line" id="coverLine">Your FHSA covers <strong>{money(p.atPurchase)}</strong> of your <strong>{money(D.down)}</strong> down payment: <strong>{Math.round(cover * 100)}%</strong>.</p>
+            <div class="om-cover-bar" role="img" id="coverBar" aria-label={`FHSA ${money(p.atPurchase)} of ${money(D.down)}`}>
+              <i class="f" style={`width:${(cover * 100).toFixed(1)}%`}></i><i class="h" style="width:0%"></i>
+            </div>
+            <div class="om-cover-key"><span><i class="f"></i>FHSA, never paid back</span><span><i class="h"></i>Home Buyers' Plan, from your RRSP, paid back over {F.hbpRepayYears} years</span><span><i class="g"></i>Still to save</span></div>
+            <p class="om-help" id="coverHbp"></p>
+          </div>
+        </section>
+
+        <div class="om-note warn" id="overNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        <div class="om-note warn" id="lostNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+
+        <section class="om-card" aria-labelledby="tlH">
+          <div class="om-card-head"><h2 id="tlH">Your room, year by year</h2><span class="om-help">Unused room carries one year only</span></div>
+          <svg class="om-fall om-room" id="timeline" viewBox="0 0 640 260" role="img" aria-labelledby="tlDesc"><desc id="tlDesc"></desc></svg>
+          <div class="om-cover-key"><span><i class="f"></i>Put in</span><span><i class="c"></i>Carried to next year</span><span><i class="x"></i>Lost</span></div>
+          <details class="om-more">
+            <summary>The numbers</summary>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="tlTable">
+              <thead><tr><th>Year</th><th class="r">Room</th><th class="r">Put in</th><th class="r">Carried</th><th class="r">Lost</th><th class="r">Total in</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </details>
+        </section>
+
+        <section class="om-card" aria-labelledby="vsH">
+          <div class="om-card-head"><h2 id="vsH">FHSA vs TFSA, for the same money</h2><span class="om-help" id="vsSub">Same return, same pre-tax dollars</span></div>
+          <div class="om-periods om-duo" id="vsDuo">
+            <div class="is-on"><span class="k">FHSA at purchase</span><span class="v" id="vsF">{money(vs.fhsa)}</span></div>
+            <div><span class="k">TFSA at purchase</span><span class="v" id="vsT">{money(vs.tfsa)}</span></div>
+          </div>
+          <svg class="om-lines" id="lines" viewBox="0 0 640 280" role="img" aria-labelledby="linesDesc"><desc id="linesDesc"></desc></svg>
+          <p class="om-plain" id="vsPlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="waitH" id="waitCard">
+          <div class="om-card-head"><h2 id="waitH">What if you wait a year to open it?</h2></div>
+          <div class="om-periods om-duo">
+            <div class="is-on"><span class="k" id="wNowK">Open in {YEAR}</span><span class="v" id="wNow"></span></div>
+            <div><span class="k" id="wLaterK">Open in {YEAR + 1}</span><span class="v" id="wLater"></span></div>
+          </div>
+          <p class="om-plain" id="waitPlain"></p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Contributions are counted at the end of each year and grow once a year. Tax back uses {YEAR} federal and Ontario rates on your salary, for every year. An estimate, not advice: CRA's records of your room are the final word.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/how-much-mortgage-can-i-afford/" id="nx1"><span class="t">How much house can you afford?</span><span class="d" id="nx1d">With your FHSA as part of the down payment.</span></a>
+            <a href="/rrsp-vs-tfsa/" id="nx2"><span class="t">RRSP or TFSA for the rest?</span><span class="d">Once your FHSA is full, see which account leaves you more.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How the FHSA works</h2>
+      <p>The First Home Savings Account mixes the best of an RRSP and a TFSA. What you put in is <strong>tax-deductible</strong>, like an RRSP. What comes out to buy your first home is <strong>tax-free</strong>, like a TFSA. You never pay it back.</p>
+      <p>You get <strong>{money(F.annual)} of room a year</strong>, starting the year you open your first FHSA, up to <strong>{money(F.lifetime)}</strong> in total. Unused room carries forward, but only one year and only up to {money(F.carryMax)}. So the most you can put in in one year is {money(F.annual + F.carryMax)}, and room you skipped two years ago is gone, not banked. Opening an account early, even with nothing in it, is what starts your room.</p>
+      <p>It must close by December 31 of the year of its 15th anniversary, the year you turn 71, or the year after your first home withdrawal, whichever is first. Open one in {YEAR} and that's {closeBy} at the latest. If you don't buy, the money moves to your RRSP tax-free, without using RRSP room.</p>
+      <h3>FHSA + Home Buyers' Plan</h3>
+      <p>You can use both for the same home: up to {money(F.lifetime)} from the FHSA that you keep, plus up to {money(F.hbpLimit)} borrowed from your RRSP under the Home Buyers' Plan, repaid over {F.hbpRepayYears} years. That's {money(F.lifetime + F.hbpLimit)} each from registered accounts, or {money(2 * (F.lifetime + F.hbpLimit))} for a couple who both qualify.</p>
+      <p class="om-help">Sources: <a href={rates.sources.fhsa.url} rel="noopener" target="_blank">CRA, FHSA participation room</a>; <a href={rates.sources.hbp.url} rel="noopener" target="_blank">CRA, Home Buyers' Plan</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initFhsaPage } from "../../scripts/fhsa-page";
+  initFhsaPage();
+</script>

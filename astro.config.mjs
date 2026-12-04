@@ -9,5 +9,6 @@ export default defineConfig({
     "/tfsa-contribution-room-calculator/": "/tfsa-room/",
     "/house-hacking-calculator-ontario/": "/house-hack-calculator/",
     "/resp-calculator/": "/kids/resp-calculator/",
+    "/fhsa-calculator/": "/fhsa-room/",
   },
 });

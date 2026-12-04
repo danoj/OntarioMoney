@@ -85,6 +85,14 @@
     "resp": {
       "name": "CRA, Registered Education Savings Plans (RESPs)",
       "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps.html"
+    },
+    "fhsa": {
+      "name": "CRA, Participating in your FHSAs (modified Sep 17, 2026) and Closing your FHSAs",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html"
+    },
+    "hbp": {
+      "name": "CRA, The Home Buyers' Plan (modified Feb 17, 2026)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html"
     }
   },
   "registered": {
@@ -124,6 +132,17 @@
       "incomeYear": 2026,
       "threshold": 95323,
       "rate": 0.15
+    },
+    "fhsa": {
+      "annual": 8000,
+      "lifetime": 40000,
+      "carryMax": 8000,
+      "maxYears": 15,
+      "firstYear": 2023,
+      "hbpLimit": 60000,
+      "hbpRepayYears": 15,
+      "hbpDeferredFrom": 2026,
+      "hbpDeferredTo": 2028
     }
   },
   "federal": {

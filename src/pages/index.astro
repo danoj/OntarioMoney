@@ -44,7 +44,7 @@ const hScale = (v: number) => (v / hMax) * 118;
 
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "Ontario Money", url: "https://ontariomoney.ca/", inLanguage: "en-CA",
-    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking and RESP savings." },
+    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking and RESP savings." },
   { "@context": "https://schema.org", "@type": "ItemList", name: "Ontario Money calculators", itemListElement: [
     ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
     ["How much mortgage can I afford?", "/how-much-mortgage-can-i-afford/"], ["Mortgage payment + closing costs", "/mortgage-payment-calculator/"],
@@ -52,7 +52,7 @@ const jsonLd = [
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
 ];
 ---
-<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators for take-home pay, RRSP vs TFSA, TFSA room, rent vs buy, mortgage affordability, mortgage payments, land transfer tax, house hacking and RESP savings. ${year} rates, checked ${checked}. Every line shown, no sign-up.`} jsonLd={jsonLd}>
+<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators for take-home pay, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payments, land transfer tax, house hacking and RESP savings. ${year} rates, checked ${checked}. Every line shown, no sign-up.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
     <section class="om-hero">
@@ -63,7 +63,7 @@ const jsonLd = [
           <p class="lede">Pay, savings and buying a home, with this year's CRA and city rates. Every line shown, nothing to sign up for, and your numbers never leave your browser.</p>
           <div class="om-hero-cta">
             <a class="om-btn" id="liveStart" href="/salary-after-tax-ontario/">Start with your salary</a>
-            <a class="om-btn ghost" href="#tools">See all 9 calculators</a>
+            <a class="om-btn ghost" href="#tools">See all 10 calculators</a>
           </div>
           <ul class="om-ticks">
             <li>{year} rates, checked {checked}</li>

@@ -174,8 +174,9 @@ describe("admin lock", () => {
 });
 
 describe("where the board appears", () => {
-  it("is on the homepage and the 8 adult tools", () => {
-    expect(Object.keys(boardPages)).toHaveLength(9);
+  it("is on the homepage and the 9 adult tools", () => {
+    expect(Object.keys(boardPages)).toHaveLength(10);
+    expect(boardSlugFor("/fhsa-room/")).toBe("fhsa");
     expect(boardSlugFor("/")).toBe("home");
     expect(boardSlugFor("/salary-after-tax-ontario/")).toBe("salary");
     expect(boardSlugFor("/house-hack-calculator")).toBe("hack");
