@@ -27,7 +27,7 @@ describe("first paycheque (K6)", () => {
     expect(teen.tax).toBe(0);
     expect(teen.net).toBeCloseTo(405.6 - 6.61, 2);
   });
-  it("same job at 18: CPP 5.95% above the $3,500 exemption → $419.04 a year", () => {
+  it("same job at 18: CPP 5.95% above the $3,500 exemption → $419.21 a year", () => {
     const a = paycheque({ wage: 16.9, hoursPerWeek: 12, age: 18 }, R);
     expect(a.cpp).toBeCloseTo(Math.round((10545.6 - 3500) * 0.0595 / 26 * 100) / 100, 2);
     expect(a.yearCpp).toBeCloseTo(a.cpp * 26, 2);
