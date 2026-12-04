@@ -1,0 +1,102 @@
+---
+import Base from "../../../layouts/Base.astro";
+import rates from "../../../../data/rates-2026.json";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import type { RatesYear } from "../../../lib/calc/salary";
+import { BASE, LINES, EVENTS, buildBudget } from "../../../lib/calc/budget-builder";
+import { money } from "../../../lib/site";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const R = rates as unknown as RatesYear;
+const b = buildBudget({}, new Set(), R);
+const pc = (x: number) => Math.round(x * 100) + "%";
+const faqs = [
+  { q: "What is the 30% rule for rent?",
+    a: `A common guideline: keep housing at or under about 30% of your income before tax. At ${money(BASE.wage)} an hour full time, that's ${money(b.gross)} a month, so about ${money(b.gross * 0.3)} for rent. Here rent is ${money(LINES[0].amount)}, ${pc(b.shelterOfGross)}.` },
+  { q: "How much is take-home pay on $20 an hour in Ontario?",
+    a: `About ${money(b.net)} a month at ${BASE.hours} hours a week (2026 rates, age ${BASE.age}), after income tax, CPP and EI. Before tax it's ${money(b.gross)}.` },
+  { q: "What happens to a budget when life changes?",
+    a: "Something has to give. If rent goes up or hours are cut, the money comes out of fun, savings or another line. Try the life events in the tool and rebalance until the budget isn't in the red." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 9 math (MTH1W) F1.4: identify and describe changes in a budget when circumstances change, and adjust the budget. It also supports Grade 8 F1.3 (a balanced budget) and the budgeting topic in the Grade 10 financial literacy requirement." },
+  { q: "Does this site collect anything about students?", a: "No. There are no accounts and no ads aimed at kids. Numbers stay in this browser." },
+];
+const jsonLd = kidsLd({ name: "Budget builder for students: a first full-time job", path: "/kids/budget-builder/", level: "Grade 9", faqs,
+  description: "Build a monthly budget on a first full-time job in Ontario, check rent against the 30% guideline, then see what happens when rent rises, hours are cut or a bill hits. Free classroom tool with a printable lesson." });
+---
+<Base
+  title="Budget Builder for Students: First Job, 30% Rent Rule, Life Events (Grade 9) | Ontario Money Kids"
+  description={`${money(BASE.wage)} an hour full time takes home about ${money(b.net)} a month in Ontario. Build the budget, check rent against 30%, then cut hours or raise the rent and rebalance. Free for Grade 9.`}
+  current="budget" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grade 9 · Budgets that change" title="Your first apartment budget">
+      You're {BASE.age}, working full time at <strong>{money(BASE.wage)} an hour</strong>. That's <strong id="hNet">{money(b.net)}</strong> a month after tax. Make it work, then see what happens when life changes.
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <section class="om-stage is-one" id="stage" aria-label="Monthly budget">
+        <div class="om-wallet">
+          <div><span class="k">Take-home a month</span><span class="v" id="kNet">{money(b.net)}</span></div>
+          <div><span class="k">Left over</span><span class="v" id="kLeft">{money(b.left)}</span></div>
+          <div><span class="k">Rent share of pay before tax</span><span class="v" id="kShare">{pc(b.shelterOfGross)}</span></div>
+        </div>
+        <div class="om-thermo is-wallet" aria-hidden="true"><i class="in" id="barSpent"></i></div>
+        <form class="om-budget-rows" id="rows" aria-label="Budget lines">
+          {LINES.map((l) => <div class="row"><label for={`l-${l.id}`} data-lab={l.id}>{l.label}</label><div class="om-money"><input class="om-input" id={`l-${l.id}`} data-line={l.id} inputmode="decimal" value={l.amount} autocomplete="off" /></div></div>)}
+          <div class="row" id="extraRow" hidden><span style="font-weight:600;font-size:var(--t-sm)">Dental bill (this month)</span><span class="om-input" style="border:0">$600</span></div>
+        </form>
+        <div style="display:grid;gap:8px">
+          <p class="om-sort-q">Life happens. Tap to add or remove:</p>
+          <div class="om-chips om-events" id="events">{EVENTS.map((e) => <button type="button" data-ev={e.id} aria-pressed="false">{e.icon} {e.label}</button>)}</div>
+        </div>
+        <p class="om-jar-msg" id="kMsg" aria-live="polite"></p>
+      </section>
+      <p class="om-help">Take-home pay uses 2026 Ontario tax, CPP and EI. The 30% guideline compares rent with pay before tax. Grown-ups can see the working and a printable lesson in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="grown-only om-grown">
+      <section class="om-answer" aria-live="polite">
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math</span><span>Gr 9 MTH1W F1.4 · Gr 8 F1.3</span></div>
+        <p class="om-answer-sentence" id="aLead"></p>
+        <div class="om-periods om-trio" id="trio"></div>
+      </section>
+      <section class="om-card" aria-labelledby="tbH">
+        <div class="om-card-head"><h2 id="tbH">The budget now</h2><span class="om-help">Changes in the kid view show here</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet" id="tbl"><thead><tr><th>Line</th><th class="r">A month</th><th class="r">Share of take-home</th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section class="om-card" aria-labelledby="fmH">
+        <div class="om-card-head"><h2 id="fmH">How the pay is worked out</h2></div>
+        <div class="om-formula" id="formula"></div>
+      </section>
+      <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+        <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+        <h3 id="lsH">When life changes: a 40-minute lesson on adjusting a budget</h3>
+        <div class="om-curric"><span><b>Gr 9</b> MTH1W F1.4</span><span><b>Gr 8</b> F1.3</span></div>
+        <div class="grid">
+          <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/budget-builder. Pairs work on one device each, in Kid view.</p></div>
+          <div><h4>Ask first</h4><p>“At {money(BASE.wage)} an hour, full time, how much do you think you take home each month?” Compare guesses with {money(b.net)}.</p></div>
+          <div><h4>What to say</h4><ol><li>Check rent against the 30% guideline.</li><li>Each pair picks two life events and rebalances so “Left over” isn't negative.</li><li>Pairs share: which line did they cut, and why?</li></ol></div>
+          <div><h4>The question</h4><p>“Hours are cut to 30 a week and rent goes up $150. What do you change?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> <span id="lAns"></span></p></div>
+        </div>
+        <p class="foot">Ontario Money Kids · free, no accounts · 2026 Ontario tax, CPP and EI · Example prices; real costs vary by city.</p>
+      </section>
+      <KidsNext links={[
+        { href: "/kids/first-paycheque-calculator/", t: "Your first paycheque", d: "Where the deductions go, pay by pay." },
+        { href: "/salary-after-tax-ontario/", t: "Salary after tax (grown-up version)", d: "Any salary, 2026 Ontario rates." },
+      ]} />
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>A budget is a plan that has to bend</h2>
+      <p>On {money(BASE.wage)} an hour, full time, a {BASE.age}-year-old in Ontario takes home about {money(b.net)} a month. Rent for a room in a shared apartment, food, transit, a phone and some fun leave about {money(b.left)} to spare, with {money(300)} going to savings. Then something changes: rent goes up, hours get cut, a bill arrives. A budget is how you decide in advance what gives.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initBudgetPage } from "../../../scripts/budget-page";
+  initBudgetPage();
+</script>

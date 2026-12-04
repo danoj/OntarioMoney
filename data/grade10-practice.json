@@ -1,0 +1,218 @@
+{
+  "version": "2026-12-04",
+  "note": "Original practice questions written for Ontario Money. Not the official Grade 10 financial literacy test, which is made by TVO and given in Career Studies (GLC2O).",
+  "topics": [
+    {
+      "id": "budgeting",
+      "name": "Budgeting"
+    },
+    {
+      "id": "interest",
+      "name": "Interest rates"
+    },
+    {
+      "id": "earning",
+      "name": "Earning and saving"
+    },
+    {
+      "id": "taxes",
+      "name": "Taxes"
+    },
+    {
+      "id": "credit",
+      "name": "Credit and debt"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumer awareness"
+    },
+    {
+      "id": "fraud",
+      "name": "Financial fraud"
+    }
+  ],
+  "questions": [
+    {
+      "id": "b1",
+      "topic": "budgeting",
+      "q": "Maya takes home $1,800 a month. Her rent is $700, food $350, a transit pass $156 and her phone $50. She wants to save 10% of her take-home pay. How much is left for everything else?",
+      "options": [
+        "$364",
+        "$544",
+        "$184",
+        "$424"
+      ],
+      "answer": 0,
+      "work": "Bills: 700 + 350 + 156 + 50 = $1,256. Left: 1,800 − 1,256 = $544. Saving 10%: 1,800 × 0.10 = $180. Left for everything else: 544 − 180 = $364."
+    },
+    {
+      "id": "b2",
+      "topic": "budgeting",
+      "q": "A common guideline says to spend no more than about 30% of income before tax on housing. Using it, what is the most rent a month for someone earning $48,000 a year?",
+      "options": [
+        "$1,440",
+        "$1,000",
+        "$1,200",
+        "$400"
+      ],
+      "answer": 2,
+      "work": "48,000 × 0.30 = $14,400 a year. 14,400 ÷ 12 = $1,200 a month."
+    },
+    {
+      "id": "i1",
+      "topic": "interest",
+      "q": "You put $2,000 in a savings account paying 4% a year, compounded once a year, and add nothing else. How much is there after 3 years?",
+      "options": [
+        "$2,240.00",
+        "$2,080.00",
+        "$2,163.20",
+        "$2,249.73"
+      ],
+      "answer": 3,
+      "work": "A = P(1 + r)^t = 2,000 × 1.04^3 = $2,249.73. ($2,240 would be simple interest: 2,000 × 0.04 × 3 = $240.)"
+    },
+    {
+      "id": "i2",
+      "topic": "interest",
+      "q": "You borrow $10,000 and pay it back in equal monthly payments. Which loan costs the least interest in total?",
+      "options": [
+        "6% over 5 years",
+        "8% over 3 years",
+        "8% over 5 years",
+        "6% over 3 years"
+      ],
+      "answer": 3,
+      "work": "Total interest: 6% over 3 years ≈ $952; 8% over 3 years ≈ $1,281; 6% over 5 years ≈ $1,600; 8% over 5 years ≈ $2,166. A lower rate and a shorter time both cut the interest."
+    },
+    {
+      "id": "e1",
+      "topic": "earning",
+      "q": "You're 16 and earn Ontario's student minimum wage of $16.90 an hour, working 15 hours a week. Pay comes every two weeks. What is your pay before deductions?",
+      "options": [
+        "$507.00",
+        "$253.50",
+        "$538.50",
+        "$1,014.00"
+      ],
+      "answer": 0,
+      "work": "15 hours × 2 weeks = 30 hours. 30 × $16.90 = $507.00 before deductions."
+    },
+    {
+      "id": "e2",
+      "topic": "earning",
+      "q": "What is the main advantage of a Tax-Free Savings Account (TFSA), which you can open at 18?",
+      "options": [
+        "What you put in lowers the income tax you pay this year",
+        "You can put in as much as you like",
+        "It guarantees your money will grow",
+        "Interest and growth inside it, and withdrawals, are not taxed"
+      ],
+      "answer": 3,
+      "work": "Growth in a TFSA and money you take out are tax-free. Lowering this year's tax is how an RRSP works. A TFSA has a yearly contribution limit, and investments inside it can still lose value."
+    },
+    {
+      "id": "t1",
+      "topic": "taxes",
+      "q": "A hoodie has a price tag of $60. In Ontario, 13% HST is added at the till. What do you pay?",
+      "options": [
+        "$67.80",
+        "$60.00",
+        "$73.00",
+        "$61.30"
+      ],
+      "answer": 0,
+      "work": "HST: 60 × 0.13 = $7.80. Total: 60 + 7.80 = $67.80 (or 60 × 1.13)."
+    },
+    {
+      "id": "t2",
+      "topic": "taxes",
+      "q": "On a pay stub, which deduction goes toward a government pension you can collect when you retire?",
+      "options": [
+        "EI premiums",
+        "Income tax",
+        "CPP contributions",
+        "HST"
+      ],
+      "answer": 2,
+      "work": "CPP is the Canada Pension Plan, deducted from age 18. EI is Employment Insurance, income tax pays for government services, and HST is a sales tax, not a payroll deduction."
+    },
+    {
+      "id": "c1",
+      "topic": "credit",
+      "q": "You owe $1,000 on a credit card that charges 20% a year. About how much interest is added in one month if you pay nothing?",
+      "options": [
+        "$200.00",
+        "$20.00",
+        "$16.67",
+        "$1.67"
+      ],
+      "answer": 2,
+      "work": "Monthly rate ≈ 20% ÷ 12 ≈ 1.667%. 1,000 × 0.20 ÷ 12 ≈ $16.67. Over a year with nothing paid it compounds to more than $200."
+    },
+    {
+      "id": "c2",
+      "topic": "credit",
+      "q": "What is the surest way to use a credit card without ever paying interest?",
+      "options": [
+        "Pay the full statement balance by the due date every month",
+        "Pay the minimum payment every month",
+        "Only use it for small purchases",
+        "Keep the balance under the credit limit"
+      ],
+      "answer": 0,
+      "work": "Paying the full statement balance by the due date means no interest on purchases. The minimum payment avoids a late fee but interest is still charged on the rest."
+    },
+    {
+      "id": "u1",
+      "topic": "consumer",
+      "q": "Juice comes in a 500 mL bottle for $2.49 or a 1.89 L jug for $5.99. Which is the better value per litre?",
+      "options": [
+        "The 500 mL bottle, at about $4.98 a litre",
+        "You can't compare different sizes",
+        "They cost the same per litre",
+        "The 1.89 L jug, at about $3.17 a litre"
+      ],
+      "answer": 3,
+      "work": "Bottle: 2.49 ÷ 0.5 = $4.98 a litre. Jug: 5.99 ÷ 1.89 ≈ $3.17 a litre. The jug is better value, if you'll drink it before it spoils."
+    },
+    {
+      "id": "u2",
+      "topic": "consumer",
+      "q": "A phone costs $899 up front, or “$0 down” and $45 a month for 24 months for the phone alone. How much more does the monthly plan cost?",
+      "options": [
+        "$0, it's the same",
+        "$136",
+        "$181",
+        "$1,080"
+      ],
+      "answer": 2,
+      "work": "Monthly plan: 45 × 24 = $1,080. 1,080 − 899 = $181 more. “$0 down” isn't free; it spreads a higher total over time."
+    },
+    {
+      "id": "f1",
+      "topic": "fraud",
+      "q": "A text says you've won a $500 gift card and asks you to tap a link and sign in to your bank to claim it. What is this most likely, and what should you do?",
+      "options": [
+        "A real prize: claim it quickly before it expires",
+        "Spam that's safe to open as long as you don't pay",
+        "A bank message: reply with your account number",
+        "Phishing: don't tap the link; delete it or report it"
+      ],
+      "answer": 3,
+      "work": "It's phishing: a fake message trying to steal your login. Real banks and prizes don't ask you to sign in through a text link. Delete it, or forward it to 7726 (SPAM) in Canada."
+    },
+    {
+      "id": "f2",
+      "topic": "fraud",
+      "q": "A caller says they're from the Canada Revenue Agency. You owe tax and will be arrested today unless you pay right now with gift cards. What should you do?",
+      "options": [
+        "Buy the gift cards to be safe",
+        "Give them your Social Insurance Number to check",
+        "Hang up. The CRA never asks for payment by gift card or threatens arrest",
+        "Ask them to call back tomorrow"
+      ],
+      "answer": 2,
+      "work": "This is a well-known scam. The CRA doesn't demand gift cards or threaten arrest. Hang up, and report it to the Canadian Anti-Fraud Centre."
+    }
+  ]
+}

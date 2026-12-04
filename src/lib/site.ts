@@ -46,24 +46,31 @@ export const mainNav: NavItem[] = [
   {
     label: "Kids",
     links: [
-      { id: "kids", label: "Kids home", href: "/kids/", blurb: blurbs.kids },
+      { id: "kids", label: "Kids home", href: "/kids/", blurb: "Money tools by grade, 1 to 12" },
+      { id: "practice-test", label: "Grade 10 practice test", href: "/kids/financial-literacy-practice-test/", blurb: "For the financial literacy requirement" },
       { id: "allowance", label: "Allowance jar", href: "/kids/allowance-compounder/", blurb: blurbs.allowance },
       toolLink("resp"),
     ],
   },
 ];
 
-/** Kids cluster navigation (its own nav and tone, plan v1.7 §14). Add new kids tools to the Tools group. */
+/** Kids cluster navigation (its own nav and tone, plan v1.7 §14). Tools are listed by grade band on the kids hub. */
+const band = (b: string, blurb: string): NavLink => ({ id: `grades-${b.replace("–", "-")}`, label: `Grade${b.length > 2 ? "s" : ""} ${b}`, href: `/kids/#grades-${b.replace("–", "-")}`, blurb });
 export const kidsNav: NavItem[] = [
   { id: "kids", label: "Kids home", href: "/kids/", blurb: blurbs.kids },
   {
-    label: "Tools",
+    label: "By grade",
     links: [
-      { id: "allowance", label: "Allowance jar", href: "/kids/allowance-compounder/", blurb: blurbs.allowance },
-      { id: "resp", label: "RESP (for parents)", href: "/kids/resp-calculator/", blurb: blurbs.resp },
+      band("1–3", "Coins, change and three jars"),
+      band("4–6", "Paying, shopping, choices and goals"),
+      band("7–8", "Exchange rates, interest and a plan"),
+      band("9", "Interest formulas, cars and budgets"),
+      { id: "practice-test", label: "Grade 10", href: "/kids/financial-literacy-practice-test/", blurb: "Financial literacy practice test" },
+      band("11–12", "Annuities and the cost of a car"),
     ],
   },
   { id: "teachers", label: "For teachers", href: "/kids/#teachers", blurb: "Lesson sheets and curriculum codes" },
+  { id: "resp", label: "RESP (for parents)", href: "/kids/resp-calculator/", blurb: blurbs.resp },
 ];
 
 export function formatDate(iso: string): string {

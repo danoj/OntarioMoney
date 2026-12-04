@@ -1,0 +1,127 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import { METHODS, PAY_QUIZ } from "../../../lib/calc/kids-g46";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const name = (id: string) => METHODS.find((m) => m.id === id)!.name;
+const faqs = [
+  { q: "What's the difference between debit and credit?",
+    a: "Debit uses money that's already in your bank account, and it leaves right away. Credit is borrowed: the card company pays the store, and you pay the card company back when the bill comes. If you don't pay the whole bill on time, you pay interest, about 20% a year on most cards." },
+  { q: "How does an e-transfer work?",
+    a: "You send money from your bank account to another person using their email address or phone number. Their bank puts it in their account, usually within minutes. It's handy for paying a person rather than a store." },
+  { q: "Is paying with a phone or watch different?",
+    a: "Not really. Tapping a phone or watch uses a debit or credit card stored on it, so the money moves the same way as that card." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 4 Financial Literacy F1.1 (methods of payment), Grade 5 F1.1 (ways money is moved between people, organizations and businesses) and Grade 6 F1.1 (advantages and disadvantages of different methods of payment)." },
+  { q: "Does this site collect anything about my child?", a: "No. There are no accounts and no ads aimed at kids. Answers stay in this browser." },
+];
+const jsonLd = kidsLd({ name: "Ways to pay: cash, debit, credit and e-transfer for kids", path: "/kids/ways-to-pay/", level: "Grades 4–6", faqs,
+  description: "See how money moves when you pay with cash, debit, a credit card or an e-transfer, then try a six-question quiz. A free classroom tool with a printable lesson, matched to the Ontario math curriculum." });
+---
+<Base
+  title="Ways to Pay for Kids: Cash, Debit, Credit, E-transfer (Grades 4–6) | Ontario Money Kids"
+  description="How does money move when you tap a card? See cash, debit, credit and e-transfer side by side, then try the quiz. Free for Grades 4–6, with a printable lesson. No sign-up."
+  current="ways-to-pay" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grades 4–6 · Ways to pay" title="Where does the money go when you pay?">
+      Pick a way to pay and watch where the money comes from and where it ends up. Then try the quiz: <strong>which way to pay is it?</strong>
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="Which part">
+        <button type="button" data-part="see" aria-pressed="true">1 · See how it moves</button>
+        <button type="button" data-part="quiz" aria-pressed="false">2 · Which way is it?</button>
+      </div>
+
+      <section class="om-stage is-one" id="see" aria-label="How money moves" data-part-panel="see">
+        <div class="om-pick" role="group" aria-label="Choose a way to pay">
+          {METHODS.map((m, i) => <button type="button" data-m={m.id} aria-pressed={i === 0 ? "true" : "false"}><span class="ic" aria-hidden="true">{m.icon}</span>{m.name}</button>)}
+        </div>
+        <p class="om-sort-q" data-title>Paying for a $20 book with cash</p>
+        <div class="om-flow" data-flow aria-live="polite">
+          <div class="box">{METHODS[0].steps[0]}</div><span class="arr" aria-hidden="true">→</span><div class="box">{METHODS[0].steps[1]}</div><span class="arr" aria-hidden="true">→</span><div class="box">{METHODS[0].steps[2]}</div>
+        </div>
+        <div class="om-facts">
+          <div><span class="k">Whose money?</span><span class="v" data-f="whose">{METHODS[0].whose}</span></div>
+          <div><span class="k">When it leaves</span><span class="v" data-f="when">{METHODS[0].when}</span></div>
+          <div><span class="k">Extra cost</span><span class="v" data-f="cost">{METHODS[0].cost}</span></div>
+        </div>
+        <p class="om-jar-msg" data-good><span><b>Good for:</b> {METHODS[0].good}</span></p>
+      </section>
+
+      <section class="om-stage om-sorter" id="quiz" aria-label="Which way to pay quiz" data-part-panel="quiz" hidden>
+        <div class="om-card-big">
+          <span class="om-card-n" data-count>Question 1 of {PAY_QUIZ.length}</span>
+          <span class="om-card-icon" aria-hidden="true" data-icon>🤔</span>
+          <p class="om-card-name" style="font-size:var(--t-lg)" data-q>{PAY_QUIZ[0].q}</p>
+        </div>
+        <div class="om-stage-copy">
+          <p class="om-sort-q" data-ask>Which way to pay is it?</p>
+          <div class="om-pick" data-answers>
+            {METHODS.map((m) => <button type="button" data-a={m.id}><span class="ic" aria-hidden="true">{m.icon}</span>{m.name}</button>)}
+          </div>
+          <p class="om-jar-msg" data-msg aria-live="polite">Read it, then pick one.</p>
+          <div class="om-jar-btns">
+            <button class="om-btn" type="button" data-next hidden>Next question</button>
+            <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+          </div>
+          <div class="om-years" data-dots aria-hidden="true"></div>
+        </div>
+      </section>
+      <p class="om-help">Grown-ups can see the side-by-side table, the quiz answers and a printable lesson in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="grown-only om-grown">
+      <section class="om-answer">
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 4 F1.1 · Gr 5 F1.1 · Gr 6 F1.1</span></div>
+        <p class="om-answer-sentence">Four ways to pay, and only one of them
+          <span class="big">borrows money</span>
+          the credit card. The others use money you already have.</p>
+      </section>
+      <section class="om-card" aria-labelledby="cmpH">
+        <div class="om-card-head"><h2 id="cmpH">Side by side</h2><span class="om-help">Grade 6: advantages and disadvantages</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Way to pay</th><th>Whose money</th><th>When it leaves</th><th>Extra cost</th><th>Good for</th></tr></thead><tbody>
+          {METHODS.map((m) => <tr><td>{m.icon} {m.name}</td><td>{m.whose}</td><td>{m.when}</td><td>{m.cost}</td><td>{m.good}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section class="om-card" aria-labelledby="qzH">
+        <div class="om-card-head"><h2 id="qzH">Quiz answers</h2><span class="om-help">Six questions, in order</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>#</th><th>Question</th><th>Answer</th><th>Why</th></tr></thead><tbody>
+          {PAY_QUIZ.map((q, i) => <tr><td>{i + 1}</td><td>{q.q}</td><td>{name(q.answer)}</td><td>{q.why}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+        <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+        <h3 id="lsH">Where does the money go? A 30-minute lesson on ways to pay</h3>
+        <div class="om-curric"><span><b>Gr 4</b> F1.1</span><span><b>Gr 5</b> F1.1</span><span><b>Gr 6</b> F1.1</span></div>
+        <div class="grid">
+          <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/ways-to-pay on the projector, in Kid view.</p></div>
+          <div><h4>Ask first</h4><p>“When someone taps a card at the store, where does the money come from?” Take three answers.</p></div>
+          <div><h4>What to say</h4><ol><li>Show all four ways. For each, ask: whose money is it, and when does it leave?</li><li>Stop on the credit card: the store gets paid by someone else. Who?</li><li>Do the six-question quiz together. Students vote before you tap.</li></ol></div>
+          <div><h4>The question</h4><p>“Debit and credit cards look the same. What's the big difference?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> debit spends money you already have, right away. Credit is borrowed, and you pay it back later, with interest if you don't pay the whole bill on time.</p></div>
+        </div>
+        <p class="ans"><b>Quiz:</b> {PAY_QUIZ.map((q, i) => `${i + 1} ${name(q.answer)}`).join(" · ")}</p>
+        <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids</p>
+      </section>
+      <KidsNext links={[
+        { href: "/kids/shopping-and-change/", t: "Shopping and change", d: "Add it up, add the tax, count the change." },
+        { href: "/kids/credit-card-interest-calculator/", t: "What credit really costs", d: "$500 on a card, paid three ways. For older students." },
+      ]} />
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>Cash, debit, credit and e-transfer</h2>
+      <p><strong>Cash</strong> is money you can hold. <strong>Debit</strong> and <strong>e-transfer</strong> move money out of your bank account, right away. A <strong>credit card</strong> is different: the card company pays the store, and you pay the card company back when the bill comes. Pay the whole bill on time and it costs nothing extra. Pay less and you're charged interest, about 20% a year on most cards.</p>
+      <p>Seeing where the money goes is the point. Tapping a card feels the same either way, but only one of them is borrowing.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initPayPage } from "../../../scripts/pay-page";
+  initPayPage();
+</script>

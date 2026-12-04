@@ -1,0 +1,123 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import { SHOP, receipt, billFor, countUp } from "../../../lib/calc/kids-g46";
+import { fmt } from "../../../lib/calc/coins";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const d = (c: number) => "$" + (c / 100).toFixed(2);
+const ex4 = receipt(["ball", "stickers", "notebook"], 4), b4 = billFor(ex4.cash)!;
+const ex5 = receipt(["notebook", "markers"], 5), b5 = billFor(ex5.cash)!;
+const cu5 = countUp(ex5.cash, b5);
+const faqs = [
+  { q: "How do you teach kids to make change?",
+    a: `Count up from the price to the money handed over. For a ${d(ex5.cash)} total paid with ${fmt(b5)}: ${cu5.steps.map(d).join(", ")}. The coins and bills you said along the way are the change: ${d(b5 - ex5.cash)}.` },
+  { q: "How much is HST in Ontario?",
+    a: "13%. Most things in a store have HST added at the till, so the price on the shelf isn't what you pay. Some things, like basic groceries, have no HST." },
+  { q: "Why does the cash total end in 0 or 5?",
+    a: "Canada stopped making pennies in 2013. When you pay with cash, the total is rounded to the nearest 5 cents. Pay by card and you pay the exact amount." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 4 Financial Literacy F1.2 (the cost of several items priced in whole dollars, with no tax, and the change, using mental math) and Grade 5 F1.2 (the cost of several items priced in dollars and cents, including sales tax)." },
+  { q: "Does this site collect anything about my child?", a: "No. There are no accounts and no ads aimed at kids. Answers stay in this browser." },
+];
+const jsonLd = kidsLd({ name: "Shopping and making change game for kids", path: "/kids/shopping-and-change/", level: "Grades 4–5", faqs,
+  description: "Fill a basket, add 13% HST, pay with a bill and work out the change. Grade 4 whole dollars, Grade 5 dollars, cents and tax. Free, with a printable lesson matched to the Ontario math curriculum." });
+---
+<Base
+  title="Shopping and Making Change Game with 13% HST (Grades 4–5) | Ontario Money Kids"
+  description={`Pick items, add 13% HST, pay with a bill and work out the change. Grade 4 whole dollars, Grade 5 with cents and tax. Free classroom game, printable lesson, no sign-up.`}
+  current="shopping" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grades 4–5 · Shopping and change" title="Add it up. What's your change?">
+      Fill your basket, pay with a bill, and work out the change in your head. In Grade 5 mode, the <strong>13% HST</strong> goes on at the till, just like a real store.
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="Which grade">
+        <button type="button" data-grade="4" aria-pressed="true">Grade 4 · Whole dollars</button>
+        <button type="button" data-grade="5" aria-pressed="false">Grade 5 · Cents and tax</button>
+      </div>
+      <section class="om-stage is-one" id="shop" aria-label="The shop">
+        <div class="om-shop-wrap">
+          <div style="display:grid;gap:var(--sp-3)">
+            <p class="om-sort-q">Tap what you'll buy</p>
+            <ul class="om-shop" data-items>
+              {SHOP.map((i) => <li><button type="button" data-item={i.id} aria-pressed="false"><span class="ic" aria-hidden="true">{i.icon}</span><span class="nm">{i.name}</span><span class="pr" data-price>${i.g4}</span></button></li>)}
+            </ul>
+          </div>
+          <div style="display:grid;gap:var(--sp-3);justify-items:start">
+            <div class="om-receipt" data-receipt aria-live="polite"><p class="empty">Your basket is empty.</p></div>
+            <p class="om-guess" data-pay hidden></p>
+            <form class="om-ask" data-ask hidden>
+              <label for="chg" class="om-help" style="flex-basis:100%">How much change do you get back?</label>
+              <div class="om-money"><input class="om-input" id="chg" inputmode="decimal" autocomplete="off" /></div>
+              <button class="om-btn" type="submit">Check</button>
+            </form>
+          </div>
+        </div>
+        <p class="om-jar-msg" data-msg aria-live="polite">Estimate first: about how much will it all cost?</p>
+        <div class="om-jar-btns"><button class="om-btn ghost round" type="button" data-reset>Empty the basket</button></div>
+      </section>
+      <p class="om-help">Tip: count up from the total to the bill. Grown-ups can see worked answers and a printable lesson in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="grown-only om-grown">
+      <section class="om-answer">
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 4 F1.2 · Gr 5 F1.2</span></div>
+        <p class="om-answer-sentence">A notebook and markers cost {d(ex5.subtotal)}. With 13% HST that's
+          <span class="big">{d(ex5.total)}</span>
+          and {d(ex5.cash)} in cash. Pay with {fmt(b5)} and the change is {d(b5 - ex5.cash)}.</p>
+      </section>
+      <section class="om-card" aria-labelledby="prH">
+        <div class="om-card-head"><h2 id="prH">Prices in the shop</h2><span class="om-help">Grade 5 prices are before tax</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Item</th><th class="r">Grade 4</th><th class="r">Grade 5</th><th class="r">Grade 5 with HST</th></tr></thead><tbody>
+          {SHOP.map((i) => <tr><td>{i.icon} {i.name}</td><td class="r">${i.g4}</td><td class="r">{d(i.g5)}</td><td class="r">{d(Math.round(i.g5 * 1.13))}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section class="om-card" aria-labelledby="wkH">
+        <div class="om-card-head"><h2 id="wkH">Worked examples</h2></div>
+        <div class="om-formula">
+          <b>Grade 4</b>
+          <span>Soccer ball $12 + stickers $2 + notebook $3 = {d(ex4.total)}. Pay with {fmt(b4)}.</span>
+          <span>Count up: $17 → $20. Change: <b>{d(b4 - ex4.total)}</b></span>
+        </div>
+        <div class="om-formula" style="margin-top:var(--sp-3)">
+          <b>Grade 5</b>
+          <span>Notebook $3.49 + markers $5.79 = {d(ex5.subtotal)}</span>
+          <span>HST: {d(ex5.subtotal)} × 0.13 = {d(ex5.tax)} (rounded to the cent)</span>
+          <span>Total {d(ex5.total)}. Cash rounds to the nearest 5¢: {d(ex5.cash)}</span>
+          <span>Count up from {d(ex5.cash)} to {fmt(b5)}: {cu5.steps.map(d).join(" → ")}. Change: <b>{d(b5 - ex5.cash)}</b></span>
+        </div>
+      </section>
+      <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+        <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+        <h3 id="lsH">Add it up: a 30-minute lesson on totals, tax and change</h3>
+        <div class="om-curric"><span><b>Gr 4</b> F1.2</span><span><b>Gr 5</b> F1.2</span></div>
+        <div class="grid">
+          <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/shopping-and-change on the projector. Grade 4 mode for whole dollars, Grade 5 for cents and HST.</p></div>
+          <div><h4>Ask first</h4><p>“The shelf says $3.49. Is that what you pay at the till?” Take answers, then introduce 13% HST.</p></div>
+          <div><h4>What to say</h4><ol><li>Students pick three items. Estimate the total first, rounding each price.</li><li>Compare the estimate to the receipt.</li><li>Before checking the change, a student counts up out loud from the total to the bill.</li></ol></div>
+          <div><h4>The question</h4><p>“A notebook ($3.49) and markers ($5.79), with 13% HST, paid with $20 cash. What's the change?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> {d(ex5.subtotal)} + {d(ex5.tax)} HST = {d(ex5.total)}, rounded to {d(ex5.cash)} for cash. Change: {d(b5 - ex5.cash)}.</p></div>
+        </div>
+        <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids</p>
+      </section>
+      <KidsNext links={[
+        { href: "/kids/ways-to-pay/", t: "Ways to pay", d: "Cash, debit, credit and e-transfer: where the money goes." },
+        { href: "/kids/canadian-money-game/?grade=3", t: "Making change with coins", d: "The Grade 3 version, with coins on the tray." },
+      ]} />
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>Totals, tax and change</h2>
+      <p>In Ontario, most things you buy have <strong>13% HST</strong> added at the till, so a {d(ex5.subtotal)} basket costs {d(ex5.total)}. Paying with cash, the total rounds to the nearest 5 cents ({d(ex5.cash)}), because Canada has no pennies. The quickest way to make change is to count up: start at the total and add coins and bills until you reach what was paid.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initShopPage } from "../../../scripts/shop-page";
+  initShopPage();
+</script>

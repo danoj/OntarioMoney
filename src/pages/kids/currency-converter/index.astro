@@ -1,0 +1,124 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import { FX, FX_DATE, toForeign, payAbroad, PAY_WAYS } from "../../../lib/calc/teen";
+import { formatDate, money } from "../../../lib/site";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const usd = FX[0];
+const D = { cad: 100, price: 80 };
+const pa = payAbroad(D.price, usd.cad);
+const f2 = (n: number) => n.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rateTxt = (r: number) => r < 0.1 ? r.toFixed(5) : r.toFixed(4);
+const date = formatDate(FX_DATE);
+const faqs = [
+  { q: "How do you convert Canadian dollars to another currency?",
+    a: `Divide by the exchange rate. On ${date} one US dollar cost $${usd.cad.toFixed(4)} Canadian, so $100 Canadian buys 100 ÷ ${usd.cad.toFixed(4)} = US$${f2(toForeign(100, usd.cad))}. To go the other way, multiply: US$${D.price} × ${usd.cad.toFixed(4)} = $${f2(D.price * usd.cad)} Canadian.` },
+  { q: "Why is the rate at the airport worse?",
+    a: "Exchange booths and banks add their own markup on top of the market rate. The Bank of Canada rate is the middle of the market. A card with no foreign transaction fee comes closest to it; most cards add about 2.5%, banks about 3%, and airport booths often much more." },
+  { q: "Where do these exchange rates come from?",
+    a: `The Bank of Canada's daily exchange rates for ${date}. Rates change every day, so check the Bank of Canada for today's numbers. The extra-cost percentages are typical examples, not any one bank's prices.` },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 7 Financial Literacy F1.1 (exchange rates, and converting between Canadian dollars and other currencies) and Grade 8 F1.1 (ways of paying, including in other currencies, and what each costs)." },
+  { q: "Does this site collect anything about my child?", a: "No. There are no accounts and no ads aimed at kids. Numbers stay in this browser." },
+];
+const jsonLd = kidsLd({ name: "Currency converter for students", path: "/kids/currency-converter/", level: "Grades 7–8", faqs,
+  description: `Convert Canadian dollars to eight currencies at Bank of Canada rates (${date}), then compare what paying abroad really costs by card, bank cash or airport booth. Free, with a printable lesson.` });
+---
+<Base
+  title="Currency Converter for Students: CAD Exchange Rates and Paying Abroad (Grades 7–8) | Ontario Money Kids"
+  description={`How far does $100 Canadian go? Convert to US dollars, euros, pesos and more at Bank of Canada rates, then see why the airport costs more. Free for Grades 7–8, printable lesson.`}
+  current="currency" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grades 7–8 · Exchange rates" title="How far does $100 Canadian go?">
+      One US dollar costs <strong>${usd.cad.toFixed(4)}</strong> Canadian (Bank of Canada, {date}). So $100 Canadian buys about <strong>US${f2(toForeign(100, usd.cad))}</strong>. And how you pay changes the price.
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="Which part">
+        <button type="button" data-part="convert" aria-pressed="true">1 · Convert</button>
+        <button type="button" data-part="abroad" aria-pressed="false">2 · Paying abroad</button>
+      </div>
+      <section class="om-stage is-one" id="convert" aria-label="Convert Canadian dollars" data-part-panel="convert">
+        <div class="om-ask">
+          <label for="cad" class="om-sort-q" style="flex-basis:100%">Canadian dollars</label>
+          <div class="om-money"><input class="om-input" id="cad" inputmode="decimal" value={D.cad} autocomplete="off" /></div>
+          <div class="om-chips"><button type="button" data-cad="20">$20</button><button type="button" data-cad="100">$100</button><button type="button" data-cad="1000">$1,000</button></div>
+        </div>
+        <div class="om-cards3" id="cards">
+          {FX.map((f) => <div><span class="ic" aria-hidden="true">{f.flag}</span><span class="nm">{f.name}</span><span class="v" data-fx={f.code}>{f.sym}{f2(toForeign(D.cad, f.cad))}</span><span class="d">1 {f.code} = ${rateTxt(f.cad)}</span></div>)}
+        </div>
+      </section>
+      <section class="om-stage is-one" id="abroad" aria-label="Paying abroad" data-part-panel="abroad" hidden>
+        <p class="om-sort-q">You're on a trip and want to buy a hoodie.</p>
+        <div class="om-ask">
+          <select class="om-input" id="cur" style="width:auto" aria-label="Currency">{FX.map((f) => <option value={f.code}>{f.flag} {f.code}</option>)}</select>
+          <label for="price" class="om-help">Price there</label>
+          <input class="om-input" id="price" inputmode="decimal" value={D.price} style="width:140px" autocomplete="off" />
+        </div>
+        <div class="om-cards3" id="ways">
+          {pa.map((w, i) => <div class:list={{ "is-best": i === 0 }}><span class="nm">{w.name}</span><span class="v" data-way={w.id}>{money(w.cad, 2)}</span><span class="d" data-extra={w.id}>{w.markup ? `+${money(w.cad - pa[0].cad, 2)} extra` : "Closest to the real rate"}</span></div>)}
+        </div>
+        <p class="om-jar-msg" id="aMsg" aria-live="polite"></p>
+      </section>
+      <p class="om-help">Rates are from the Bank of Canada for {date} and change every day. Extra costs are typical examples. Grown-ups can see the working and a printable lesson in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="grown-only om-grown">
+      <section class="om-answer">
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 7 F1.1 · Gr 8 F1.1</span></div>
+        <p class="om-answer-sentence">A US${D.price} hoodie costs {money(pa[0].cad, 2)} on a no-fee card and
+          <span class="big">{money(pa.at(-1)!.cad, 2)}</span>
+          with cash from an airport booth.</p>
+      </section>
+      <section class="om-card" aria-labelledby="fxH">
+        <div class="om-card-head"><h2 id="fxH">Exchange rates</h2><span class="om-help">Bank of Canada, {date}</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Currency</th><th class="r">1 unit in CAD</th><th class="r">$1 CAD buys</th><th class="r">$100 CAD buys</th></tr></thead><tbody>
+          {FX.map((f) => <tr><td>{f.flag} {f.name} ({f.code})</td><td class="r">${rateTxt(f.cad)}</td><td class="r">{f.sym}{f2(1 / f.cad)}</td><td class="r">{f.sym}{f2(100 / f.cad)}</td></tr>)}
+        </tbody></table></div>
+        <p class="om-help" style="margin-top:8px">Check today's rates at <a href="https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/">bankofcanada.ca</a>.</p>
+      </section>
+      <section class="om-card" aria-labelledby="wkH">
+        <div class="om-card-head"><h2 id="wkH">The working</h2></div>
+        <div class="om-formula">
+          <b>Canadian → foreign: divide by the rate</b>
+          <span>$100 ÷ {usd.cad.toFixed(4)} = US${f2(toForeign(100, usd.cad))}</span>
+          <b>Foreign → Canadian: multiply by the rate</b>
+          <span>US${D.price} × {usd.cad.toFixed(4)} = {money(pa[0].cad, 2)}</span>
+          <b>Add the markup</b>
+          {PAY_WAYS.filter((w) => w.markup).map((w) => <span>{w.name}: {money(pa[0].cad, 2)} × {(1 + w.markup).toFixed(3)} = {money(pa[0].cad * (1 + w.markup), 2)}</span>)}
+        </div>
+      </section>
+      <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+        <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+        <h3 id="lsH">Money across borders: a 30-minute lesson on exchange rates</h3>
+        <div class="om-curric"><span><b>Gr 7</b> F1.1</span><span><b>Gr 8</b> F1.1</span></div>
+        <div class="grid">
+          <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/currency-converter on the projector, in Kid view.</p></div>
+          <div><h4>Ask first</h4><p>“If one US dollar costs ${usd.cad.toFixed(2)} Canadian, is $100 Canadian more or less than US$100?”</p></div>
+          <div><h4>What to say</h4><ol><li>Convert $100 into each currency. Why is it 70 US dollars but over 11,000 yen?</li><li>Switch to paying abroad. Compare the four ways to pay for the same hoodie.</li><li>Ask: where does the extra money go?</li></ol></div>
+          <div><h4>The question</h4><p>“A hoodie costs US${D.price}. How much more does it cost with cash from an airport booth than with a no-fee card?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> {money(pa.at(-1)!.cad, 2)} − {money(pa[0].cad, 2)} = {money(pa.at(-1)!.cad - pa[0].cad, 2)} more.</p></div>
+        </div>
+        <p class="foot">Ontario Money Kids · free, no accounts · Rates: Bank of Canada, {date}. Markups are typical examples.</p>
+      </section>
+      <KidsNext links={[
+        { href: "/kids/savings-goal-calculator/", t: "Plan for a trip", d: "Save for a goal with a budget and HST." },
+        { href: "/kids/compound-interest-calculator/", t: "Simple vs compound interest", d: "Grades 7–9." },
+      ]} />
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>Exchange rates in plain words</h2>
+      <p>An exchange rate is the price of one currency in another. On {date}, one US dollar cost ${usd.cad.toFixed(4)} Canadian. To change Canadian dollars into US dollars, divide by the rate. To find the Canadian price of something sold in US dollars, multiply.</p>
+      <p>The rate you actually get is usually worse than the Bank of Canada's. Card companies, banks and exchange booths add a markup. On a US${D.price} purchase the difference between the best and worst way to pay is {money(pa.at(-1)!.cad - pa[0].cad, 2)}.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initFxPage } from "../../../scripts/fx-page";
+  initFxPage();
+</script>

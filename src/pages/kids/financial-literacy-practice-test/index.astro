@@ -1,0 +1,123 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import bank from "../../../../data/grade10-practice.json";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
+const N = bank.questions.length, PASS = Math.ceil(N * 0.7);
+const L = ["A", "B", "C", "D"];
+const tName = (id: string) => bank.topics.find((t) => t.id === id)!.name;
+const faqs = [
+  { q: "What is the Grade 10 financial literacy test in Ontario?",
+    a: "Starting in the 2026–27 school year, students who began Grade 9 in 2025–26 or later must pass a financial literacy test to graduate. It's part of the Grade 10 Career Studies course (GLC2O), counts for 5% of the course mark, and needs at least 70% to pass. Students get up to two tries. The modules and the test are made by TVO." },
+  { q: "Is this the official test?",
+    a: `No. These are ${N} original practice questions written by Ontario Money, covering the same seven topics TVO lists. They are not TVO's questions. For the official learning modules, go to TVO Learn.` },
+  { q: "What topics are on the test?",
+    a: `TVO lists seven: ${bank.topics.map((t) => t.name.toLowerCase()).join(", ")}. This practice test has two questions on each.` },
+  { q: "What score do I need to pass?",
+    a: `The real test needs 70%. On this practice test that's ${PASS} out of ${N}.` },
+  { q: "Does this site collect my answers?", a: "No. There are no accounts. Answers stay in this browser and nothing is sent anywhere." },
+];
+const jsonLd = [
+  ...kidsLd({ name: "Grade 10 financial literacy practice test (Ontario)", path: "/kids/financial-literacy-practice-test/", level: "Grade 10", faqs,
+    description: `${N} original practice questions on the seven topics of Ontario's Grade 10 financial literacy graduation requirement, with worked answers, a score by topic and a 70% pass line. Not the official TVO test.` }),
+  { "@context": "https://schema.org", "@type": "Quiz", name: "Grade 10 financial literacy practice test", educationalLevel: "Grade 10", about: bank.topics.map((t) => t.name), isAccessibleForFree: true, url: "https://ontariomoney.ca/kids/financial-literacy-practice-test/" },
+];
+---
+<Base
+  title="Grade 10 Financial Literacy Practice Test (Ontario): 14 Questions with Answers | Ontario Money Kids"
+  description={`Practise for Ontario's Grade 10 financial literacy requirement: ${N} original questions on budgeting, interest, earning and saving, taxes, credit, consumer awareness and fraud. Worked answers, score by topic, 70% pass line. Free, not the official TVO test.`}
+  current="practice-test" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grade 10 · Financial literacy graduation requirement" title="Grade 10 financial literacy: practice test">
+      {N} questions, two on each of the seven topics. You need <strong>{PASS} of {N} (70%)</strong> to pass, just like the real one. Every answer comes with the working.
+    </KidsHead>
+    <p class="om-notice" style="margin-bottom:var(--sp-4)"><b>Not the official test.</b> These are original practice questions by Ontario Money. The real test and its learning modules are made by TVO: <a href={TVO}>go to TVO Learn</a>.</p>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="Which test">
+        <button type="button" data-mode="full" aria-pressed="true">Full practice test</button>
+        <button type="button" data-mode="topic" aria-pressed="false">One topic at a time</button>
+      </div>
+      <div class="om-chips" id="topicPick" hidden>{bank.topics.map((t) => <button type="button" data-topic={t.id}>{t.name}</button>)}</div>
+
+      <section class="om-stage is-one" id="test" aria-label="Practice test">
+        <div class="om-qcard" id="qcard">
+          <span class="topic" data-topic-label></span>
+          <p class="stem" data-stem></p>
+          <ol data-opts></ol>
+          <div class="work" data-work hidden></div>
+        </div>
+        <div class="om-jar-btns">
+          <button class="om-btn" type="button" data-next hidden>Next question</button>
+          <button class="om-btn ghost round" type="button" data-restart>Start over</button>
+        </div>
+        <div class="om-years" data-dots aria-hidden="true"></div>
+        <div id="result" hidden style="display:grid;gap:var(--sp-3)">
+          <p class="om-answer-sentence" data-score></p>
+          <div class="om-topics" data-bytopic></div>
+        </div>
+      </section>
+      <p class="om-help">Answers stay in this browser. Teachers can see the answer key and a lesson plan in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="grown-only om-grown">
+      <section class="om-answer">
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grade 10 Career Studies (GLC2O)</span><span>Financial literacy graduation requirement</span></div>
+        <p class="om-answer-sentence">Students starting Grade 9 in 2025–26 or later need
+          <span class="big">70% to graduate</span>
+          on a financial literacy test in Grade 10 Career Studies, with up to two tries.</p>
+        <p class="om-plain"><span>The test is 5% of the GLC2O mark. The learning modules and the test are made by TVO and given by schools. Details: <a href={TVO}>TVO Learn</a>.</span></p>
+      </section>
+      <section class="om-card" aria-labelledby="akH">
+        <div class="om-card-head"><h2 id="akH">Answer key</h2><span class="om-help">{N} questions, 2 per topic</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>#</th><th>Topic</th><th>Answer</th><th>Working</th></tr></thead><tbody>
+          {bank.questions.map((q, i) => <tr><td>{i + 1}</td><td>{tName(q.topic)}</td><td>{L[q.answer]}. {q.options[q.answer]}</td><td>{q.work}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section class="om-card" aria-labelledby="tlH">
+        <div class="om-card-head"><h2 id="tlH">Practise each topic with a tool</h2></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><tbody>
+          <tr><td>Budgeting</td><td><a href="/kids/budget-builder/">Budget builder</a> · <a href="/kids/savings-goal-calculator/">Savings goal planner</a></td></tr>
+          <tr><td>Interest rates</td><td><a href="/kids/compound-interest-calculator/">Simple vs compound interest</a></td></tr>
+          <tr><td>Earning and saving</td><td><a href="/kids/first-paycheque-calculator/">First paycheque</a> · <a href="/tfsa-room/">TFSA room</a></td></tr>
+          <tr><td>Taxes</td><td><a href="/kids/first-paycheque-calculator/">First paycheque</a> · <a href="/salary-after-tax-ontario/">Salary after tax</a></td></tr>
+          <tr><td>Credit and debt</td><td><a href="/kids/credit-card-interest-calculator/">What $500 on a credit card costs</a> · <a href="/kids/buy-vs-lease-calculator/">Buy vs lease</a></td></tr>
+          <tr><td>Consumer awareness</td><td><a href="/kids/car-cost-calculator/">The full cost of a car</a></td></tr>
+          <tr><td>Financial fraud</td><td>Canadian Anti-Fraud Centre (antifraudcentre-centreantifraude.ca)</td></tr>
+        </tbody></table></div>
+      </section>
+      <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+        <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+        <h3 id="lsH">Getting ready: a 40-minute review before the financial literacy test</h3>
+        <div class="om-curric"><span><b>Gr 10</b> GLC2O financial literacy requirement</span></div>
+        <div class="grid">
+          <div><h4>Setup</h4><p>Students open ontariomoney.ca/kids/financial-literacy-practice-test on their own devices. Nothing is saved or sent.</p></div>
+          <div><h4>Ask first</h4><p>“Which of the seven topics do you feel least sure about?” Tally on the board.</p></div>
+          <div><h4>What to say</h4><ol><li>Everyone takes the full practice test (about 20 minutes).</li><li>Students note their lowest topic from the score card.</li><li>Pairs redo that topic in “one topic at a time” and explain the working to each other.</li></ol></div>
+          <div><h4>The question</h4><p>“Why is a $0-down phone plan not free?” (Question {bank.questions.findIndex((q) => q.id === "u2") + 1})</p><p class="ans" style="margin-top:8px"><b>Answer:</b> {bank.questions.find((q) => q.id === "u2")!.work}</p></div>
+        </div>
+        <p class="foot">Ontario Money Kids · free, no accounts · Original practice questions, not the official TVO test.</p>
+      </section>
+      <KidsNext links={[
+        { href: TVO, t: "TVO Learn: the official modules", d: "Ontario's learning modules for the requirement." },
+        { href: "/kids/budget-builder/", t: "Budget builder", d: "Practise budgeting when life changes." },
+      ]} />
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>About the Grade 10 financial literacy requirement</h2>
+      <p>Ontario now requires a financial literacy test to graduate high school. It applies to students who started Grade 9 in 2025–26 or later, beginning in the 2026–27 school year. The test sits inside Grade 10 Career Studies, counts for 5% of that course, and needs 70% to pass. TVO built the learning modules and the test.</p>
+      <p>This page is a free warm-up, not the test itself. The questions are our own, written around the seven topics TVO lists, with real Ontario numbers: 13% HST, CPP and EI on a pay stub, about 20% interest on a credit card, and the 30% housing guideline.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initTestPage } from "../../../scripts/test-page";
+  initTestPage();
+</script>

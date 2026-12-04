@@ -1,0 +1,10 @@
+---
+/** Prose (slot) then the FAQ list, at the foot of a kids page. */
+interface Props { faqs: { q: string; a: string }[] }
+const { faqs } = Astro.props;
+---
+<article class="om-prose" style="margin-top:var(--sp-7)">
+  <slot />
+  <h2>Questions people ask</h2>
+  <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+</article>

@@ -1,0 +1,103 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import { fvAnnuity, pvAnnuity, periodRate } from "../../../lib/calc/teen";
+import { money } from "../../../lib/site";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const D = { pmt: 100, rate: 0.06, years: 10, perYear: 12 };
+const i = periodRate(D.rate, D.perYear), n = D.years * D.perYear;
+const fv = fvAnnuity(D.pmt, i, n), pv = pvAnnuity(D.pmt, i, n);
+const faqs = [
+  { q: "What is the future value of an annuity?",
+    a: `It's what equal regular deposits grow to. ${money(D.pmt)} a month for ${D.years} years at 6% a year, compounded monthly, grows to ${money(fv, 2)}: you put in ${money(D.pmt * n)} and interest adds ${money(fv - D.pmt * n, 2)}. Formula: FV = R[(1 + i)^n − 1] ÷ i.` },
+  { q: "What is the present value of an annuity?",
+    a: `It's the lump sum today that equals a stream of future payments. Receiving ${money(D.pmt)} a month for ${D.years} years at 6% is worth ${money(pv, 2)} today. It's also how much you could borrow if you can afford ${money(D.pmt)} a month. Formula: PV = R[1 − (1 + i)^−n] ÷ i.` },
+  { q: "Why do I have to convert the rate and the number of periods?",
+    a: `The rate per period and the number of periods have to match the payments. Monthly payments at 6% a year means i = 0.06 ÷ 12 = 0.005 and n = ${D.years} × 12 = ${n}. Using 0.06 with ${n} periods treats it as 6% a month, which gives a wildly wrong answer.` },
+  { q: "How is an annuity a geometric series?",
+    a: "Each deposit grows for a different number of periods. The last earns nothing, the one before earns one period, and the first earns n − 1. Adding them: R + R(1 + i) + R(1 + i)² + … + R(1 + i)^(n−1). That's a geometric series with ratio (1 + i), and its sum is the future value formula." },
+  { q: "Which Ontario courses does this fit?",
+    a: "Grade 11 and 12 math courses that cover financial applications, such as annuities with present and future value and geometric series. It also links to Grade 9 MTH1W F1.3 on how interest is calculated." },
+];
+const jsonLd = kidsLd({ name: "Annuity calculator for students: present value, future value and payment", path: "/kids/annuity-calculator/", level: "Grades 11–12", faqs,
+  description: "Future value, present value and payment of an annuity, with the geometric series written out, the rate-and-period conversion, and a payment-by-payment table. Free classroom tool for Grades 11–12 with a printable lesson." });
+---
+<Base
+  title="Annuity Calculator: Future Value, Present Value, Payment (Grades 11–12) | Ontario Money Kids"
+  description={`${money(D.pmt)} a month for ${D.years} years at 6% grows to ${money(fv)}. Work out future value, present value or the payment, see the geometric series, and convert the rate and periods correctly. Free for Grades 11–12.`}
+  current="annuity" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grades 11–12 · Annuities" title="Annuities: what regular payments are worth">
+      Put <strong>{money(D.pmt)} a month</strong> away for {D.years} years at 6% and it grows to <strong id="hFv">{money(fv)}</strong>. Or flip it: what's that stream of payments worth <em>today</em>?
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="What to find">
+        <button type="button" data-solve="fv" aria-pressed="true">Future value</button>
+        <button type="button" data-solve="pv" aria-pressed="false">Present value</button>
+        <button type="button" data-solve="pmt" aria-pressed="false">Payment for a goal</button>
+      </div>
+      <section class="om-stage is-one" id="stage" aria-label="Annuity">
+        <form class="om-formgrid" id="inputs" aria-label="The numbers">
+          <div class="om-field" data-for="pay"><label for="pmt">Payment each period (R)</label><div class="om-money"><input class="om-input" id="pmt" inputmode="decimal" value={D.pmt} autocomplete="off" /></div></div>
+          <div class="om-field" data-for="goal" hidden><label for="goal">Goal: future value</label><div class="om-money"><input class="om-input" id="goal" inputmode="decimal" value="20000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="rate">Interest rate a year <output id="rateOut" for="rate">6%</output></label><input class="om-range" id="rate" type="range" min="0" max="0.15" step="0.0025" value={D.rate} /></div>
+          <div class="om-field"><label for="years">Years <output id="yearsOut" for="years">{D.years}</output></label><input class="om-range" id="years" type="range" min="1" max="40" step="1" value={D.years} /></div>
+          <div class="om-field"><label for="perYear">Payments (and compounding) a year</label>
+            <select class="om-input" id="perYear"><option value="1">Once a year</option><option value="4">Quarterly (4)</option><option value="12" selected>Monthly (12)</option><option value="26">Every two weeks (26)</option><option value="52">Weekly (52)</option></select></div>
+        </form>
+        <p class="om-answer-sentence" id="kLead" aria-live="polite"></p>
+        <div class="om-formula" id="convert"></div>
+        <svg class="om-lines" id="chart" viewBox="0 0 640 220" role="img" aria-labelledby="chDesc"><desc id="chDesc">What each payment grows to.</desc></svg>
+        <p class="om-help" id="chartNote"></p>
+      </section>
+    </div>
+
+    <div class="grown-only om-grown">
+      <section class="om-answer" aria-live="polite">
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math</span><span>Grades 11–12 financial applications · Gr 9 MTH1W F1.3</span></div>
+        <p class="om-answer-sentence" id="aLead"></p>
+        <div class="om-periods om-trio" id="trio"></div>
+        <p class="om-help">Change the numbers in the <button type="button" class="linkish" data-v="kid">student view</button>.</p>
+      </section>
+      <section class="om-card" aria-labelledby="fmH">
+        <div class="om-card-head"><h2 id="fmH">The formulas, and the series behind them</h2></div>
+        <div class="om-formula" id="formula"></div>
+      </section>
+      <section class="om-card" aria-labelledby="tbH">
+        <div class="om-card-head"><h2 id="tbH">Payment by payment</h2><span class="om-help">First 12 and last 3</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet" id="tbl"><thead><tr><th>Payment</th><th class="r">Periods of growth</th><th class="r">Grows to</th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+        <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+        <h3 id="lsH">Annuities as a geometric series: a 50-minute lesson</h3>
+        <div class="om-curric"><span><b>Gr 11–12</b> financial applications</span></div>
+        <div class="grid">
+          <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/annuity-calculator on the projector. Start with a short series: $100 a year for 5 years at 6%.</p></div>
+          <div><h4>Ask first</h4><p>“Five deposits of $100. Does each one earn the same interest?” Draw a timeline.</p></div>
+          <div><h4>What to say</h4><ol><li>Write the series: 100 + 100(1.06) + 100(1.06)² + 100(1.06)³ + 100(1.06)⁴.</li><li>Sum it with the geometric series formula. Check against the tool.</li><li>Switch to monthly. Stop on the conversion box: i and n change together.</li></ol></div>
+          <div><h4>The question</h4><p>“$100 a month for 10 years at 6% a year, compounded monthly. What is i, what is n, and what is FV?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> i = 0.06 ÷ 12 = 0.005, n = 120, FV = 100[(1.005)<sup>120</sup> − 1] ÷ 0.005 = {money(fv, 2)}.</p></div>
+        </div>
+        <p class="foot">Ontario Money Kids · free, no accounts · Ordinary annuity: payments at the end of each period, compounding matches the payments.</p>
+      </section>
+      <KidsNext links={[
+        { href: "/mortgage-payment-calculator/", t: "A mortgage is an annuity", d: "Grown-up mortgage payment calculator." },
+        { href: "/rrsp-vs-tfsa/", t: "Saving for retirement", d: "RRSP vs TFSA, the grown-up version." },
+      ]} />
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>One formula for saving, borrowing and pensions</h2>
+      <p>An annuity is a series of equal payments at equal intervals. Save {money(D.pmt)} a month and the future value formula tells you what you'll have. Take out a car loan or a mortgage and the present value formula tells you how much those payments can borrow. Both come from summing a geometric series, and both only work when the interest rate per period and the number of periods match the payments.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initAnnuityPage } from "../../../scripts/annuity-page";
+  initAnnuityPage();
+</script>

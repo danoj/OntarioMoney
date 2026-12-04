@@ -1,0 +1,124 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import { CHOICE_CARDS, CHOICE_LABEL, CHOICE_ICON, spendSave, type Choice } from "../../../lib/calc/kids-g46";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const kinds = Object.keys(CHOICE_LABEL) as Choice[];
+const D = { weekly: 10, save: 4, goal: 60 };
+const ss = spendSave(D.weekly, D.save, D.goal);
+const faqs = [
+  { q: "What's the difference between saving and investing?",
+    a: "Saving is keeping money for later, like in a jar or a savings account. Investing is putting money somewhere it could grow, like a share of a company or a small business. Investing can earn more, but it can also lose money." },
+  { q: "What are the five things you can do with money?",
+    a: "Earn it, spend it, save it, invest it, or donate it. Every choice has a trade-off: money you spend today can't also be saved for later." },
+  { q: "How do spending and saving affect each other?",
+    a: `They come out of the same money. With ${"$"}${D.weekly} a week, saving ${"$"}${D.save} leaves ${"$"}${ss.spendEach} to spend and reaches a ${"$"}${D.goal} bike in ${ss.weeks} weeks. Save more and you get there sooner, but spend less each week.` },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 4 Financial Literacy F1.3 (spending, saving, earning, investing and donating, and the factors behind those choices) and F1.4 (the relationship between spending and saving). It also supports Grade 6 F1.3, the factors that help or get in the way of reaching a goal." },
+  { q: "Does this site collect anything about my child?", a: "No. There are no accounts and no ads aimed at kids. Answers stay in this browser." },
+];
+const jsonLd = kidsLd({ name: "Spend, save, earn, invest or donate: money choices sorter", path: "/kids/money-choices-sorter/", level: "Grades 4–6", faqs,
+  description: "Sort ten money choices into spend, save, earn, invest and donate, then see how saving more each week changes when you reach a goal. Free, with a printable lesson matched to the Ontario math curriculum." });
+---
+<Base
+  title="Spend, Save, Earn, Invest or Donate? Money Choices Game (Grades 4–6) | Ontario Money Kids"
+  description="Sort ten money choices into spend, save, earn, invest and donate, then slide to see how saving more gets you to a goal sooner. Free for Grades 4–6, printable lesson, no sign-up."
+  current="choices" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grades 4–6 · Money choices" title="Spend it, save it, earn it, invest it or give it?">
+      There are five things you can do with money. Sort ten choices, then see how <strong>spending</strong> and <strong>saving</strong> pull against each other.
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <div class="om-modeswitch" role="group" aria-label="Which part">
+        <button type="button" data-part="sort" aria-pressed="true">1 · Sort the choices</button>
+        <button type="button" data-part="pull" aria-pressed="false">2 · Spend or save?</button>
+      </div>
+
+      <section class="om-stage om-sorter" id="sorter" aria-label="Money choices cards" data-part-panel="sort">
+        <div class="om-card-big">
+          <span class="om-card-n" data-count>Card 1 of {CHOICE_CARDS.length}</span>
+          <span class="om-card-icon" data-icon aria-hidden="true">{CHOICE_CARDS[0].icon}</span>
+          <p class="om-card-name" style="font-size:var(--t-lg)" data-name>{CHOICE_CARDS[0].text}</p>
+        </div>
+        <div class="om-stage-copy">
+          <p class="om-sort-q" data-ask>What kind of money choice is it?</p>
+          <div class="om-pick">
+            {kinds.map((k) => <button type="button" data-k={k}><span class="ic" aria-hidden="true">{CHOICE_ICON[k]}</span>{CHOICE_LABEL[k]}</button>)}
+          </div>
+          <p class="om-jar-msg" data-msg aria-live="polite">Read the card, then pick one.</p>
+          <div class="om-jar-btns">
+            <button class="om-btn" type="button" data-next hidden>Next card</button>
+            <button class="om-btn ghost round" type="button" data-reset>Start over</button>
+          </div>
+          <div class="om-years" data-dots aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="om-stage is-one" id="pull" aria-label="Spend or save" data-part-panel="pull" hidden>
+        <p class="om-sort-q">You get <b>${D.weekly} a week</b>. You want a <b>${D.goal} bike</b> 🚲</p>
+        <div class="om-slider-row">
+          <label for="saveEach">Save each week <output id="saveOut" for="saveEach">${D.save}</output></label>
+          <input class="om-range" id="saveEach" type="range" min="0" max={D.weekly} step="1" value={D.save} />
+        </div>
+        <div class="om-cards3">
+          <div><span class="ic" aria-hidden="true">🛍️</span><span class="nm">Spend each week</span><span class="v" id="kSpend">${ss.spendEach}</span></div>
+          <div class="is-best"><span class="ic" aria-hidden="true">🚲</span><span class="nm">Weeks to the bike</span><span class="v" id="kWeeks">{ss.weeks}</span><span class="d" id="kWhen"></span></div>
+        </div>
+        <p class="om-jar-msg" id="kMsg" aria-live="polite"></p>
+      </section>
+      <p class="om-help">Some cards could fit two ways. Talk about why. Grown-ups can see every answer and a printable lesson in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="grown-only om-grown">
+      <section class="om-answer">
+        <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 4 F1.3, F1.4 · Gr 6 F1.3</span></div>
+        <p class="om-answer-sentence">Five choices, one pot of money. Saving ${D.save} of ${D.weekly} a week gets the bike in
+          <span class="big">{ss.weeks} weeks</span>
+          and leaves ${ss.spendEach} a week to spend.</p>
+      </section>
+      <section class="om-card" aria-labelledby="cdH">
+        <div class="om-card-head"><h2 id="cdH">The cards and the answers</h2><span class="om-help">Two of each kind</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Card</th><th>Answer</th><th>Why</th></tr></thead><tbody>
+          {CHOICE_CARDS.map((c) => <tr><td>{c.icon} {c.text}</td><td>{CHOICE_ICON[c.kind]} {CHOICE_LABEL[c.kind]}</td><td>{c.why}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section class="om-card" aria-labelledby="wkH">
+        <div class="om-card-head"><h2 id="wkH">Spend or save: every split</h2><span class="om-help">${D.weekly} a week, ${D.goal} goal</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th class="r">Save a week</th><th class="r">Spend a week</th><th class="r">Weeks to ${D.goal}</th></tr></thead><tbody>
+          {Array.from({ length: D.weekly }, (_, i) => i + 1).map((s) => { const r = spendSave(D.weekly, s, D.goal); return <tr><td class="r">${s}</td><td class="r">${r.spendEach}</td><td class="r">{r.weeks}</td></tr>; })}
+        </tbody></table></div>
+      </section>
+      <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+        <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+        <h3 id="lsH">Five things money can do: a 30-minute lesson</h3>
+        <div class="om-curric"><span><b>Gr 4</b> F1.3, F1.4</span><span><b>Gr 6</b> F1.3</span></div>
+        <div class="grid">
+          <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/money-choices-sorter on the projector, in Kid view.</p></div>
+          <div><h4>Ask first</h4><p>“Name everything you could do with $20 from your birthday.” Group the answers on the board.</p></div>
+          <div><h4>What to say</h4><ol><li>Sort the ten cards together. Ask for the reason each time.</li><li>Stop on the lawn mower: it's spending, but it's also investing. Why?</li><li>Switch to “Spend or save?” and slide from $1 to $10.</li></ol></div>
+          <div><h4>The question</h4><p>“If you save ${D.save} of your ${D.weekly} each week, how long until the ${D.goal} bike? What if you save $6?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> {ss.weeks} weeks at ${D.save}. {spendSave(D.weekly, 6, D.goal).weeks} weeks at $6, but only $4 a week left to spend.</p></div>
+        </div>
+        <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids</p>
+      </section>
+      <KidsNext links={[
+        { href: "/kids/needs-vs-wants/", t: "Needs vs wants", d: "Sort ten cards, then pack for camp on $40." },
+        { href: "/kids/savings-goal-calculator/", t: "Save for a goal", d: "A budget, 13% HST and a finish line." },
+      ]} />
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>Earn, spend, save, invest, donate</h2>
+      <p>Money comes in when you <strong>earn</strong> it. Then it can go four ways: <strong>spend</strong> it now, <strong>save</strong> it for later, <strong>invest</strong> it so it might grow, or <strong>donate</strong> it to help others. Every choice uses the same money, so spending more today means saving less, and reaching a goal later.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initChoicesPage } from "../../../scripts/choices-page";
+  initChoicesPage();
+</script>

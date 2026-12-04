@@ -1,0 +1,14 @@
+---
+/** Kids page header: eyebrow, title, lede (slot) and the kid / grown-up view switch. */
+interface Props { eyebrow: string; title: string }
+const { eyebrow, title } = Astro.props;
+---
+<section class="om-kidhead">
+  <span class="om-eyebrow">{eyebrow}</span>
+  <h1>{title}</h1>
+  <p class="lede"><slot /></p>
+  <div class="om-viewswitch" role="group" aria-label="Choose a view">
+    <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
+    <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
+  </div>
+</section>

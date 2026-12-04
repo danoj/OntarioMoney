@@ -1,0 +1,104 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import { valueAt } from "../../../lib/calc/teen";
+import { money } from "../../../lib/site";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const ITEMS = [
+  { id: "car", icon: "🚗", name: "New car", price: 30000, rate: -0.15 },
+  { id: "phone", icon: "📱", name: "New phone", price: 1200, rate: -0.3 },
+  { id: "home", icon: "🏠", name: "A home", price: 600000, rate: 0.03 },
+];
+const Y = 5;
+const v = (i: (typeof ITEMS)[number], t: number) => valueAt(i.price, i.rate, t);
+const faqs = [
+  { q: "What is the difference between appreciation and depreciation?",
+    a: "Appreciation is when something gains value over time, like a home in many years. Depreciation is when it loses value, like a car or a phone. Both can be worked out with the same formula: V = P(1 + r)^t, where r is negative for depreciation." },
+  { q: "How much does a car depreciate each year?",
+    a: `It varies, but 15% a year is a common rough figure. A ${money(30000)} car losing 15% a year is worth about ${money(v(ITEMS[0], 1))} after one year and ${money(v(ITEMS[0], Y))} after ${Y}.` },
+  { q: "Why does the graph curve instead of going in a straight line?",
+    a: "Because the change is a percentage of the current value, not a fixed dollar amount. A car loses more dollars in year one than in year five, since 15% of a bigger number is bigger. That's exponential change, like compound interest." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 9 math (MTH1W) F1.2: compare the appreciation and depreciation of assets, using graphs, and how that affects financial decisions." },
+  { q: "Are these real values?", a: "They're round example rates. Real cars, phones and homes change value at different speeds, and home prices can fall too." },
+];
+const jsonLd = kidsLd({ name: "Appreciation and depreciation calculator for students", path: "/kids/appreciation-depreciation/", level: "Grade 9", faqs,
+  description: "Watch a car and a phone lose value while a home gains, year by year, with the graph and the formula V = P(1 + r)^t. Free classroom tool for Grade 9 math, with a printable lesson." });
+---
+<Base
+  title="Appreciation vs Depreciation Calculator: Car, Phone, Home (Grade 9) | Ontario Money Kids"
+  description={`A ${money(30000)} car is worth about ${money(v(ITEMS[0], Y))} after ${Y} years at 15% depreciation. A phone loses even faster. See the graph and V = P(1 + r)^t. Free for Grade 9.`}
+  current="depreciation" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grade 9 · Appreciation and depreciation" title="What's it worth in a few years?">
+      Some things lose value the day you buy them. Others can gain. Slide the years and watch a <strong>car</strong>, a <strong>phone</strong> and a <strong>home</strong> change.
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <section class="om-stage is-one" id="stage" aria-label="Value over time">
+        <div class="om-slider-row">
+          <label for="years">Years from now <output id="yOut" for="years">{Y}</output></label>
+          <input class="om-range" id="years" type="range" min="0" max="10" step="1" value={Y} />
+        </div>
+        <div class="om-cards3">
+          {ITEMS.map((i) => <div data-item={i.id}><span class="ic" aria-hidden="true">{i.icon}</span><span class="nm">{i.name}</span><span class="v" data-k="v">{money(v(i, Y))}</span><span class:list={["d", i.rate < 0 ? "down" : "up"]} data-k="d"></span><span class="d">Bought for {money(i.price)}, {i.rate < 0 ? "loses" : "gains"} {Math.abs(i.rate * 100)}% a year</span></div>)}
+        </div>
+        <svg class="om-lines" id="chart" viewBox="0 0 640 260" role="img" aria-labelledby="chDesc"><desc id="chDesc">Value as a percentage of the price paid, each year.</desc></svg>
+        <div class="om-arealegend" aria-hidden="true"><span><span class="sw" style="background:var(--s2)"></span>Car</span><span><span class="sw" style="background:var(--bad)"></span>Phone</span><span><span class="sw" style="background:var(--s1)"></span>Home</span></div>
+        <p class="om-formula" style="justify-self:start"><span><b>V = P(1 + r)<sup>t</sup></b> · r is negative when value drops</span></p>
+      </section>
+      <p class="om-help">Example rates, not real prices. Grown-ups can change the rates and see the year-by-year table in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The rates">
+        {ITEMS.map((i) => <div class="om-field"><label for={`r-${i.id}`}>{i.icon} {i.name}: change a year <output id={`o-${i.id}`} for={`r-${i.id}`}>{i.rate * 100}%</output></label><input class="om-range" id={`r-${i.id}`} data-rate={i.id} type="range" min="-0.5" max="0.1" step="0.01" value={i.rate} /></div>)}
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+      <div class="om-results">
+        <section class="om-answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math</span><span>Gr 9 MTH1W F1.2</span></div>
+          <p class="om-answer-sentence" id="aLead"></p>
+        </section>
+        <section class="om-card" aria-labelledby="fmH">
+          <div class="om-card-head"><h2 id="fmH">The formula</h2></div>
+          <div class="om-formula" id="formula"></div>
+        </section>
+        <section class="om-card" aria-labelledby="tbH">
+          <div class="om-card-head"><h2 id="tbH">Year by year</h2></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="tbl"><thead><tr><th>Year</th>{ITEMS.map((i) => <th class="r">{i.name}</th>)}</tr></thead><tbody></tbody></table></div>
+        </section>
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">Up or down? A 30-minute lesson on appreciation and depreciation</h3>
+          <div class="om-curric"><span><b>Gr 9</b> MTH1W F1.2</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/appreciation-depreciation on the projector, in Kid view.</p></div>
+            <div><h4>Ask first</h4><p>“You buy a {money(30000)} car. What's it worth in five years?” Write guesses down.</p></div>
+            <div><h4>What to say</h4><ol><li>Slide from 0 to 10 years. Which line falls fastest? Which rises?</li><li>Why do the lines curve instead of being straight?</li><li>Compare year 1 and year 5 dollar losses for the car.</li></ol></div>
+            <div><h4>The question</h4><p>“Using V = P(1 + r)<sup>t</sup>, what is the car worth after {Y} years at −15% a year?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> 30,000 × 0.85<sup>{Y}</sup> = {money(v(ITEMS[0], Y))}. It lost {money(30000 - v(ITEMS[0], Y))}.</p></div>
+          </div>
+          <p class="foot">Ontario Money Kids · free, no accounts · Example rates; real values vary.</p>
+        </section>
+        <KidsNext links={[
+          { href: "/kids/buy-vs-lease-calculator/", t: "Buy or lease a car?", d: "Depreciation is why leases exist." },
+          { href: "/kids/compound-interest-calculator/", t: "Compound interest", d: "The same curve, working for your savings." },
+        ]} />
+      </div>
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>Why a car is a cost and a home can be an asset</h2>
+      <p>A new car loses value every year: at 15% a year, {money(30000)} becomes about {money(v(ITEMS[0], Y))} in {Y} years. A phone falls even faster. A home has tended to gain value over long periods in Ontario, though prices can fall too. Knowing which way something is likely to go helps you decide how much to spend on it, and whether to borrow for it.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initDepPage } from "../../../scripts/dep-page";
+  initDepPage();
+</script>

@@ -1,0 +1,107 @@
+---
+import Base from "../../../layouts/Base.astro";
+import KidsHead from "../../../components/kids/KidsHead.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import { buyVsLease } from "../../../lib/calc/teen";
+import { money } from "../../../lib/site";
+import { kidsLd } from "../../../lib/kids-seo";
+
+const D = { price: 30000, down: 3000, rate: 0.0699, loanMonths: 60, leaseMonths: 36, residual: 0.55 };
+const r = buyVsLease(D);
+const faqs = [
+  { q: "Is it cheaper to buy or lease a car?",
+    a: `Over a short time, leasing often costs less: you only pay for the part of the car you use up. In this example (${money(D.price)} car, ${money(D.down)} down, 6.99%), leasing costs ${money(r.lease.net)} over 3 years and buying costs ${money(r.buy.net)} once you count what the car is still worth. But at the end of a lease you own nothing, and if you keep a bought car after the loan is paid, buying usually wins.` },
+  { q: "How is a lease payment worked out?",
+    a: "Two parts. The depreciation part is the value the car loses, spread over the months: (price − value at the end) ÷ months. The finance part is interest: (price + value at the end) × the rate ÷ 24. In Ontario, 13% HST is added to each lease payment." },
+  { q: "What does a bigger down payment do?",
+    a: "It shrinks the amount you borrow, so the monthly payment and the total interest go down. You can try it in the parent and teacher view." },
+  { q: "Which Ontario curriculum expectations does this fit?",
+    a: "Grade 9 math (MTH1W) F1.3: compare the effects of interest rates, the length of time, the way interest is calculated and down payments on the overall cost of buying or leasing. It also links to F1.2, depreciation." },
+  { q: "Does this site collect anything about students?", a: "No. There are no accounts and no ads aimed at kids. Numbers stay in this browser." },
+];
+const jsonLd = kidsLd({ name: "Buy vs lease a car calculator for students", path: "/kids/buy-vs-lease-calculator/", level: "Grade 9", faqs,
+  description: "Buy a car with a loan or lease it? Compare monthly payments, total paid and what you own after 3 years, with 13% Ontario HST. Free classroom tool for Grade 9 math, with the formulas and a printable lesson." });
+---
+<Base
+  title="Buy vs Lease a Car Calculator for Students, with Ontario HST (Grade 9) | Ontario Money Kids"
+  description={`A ${money(D.price)} car: buy with a loan at ${money(r.buy.payment)} a month, or lease at ${money(r.lease.payment)} a month with HST. Which costs less over 3 years, and what do you own at the end? Free for Grade 9.`}
+  current="lease" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap" data-view="kid">
+    <KidsHead eyebrow="Kids · Grade 9 · Buy or lease" title="Buy the car or lease it?">
+      A <strong id="hP">{money(D.price)}</strong> car. Lease it for <strong id="hL">{money(r.lease.payment)}</strong> a month, or buy it with a loan for <strong id="hB">{money(r.buy.payment)}</strong> a month. Lower payment, but what do you have after three years?
+    </KidsHead>
+
+    <div class="kid-only" style="display:grid;gap:var(--sp-4)">
+      <section class="om-stage is-one" id="stage" aria-label="Buy or lease">
+        <div class="om-ask">
+          <span class="om-sort-q" style="flex-basis:100%">Car price</span>
+          <div class="om-chips" id="kPrice"><button type="button" data-p="20000">$20,000</button><button type="button" data-p="30000" aria-pressed="true">$30,000</button><button type="button" data-p="45000">$45,000</button></div>
+          <span class="om-sort-q" style="flex-basis:100%;margin-top:8px">Down payment</span>
+          <div class="om-chips" id="kDown"><button type="button" data-d="0">$0</button><button type="button" data-d="3000" aria-pressed="true">$3,000</button><button type="button" data-d="6000">$6,000</button></div>
+        </div>
+        <div class="om-cards3" id="kCards">
+          <div data-c="buy"><span class="ic" aria-hidden="true">🔑</span><span class="nm">Buy with a loan</span><span class="v" data-k="pay"></span><span class="d" data-k="paid"></span><span class="d" data-k="own"></span><span class="d" data-k="net"></span></div>
+          <div data-c="lease"><span class="ic" aria-hidden="true">📄</span><span class="nm">Lease</span><span class="v" data-k="pay"></span><span class="d" data-k="paid"></span><span class="d" data-k="own"></span><span class="d" data-k="net"></span></div>
+        </div>
+        <p class="om-jar-msg" id="kMsg" aria-live="polite"></p>
+      </section>
+      <p class="om-help">6.99% a year for both, a 5-year loan and a 3-year lease, with 13% HST. Compared at the end of the lease. Grown-ups can change every number in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+    </div>
+
+    <div class="om-tool grown-only">
+      <form class="om-inputs" id="inputs" aria-label="The numbers">
+        <div class="om-field"><label for="price">Car price (before HST)</label><div class="om-money"><input class="om-input" id="price" inputmode="decimal" value={D.price} autocomplete="off" /></div></div>
+        <div class="om-field"><label for="down">Down payment</label><div class="om-money"><input class="om-input" id="down" inputmode="decimal" value={D.down} autocomplete="off" /></div></div>
+        <div class="om-field"><label for="rate">Interest rate <output id="rateOut" for="rate">6.99%</output></label><input class="om-range" id="rate" type="range" min="0" max="0.15" step="0.0001" value={D.rate} /></div>
+        <div class="om-field"><label for="loanMonths">Loan length <output id="loanOut" for="loanMonths">60 months</output></label><input class="om-range" id="loanMonths" type="range" min="24" max="96" step="12" value={D.loanMonths} /></div>
+        <div class="om-field"><label for="leaseMonths">Lease length <output id="leaseOut" for="leaseMonths">36 months</output></label><input class="om-range" id="leaseMonths" type="range" min="24" max="60" step="12" value={D.leaseMonths} /></div>
+        <div class="om-field"><label for="residual">Value at the end of the lease <output id="resOut" for="residual">55%</output></label><input class="om-range" id="residual" type="range" min="0.3" max="0.75" step="0.01" value={D.residual} /><span class="om-help">The leasing company's guess of what the car will be worth (the residual).</span></div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+      <div class="om-results">
+        <section class="om-answer" aria-live="polite">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math</span><span>Gr 9 MTH1W F1.3 · F1.2</span></div>
+          <p class="om-answer-sentence" id="aLead"></p>
+          <div class="om-periods om-trio" id="trio"></div>
+          <p class="om-plain" id="p1"><span></span></p>
+        </section>
+        <section class="om-card" aria-labelledby="cmpH">
+          <div class="om-card-head"><h2 id="cmpH">Side by side, at the end of the lease</h2></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="cmp"><thead><tr><th></th><th class="r">Buy</th><th class="r">Lease</th></tr></thead><tbody></tbody></table></div>
+        </section>
+        <section class="om-card" aria-labelledby="fmH">
+          <div class="om-card-head"><h2 id="fmH">The formulas</h2></div>
+          <div class="om-formula" id="formula"></div>
+        </section>
+        <section class="om-lesson" id="lesson" aria-labelledby="lsH">
+          <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
+          <h3 id="lsH">Buy or lease? A 40-minute lesson on the real cost of a car</h3>
+          <div class="om-curric"><span><b>Gr 9</b> MTH1W F1.3, F1.2</span></div>
+          <div class="grid">
+            <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/buy-vs-lease-calculator on the projector, in Kid view.</p></div>
+            <div><h4>Ask first</h4><p>“The lease payment is lower. Does that make it the cheaper choice?” Take a vote.</p></div>
+            <div><h4>What to say</h4><ol><li>Compare the monthly payments, then the totals paid after the lease.</li><li>Ask: what do you have at the end of each? Bring in the car's value.</li><li>Change the down payment. What happens to the payments and the interest?</li></ol></div>
+            <div><h4>The question</h4><p>“Over the lease term, which costs less once you count the car's value? What if you keep the bought car for 10 years?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> <span id="lAns"></span></p></div>
+          </div>
+          <p class="foot">Ontario Money Kids · free, no accounts · Simplified: no fees, kilometre limits or trade-in. Real offers vary.</p>
+        </section>
+        <KidsNext links={[
+          { href: "/kids/appreciation-depreciation/", t: "Why cars lose value", d: "Depreciation vs appreciation, with the graph." },
+          { href: "/kids/car-cost-calculator/", t: "The full cost of a car", d: "Insurance, gas or electric, upkeep. Grades 11–12." },
+        ]} />
+      </div>
+    </div>
+
+    <KidsFaq faqs={faqs}>
+      <h2>A lower payment isn't always a lower cost</h2>
+      <p>A lease charges you for the part of the car you use up, plus interest, plus 13% HST on every payment. A loan charges you for the whole car, plus interest, and HST on the whole price up front. After {D.leaseMonths / 12} years the leased car goes back; the bought car is yours, worth about {money(r.buy.value)} in this example, though you may still owe {money(r.buy.owedAtEnd)} on the loan.</p>
+    </KidsFaq>
+  </main>
+</Base>
+
+<script>
+  import { initLeasePage } from "../../../scripts/lease-page";
+  initLeasePage();
+</script>

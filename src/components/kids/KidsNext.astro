@@ -1,0 +1,8 @@
+---
+interface Props { links: { href: string; t: string; d: string }[] }
+const { links } = Astro.props;
+---
+<section aria-labelledby="nxH" style="display:grid;gap:12px">
+  <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
+  <div class="om-next">{links.map((l) => <a href={l.href}><span class="t">{l.t}</span><span class="d">{l.d}</span></a>)}</div>
+</section>

@@ -16,20 +16,22 @@ const faqs = [
   { q: "Why does compound interest matter when you borrow?",
     a: `It works against you. ${money(B.principal)} on a credit card at 19.99%, with nothing paid back, grows to about ${money(card.compound)} in ${B.years} years because interest is charged on the interest. Real cards also need a minimum payment every month.` },
   { q: "Which Ontario curriculum expectations does this fit?",
-    a: "Grade 7 Financial Literacy F1.5 (how interest rates affect savings, investments and the cost of borrowing) and F1.6 (compare interest rates), and Grade 8 F1.4 (growth of simple and compound interest at various rates using digital tools)." },
+    a: "Grade 7 Financial Literacy F1.5 (how interest rates affect savings, investments and the cost of borrowing) and F1.6 (compare interest rates), and Grade 8 F1.4 (growth of simple and compound interest at various rates using digital tools). In Grade 9 math (MTH1W) it supports F1.3: comparing how interest rates, time and the way interest is calculated change the result, using the formulas I = Prt and A = P(1 + r)^t." },
+  { q: "What are the formulas for simple and compound interest?",
+    a: `Simple interest: I = Prt, where P is the starting amount, r the yearly rate as a decimal and t the years. ${money(D.principal)} at ${D.rate * 100}% for ${D.years} years: I = ${D.principal} × ${D.rate} × ${D.years} = ${money(r.simple - D.principal)}. Compound interest added once a year: A = P(1 + r)^t = ${D.principal} × ${1 + D.rate}^${D.years} = ${money(r.compound)}. If interest is added n times a year, A = P(1 + r/n)^(nt).` },
   { q: "Does this site collect anything about students?",
     a: "No. There are no accounts and no ads aimed at kids. Numbers typed in stay in this browser." },
 ];
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebApplication", name: "Simple vs compound interest calculator for kids", url: "https://ontariomoney.ca/kids/compound-interest-calculator/",
     applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
-    educationalLevel: "Grades 7–8", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
-    description: "Race simple interest against compound interest, one year at a time, for saving and for borrowing. A classroom tool with a printable lesson, matched to the Ontario Grade 7 and 8 math curriculum." },
+    educationalLevel: "Grades 7–9", audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "Race simple interest against compound interest, one year at a time, for saving and for borrowing. A classroom tool with a printable lesson, matched to the Ontario Grade 7, 8 and 9 math curriculum, with the formulas I = Prt and A = P(1 + r)^t." },
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
 ];
 ---
 <Base
-  title="Simple vs Compound Interest Calculator for Kids (Grades 7–8) | Ontario Money Kids"
+  title="Simple vs Compound Interest Calculator: I = Prt and A = P(1 + r)^t (Grades 7–9) | Ontario Money Kids"
   description={`${money(D.principal)} at ${D.rate * 100}% for ${D.years} years: ${money(r.simple)} with simple interest, ${money(r.compound)} with compound. Race them one year at a time, then flip to borrowing. Free classroom tool with a printable lesson.`}
   current="interest"
   section="kids"
@@ -37,7 +39,7 @@ const jsonLd = [
 >
   <main id="main" class="om-wrap" data-view="kid" data-mode="save">
     <section class="om-kidhead">
-      <span class="om-eyebrow">Kids · Grades 7–8 · Interest</span>
+      <span class="om-eyebrow">Kids · Grades 7–9 · Interest</span>
       <h1>Simple vs compound interest: which grows faster?</h1>
       <p class="lede">Two jars each start with <strong id="hP">{money(D.principal)}</strong> at <strong id="hR">{D.rate * 100}%</strong> a year. One earns simple interest, one earns compound. After <strong id="hY">{D.years}</strong> years one has <strong id="hS">{money(r.simple)}</strong> and the other has <strong id="hC">{money(r.compound)}</strong>. Same money, same rate. What's different?</p>
       <div class="om-viewswitch" role="group" aria-label="Choose a view">
@@ -79,6 +81,7 @@ const jsonLd = [
           <div class="om-years" data-years aria-hidden="true"></div>
         </div>
       </section>
+      <p class="om-formula" style="justify-self:start"><span><b>Simple</b> I = Prt</span><span><b>Compound</b> A = P(1 + r)<sup>t</sup></span></p>
       <p class="om-help">Saving: {money(D.principal)} at {D.rate * 100}% a year, interest added once a year. Borrowing: {money(B.principal)} on a credit card at 19.99%, interest added every month and nothing paid back. Grown-ups can change the numbers in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
     </div>
 
@@ -119,7 +122,7 @@ const jsonLd = [
 
       <div class="om-results">
         <section class="om-answer" id="answer" aria-live="polite">
-          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 7 F1.5 · Gr 7 F1.6 · Gr 8 F1.4</span></div>
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Ontario math, Strand F</span><span>Gr 7 F1.5–F1.6 · Gr 8 F1.4 · Gr 9 MTH1W F1.3</span></div>
           <p class="om-answer-sentence" id="aLead">Compound interest ends
             <span class="big" id="aGap">{money(r.compound - r.simple)}</span>
             <span id="aSub">ahead after {D.years} years.</span></p>
@@ -130,6 +133,16 @@ const jsonLd = [
           </div>
         </section>
 
+        <section class="om-card" aria-labelledby="fmH">
+          <div class="om-card-head"><h2 id="fmH">The formulas</h2><span class="om-help">Grade 9: check the computer by hand</span></div>
+          <div class="om-formula">
+            <b>Simple interest: I = Prt, so A = P + I = P(1 + rt)</b>
+            <span>{D.principal} × {D.rate} × {D.years} = {money(r.simple - D.principal)} interest, so A = {money(r.simple)}</span>
+            <b>Compound interest: A = P(1 + r)<sup>t</sup></b>
+            <span>{D.principal} × {(1 + D.rate).toFixed(2)}<sup>{D.years}</sup> = {money(r.compound)}</span>
+            <span class="sub">Interest added n times a year: A = P(1 + r/n)<sup>nt</sup>. P = starting amount, r = yearly rate as a decimal, t = years. Example uses the starting numbers; the table and chart follow your inputs.</span>
+          </div>
+        </section>
         <section class="om-card" aria-labelledby="chH">
           <div class="om-card-head"><h2 id="chH">The race, year by year</h2><span class="om-help">A straight line vs a curve</span></div>
           <div class="om-arealegend" aria-hidden="true"><span><span class="sw" style="background:var(--s2)"></span>Simple</span><span><span class="sw b3"></span>Compound</span><span><span class="sw cx"></span>★ Compound ahead by more than a year's interest</span></div>
@@ -145,7 +158,7 @@ const jsonLd = [
         <section class="om-lesson" id="lesson" aria-labelledby="lsH">
           <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
           <h3 id="lsH">The interest race: a 25-minute lesson on simple vs compound interest</h3>
-          <div class="om-curric"><span><b>Gr 7</b> F1.5, F1.6</span><span><b>Gr 8</b> F1.4</span></div>
+          <div class="om-curric"><span><b>Gr 7</b> F1.5, F1.6</span><span><b>Gr 8</b> F1.4</span><span><b>Gr 9</b> MTH1W F1.3</span></div>
           <div class="grid">
             <div><h4>Setup</h4><p>Open ontariomoney.ca/kids/compound-interest-calculator on the projector, in Kid view. Two jars start with <span data-l="p">{money(D.principal)}</span> at <span data-l="r">6%</span> a year for <span data-l="y">{D.years}</span> years.</p></div>
             <div><h4>Ask first</h4><p>“Simple interest pays <span data-l="yearly">{money(r.yearly)}</span> every year. After <span data-l="y">{D.years}</span> years, how much will each jar hold?” Most students get the simple jar right. Few get the compound one.</p></div>
