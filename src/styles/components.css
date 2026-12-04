@@ -40,6 +40,7 @@ a:hover { color: var(--brand-strong); }
 .om-dd-panel { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 290px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-2); padding: 6px; }
 .om-dd-btn[aria-expanded="true"] + .om-dd-panel { display: grid; }
 .om-nav li:last-child > .om-dd-panel { left: auto; right: 0; }
+.om-dd-panel::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
 .om-dd-panel a, .om-menu a { display: grid; gap: 2px; white-space: normal; padding: 9px 12px; border-radius: var(--r-sm); color: var(--ink); text-decoration: none; }
 .om-dd-panel a b, .om-menu a b { font-weight: 600; }
 .om-dd-panel a span, .om-menu a span { font-size: var(--t-xs); color: var(--ink-3); }

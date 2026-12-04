@@ -67,13 +67,30 @@ const cur = (id: string) => (id === current ? "page" : undefined);
     const dds = [...header.querySelectorAll<HTMLButtonElement>(".om-dd-btn")];
     const closeAll = (except?: HTMLButtonElement) =>
       dds.forEach((b) => b !== except && b.setAttribute("aria-expanded", "false"));
-    dds.forEach((b) =>
+    dds.forEach((b) => {
+      const li = b.parentElement!;
+      let hovering = false;
+      let timer: number | undefined;
+      // With a mouse, a dropdown opens on hover and closes shortly after the pointer leaves.
+      li.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        hovering = true;
+        clearTimeout(timer);
+        closeAll(b);
+        b.setAttribute("aria-expanded", "true");
+      });
+      li.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
+        hovering = false;
+        timer = window.setTimeout(() => b.setAttribute("aria-expanded", "false"), 200);
+      });
+      // Tap (touch) or keyboard toggles; a mouse click while hovering keeps it open.
       b.addEventListener("click", () => {
-        const open = b.getAttribute("aria-expanded") !== "true";
+        const open = hovering || b.getAttribute("aria-expanded") !== "true";
         closeAll(b);
         b.setAttribute("aria-expanded", String(open));
-      }),
-    );
+      });
+    });
 
     const menuBtn = header.querySelector<HTMLButtonElement>(".om-menu-btn")!;
     const menu = header.querySelector<HTMLElement>(".om-menu")!;
