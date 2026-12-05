@@ -4,8 +4,9 @@
  */
 import rates from "../../data/rates-2026.json";
 import { salaryAfterTax, type RatesYear } from "./calc/salary";
-import { rrspVsTfsa, grossUp, bracketRateAt } from "./calc/rrsp-vs-tfsa";
+import { rrspVsTfsa, grossUp, bracketRateAt, rrspRefund } from "./calc/rrsp-vs-tfsa";
 import { tfsaRoom } from "./calc/tfsa";
+import { fhsaPlan } from "./calc/fhsa";
 import { rentVsBuy, type HousingRates, type RentBuyInput } from "./calc/rent-vs-buy";
 import { affordability, type StressTest } from "./calc/affordability";
 import { mortgageCalc } from "./calc/mortgage";
@@ -111,4 +112,15 @@ import { respProject, type RespRules } from "./calc/resp";
 export const resp = (() => {
   const r = respProject({ age: 0, yearly: 2500, growth: 0.05, cesg: true, income: "high" }, (rates as unknown as { resp: RespRules }).resp);
   return { yearly: 2500, total: r.total, own: r.balance + r.contributions, grant: r.grant, growth: r.growth };
+})();
+
+// ---------- P9 FHSA (the page's defaults: opened this year, $8,000 a year, buying in 3 years, 5%, $75,000, mortgage default down) ----------
+export const fhsa = (() => {
+  const F = rates.registered.fhsa;
+  const L = { annual: F.annual, lifetime: F.lifetime, carryMax: F.carryMax, maxYears: F.maxYears };
+  const p = fhsaPlan({ openYear: YEAR, year: YEAR, past: {}, soFar: 0, perYear: F.annual, years: 3, rate: 0.05, balance: null }, L);
+  const down = mortgage.down;
+  const taxBack = p.future.reduce((a, c) => a + rrspRefund(75000, c, R), 0);
+  return { atPurchase: p.atPurchase, purchaseYear: p.purchaseYear, down, taxBack, hbp: F.hbpLimit, annual: F.annual,
+    fShare: Math.min(1, p.atPurchase / down), hShare: Math.min(1 - Math.min(1, p.atPurchase / down), F.hbpLimit / down) };
 })();

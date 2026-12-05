@@ -236,6 +236,27 @@ const jsonLd = [
             </div>
           </a>
         </div>
+        <a class="om-tile side wide-side" href="/fhsa-room/">
+          <div class="om-side-copy">
+            <span class="om-tile-no">10 / FHSA</span>
+            <h3>How much of my down payment can an FHSA cover?</h3>
+            <p>Your room with the one-year carry-forward, the tax you get back, and the Home Buyers' Plan on top.</p>
+            <span class="om-tile-cta">Work out my FHSA</span>
+          </div>
+          <div class="om-tile-viz">
+            <div class="om-resp">
+              <div class="om-tfsa-big"><span>{money(P.fhsa.atPurchase)}</span><small>by {P.fhsa.purchaseYear}, putting in {money(P.fhsa.annual)} a year, plus {money(P.fhsa.taxBack)} back in tax at $75,000</small></div>
+              <div class="om-paybar" role="img" aria-label={`Of a ${money(P.fhsa.down)} down payment: FHSA ${Math.round(P.fhsa.fShare * 100)}%, Home Buyers' Plan up to ${Math.round(P.fhsa.hShare * 100)}%.`}>
+                <i style={`flex-grow:${(P.fhsa.fShare * 1000).toFixed(0)};background:var(--keep)`}></i><i style={`flex-grow:${(P.fhsa.hShare * 1000).toFixed(0)};background:var(--s2)`}></i><i style={`flex-grow:${((1 - P.fhsa.fShare - P.fhsa.hShare) * 1000).toFixed(0)};background:var(--surface-2)`}></i>
+              </div>
+              <ul class="om-paykey">
+                <li><i style="background:var(--keep)"></i>FHSA <b class="num">{Math.round(P.fhsa.fShare * 100)}%</b></li>
+                <li><i style="background:var(--s2)"></i>Home Buyers' Plan <b class="num">{Math.round(P.fhsa.hShare * 100)}%</b></li>
+                <li>of a {money(P.fhsa.down)} down payment</li>
+              </ul>
+            </div>
+          </div>
+        </a>
         <div class="om-three">
           <a class="om-tile" href="/how-much-mortgage-can-i-afford/">
             <span class="om-tile-no">05 / Affordability</span>
