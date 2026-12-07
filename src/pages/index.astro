@@ -48,11 +48,11 @@ const jsonLd = [
   { "@context": "https://schema.org", "@type": "ItemList", name: "Ontario Money calculators", itemListElement: [
     ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
     ["How much mortgage can I afford?", "/how-much-mortgage-can-i-afford/"], ["Mortgage payment + closing costs", "/mortgage-payment-calculator/"],
-    ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/kids/resp-calculator/"],
+    ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/kids/resp-calculator/"], ["FHSA calculator", "/fhsa-room/"],
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
 ];
 ---
-<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators for take-home pay, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payments, land transfer tax, house hacking and RESP savings. ${year} rates, checked ${checked}. Every line shown, no sign-up.`} jsonLd={jsonLd}>
+<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators: take-home pay, RRSP vs TFSA, TFSA, FHSA, rent vs buy, mortgages, land transfer tax and RESP. ${year} rates, every line shown.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
     <section class="om-hero">
