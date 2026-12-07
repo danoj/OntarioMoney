@@ -93,6 +93,34 @@
     "hbp": {
       "name": "CRA, The Home Buyers' Plan (modified Feb 17, 2026)",
       "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html"
+    },
+    "cpp": {
+      "name": "Service Canada, CPP retirement pension payment amounts (page modified Sep 29, 2026)",
+      "url": "https://www.canada.ca/en/services/benefits/publicpensions/cpp/payment-amounts.html"
+    },
+    "oasAmounts": {
+      "name": "ESDC, Maximum benefit amounts: CPP (2026) and OAS/GIS (October to December 2026), modified Sep 29, 2026",
+      "url": "https://www.canada.ca/en/employment-social-development/programs/pensions/pension/statistics/2026-quarterly-october-december.html"
+    },
+    "indexation": {
+      "name": "CRA, Indexation adjustment for personal income tax and benefit amounts (age amount $9,208 from $46,432; OAS threshold $95,323), modified Nov 26, 2026",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html"
+    },
+    "rrif": {
+      "name": "CRA, Chart: prescribed factors for RRIF minimum amounts",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/chart-prescribed-factors.html"
+    },
+    "pensionSplit": {
+      "name": "CRA, Pension income splitting",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31400-pension-income-amount.html"
+    },
+    "straightSwitch": {
+      "name": "OSFI, straight switches of uninsured mortgages exempt from the prescribed minimum qualifying rate (Nov 21, 2024)",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-exempts-uninsured-mortgage-straight-switches-prescribed-mqr-implements-portfolio-lti-limits"
+    },
+    "postedRates": {
+      "name": "RBC posted fixed closed rates (1 to 5 years), checked Dec 7, 2026",
+      "url": "https://www.rbcroyalbank.com/mortgages/mortgage-rates.html"
     }
   },
   "registered": {
@@ -748,6 +776,27 @@
       "legal": 1800,
       "inspection": 500,
       "other": 200
+    },
+    "renewal": {
+      "checked": "2026-12-07",
+      "stressFloor": 0.0525,
+      "stressBuffer": 0.02,
+      "straightSwitchSince": "2024-11-21",
+      "switchCostAllowance": 3000,
+      "rateHoldDays": 120,
+      "shopDiscount": 0.0025,
+      "postedRates": {
+        "asOf": "2026-12-07",
+        "lender": "RBC",
+        "byTerm": {
+          "1": 0.0574,
+          "2": 0.0574,
+          "3": 0.0625,
+          "4": 0.0609,
+          "5": 0.0619
+        }
+      },
+      "defaultSigningDiscount": 0.015
     }
   },
   "resp": {
@@ -792,5 +841,99 @@
         "url": "https://www.ontario.ca/document/your-guide-employment-standards-act-0/minimum-wage"
       }
     }
+  },
+  "retirement": {
+    "checked": "2026-12-07",
+    "cpp": {
+      "max65": 1507.65,
+      "maxNote": "for a pension starting January 2026",
+      "avgNew65": 858.34,
+      "avgAsOf": "July 2026",
+      "earlyPerMonth": 0.006,
+      "latePerMonth": 0.007,
+      "earliest": 60,
+      "latest": 70
+    },
+    "oas": {
+      "quarter": "October to December 2026",
+      "max65to74": 762.5,
+      "max75plus": 838.75,
+      "deferPerMonth": 0.006,
+      "latest": 70,
+      "fullYears": 40,
+      "minYears": 10
+    },
+    "oasRecovery": {
+      "incomeYear": 2026,
+      "threshold": 95323,
+      "rate": 0.15,
+      "fullyRecovered65to74": 155320,
+      "fullyRecovered75plus": 161320,
+      "collected": "July 2027 to June 2028",
+      "prior": {
+        "incomeYear": 2025,
+        "threshold": 93454,
+        "paid": "July 2026 to June 2027"
+      }
+    },
+    "gis": {
+      "quarter": "October to December 2026",
+      "single": {
+        "max": 1138.9,
+        "cutoff": 23112,
+        "topUpFrom": 2000,
+        "topUpCutoff": 10496
+      },
+      "couple": {
+        "max": 685.56,
+        "cutoff": 30528,
+        "topUpFrom": 4000,
+        "topUpCutoff": 8800
+      },
+      "workExemptFull": 5000,
+      "workExemptHalf": 10000
+    },
+    "credits": {
+      "federal": {
+        "ageAmount": 9208,
+        "ageThreshold": 46432,
+        "ageRate": 0.15,
+        "pensionAmount": 2000
+      },
+      "ontario": {
+        "ageAmount": 6342,
+        "ageThreshold": 47210,
+        "ageRate": 0.15,
+        "pensionAmount": 1796
+      }
+    },
+    "rrifFactors": {
+      "71": 0.0528,
+      "72": 0.054,
+      "73": 0.0553,
+      "74": 0.0567,
+      "75": 0.0582,
+      "76": 0.0598,
+      "77": 0.0617,
+      "78": 0.0636,
+      "79": 0.0658,
+      "80": 0.0682,
+      "81": 0.0708,
+      "82": 0.0738,
+      "83": 0.0771,
+      "84": 0.0808,
+      "85": 0.0851,
+      "86": 0.0899,
+      "87": 0.0955,
+      "88": 0.1021,
+      "89": 0.1099,
+      "90": 0.1192,
+      "91": 0.1306,
+      "92": 0.1449,
+      "93": 0.1634,
+      "94": 0.1879,
+      "95": 0.2
+    },
+    "splitShare": 0.5
   }
 }

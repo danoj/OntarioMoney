@@ -317,6 +317,12 @@ function render(opts: { save?: boolean } = {}) {
 
   if (opts.save !== false) {
     saveProfile(s);
+    // For the renewal calculator (P11): where this mortgage stands when the term ends.
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+      p.renewal = { balance: Math.round(r.term.balance), rate: s.rate, remainingYears: Math.max(1, Math.round(r.life.years - s.term)), payment: Math.round(r.monthlyEquivalent * 100) / 100 };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+    } catch { /* storage blocked */ }
     try { history.replaceState(null, "", location.pathname + new URL(shareUrl(s)).search); } catch { /* ignore */ }
   }
 }

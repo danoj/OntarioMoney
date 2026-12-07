@@ -1185,3 +1185,48 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-room .k.now { font-weight: 700; fill: var(--ink); } .om-room .k.mk { font-size: 10px; fill: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) { .om-cover-bar i { transition: none; } }
 .om-card[hidden] { display: none; }
+
+/* ---------- P10 CPP + OAS, P11 mortgage renewal (plan v2.7) ---------- */
+.om-ref { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-xs); color: var(--ink-2); }
+.om-ref button { font: inherit; color: var(--brand); background: none; border: 0; padding: 6px 0; text-decoration: underline; cursor: pointer; }
+.om-agebars { width: 100%; height: auto; display: block; overflow: visible; }
+.om-agebars .grid { stroke: var(--grid, var(--line-2)); stroke-width: 1; }
+.om-agebars .ax { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.om-agebars .cpp { fill: var(--s1); } .om-agebars .oas { fill: var(--s2); } .om-agebars .gis { fill: var(--keep); }
+.om-agebars .me rect { stroke: var(--ink); stroke-width: 2; }
+.om-agebars .v { font-size: 12px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.om-agebars .k { font-size: 12px; fill: var(--ink-2); } .om-agebars .k.on { font-weight: 700; fill: var(--ink); }
+.om-agebars .s { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.om-stackrows { display: grid; gap: var(--sp-3); }
+.om-stackrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; font-size: var(--t-sm); }
+.om-stackrow .k { color: var(--ink-2); }
+.om-stackrow .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.om-stackbar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
+.om-stackbar i { display: block; height: 100%; transition: flex-grow .3s; min-width: 0; }
+.om-stackbar .cpp, .om-key i.cpp { background: var(--s1); } .om-stackbar .oas, .om-key i.oas { background: var(--s2); }
+.om-stackbar .gis, .om-key i.gis { background: var(--keep); opacity: .6; } .om-stackbar .keep, .om-key i.keep { background: var(--keep); } .om-stackbar .pen, .om-key i.pen { background: var(--s3); }
+.om-stackbar .rrif, .om-key i.rrif { background: var(--s4); } .om-stackbar .work, .om-key i.work { background: var(--s5); }
+.om-stackbar .tax, .om-key i.tax { background: var(--ink-3); opacity: .55; } .om-stackbar .claw, .om-key i.claw { background: var(--bad); opacity: .7; }
+.om-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-xs); color: var(--ink-2); }
+.om-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.om-lines .run { stroke: var(--bad); stroke-dasharray: 3 4; stroke-width: 1.5; }
+.om-lines .runt { font-size: 11px; font-weight: 700; fill: var(--bad); }
+.om-lines .area { fill: var(--s1); opacity: .12; stroke: none; }
+.om-partner { display: grid; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-sm); background: var(--surface-2); }
+.om-partner[hidden] { display: none; }
+.om-partner h3 { font-size: var(--t-sm); font-weight: 700; }
+.om-shock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.om-shockbar { display: grid; gap: 6px; }
+.om-shockbar .bar { height: 120px; display: flex; align-items: flex-end; }
+.om-shockbar .bar i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: var(--ink-3); opacity: .55; transition: height .3s; }
+.om-shockbar.after .bar i { background: var(--s2); opacity: 1; }
+.om-shockbar.shop .bar i { background: var(--keep); opacity: 1; }
+.om-shockbar .k { font-size: var(--t-xs); color: var(--ink-2); }
+.om-shockbar .v { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+.om-shock.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.om-countdown { display: flex; gap: var(--sp-3); align-items: baseline; flex-wrap: wrap; }
+.om-countdown .big { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); font-variant-numeric: tabular-nums; }
+.om-verdict { font-size: 1.0625rem; }
+.om-verdict strong.good { color: var(--keep); } .om-verdict strong.bad { color: var(--bad); }
+.om-amort { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .om-stackbar i, .om-shockbar .bar i { transition: none; } }

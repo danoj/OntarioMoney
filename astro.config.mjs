@@ -10,5 +10,7 @@ export default defineConfig({
     "/house-hacking-calculator-ontario/": "/house-hack-calculator/",
     "/resp-calculator/": "/kids/resp-calculator/",
     "/fhsa-calculator/": "/fhsa-room/",
+    "/cpp-calculator/": "/cpp-oas-calculator/",
+    "/mortgage-renewal-payment-shock/": "/mortgage-renewal-calculator/",
   },
 });

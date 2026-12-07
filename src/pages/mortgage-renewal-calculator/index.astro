@@ -1,0 +1,236 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { renewal as preview } from "../../lib/home-previews";
+import { formatDate, money, percent } from "../../lib/site";
+
+const Hs = rates.housing;
+const RN = Hs.renewal;
+const checked = formatDate(RN.checked);
+const rateDate = formatDate(Hs.mortgageRate.asOf);
+const P = preview;
+const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+
+const faqs = [
+  { q: "How much will my mortgage payment go up at renewal?",
+    a: `It depends on the balance you still owe, the new rate and the amortization left. For example, a $500,000 mortgage taken at 1.89% in 2021 on a 25-year amortization has about ${money(P.balance)} left after 5 years. Renewed at ${percent(P.offeredRate, 2)} with 20 years left, the payment goes from ${money(P.current, 2)} to ${money(P.next, 2)} a month: up ${money(P.shock)}, or ${Math.round(P.shockPct * 100)}%.` },
+  { q: "Do I have to pass the stress test to renew?",
+    a: "Not if you renew with your current lender: a renewal is not a new mortgage, so there's no requalifying. And since November 21, 2024, if your mortgage is uninsured and you switch to another federally regulated lender at renewal without borrowing more or stretching the amortization (a 'straight switch'), OSFI no longer requires the minimum qualifying rate. A refinance, where you borrow more, still faces the stress test: the higher of your rate plus 2% or 5.25%." },
+  { q: "Is renewing the same as refinancing?",
+    a: "No, and it's the most common mix-up. Renewing means starting a new term on the balance you still owe, at your lender or another one. Refinancing means changing the loan itself: borrowing more against your home, usually to pay off other debt or renovate. Refinancing means qualifying again, with the stress test." },
+  { q: "When should I start shopping for my renewal?",
+    a: `About ${RN.rateHoldDays} days before your renewal date. Many lenders will hold a rate for up to ${RN.rateHoldDays} days, so you can lock one in and still take a lower one if rates drop. That's common lender practice, not a rule, so ask. Banks and other federally regulated lenders must send a renewal statement at least 21 days before the term ends.` },
+  { q: "Should I just sign my lender's renewal offer?",
+    a: "Compare it first. Renewal letters often show a rate above what the same lender gives new customers. Even 0.25% less on a $400,000 balance saves around $50 a month, or about $3,000 over a 5-year term. Ask your lender to match, or get a quote from a broker or another lender." },
+  { q: "How much is the penalty to break my mortgage early?",
+    a: "For a variable rate, usually 3 months' interest. For a fixed rate, the greater of 3 months' interest or the interest rate differential (IRD). Big banks work out the IRD from their posted rates minus the discount you got when you signed, which can make it several times larger. Your lender's quote is the real number; this page shows the range." },
+  { q: "Should I extend my amortization at renewal to lower my payment?",
+    a: "It lowers the payment but costs more interest over the life of the mortgage, and if you switch lenders, a longer amortization means it isn't a straight switch any more, so you'd face the stress test. If you need breathing room, it can still make sense: this page shows how much it costs." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Mortgage renewal calculator: your new payment and payment shock", url: "https://ontariomoney.ca/mortgage-renewal-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Your new mortgage payment at renewal, how much it goes up, what a better rate saves, whether to break early, and the stress test rules for switching lenders." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Mortgage Renewal Calculator: Your New Payment at Renewal"
+  description={`How much your mortgage payment goes up at renewal, what a lower rate saves, when to shop, and whether breaking early pays. Checked ${checked}.`}
+  current="renewal"
+  jsonLd={jsonLd}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">New payment</span><strong id="pinVal">{money(P.next)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Mortgage renewal · Payment shock · Canada</span>
+      <h1>How much will my mortgage payment go up at renewal?</h1>
+      <p class="lede">Your new payment on the balance you still owe, what shopping for a better rate saves, when to start, and whether breaking early is worth the penalty.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="balance">What you'll owe at renewal</label>
+          <div class="om-money"><input class="om-input" id="balance" inputmode="numeric" value={P.balance.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <p class="om-help" id="balTxt">Your latest mortgage statement shows it. Example: $500,000 borrowed at 1.89% in 2021.</p>
+        </div>
+
+        <div class="om-field">
+          <label for="curRate">Your rate now <output id="curRateOut" for="curRate">{percent(P.currentRate, 2)}</output></label>
+          <input class="om-range" id="curRate" type="range" min="0.005" max="0.08" step="0.0001" value={P.currentRate} style={pct(P.currentRate, 0.005, 0.08)} />
+        </div>
+
+        <div class="om-field">
+          <label for="remain">Years left to pay it off <output id="remainOut" for="remain">{P.remainingYears}</output></label>
+          <input class="om-range" id="remain" type="range" min="1" max="30" step="1" value={P.remainingYears} style={pct(P.remainingYears, 1, 30)} />
+          <span class="om-help">Your amortization left at renewal: 25 years minus the 5 you've paid is 20.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="offer">Rate offered at renewal <output id="offerOut" for="offer">{percent(P.offeredRate, 2)}</output></label>
+          <input class="om-range" id="offer" type="range" min="0.02" max="0.08" step="0.0001" value={P.offeredRate} style={pct(P.offeredRate, 0.02, 0.08)} />
+          <span class="om-help">Default is the {Hs.mortgageRate.label} rate on {rateDate}. Use the rate in your renewal letter.</span>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="amortLbl">New amortization</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="amortLbl" id="amortSeg">
+            <input type="radio" name="amort" id="aKeep" value="keep" checked /><label for="aKeep" id="aKeepLbl">Keep {P.remainingYears} years</label>
+            <input type="radio" name="amort" id="a25" value="25" /><label for="a25">25 years</label>
+            <input type="radio" name="amort" id="a30" value="30" /><label for="a30">30 years</label>
+          </div>
+          <span class="om-help" id="amortTxt">Stretching it lowers the payment and adds interest.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="renewDate">Your renewal date</label>
+          <input class="om-input" id="renewDate" type="date" autocomplete="off" />
+          <span class="om-help">The end of your current term, on your statement.</span>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="pathLbl">At renewal you plan to</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="pathLbl">
+            <input type="radio" name="path" id="pStay" value="stay" checked /><label for="pStay">Stay</label>
+            <input type="radio" name="path" id="pSwitch" value="switch" /><label for="pSwitch">Switch lender</label>
+            <input type="radio" name="path" id="pRefi" value="refinance" /><label for="pRefi">Borrow more</label>
+          </div>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Shopped rate, term, payment now</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="shop">A broker or other lender offers <output id="shopOut" for="shop">{percent(P.shoppedRate, 2)}</output></label>
+              <input class="om-range" id="shop" type="range" min="0.02" max="0.08" step="0.0001" value={P.shoppedRate} style={pct(P.shoppedRate, 0.02, 0.08)} />
+              <span class="om-help">Default: {percent(RN.shopDiscount, 2)} below the offer.</span>
+            </div>
+            <div class="om-field">
+              <label for="term">New term</label>
+              <select class="om-input" id="term">{[1, 2, 3, 4, 5].map((t) => <option value={t} selected={t === 5}>{t} year{t > 1 ? "s" : ""}</option>)}</select>
+            </div>
+            <div class="om-field">
+              <label for="payNow">Your payment now, a month <span class="om-help">(optional)</span></label>
+              <div class="om-money"><input class="om-input" id="payNow" inputmode="numeric" placeholder="" autocomplete="off" /></div>
+              <span class="om-help">Leave blank and we work it out from your balance, rate and years left.</span>
+            </div>
+          </div>
+        </details>
+
+        <details class="om-more" id="breakMore">
+          <summary>Thinking of breaking early?</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <span class="om-label" id="typeLbl">Your mortgage is</span>
+              <div class="om-seg" role="radiogroup" aria-labelledby="typeLbl">
+                <input type="radio" name="mtype" id="tFixed" value="fixed" checked /><label for="tFixed">Fixed</label>
+                <input type="radio" name="mtype" id="tVar" value="variable" /><label for="tVar">Variable</label>
+              </div>
+            </div>
+            <div class="om-field">
+              <label for="posted">Bank's posted rate when you signed <output id="postedOut" for="posted"></output></label>
+              <input class="om-range" id="posted" type="range" min="0.01" max="0.09" step="0.0001" value={P.currentRate + RN.defaultSigningDiscount} style={pct(P.currentRate + RN.defaultSigningDiscount, 0.01, 0.09)} />
+              <span class="om-help">Big banks use it for the penalty. It's in your mortgage papers; if you don't know it, we guess your rate + {percent(RN.defaultSigningDiscount, 1)}.</span>
+            </div>
+            <div class="om-field">
+              <label for="quote">Penalty your lender quoted <span class="om-help">(optional)</span></label>
+              <div class="om-money"><input class="om-input" id="quote" inputmode="numeric" placeholder="" autocomplete="off" /></div>
+            </div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Rate {percent(Hs.mortgageRate.rate, 2)} on {rateDate}</span><a href={rates.sources.straightSwitch.url} rel="noopener" target="_blank">Source: OSFI</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">Your new payment:</span>
+            <span class="big"><span id="heroVal">{money(P.next)}</span></span>
+            <span id="heroSub">a month. It rises {money(P.shock)} a month, +{Math.round(P.shockPct * 100)}%.</span></p>
+          <div class="om-periods" id="periods">
+            <div><span class="k">Payment now</span><span class="v" id="vNow">{money(P.current)}</span></div>
+            <div class="is-on"><span class="k">At renewal</span><span class="v" id="vNew">{money(P.next)}</span></div>
+            <div><span class="k">Change a month</span><span class="v" id="vShock">+{money(P.shock)}</span></div>
+            <div><span class="k">If you shop it</span><span class="v" id="vShop">{money(P.next - P.shopSaves)}</span></div>
+          </div>
+          <p class="om-plain" id="shopLine"><span>{percent(P.offeredRate - P.shoppedRate, 2)} less saves <strong>{money(P.shopSaves)} a month</strong>, {money(P.shopSavesTerm)} over the 5-year term.</span></p>
+          <div class="om-countdown" id="countdown"></div>
+        </section>
+
+        <div class="om-note info" id="stressNote"><span class="ic" aria-hidden="true">i</span><span></span></div>
+        <div class="om-note warn" id="extendNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+
+        <section class="om-card" aria-labelledby="payH">
+          <div class="om-card-head"><h2 id="payH">Your payment, before and after</h2><span class="om-help">A month</span></div>
+          <div class="om-shock three" id="shockBars"></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="balH">
+          <div class="om-card-head"><h2 id="balH">What you'll owe over the new term</h2><span class="om-help" id="balSub"></span></div>
+          <svg class="om-lines" id="bal" viewBox="0 0 640 260" role="img" aria-labelledby="balDesc"><desc id="balDesc"></desc></svg>
+          <p class="om-plain" id="balPlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="gridH">
+          <div class="om-card-head"><h2 id="gridH">Your payment at other rates</h2><span class="om-help">A month, rate × amortization</span></div>
+          <div class="om-sheet-scroll"><table class="om-grid3 om-heat" id="grid"></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="brH" id="breakCard">
+          <div class="om-card-head"><h2 id="brH">Break now or wait for renewal?</h2><span class="om-help" id="brSub"></span></div>
+          <p class="om-verdict" id="brVerdict"></p>
+          <div class="om-periods om-duo">
+            <div><span class="k">Penalty, low estimate</span><span class="v" id="penLow"></span></div>
+            <div><span class="k">Penalty, big-bank method</span><span class="v" id="penHigh"></span></div>
+          </div>
+          <p class="om-help" id="brHelp"></p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Fixed-rate mortgages in Canada compound twice a year, not monthly, so the monthly rate is (1 + rate ÷ 2)^(1/6) − 1. Penalties are estimates: 3 months' interest, or the interest rate differential worked out two ways. Your lender's quote is the real number. Not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/mortgage-payment-calculator/"><span class="t">See your whole mortgage</span><span class="d">Payment schedules, prepayments and what you'll owe at each renewal.</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">Can your pay carry the new payment?</span><span class="d">Your take-home a month, after tax, CPP and EI.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How mortgage renewal works</h2>
+      <p>Most Canadian mortgages are paid off over 25 or 30 years, but the rate is only locked for a <strong>term</strong>, usually 5 years. When the term ends you <strong>renew</strong>: a new rate on the balance you still owe, for a new term. Many people who locked in under 2% in 2020 to 2022 are renewing now at around double that, which is why payments jump.</p>
+      <p><strong>Renewing is not refinancing.</strong> Renewing keeps the same loan; you don't requalify if you stay with your lender. Since November 21, 2024, an uninsured mortgage moved to another federally regulated lender at renewal, with the same balance (plus up to {money(RN.switchCostAllowance)} for switching costs) and no longer amortization, is a <strong>straight switch</strong>: OSFI no longer requires the {percent(RN.stressFloor, 2)} / rate + 2% stress test for it. Borrow more, and it's a refinance, with the stress test. Insured mortgages could already switch without it.</p>
+      <h3>Shop about {RN.rateHoldDays} days before</h3>
+      <p>Lenders commonly hold a rate for up to {RN.rateHoldDays} days. Lock one in early, keep comparing, and take a lower one if rates fall. Your own lender's first offer is often not its best: ask it to match what a broker or another lender quotes.</p>
+      <h3>Breaking early</h3>
+      <p>Breaking a fixed-rate mortgage before the term ends costs the greater of 3 months' interest or the <strong>interest rate differential</strong>. Big banks work that out from their posted rate today for the time you have left, minus the discount you got when you signed, which can make it much larger than 3 months' interest. It only pays if today's rate is well below yours and the interest you save beats the penalty.</p>
+      <p class="om-help">Sources: <a href={rates.sources.straightSwitch.url} rel="noopener" target="_blank">OSFI, straight switches exempt from the minimum qualifying rate</a>; <a href={rates.sources.stressTest.url} rel="noopener" target="_blank">OSFI, minimum qualifying rate</a>; <a href={rates.sources.mortgageRate.url} rel="noopener" target="_blank">today's 5-year fixed ({rateDate})</a>; <a href={rates.sources.postedRates.url} rel="noopener" target="_blank">bank posted rates</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initRenewalPage } from "../../scripts/renewal-page";
+  initRenewalPage();
+</script>
