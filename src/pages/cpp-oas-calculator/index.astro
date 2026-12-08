@@ -168,7 +168,12 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
         <div class="om-note warn" id="clawNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
         <div class="om-note info" id="maxNote"><span class="ic" aria-hidden="true">i</span><span>The most CPP anyone starting at 65 gets is {money(T.cpp.max65, 2)} a month. To get it, you'd have paid in the maximum (on earnings of at least {money(rates.payroll.cpp.ympe)} in {YEAR}) for about 39 years. Most people earn less in some years or take time off, so the average new pension is {money(T.cpp.avgNew65, 2)}. With the full OAS, the most from both is {money(T.cpp.max65 + T.oas.max65to74, 2)} a month before tax.</span></div>
 
-        <section class="om-card" aria-labelledby="ageH">
+        <section class="om-card is-tint" aria-labelledby="lvH">
+          <div class="om-card-head"><h2 id="lvH">What would change this</h2><span class="om-help">“Try it” puts it in your numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+        </section>
+
+        <section class="om-card is-feature" aria-labelledby="ageH">
           <div class="om-card-head"><h2 id="ageH">CPP and OAS by start age</h2><span class="om-help">A month, before tax</span></div>
           <svg class="om-agebars" id="ageBars" viewBox="0 0 640 260" role="img" aria-labelledby="ageDesc"><desc id="ageDesc">CPP at 60: {money(cpp60)}, at 65: {money(cpp65)}, at 70: {money(cpp70)} a month.</desc></svg>
           <div class="om-key"><span><i class="cpp"></i>CPP</span><span><i class="oas"></i>OAS</span></div>

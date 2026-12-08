@@ -152,6 +152,30 @@ function ddChart(d: Drawdown, s: State) {
   ($("ddTable") as HTMLTableElement).tBodies[0].innerHTML = rows.filter((r) => r.age <= 100).map((r) => `<tr class="${r.short > 0.5 ? "neg" : ""}"><td>${r.age}</td><td class="r">${money(r.start)}</td><td class="r">${money(r.withdrawal)}</td><td class="r">${r.minimum ? money(r.minimum) : "–"}</td><td class="r">${money(r.afterTax)}</td><td class="r">${r.short > 0.5 ? money(r.short) : "–"}</td></tr>`).join("");
 }
 
+// ---------- what would change this ----------
+let levers: (() => void)[] = [];
+function drawLevers(s: State, runOut: number | null, h: Household, start: number) {
+  const L: { if: string; then: string; why: string; up: boolean; act: () => void }[] = [];
+  if (s.cppStart < 70) {
+    const more = cppAt(s.cpp65, 70, RT) - cppAt(s.cpp65, s.cppStart, RT);
+    L.push({ if: "Start CPP at 70", then: `+${money(more)} a month`, why: `For life, from 70 instead of ${s.cppStart}. You'd need savings or OAS to cover the years before.`, up: true, act: () => { inp("cppStart").value = "70"; } });
+  } else {
+    L.push({ if: "Start CPP at 65 instead", then: `${money(cppAt(s.cpp65, 65, RT))} a month`, why: `Five years sooner, but ${money(cppAt(s.cpp65, 70, RT) - cppAt(s.cpp65, 65, RT))} a month less for life.`, up: false, act: () => { inp("cppStart").value = "65"; } });
+  }
+  if (s.oasStart < 70) {
+    const more = oasAt(70, s.years, RT) - oasAt(s.oasStart, s.years, RT);
+    L.push({ if: "Delay OAS to 70", then: `+${money(more)} a month`, why: "0.6% more for each month you wait, up to 36% more at 70.", up: true, act: () => { inp("oasStart").value = "70"; } });
+  } else {
+    L.push({ if: "Take OAS at 65 instead", then: `${money(oasAt(65, s.years, RT))} a month`, why: "Five more years of payments, 36% less each month.", up: false, act: () => { inp("oasStart").value = "65"; } });
+  }
+  const less = Math.max(0, s.spending - 5000);
+  const d2 = drawdown({ household: h, balance: s.balance, startAge: start, spending: less, growth: real(s.growth) }, R, RT);
+  const then = d2.neverRunsOut ? (s.balance > 0 ? "Lasts past 100" : "Never runs out") : `Lasts to ${d2.runOutAge}`;
+  L.push({ if: "Spend $5,000 less a year", then, why: runOut === null ? `You're already covered past 100 at ${money(s.spending)} a year.` : `Instead of running short at ${runOut}, at ${money(less)} a year after tax.`, up: d2.neverRunsOut || (runOut !== null && (d2.runOutAge ?? 101) > runOut), act: () => { inp("spending").value = less.toLocaleString("en-CA"); } });
+  levers = L.map((l) => l.act);
+  $("levers").innerHTML = L.map((l, i) => `<div class="om-lever"><span class="if">${l.if}</span><span class="then${l.up ? " up" : ""}">${l.then}</span><span class="why">${l.why}</span><button class="try" type="button" data-l="${i}">Try it</button></div>`).join("");
+}
+
 // ---------- render ----------
 function render(opts: { save?: boolean } = {}) {
   const s = readForm();
@@ -211,6 +235,7 @@ function render(opts: { save?: boolean } = {}) {
   else runLine.innerHTML = `<strong class="bad">The money runs out at ${d.runOutAge}</strong> at ${money(s.spending)} a year after tax.`;
   $("spendTxt").textContent = s.couple ? "Both of you, in today's dollars. We take what's missing from your RRSP or RRIF." : "In today's dollars. We take what's missing from your RRSP or RRIF.";
 
+  drawLevers(s, d.runOutAge, h, start);
   ageBars(s);
   stack(y, s);
   const sp = $("splitPlain");
@@ -257,6 +282,11 @@ export function initCppOasPage() {
   document.querySelectorAll('input[name="hh"]').forEach((el) => el.addEventListener("change", () => render()));
   document.querySelectorAll<HTMLButtonElement>("[data-cpp]").forEach((b) => b.addEventListener("click", () => { inp("cpp65").value = b.dataset.cpp!; render(); }));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
+  $("levers").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-l]");
+    if (!b) return;
+    levers[+b.dataset.l!]?.(); render(); $("answer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
   $("clear").addEventListener("click", () => {
     try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); delete p.retirement; localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* ignore */ }
     location.href = location.pathname;

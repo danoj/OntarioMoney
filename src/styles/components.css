@@ -577,14 +577,14 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-viz-foot { font-size: var(--t-xs); color: var(--ink-2); line-height: 1.45; }
 
 /* Feature tile: deep lake. Re-maps tokens so every child component just works. */
-:is(.om-tile, .om-window).is-feature {
+:is(.om-tile, .om-window, .om-card).is-feature {
   --surface: #0b4152; --surface-2: rgb(255 255 255 / .08); --line: rgb(255 255 255 / .14); --line-2: rgb(255 255 255 / .1);
   --ink: #f1f7f9; --ink-2: #bcd3da; --ink-3: #8db1bc; --brand: #8fd3e8; --brand-soft: rgb(143 211 232 / .14); --keep: #5fd3a8; --keep-soft: rgb(95 211 168 / .15);
   --s1: #3cc095; --s2: #6f9cf5; --s3: #f0a040; --s4: #b58cf0; --s5: #e0c020; --grid: rgb(255 255 255 / .12);
   background: radial-gradient(90% 70% at 100% 0%, #13607a, transparent 60%), #0b4152; border-color: #0b4152; }
-:is(.om-tile, .om-window).is-feature:hover { border-color: var(--brand); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.om-tile, .om-window).is-feature { --surface: #0f3442; background: radial-gradient(90% 70% at 100% 0%, #1a4f62, transparent 60%), #0f3442; border-color: #1f4a5a; } }
-:root[data-theme="dark"] :is(.om-tile, .om-window).is-feature { --surface: #0f3442; background: radial-gradient(90% 70% at 100% 0%, #1a4f62, transparent 60%), #0f3442; border-color: #1f4a5a; }
+:is(.om-tile, .om-window, .om-card).is-feature:hover { border-color: var(--brand); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.om-tile, .om-window, .om-card).is-feature { --surface: #0f3442; background: radial-gradient(90% 70% at 100% 0%, #1a4f62, transparent 60%), #0f3442; border-color: #1f4a5a; } }
+:root[data-theme="dark"] :is(.om-tile, .om-window, .om-card).is-feature { --surface: #0f3442; background: radial-gradient(90% 70% at 100% 0%, #1a4f62, transparent 60%), #0f3442; border-color: #1f4a5a; }
 
 /* Previews */
 .om-hundred-mini { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
@@ -1230,3 +1230,7 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-verdict strong.good { color: var(--keep); } .om-verdict strong.bad { color: var(--bad); }
 .om-amort { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .om-stackbar i, .om-shockbar .bar i { transition: none; } }
+.om-card.is-feature { color: var(--ink); }
+.om-card.is-feature .om-card-head h2 { color: var(--ink); }
+.om-card.is-feature:hover { border-color: #0b4152; }
+.om-card.is-tint { background: var(--brand-soft); border-color: transparent; }
