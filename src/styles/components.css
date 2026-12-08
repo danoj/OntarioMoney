@@ -1212,9 +1212,9 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-lines .run { stroke: var(--bad); stroke-dasharray: 3 4; stroke-width: 1.5; }
 .om-lines .runt { font-size: 11px; font-weight: 700; fill: var(--bad); }
 .om-lines .area { fill: var(--s1); opacity: .12; stroke: none; }
-.om-partner { display: grid; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-sm); background: var(--surface-2); }
-.om-partner[hidden] { display: none; }
-.om-partner h3 { font-size: var(--t-sm); font-weight: 700; }
+.om-spouse { display: grid; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-sm); background: var(--surface-2); }
+.om-spouse[hidden] { display: none; }
+.om-spouse h3 { font-size: var(--t-sm); font-weight: 700; }
 .om-shock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 .om-shockbar { display: grid; gap: 6px; }
 .om-shockbar .bar { height: 120px; display: flex; align-items: flex-end; }
