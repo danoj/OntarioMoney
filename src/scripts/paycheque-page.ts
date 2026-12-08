@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { paycheque, PAYS_PER_YEAR, type PayInput } from "../lib/calc/paycheque";
 import type { RatesYear } from "../lib/calc/salary";
 import { money } from "../lib/site";
@@ -51,7 +51,7 @@ function render(opts: { save?: boolean } = {}) {
   $("p1").innerHTML = `<span>${p.tax > 0 ? `Income tax of about <strong>${m2(p.tax)}</strong> comes off each pay, because ${m2(p.yearGross)} a year is above the point where tax starts.` : `No income tax: ${m2(p.yearGross)} a year is below the point where tax starts (the basic personal amount).`} ${s.age < 18 ? "No CPP until 18." : "CPP comes off because you're 18 or older."}</span>`;
   $("p2").innerHTML = `<span>${s.wage < MW.student - 0.005 ? `<strong>Below Ontario's student minimum wage of ${m2(MW.student)}.</strong> Check the rate.` : s.age < 18 && s.hoursPerWeek > 28 ? `Over 28 hours a week during school, the general minimum wage of ${m2(MW.general)} applies.` : s.age >= 18 && s.wage < MW.general - 0.005 ? `At 18 and over, the general minimum wage of ${m2(MW.general)} applies.` : `Paid every two weeks for a year of ${PAYS_PER_YEAR} pays.`}</span>`;
   const row = (k: string, v: number, cls = "") => `<tr${cls}><td>${k}</td><td class="r">${m2(v / 26)}</td><td class="r">${m2(v / 12)}</td><td class="r">${m2(v)}</td></tr>`;
-  ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = row("Earned", p.yearGross) + row("EI (1.63%)", -p.yearEi) + row(`CPP${p.cppApplies ? " (5.95% above $3,500)" : " (none under 18)"}`, -p.yearCpp) + row("Income tax", -p.yearTax) + row("You keep", p.yearNet, ' class="sum"');
+  ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = row("Earned", p.yearGross) + row(`EI (${(R.payroll.ei.rate * 100).toFixed(2)}%)`, -p.yearEi) + row(`CPP${p.cppApplies ? ` (${((R.payroll.cpp.baseRate + R.payroll.cpp.firstAdditionalRate) * 100).toFixed(2)}% above ${money(R.payroll.cpp.basicExemption)})` : " (none under 18)"}`, -p.yearCpp) + row("Income tax", -p.yearTax) + row("You keep", p.yearNet, ' class="sum"');
   const a = paycheque({ ...s, age: 17 }, R), b = paycheque({ ...s, age: 18 }, R);
   $("ages").innerHTML = `<div class="om-lever"><span class="if">Under 18</span><span class="then up">${m2(a.net)} a pay</span><span class="why">EI ${m2(a.ei)}, no CPP.</span></div><div class="om-lever"><span class="if">18 and over</span><span class="then">${m2(b.net)} a pay</span><span class="why">CPP adds ${m2(b.cpp)} a pay: ${m2(b.yearCpp)} a year toward your pension.</span></div>`;
   const fill = (k: string, t: string) => document.querySelectorAll<HTMLElement>(`[data-l="${k}"]`).forEach((el) => (el.textContent = t));

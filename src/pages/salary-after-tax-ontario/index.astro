@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
+import rates from "../../../data/rates-2027.json";
 import { salaryAfterTax, marginalTaxRate, nextDollarsLost, type RatesYear } from "../../lib/calc/salary";
 import { formatDate, money, percent } from "../../lib/site";
 
@@ -75,8 +75,8 @@ const parts = [
 
         <div class="om-field">
           <label for="rrsp">RRSP contribution this year <output id="rrspOut" for="rrsp">$0</output></label>
-          <input class="om-range" id="rrsp" type="range" min="0" max="33810" step="250" value="0" style="--pct:0%" />
-          <div class="om-range-ends" aria-hidden="true"><span>$0</span><span>$33,810 (2026 limit)</span></div>
+          <input class="om-range" id="rrsp" type="range" min="0" max={rates.registered.rrspDollarLimit} step="250" value="0" style="--pct:0%" />
+          <div class="om-range-ends" aria-hidden="true"><span>$0</span><span>{money(rates.registered.rrspDollarLimit)} ({R.taxYear} limit)</span></div>
         </div>
 
         <details class="om-more" id="more">
@@ -187,7 +187,7 @@ const parts = [
     <article class="om-prose" style="margin-top:var(--sp-7)">
       <h2>How Ontario takes tax from your pay</h2>
       <p>Your pay is taxed twice: once by the federal government and once by Ontario. Each uses <strong>tax brackets</strong>. Only the dollars inside a bracket pay that bracket's rate, so a raise never lowers your take-home pay. In {R.taxYear} the federal rates run from 14% to 33%, and Ontario's from 5.05% to 13.16%.</p>
-      <p>Every paycheque also has two payroll deductions. <strong>CPP</strong> (the Canada Pension Plan) builds your retirement pension. In {R.taxYear} you pay 5.95% of your pay between $3,500 and $74,600, then 4% more, called <strong>CPP2</strong>, on pay up to $85,000. <strong>EI</strong> (Employment Insurance) is 1.63% of your pay up to $68,900. Both stop for the year once you reach the maximum, which is why some people's December cheques are bigger.</p>
+      <p>Every paycheque also has two payroll deductions. <strong>CPP</strong> (the Canada Pension Plan) builds your retirement pension. In {R.taxYear} you pay {percent(R.payroll.cpp.baseRate + R.payroll.cpp.firstAdditionalRate, 2)} of your pay between {money(R.payroll.cpp.basicExemption)} and {money(R.payroll.cpp.ympe)}, then {percent(R.payroll.cpp2.rate, 0)} more, called <strong>CPP2</strong>, on pay up to {money(R.payroll.cpp2.yampe)}. <strong>EI</strong> (Employment Insurance) is {percent(R.payroll.ei.rate, 2)} of your pay up to {money(R.payroll.ei.maxInsurableEarnings)}. Both stop for the year once you reach the maximum, which is why some people's December cheques are bigger.</p>
       <p>Ontario adds two extras that many calculators skip: the <strong>Ontario surtax</strong>, which adds 20% and then 36% on top of higher Ontario tax bills, and the <strong>Ontario Health Premium</strong>, up to $900 a year. Both are included above.</p>
       <p>The fastest way to keep more is an <strong>RRSP</strong> contribution. It comes off your taxable income, so each dollar saves you your marginal rate. Open "How we got this number" to check every line against your own return.</p>
       <h2>Questions people ask</h2>

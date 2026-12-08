@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import type { RatesYear } from "../lib/calc/salary";
 import { LINES, buildBudget, type EventId } from "../lib/calc/budget-builder";
 import { money } from "../lib/site";
@@ -24,7 +24,7 @@ function draw() {
   html("aLead", b.left >= 0 ? `This budget leaves <span class="big">${money(b.left)}</span> a month spare.` : `This budget is <span class="big">${money(-b.left)} short</span> a month.`);
   html("trio", `<div><span class="k">Pay before tax</span><span class="v">${money(b.gross)}</span></div><div><span class="k">Take-home</span><span class="v">${money(b.net)}</span></div><div class="is-on"><span class="k">Rent, % of pay before tax</span><span class="v">${pc(b.shelterOfGross)}</span></div>`);
   $("tbl").querySelector("tbody")!.innerHTML = b.lines.map((l) => `<tr><td>${l.label}</td><td class="r">${money(l.amount)}</td><td class="r">${pc(l.amount / b.net)}</td></tr>`).join("") + `<tr class="sum"><td>Left over</td><td class="r">${money(b.left)}</td><td class="r">${pc(b.left / b.net)}</td></tr>`;
-  html("formula", `<b>Pay before tax: ${money(b.wage, 2)} × ${b.hours} hours × 52 weeks ÷ 12 = ${money(b.gross)} a month</b><span>Take-home after income tax, CPP and EI (2026 Ontario rates): ${money(b.net)} a month</span><b>30% guideline: ${money(b.gross)} × 0.30 = ${money(b.gross * 0.3)} for housing</b>`);
+  html("formula", `<b>Pay before tax: ${money(b.wage, 2)} × ${b.hours} hours × 52 weeks ÷ 12 = ${money(b.gross)} a month</b><span>Take-home after income tax, CPP and EI (${R.taxYear} Ontario rates): ${money(b.net)} a month</span><b>30% guideline: ${money(b.gross)} × 0.30 = ${money(b.gross * 0.3)} for housing</b>`);
   const t = buildBudget({}, new Set<EventId>(["hours", "rentup"]), R);
   set("lAns", `Take-home falls to ${money(t.net)} and rent rises to ${money(LINES[0].amount + 150)}, so the starting budget is ${money(-t.left)} short. Students cut fun, personal or savings, or find a cheaper place.`);
   save({ budget: { amounts, on: [...on] } });

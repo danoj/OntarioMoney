@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { clearProfile } from "./clear-profile";
 import type { RatesYear } from "../lib/calc/salary";
 import { rrspVsTfsa, grossUp, newRrspRoom, bracketRateAt, type RrspTfsaResult } from "../lib/calc/rrsp-vs-tfsa";
@@ -153,7 +153,7 @@ function render(opts: { save?: boolean } = {}) {
   const tfsaRoom = s.tfsaRoom || (s.yearly ? L.tfsaAnnualLimit : 0);
   const warn: string[] = [];
   if (contrib > room) warn.push(`This RRSP contribution (${money(contrib)}) is more than ${s.rrspRoom ? "your" : "the estimated"} RRSP room of ${money(room)}. Over-contributions above a $2,000 buffer are taxed 1% a month.`);
-  if (tfsaRoom && s.cash > tfsaRoom) warn.push(`${money(s.cash)} is more than ${s.tfsaRoom ? `your TFSA room of ${money(tfsaRoom)}` : `the ${money(L.tfsaAnnualLimit)} of new TFSA room you get each year (${money(L.next.tfsaAnnualLimit)} from ${L.next.year})`}.`);
+  if (tfsaRoom && s.cash > tfsaRoom) warn.push(`${money(s.cash)} is more than ${s.tfsaRoom ? `your TFSA room of ${money(tfsaRoom)}` : `the ${money(L.tfsaAnnualLimit)} of new TFSA room you get each year${L.next.tfsaAnnualLimit ? ` (${money(L.next.tfsaAnnualLimit)} from ${L.next.year})` : ""}`}.`);
   const rn = $("roomNote"); rn.hidden = !warn.length; (rn.lastElementChild as HTMLElement).textContent = warn.join(" ");
 
   // Chart + invested/spent table

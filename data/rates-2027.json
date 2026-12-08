@@ -1,0 +1,944 @@
+{
+  "taxYear": 2027,
+  "checked": "2026-12-08",
+  "sources": {
+    "payroll": {
+      "name": "CRA T4127, Payroll Deductions Formulas, 124th edition, effective January 1, 2027",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html"
+    },
+    "formulas": {
+      "name": "CRA T4127, Payroll Deductions Formulas",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html"
+    },
+    "limits": {
+      "name": "CRA, MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE (page modified Dec 1, 2026)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+    },
+    "oas": {
+      "name": "Service Canada, Old Age Security pension recovery tax",
+      "url": "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html"
+    },
+    "ltt": {
+      "name": "Ontario Ministry of Finance, Calculating land transfer tax; Land transfer tax refunds for first-time homebuyers",
+      "url": "https://www.ontario.ca/document/land-transfer-tax/calculating-land-transfer-tax"
+    },
+    "mltt": {
+      "name": "City of Toronto, MLTT rates and fees (modified Apr 7, 2026) and rebate opportunities (modified Dec 18, 2025)",
+      "url": "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/municipal-land-transfer-tax-mltt-rates-and-fees"
+    },
+    "cmhc": {
+      "name": "CMHC, Premium information for homeowner loans",
+      "url": "https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/mortgage-loan-insurance-homeownership-programs/premium-information-for-homeowner-and-small-rental-loans"
+    },
+    "mortgageRules": {
+      "name": "Finance Canada, mortgage reforms in force Dec 15, 2024 ($1.5M insured cap, 30-year amortization for first-time buyers and new builds)",
+      "url": "https://www.canada.ca/en/department-finance/news/2024/12/boldest-mortgage-reforms-in-decades-come-into-force-today.html"
+    },
+    "rentGuideline": {
+      "name": "Ontario, Residential rent increases (2026 guideline 2.1%, 2027 guideline 1.9%)",
+      "url": "https://www.ontario.ca/page/residential-rent-increases"
+    },
+    "prices": {
+      "name": "MLS® Home Price Index benchmark prices from local boards via CREA (months shown per city)",
+      "url": "https://payotte.com/en/ontario-real-estate-prices"
+    },
+    "rents": {
+      "name": "Rentals.ca National Rent Report, Nov 2026 (Oct data): 3-bedroom apartment rent for Toronto and Ottawa; other cities estimated from their 2-bedroom average × Ontario's 3-bed/2-bed ratio",
+      "url": "https://rentals.ca/national-rent-report"
+    },
+    "mortgageRate": {
+      "name": "Ratehub, lowest 5-year fixed (insured) 4.34%, Dec 3, 2026 (Wowa Ontario: 4.34% insured, 4.39% with 20%+ down, Dec 2, 2026)",
+      "url": "https://www.ratehub.ca/best-mortgage-rates/5-year/fixed"
+    },
+    "propertyTax": {
+      "name": "2026 residential tax rates incl. education from each city's rate by-law; where 2026 isn't published yet (Barrie, Kingston, Vaughan, Waterloo), Ontario Financial Information Return 2025",
+      "url": "https://wealthnorth.ca/taxes/property-tax/"
+    },
+    "stressTest": {
+      "name": "OSFI, Minimum qualifying rate for uninsured mortgages (modified Jan 29, 2026); CMHC, Calculating GDS/TDS (39%/44%, rate + 2% or 5.25%, 50% of condo fees)",
+      "url": "https://www.osfi-bsif.gc.ca/en/supervision/financial-institutions/banks/minimum-qualifying-rate-uninsured-mortgages"
+    },
+    "gdsTds": {
+      "name": "CMHC, Calculating GDS / TDS",
+      "url": "https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/calculating-gds-tds"
+    },
+    "houseHack": {
+      "name": "CMHC, Rental income (published May 22, 2024): up to 100% of gross rent on owner-occupied 2 units, up to 50% on 3-4 units; CMHC Purchase: 3-4 units max 90% LTV (10% down), under $1.5M for 1-4 units",
+      "url": "https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/mortgage-loan-insurance-homeownership-programs/rental-income"
+    },
+    "nrst": {
+      "name": "Ontario Ministry of Finance, Non-Resident Speculation Tax (25% since Oct 25, 2022); City of Toronto, Municipal Non-Resident Speculation Tax (10% since Jan 1, 2025)",
+      "url": "https://www.ontario.ca/document/non-resident-speculation-tax"
+    },
+    "lttRefund": {
+      "name": "Ontario Ministry of Finance, Land transfer tax refunds for first-time homebuyers",
+      "url": "https://www.ontario.ca/document/land-transfer-tax/land-transfer-tax-refunds-first-time-homebuyers"
+    },
+    "mlttRebate": {
+      "name": "City of Toronto, MLTT rebate opportunities (modified Dec 18, 2025)",
+      "url": "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/municipal-land-transfer-tax-mltt-rebate-opportunities/"
+    },
+    "cesg": {
+      "name": "ESDC, How much money can be added to Registered Education Savings Plans (modified Aug 10, 2026); InfoCapsules 11 and 12 (modified Sep 18, 2025)",
+      "url": "https://www.canada.ca/en/services/benefits/education/education-savings/estimating-amounts.html"
+    },
+    "resp": {
+      "name": "CRA, Registered Education Savings Plans (RESPs)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps.html"
+    },
+    "fhsa": {
+      "name": "CRA, Participating in your FHSAs (modified Sep 17, 2026) and Closing your FHSAs",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html"
+    },
+    "hbp": {
+      "name": "CRA, The Home Buyers' Plan (modified Feb 17, 2026)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html"
+    },
+    "cpp": {
+      "name": "Service Canada, CPP retirement pension payment amounts (page modified Sep 29, 2026)",
+      "url": "https://www.canada.ca/en/services/benefits/publicpensions/cpp/payment-amounts.html"
+    },
+    "oasAmounts": {
+      "name": "ESDC, Maximum benefit amounts: CPP (2026) and OAS/GIS (October to December 2026), modified Sep 29, 2026",
+      "url": "https://www.canada.ca/en/employment-social-development/programs/pensions/pension/statistics/2026-quarterly-october-december.html"
+    },
+    "indexation": {
+      "name": "CRA, Indexation adjustment for personal income tax and benefit amounts (2027: age amount $9,448 from $47,639; OAS threshold $97,801), modified Nov 26, 2026",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html"
+    },
+    "rrif": {
+      "name": "CRA, Chart: prescribed factors for RRIF minimum amounts",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/chart-prescribed-factors.html"
+    },
+    "pensionSplit": {
+      "name": "CRA, Pension income splitting",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31400-pension-income-amount.html"
+    },
+    "straightSwitch": {
+      "name": "OSFI, straight switches of uninsured mortgages exempt from the prescribed minimum qualifying rate (Nov 21, 2024)",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-exempts-uninsured-mortgage-straight-switches-prescribed-mqr-implements-portfolio-lti-limits"
+    },
+    "postedRates": {
+      "name": "RBC posted fixed closed rates (1 to 5 years), checked Dec 7, 2026",
+      "url": "https://www.rbcroyalbank.com/mortgages/mortgage-rates.html"
+    },
+    "inflationTarget": {
+      "name": "Bank of Canada, inflation-control target (2%)",
+      "url": "https://www.bankofcanada.ca/core-functions/monetary-policy/inflation/"
+    }
+  },
+  "registered": {
+    "rrspDollarLimit": 35390,
+    "rrspRoomRate": 0.18,
+    "rrspDeadline": "2028-03-01",
+    "tfsaAnnualLimit": 7500,
+    "tfsaCumulativeSince2009": 116500,
+    "next": {
+      "year": 2028,
+      "rrspDollarLimit": 36390,
+      "tfsaAnnualLimit": null,
+      "tfsaCumulativeSince2009": null
+    },
+    "tfsaLimitsByYear": {
+      "2009": 5000,
+      "2010": 5000,
+      "2011": 5000,
+      "2012": 5000,
+      "2013": 5500,
+      "2014": 5500,
+      "2015": 10000,
+      "2016": 5500,
+      "2017": 5500,
+      "2018": 5500,
+      "2019": 6000,
+      "2020": 6000,
+      "2021": 6000,
+      "2022": 6000,
+      "2023": 6500,
+      "2024": 7000,
+      "2025": 7000,
+      "2026": 7000,
+      "2027": 7500
+    },
+    "oasRecovery": {
+      "incomeYear": 2027,
+      "threshold": 97801,
+      "rate": 0.15
+    },
+    "fhsa": {
+      "annual": 8000,
+      "lifetime": 40000,
+      "carryMax": 8000,
+      "maxYears": 15,
+      "firstYear": 2023,
+      "hbpLimit": 60000,
+      "hbpRepayYears": 15,
+      "hbpDeferredFrom": 2026,
+      "hbpDeferredTo": 2028
+    }
+  },
+  "federal": {
+    "brackets": [
+      {
+        "upTo": 60044,
+        "rate": 0.14
+      },
+      {
+        "upTo": 120088,
+        "rate": 0.205
+      },
+      {
+        "upTo": 186157,
+        "rate": 0.26
+      },
+      {
+        "upTo": 265203,
+        "rate": 0.29
+      },
+      {
+        "upTo": null,
+        "rate": 0.33
+      }
+    ],
+    "creditRate": 0.14,
+    "basicPersonalAmount": {
+      "max": 16879,
+      "min": 15214,
+      "phaseOutFrom": 186157,
+      "phaseOutTo": 265203
+    },
+    "canadaEmploymentAmount": 1540
+  },
+  "payroll": {
+    "cpp": {
+      "ympe": 76700,
+      "basicExemption": 3500,
+      "baseRate": 0.0475,
+      "firstAdditionalRate": 0.01,
+      "maxContribution": 4209.0
+    },
+    "cpp2": {
+      "yampe": 87400,
+      "rate": 0.04,
+      "maxContribution": 428.0
+    },
+    "ei": {
+      "rate": 0.0164,
+      "maxInsurableEarnings": 70800,
+      "maxPremium": 1161.12
+    }
+  },
+  "provinces": {
+    "ontario": {
+      "name": "Ontario",
+      "brackets": [
+        {
+          "upTo": 55023,
+          "rate": 0.0505
+        },
+        {
+          "upTo": 110049,
+          "rate": 0.0915
+        },
+        {
+          "upTo": 150000,
+          "rate": 0.1116
+        },
+        {
+          "upTo": 220000,
+          "rate": 0.1216
+        },
+        {
+          "upTo": null,
+          "rate": 0.1316
+        }
+      ],
+      "creditRate": 0.0505,
+      "basicPersonalAmount": 13261,
+      "surtax": [
+        {
+          "over": 5940,
+          "rate": 0.2
+        },
+        {
+          "over": 7603,
+          "rate": 0.36
+        }
+      ],
+      "taxReduction": {
+        "basicAmount": 306,
+        "perDependant": 566
+      },
+      "healthPremium": [
+        {
+          "from": 20000,
+          "to": 36000,
+          "base": 0,
+          "rate": 0.06,
+          "max": 300
+        },
+        {
+          "from": 36000,
+          "to": 48000,
+          "base": 300,
+          "rate": 0.06,
+          "max": 450
+        },
+        {
+          "from": 48000,
+          "to": 72000,
+          "base": 450,
+          "rate": 0.25,
+          "max": 600
+        },
+        {
+          "from": 72000,
+          "to": 200000,
+          "base": 600,
+          "rate": 0.25,
+          "max": 750
+        },
+        {
+          "from": 200000,
+          "to": null,
+          "base": 750,
+          "rate": 0.25,
+          "max": 900
+        }
+      ]
+    }
+  },
+  "housing": {
+    "ontarioLtt": [
+      {
+        "upTo": 55000,
+        "rate": 0.005
+      },
+      {
+        "upTo": 250000,
+        "rate": 0.01
+      },
+      {
+        "upTo": 400000,
+        "rate": 0.015
+      },
+      {
+        "upTo": 2000000,
+        "rate": 0.02
+      },
+      {
+        "upTo": null,
+        "rate": 0.025
+      }
+    ],
+    "torontoMltt": [
+      {
+        "upTo": 55000,
+        "rate": 0.005
+      },
+      {
+        "upTo": 250000,
+        "rate": 0.01
+      },
+      {
+        "upTo": 400000,
+        "rate": 0.015
+      },
+      {
+        "upTo": 2000000,
+        "rate": 0.02
+      },
+      {
+        "upTo": 3000000,
+        "rate": 0.025
+      },
+      {
+        "upTo": 4000000,
+        "rate": 0.044
+      },
+      {
+        "upTo": 5000000,
+        "rate": 0.0545
+      },
+      {
+        "upTo": 10000000,
+        "rate": 0.065
+      },
+      {
+        "upTo": 20000000,
+        "rate": 0.0755
+      },
+      {
+        "upTo": null,
+        "rate": 0.086
+      }
+    ],
+    "ontarioFirstTimeRebateMax": 4000,
+    "torontoFirstTimeRebateMax": 4475,
+    "torontoAdminFee": 115.89,
+    "cmhc": [
+      {
+        "maxLtv": 0.85,
+        "rate": 0.028
+      },
+      {
+        "maxLtv": 0.9,
+        "rate": 0.031
+      },
+      {
+        "maxLtv": 0.95,
+        "rate": 0.04
+      }
+    ],
+    "cmhcLongAmortSurcharge": 0.002,
+    "cmhcPstRate": 0.08,
+    "insuredPriceCap": 1500000,
+    "minDown": [
+      {
+        "upTo": 500000,
+        "rate": 0.05
+      },
+      {
+        "upTo": null,
+        "rate": 0.1
+      }
+    ],
+    "capitalGainsInclusion": 0.5,
+    "rentGuideline": {
+      "2026": 0.021,
+      "2027": 0.019
+    },
+    "mortgageRate": {
+      "rate": 0.0434,
+      "asOf": "2026-12-03",
+      "label": "lowest 5-year fixed, insured"
+    },
+    "defaults": {
+      "downPct": 0.1,
+      "amortYears": 25,
+      "homeGrowth": 0.03,
+      "investReturn": 0.05,
+      "rentGrowth": 0.025,
+      "years": 10,
+      "maintenancePct": 0.01,
+      "homeInsurance": 150,
+      "tenantInsurance": 30,
+      "costGrowth": 0.02,
+      "closingCosts": 2500,
+      "sellingPct": 0.0565,
+      "sellingFixed": 1500,
+      "heat": 100,
+      "comfortPct": 0.3
+    },
+    "cities": [
+      {
+        "id": "toronto",
+        "name": "Toronto",
+        "price": 926200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Toronto",
+        "rent": 3643,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.007673,
+        "taxYear": 2026,
+        "toronto": true,
+        "featured": true,
+        "rent2": 2965,
+        "rentBasis": "direct"
+      },
+      {
+        "id": "ottawa",
+        "name": "Ottawa",
+        "price": 616900,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Ottawa board",
+        "rent": 2738,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.012721,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true,
+        "rent2": 2462,
+        "rentBasis": "direct"
+      },
+      {
+        "id": "hamilton",
+        "name": "Hamilton",
+        "price": 711200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "Hamilton-Burlington board area",
+        "rent": 2540,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.01557,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true,
+        "rent2": 2075,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "kw",
+        "name": "Kitchener-Waterloo",
+        "price": 607100,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "Kitchener-Waterloo",
+        "rent": 2540,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.01406,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true,
+        "rent2": 2078,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "london",
+        "name": "London",
+        "price": 538000,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "London-St. Thomas board",
+        "rent": 2440,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.017271,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": true,
+        "rent2": 1994,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "barrie",
+        "name": "Barrie",
+        "price": 679400,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Barrie board",
+        "rent": 2970,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.014117,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2430,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "brampton",
+        "name": "Brampton",
+        "price": 818700,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Brampton",
+        "rent": 2860,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.012534,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2338,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "brantford",
+        "name": "Brantford",
+        "price": 621000,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Brantford and Brant County",
+        "rent": 2380,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.015951,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 1944,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "burlington",
+        "name": "Burlington",
+        "price": 838200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Burlington",
+        "rent": 2970,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.010153,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2428,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "guelph",
+        "name": "Guelph",
+        "price": 713300,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Guelph board",
+        "rent": 2800,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.014944,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2290,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "kingston",
+        "name": "Kingston",
+        "price": 534000,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Kingston and area",
+        "rent": 2760,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.014962,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2260,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "mississauga",
+        "name": "Mississauga",
+        "price": 853300,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Mississauga",
+        "rent": 2950,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.010879,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2412,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "oakville",
+        "name": "Oakville",
+        "price": 1044000,
+        "priceAsOf": "Aug 2026",
+        "priceArea": "Oakville, Milton and Halton Hills",
+        "rent": 3350,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.00851,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2735,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "oshawa",
+        "name": "Oshawa",
+        "price": 691200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Oshawa",
+        "rent": 2470,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.015753,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2015,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "stcatharines",
+        "name": "St. Catharines",
+        "price": 528500,
+        "priceAsOf": "Jul 2026",
+        "priceArea": "City of St. Catharines",
+        "rent": 2310,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.018422,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 1889,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "sudbury",
+        "name": "Greater Sudbury",
+        "price": 498000,
+        "priceAsOf": "Sep 2026",
+        "priceArea": "Greater Sudbury",
+        "rent": 2570,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.019072,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2100,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "vaughan",
+        "name": "Vaughan",
+        "price": 1093200,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "City of Vaughan",
+        "rent": 3010,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.007337,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2458,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "waterloo",
+        "name": "Waterloo",
+        "price": 607100,
+        "priceAsOf": "Nov 2026",
+        "priceArea": "Kitchener-Waterloo",
+        "rent": 2800,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.013654,
+        "taxYear": 2025,
+        "toronto": false,
+        "featured": false,
+        "rent2": 2292,
+        "rentBasis": "estimate"
+      },
+      {
+        "id": "windsor",
+        "name": "Windsor",
+        "price": 561600,
+        "priceAsOf": "Oct 2026",
+        "priceArea": "Windsor-Essex",
+        "rent": 2260,
+        "rentAsOf": "Oct 2026",
+        "propertyTaxRate": 0.020965,
+        "taxYear": 2026,
+        "toronto": false,
+        "featured": false,
+        "rent2": 1851,
+        "rentBasis": "estimate"
+      }
+    ],
+    "marketsRefreshed": "2026-12-03",
+    "rent3Ratio": {
+      "value": 1.2234,
+      "basis": "Ontario average asking rent, all property types, Oct 2026 (Rentals.ca): 3-bed $2,957 ÷ 2-bed $2,417"
+    },
+    "stressTest": {
+      "buffer": 0.02,
+      "floor": 0.0525,
+      "gdsMax": 0.39,
+      "tdsMax": 0.44,
+      "checked": "2026-12-03"
+    },
+    "houseHack": {
+      "vacancy": 0.05,
+      "defaultRent": 1800,
+      "rentalShare": {
+        "suite": 0.3,
+        "duplex": 0.5,
+        "triplex": 0.667
+      },
+      "offsetPct": 0.5,
+      "addBackMax": {
+        "twoUnit": 1.0,
+        "multiUnit": 0.5
+      },
+      "multiUnitMinDown": 0.1,
+      "checked": "2026-12-03",
+      "carefulAddBack": 0.5,
+      "landlordInsurance": 30,
+      "extraUpkeep": 50,
+      "suiteRentDefault": 1800,
+      "sources": {
+        "rentalIncome": {
+          "label": "CRA T4036 Rental Income (split costs by area or rooms; principal not deductible)",
+          "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+          "checked": "2026-12-03"
+        },
+        "principalResidence": {
+          "label": "CRA Folio S1-F3-C2 Principal Residence, para 2.58-2.60",
+          "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html",
+          "checked": "2026-12-03"
+        },
+        "tenancies": {
+          "label": "Landlord and Tenant Board, Guide to the Residential Tenancies Act",
+          "url": "https://tribunalsontario.ca/documents/ltb/Brochures/Guide%20to%20RTA%20(English).html",
+          "checked": "2026-12-03"
+        },
+        "units": {
+          "label": "O. Reg. 299/19 Additional Residential Units (Planning Act), up to three units per lot",
+          "url": "https://www.ontario.ca/laws/regulation/r19299",
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    "lttChecked": "2026-12-03",
+    "nonResident": {
+      "ontarioNrst": 0.25,
+      "torontoMnrst": 0.1
+    },
+    "closing": {
+      "legal": 1800,
+      "inspection": 500,
+      "other": 200
+    },
+    "renewal": {
+      "checked": "2026-12-07",
+      "stressFloor": 0.0525,
+      "stressBuffer": 0.02,
+      "straightSwitchSince": "2024-11-21",
+      "switchCostAllowance": 3000,
+      "rateHoldDays": 120,
+      "shopDiscount": 0.0025,
+      "postedRates": {
+        "asOf": "2026-12-07",
+        "lender": "RBC",
+        "byTerm": {
+          "1": 0.0574,
+          "2": 0.0574,
+          "3": 0.0625,
+          "4": 0.0609,
+          "5": 0.0619
+        }
+      },
+      "defaultSigningDiscount": 0.015
+    }
+  },
+  "resp": {
+    "_note": "Checked 2026-12-08 against ESDC (sources.cesg). Income thresholds are for 2027 and match the federal tax brackets.",
+    "cesgRate": 0.2,
+    "cesgMatchedPerYear": 2500,
+    "cesgRoomPerYear": 500,
+    "cesgMaxPerYear": 1000,
+    "cesgLifetime": 7200,
+    "additional": {
+      "firstDollars": 500,
+      "lowRate": 0.2,
+      "midRate": 0.1,
+      "lowIncomeMax": 60044,
+      "midIncomeMax": 120088
+    },
+    "lastGrantAge": 17,
+    "age16Rule": {
+      "minTotal": 2000,
+      "minYearly": 100,
+      "years": 4,
+      "byAge": 15
+    },
+    "contributionLifetime": 50000,
+    "clb": {
+      "first": 500,
+      "yearly": 100,
+      "lifetime": 2000,
+      "incomeMax1to3Kids": 60044,
+      "lastAge": 15
+    }
+  },
+  "minimumWage": {
+    "ontario": {
+      "general": 17.95,
+      "student": 16.9,
+      "effective": "2026-10-01",
+      "until": "2027-09-30",
+      "studentRule": "Students under 18 working 28 hours a week or less while school is in session, or during a school break or summer holidays",
+      "source": {
+        "name": "ontario.ca, Your guide to the Employment Standards Act: Minimum wage (checked 2026-12-04)",
+        "url": "https://www.ontario.ca/document/your-guide-employment-standards-act-0/minimum-wage"
+      }
+    }
+  },
+  "retirement": {
+    "checked": "2026-12-07",
+    "cpp": {
+      "max65": 1507.65,
+      "maxNote": "for a pension starting January 2026",
+      "avgNew65": 858.34,
+      "avgAsOf": "July 2026",
+      "earlyPerMonth": 0.006,
+      "latePerMonth": 0.007,
+      "earliest": 60,
+      "latest": 70
+    },
+    "oas": {
+      "quarter": "October to December 2026",
+      "max65to74": 762.5,
+      "max75plus": 838.75,
+      "deferPerMonth": 0.006,
+      "latest": 70,
+      "fullYears": 40,
+      "minYears": 10
+    },
+    "oasRecovery": {
+      "incomeYear": 2027,
+      "threshold": 97801,
+      "rate": 0.15,
+      "fullyRecovered65to74": 158801,
+      "fullyRecovered75plus": 164901,
+      "collected": "July 2028 to June 2029",
+      "prior": {
+        "incomeYear": 2026,
+        "threshold": 95323,
+        "paid": "July 2027 to June 2028"
+      }
+    },
+    "gis": {
+      "quarter": "October to December 2026",
+      "single": {
+        "max": 1138.9,
+        "cutoff": 23112,
+        "topUpFrom": 2000,
+        "topUpCutoff": 10496
+      },
+      "couple": {
+        "max": 685.56,
+        "cutoff": 30528,
+        "topUpFrom": 4000,
+        "topUpCutoff": 8800
+      },
+      "workExemptFull": 5000,
+      "workExemptHalf": 10000
+    },
+    "credits": {
+      "federal": {
+        "ageAmount": 9448,
+        "ageThreshold": 47639,
+        "ageRate": 0.15,
+        "pensionAmount": 2000
+      },
+      "ontario": {
+        "ageAmount": 6475,
+        "ageThreshold": 48201,
+        "ageRate": 0.15,
+        "pensionAmount": 1834
+      }
+    },
+    "rrifFactors": {
+      "71": 0.0528,
+      "72": 0.054,
+      "73": 0.0553,
+      "74": 0.0567,
+      "75": 0.0582,
+      "76": 0.0598,
+      "77": 0.0617,
+      "78": 0.0636,
+      "79": 0.0658,
+      "80": 0.0682,
+      "81": 0.0708,
+      "82": 0.0738,
+      "83": 0.0771,
+      "84": 0.0808,
+      "85": 0.0851,
+      "86": 0.0899,
+      "87": 0.0955,
+      "88": 0.1021,
+      "89": 0.1099,
+      "90": 0.1192,
+      "91": 0.1306,
+      "92": 0.1449,
+      "93": 0.1634,
+      "94": 0.1879,
+      "95": 0.2
+    },
+    "splitShare": 0.5,
+    "inflation": 0.02
+  }
+}
