@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import bank from "../../data/grade10-practice.json";
-import { drawFull, drawTopic, scoreByTopic, passMark, betterBest, shuffleOptions, type PQ } from "../../src/lib/calc/practice-test";
+import { drawFull, drawTopic, nextSeen, scoreByTopic, passMark, betterBest, shuffleOptions, type PQ } from "../../src/lib/calc/practice-test";
 import { tvoTopics } from "../../src/lib/kids-curriculum";
 import fs from "node:fs";
 
@@ -10,13 +10,13 @@ const TOPICS = bank.topics.map((t) => t.id);
 const rng = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
 
 describe("Grade 10 practice bank (plan v2.8 K7)", () => {
-  it("has exactly 4 questions per topic, 28 in all, ids unique", () => {
-    for (const t of TOPICS) expect(QS.filter((q) => q.topic === t).length, t).toBe(4);
-    expect(QS.length).toBe(28);
-    expect(new Set(QS.map((q) => q.id)).size).toBe(28);
+  it("has exactly 8 questions per topic, 56 in all, ids unique", () => {
+    for (const t of TOPICS) expect(QS.filter((q) => q.topic === t).length, t).toBe(8);
+    expect(QS.length).toBe(56);
+    expect(new Set(QS.map((q) => q.id)).size).toBe(56);
   });
-  it("two paper forms of 14, two per topic each", () => {
-    for (const f of ["A", "B"]) for (const t of TOPICS) expect(QS.filter((q) => q.set === f && q.topic === t).length).toBe(2);
+  it("four paper forms of 14, two per topic each", () => {
+    for (const f of ["A", "B", "C", "D"]) for (const t of TOPICS) expect(QS.filter((q) => q.set === f && q.topic === t).length).toBe(2);
   });
   it("every question has 4 distinct options, a valid answer and worked answer", () => {
     for (const q of QS) {
@@ -51,6 +51,17 @@ describe("draws", () => {
   it("options with 'all of the above' keep their order", () => {
     const q: PQ = { id: "x", topic: "fraud", q: "?", options: ["a", "b", "c", "All of the above"], answer: 3, work: "w", set: "A" };
     expect(shuffleOptions(q, rng(3))).toBe(q);
+  });
+});
+
+describe("unseen first", () => {
+  it("four full tries on one device show all 56 questions, then it starts over", () => {
+    let seen = new Set<string>(); const shown = new Set<string>();
+    for (let k = 0; k < 4; k++) { const d = drawFull(QS, TOPICS, rng(k + 5), seen); d.forEach((q) => shown.add(q.id)); seen = nextSeen(QS, seen, d); }
+    expect(shown.size).toBe(56);
+    const fifth = drawFull(QS, TOPICS, rng(99), seen);
+    expect(fifth.length).toBe(14);
+    expect(new Set(fifth.map((q) => q.id)).size).toBe(14);
   });
 });
 

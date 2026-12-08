@@ -12,7 +12,7 @@ import { CAFC } from "../../../lib/kids-curriculum";
 
 const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
 const BANK = bank.questions.length, N = bank.topics.length * 2, PASS = Math.ceil(N * 0.7);
-const forms = ["A", "B"].map((f) => ({ f, qs: bank.questions.filter((q) => q.set === f) }));
+const forms = ["A", "B", "C", "D"].map((f) => ({ f, qs: bank.questions.filter((q) => q.set === f) }));
 const L = ["A", "B", "C", "D"];
 const ONLINE = "https://ontariomoney.ca/kids/financial-literacy-practice-test/";
 const qr = await qrSvg(ONLINE);
@@ -23,7 +23,7 @@ const faqs = [
   { q: "Is this the official test?",
     a: `No. These are ${BANK} original practice questions written by Ontario Money, covering the same seven topics TVO lists. They are not TVO's questions. For the official learning modules, go to TVO Learn.` },
   { q: "Do I get the same questions every time?",
-    a: `No. Each try picks ${N} of the ${BANK} questions, two from each topic, in a new order with the answers shuffled. So a second try is a real check, not a memory test.` },
+    a: `No. Each try picks ${N} of the ${BANK} questions, two from each topic, choosing ones you haven't seen on this device first. Four tries show all ${BANK}, in a new order with the answers shuffled each time.` },
   { q: "What topics are on the test?",
     a: `TVO lists seven: ${bank.topics.map((t) => t.name.toLowerCase()).join(", ")}. Each practice try has two questions on each.` },
   { q: "What score do I need to pass?",
@@ -76,7 +76,7 @@ const jsonLd = [
           </div>
         </div>
       </section>
-      <p class="om-best" id="best" hidden><span id="bestText"></span> <button type="button" class="linkish" id="clearBest">Clear my best score</button></p>
+      <p class="om-best" id="best" hidden><span id="bestText"></span> <button type="button" class="linkish" id="clearBest">Clear my score and question history</button></p>
       <section class="om-missed" id="missed" hidden aria-labelledby="msH">
         <h2 id="msH">What to look at again</h2>
         <ol data-missed></ol>
@@ -97,16 +97,18 @@ const jsonLd = [
       </section>
       <section class="om-card om-paper-tools" aria-labelledby="ppH" id="paper">
         <div class="om-card-head"><h2 id="ppH">Paper version</h2><span class="om-help">For a class without devices, or a quiet test-day rehearsal</span></div>
-        <p class="om-help">Two paper forms of {N} questions each, two per topic, with a name line and a QR code to the online version. Use form A, then form B for a second try. The answer key covers both and prints on its own.</p>
+        <p class="om-help">Four paper forms of {N} questions each, two per topic, with no question repeated across forms. Each has a name line and a QR code to the online version. The answer key covers all four and prints on its own.</p>
         <div class="om-jar-btns">
           <button class="om-btn" type="button" data-print="paperTestA">Print form A (no answers)</button>
           <button class="om-btn" type="button" data-print="paperTestB">Print form B (no answers)</button>
+          <button class="om-btn" type="button" data-print="paperTestC">Print form C (no answers)</button>
+          <button class="om-btn" type="button" data-print="paperTestD">Print form D (no answers)</button>
           <button class="om-btn ghost" type="button" data-print="answerKey">Print the answer key</button>
         </div>
       </section>
       <section class="om-card" aria-labelledby="akH" id="answerKey">
         <p class="om-print-only om-paper-head">Grade 10 financial literacy practice test · Answer key · ontariomoney.ca · Original practice questions, not the official TVO test.</p>
-        <div class="om-card-head"><h2 id="akH">Answer key</h2><span class="om-help">All {BANK} questions, 4 per topic. Form A is questions A1 to A14, form B is B1 to B14.</span></div>
+        <div class="om-card-head"><h2 id="akH">Answer key</h2><span class="om-help">All {BANK} questions, {BANK / bank.topics.length} per topic, in four paper forms: A1 to A14, B1 to B14, C1 to C14 and D1 to D14.</span></div>
         <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>#</th><th>Topic</th><th>Question</th><th>Answer</th><th>Working</th></tr></thead><tbody>
           {forms.flatMap(({ f, qs }) => qs.map((q, i) => <tr><td>{f}{i + 1}</td><td>{tName(q.topic)}</td><td class="q">{q.q}</td><td>{L[q.answer]}. {q.options[q.answer]}</td><td>{q.work}</td></tr>))}
         </tbody></table></div>

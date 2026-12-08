@@ -18,14 +18,28 @@ export function shuffleOptions(q: PQ, rng: Rng = Math.random): PQ {
   const order = shuffle(q.options.map((_, i) => i), rng);
   return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
 }
+/** Pick n from a topic, questions not yet seen on this device first, so four full tries show all 56. */
+function pickTopic(qs: PQ[], n: number, seen: Set<string>, rng: Rng): PQ[] {
+  const fresh = shuffle(qs.filter((q) => !seen.has(q.id)), rng), old = shuffle(qs.filter((q) => seen.has(q.id)), rng);
+  return [...fresh, ...old].slice(0, n);
+}
 /** A full attempt: PER_TOPIC_DRAW questions from each topic, no repeats, order and options shuffled. */
-export function drawFull(bank: PQ[], topics: string[], rng: Rng = Math.random): PQ[] {
-  const picked = topics.flatMap((t) => shuffle(bank.filter((q) => q.topic === t), rng).slice(0, PER_TOPIC_DRAW));
+export function drawFull(bank: PQ[], topics: string[], rng: Rng = Math.random, seen: Set<string> = new Set()): PQ[] {
+  const picked = topics.flatMap((t) => pickTopic(bank.filter((q) => q.topic === t), PER_TOPIC_DRAW, seen, rng));
   return shuffle(picked, rng).map((q) => shuffleOptions(q, rng));
 }
 /** One-topic mini-quiz: PER_TOPIC_DRAW of that topic's questions. */
-export function drawTopic(bank: PQ[], topic: string, rng: Rng = Math.random): PQ[] {
-  return shuffle(bank.filter((q) => q.topic === topic), rng).slice(0, PER_TOPIC_DRAW).map((q) => shuffleOptions(q, rng));
+export function drawTopic(bank: PQ[], topic: string, rng: Rng = Math.random, seen: Set<string> = new Set()): PQ[] {
+  return pickTopic(bank.filter((q) => q.topic === topic), PER_TOPIC_DRAW, seen, rng).map((q) => shuffleOptions(q, rng));
+}
+/** Seen list after a draw: add what was shown; once a topic is used up, start that topic over from this draw. */
+export function nextSeen(bank: PQ[], seen: Set<string>, drawn: PQ[]): Set<string> {
+  const out = new Set([...seen, ...drawn.map((q) => q.id)]);
+  for (const t of new Set(drawn.map((q) => q.topic))) {
+    const ids = bank.filter((q) => q.topic === t).map((q) => q.id);
+    if (ids.every((id) => out.has(id))) { ids.forEach((id) => out.delete(id)); drawn.filter((q) => q.topic === t).forEach((q) => out.add(q.id)); }
+  }
+  return out;
 }
 export function scoreByTopic(list: PQ[], picks: (number | undefined)[], topics: string[]) {
   return topics.filter((t) => list.some((q) => q.topic === t)).map((t) => {

@@ -1,6 +1,6 @@
 import bank from "../../data/grade10-practice.json";
 import { tvoTopics } from "../lib/kids-curriculum";
-import { drawFull, drawTopic, scoreByTopic, passMark, betterBest, type PQ, type Best } from "../lib/calc/practice-test";
+import { drawFull, drawTopic, nextSeen, scoreByTopic, passMark, betterBest, type PQ, type Best } from "../lib/calc/practice-test";
 import { $, initShell, save, loadKey } from "./kids-common";
 
 /** Grade 10 practice test (plan v2.8 K7): every try draws 2 questions per topic from the 28-question bank,
@@ -65,7 +65,9 @@ function drawResult() {
 
 function start(m: "full" | "topic", topic?: string) {
   mode = m; idx = 0; picks.length = 0;
-  list = m === "full" ? drawFull(QS, TOPICS) : drawTopic(QS, topic ?? TOPICS[0]);
+  const seen = new Set(loadKey<string[]>("testSeen") ?? []);
+  list = m === "full" ? drawFull(QS, TOPICS, Math.random, seen) : drawTopic(QS, topic ?? TOPICS[0], Math.random, seen);
+  save({ testSeen: [...nextSeen(QS, seen, list)] });
   document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   $("topicPick").hidden = m !== "topic";
   document.querySelectorAll<HTMLButtonElement>("[data-topic]").forEach((b) => b.setAttribute("aria-pressed", String(m === "topic" && b.dataset.topic === list[0].topic)));
@@ -83,7 +85,7 @@ export function initTestPage() {
     const done = (ok: boolean) => { $("shareDone").textContent = ok ? "Copied. Paste it anywhere." : lastLine; };
     navigator.clipboard?.writeText(lastLine).then(() => done(true), () => done(false)) ?? done(false);
   });
-  $("clearBest").addEventListener("click", () => { save({ testBest: undefined }); drawBest(); });
+  $("clearBest").addEventListener("click", () => { save({ testBest: undefined, testSeen: undefined }); drawBest(); });
   drawBest();
   const t = q.get("topic");
   if (t && TOPICS.includes(t)) start("topic", t); else start("full");

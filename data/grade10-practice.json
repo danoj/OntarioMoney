@@ -423,6 +423,398 @@
       "answer": 2,
       "work": "Hacked accounts are often used to ask friends for money, and urgency plus secrecy is a warning sign. Check with your friend another way first. A reply to the same account could be answered by the scammer.",
       "set": "B"
+    },
+    {
+      "id": "b5",
+      "topic": "budgeting",
+      "q": "You take home $300 a week. You spend $95 on food, $60 on transit and $40 on fun, and save the rest. What percent of your income do you save?",
+      "options": [
+        "35%",
+        "65%",
+        "20%",
+        "105%"
+      ],
+      "answer": 0,
+      "work": "Spending: 95 + 60 + 40 = $195. Saved: 300 − 195 = $105. As a percent: 105 ÷ 300 = 0.35, so 35%.",
+      "set": "C"
+    },
+    {
+      "id": "b6",
+      "topic": "budgeting",
+      "q": "Which of these is a variable expense, one that changes from month to month?",
+      "options": [
+        "Rent set by a 12-month lease",
+        "Groceries",
+        "A $50 monthly phone plan",
+        "A $156 monthly transit pass"
+      ],
+      "answer": 1,
+      "work": "Groceries change with what you buy each week, so they're variable. Rent on a lease, a fixed phone plan and a monthly pass cost the same every month, so they're fixed expenses.",
+      "set": "C"
+    },
+    {
+      "id": "i5",
+      "topic": "interest",
+      "q": "You put $1,000 in an account paying 5% a year, compounded once a year. How much is there after 2 years?",
+      "options": [
+        "$1,100.00",
+        "$1,102.50",
+        "$1,050.00",
+        "$1,105.00"
+      ],
+      "answer": 1,
+      "work": "Year 1: 1,000 × 1.05 = $1,050.00. Year 2: 1,050 × 1.05 = $1,102.50. Or A = 1,000 × 1.05² = $1,102.50. Simple interest would give only $1,100.",
+      "set": "C"
+    },
+    {
+      "id": "i6",
+      "topic": "interest",
+      "q": "Four savings accounts. With everything else the same, which grows your money fastest?",
+      "options": [
+        "4% a year, simple interest",
+        "4% a year, compounded once a year",
+        "4% a year, compounded monthly",
+        "3.9% a year, compounded monthly"
+      ],
+      "answer": 2,
+      "work": "At the same rate, compounding more often adds interest on interest sooner, so 4% compounded monthly beats 4% compounded yearly, which beats 4% simple. 3.9% monthly is a lower rate and grows slower than 4% monthly.",
+      "set": "C"
+    },
+    {
+      "id": "e5",
+      "topic": "earning",
+      "q": "You earn $18 an hour and work 48 hours in one week. In Ontario, overtime is usually paid at 1.5 times your regular rate for hours over 44 in a week. What is your pay before deductions?",
+      "options": [
+        "$864",
+        "$900",
+        "$792",
+        "$1,296"
+      ],
+      "answer": 1,
+      "work": "Regular: 44 × 18 = $792. Overtime: 4 hours × (18 × 1.5 = $27) = $108. Total: 792 + 108 = $900.",
+      "set": "C"
+    },
+    {
+      "id": "e6",
+      "topic": "earning",
+      "q": "A salesperson earns $500 a week plus 4% commission on everything they sell. They sell $8,000 this week. What do they earn?",
+      "options": [
+        "$820",
+        "$532",
+        "$320",
+        "$8,500"
+      ],
+      "answer": 0,
+      "work": "Commission: 8,000 × 0.04 = $320. Pay: 500 + 320 = $820.",
+      "set": "C"
+    },
+    {
+      "id": "t5",
+      "topic": "taxes",
+      "q": "Which of these is NOT normally taken off a paycheque in Ontario?",
+      "options": [
+        "CPP contributions",
+        "EI premiums",
+        "Income tax",
+        "HST"
+      ],
+      "answer": 3,
+      "work": "CPP, EI and income tax come off your pay. HST is a sales tax you pay when you buy things, not a payroll deduction.",
+      "set": "C"
+    },
+    {
+      "id": "t6",
+      "topic": "taxes",
+      "q": "Canada's income tax is “progressive.” What does that mean?",
+      "options": [
+        "Everyone pays the same rate",
+        "A higher rate applies only to the part of income above each bracket's starting point",
+        "Once you earn more, the higher rate applies to all of your income",
+        "Only people over 65 pay income tax"
+      ],
+      "answer": 1,
+      "work": "Income is taxed in slices. Each slice has its own rate, and a higher rate only touches the dollars in that higher bracket. A raise never lowers your take-home pay because of brackets.",
+      "set": "C"
+    },
+    {
+      "id": "c5",
+      "topic": "credit",
+      "q": "Your credit card statement shows a balance of $600 and a minimum payment of $18. If you pay only $18, what happens?",
+      "options": [
+        "The rest is forgiven",
+        "You avoid a late fee, but interest is charged on what's left",
+        "You pay no interest because you paid on time",
+        "Your credit limit goes up"
+      ],
+      "answer": 1,
+      "work": "Paying the minimum keeps the account in good standing, but interest (often about 20% a year) is charged on the remaining $582, so the balance shrinks slowly.",
+      "set": "C"
+    },
+    {
+      "id": "c6",
+      "topic": "credit",
+      "q": "What is a credit limit?",
+      "options": [
+        "The most you can owe on the card at one time",
+        "The smallest amount you must pay each month",
+        "The interest rate on the card",
+        "How many cards you're allowed to have"
+      ],
+      "answer": 0,
+      "work": "The credit limit is the maximum balance the card allows. The minimum payment, the interest rate and the number of cards are separate things.",
+      "set": "C"
+    },
+    {
+      "id": "u5",
+      "topic": "consumer",
+      "q": "Cereal comes in a 400 g box for $4.80 or a 750 g box for $8.25. Which is cheaper per 100 g?",
+      "options": [
+        "The 400 g box, at $1.20 per 100 g",
+        "The 750 g box, at $1.10 per 100 g",
+        "They're the same",
+        "The 400 g box, because it costs less"
+      ],
+      "answer": 1,
+      "work": "400 g: 4.80 ÷ 4 = $1.20 per 100 g. 750 g: 8.25 ÷ 7.5 = $1.10 per 100 g. The bigger box is cheaper per gram, if you'll eat it all.",
+      "set": "C"
+    },
+    {
+      "id": "u6",
+      "topic": "consumer",
+      "q": "Over two years, which phone deal costs less: Plan A, $300 for the phone plus $35 a month, or Plan B, a “free” phone and $50 a month?",
+      "options": [
+        "Plan A, by $60",
+        "Plan B, by $60",
+        "Plan B, by $300",
+        "They cost the same"
+      ],
+      "answer": 0,
+      "work": "Plan A: 300 + 35 × 24 = $1,140. Plan B: 50 × 24 = $1,200. Plan A is $60 cheaper over two years. The “free” phone is paid for in the higher monthly price.",
+      "set": "C"
+    },
+    {
+      "id": "f5",
+      "topic": "fraud",
+      "q": "Which piece of personal information should you guard most closely?",
+      "options": [
+        "Your favourite sports team",
+        "Your Social Insurance Number (SIN)",
+        "The name of your school",
+        "Your favourite food"
+      ],
+      "answer": 1,
+      "work": "Your SIN can be used to open accounts or get credit in your name. Only give it when it's really required, such as to an employer or your bank.",
+      "set": "C"
+    },
+    {
+      "id": "f6",
+      "topic": "fraud",
+      "q": "A job ad says: “Earn $500 a day from home! Just pay a $99 starter kit fee first.” What is this most likely?",
+      "options": [
+        "A great opportunity",
+        "A scam: real employers don't charge you to start work",
+        "A normal fee for training",
+        "A government program"
+      ],
+      "answer": 1,
+      "work": "Real jobs pay you; they don't ask you to pay first. Huge pay for little work plus an upfront fee is a classic job scam.",
+      "set": "C"
+    },
+    {
+      "id": "b7",
+      "topic": "budgeting",
+      "q": "You track a month of spending: $210 on food, $90 on entertainment, $45 on clothes and $55 on transport. What percent went to food?",
+      "options": [
+        "21%",
+        "47.5%",
+        "52.5%",
+        "210%"
+      ],
+      "answer": 2,
+      "work": "Total: 210 + 90 + 45 + 55 = $400. Food: 210 ÷ 400 = 0.525, so 52.5%.",
+      "set": "D"
+    },
+    {
+      "id": "b8",
+      "topic": "budgeting",
+      "q": "A monthly budget shows income of $2,100 and expenses of $2,260. What is this, and how big is the gap?",
+      "options": [
+        "A surplus of $160",
+        "A deficit of $160",
+        "A deficit of $2,260",
+        "It's balanced"
+      ],
+      "answer": 1,
+      "work": "Expenses are bigger than income, so it's a deficit: 2,260 − 2,100 = $160 a month. A deficit has to be covered from savings or by borrowing, so the budget needs to change.",
+      "set": "D"
+    },
+    {
+      "id": "i7",
+      "topic": "interest",
+      "q": "Your savings account pays 2% a year, but prices are rising 3% a year (inflation). What happens to what your savings can buy?",
+      "options": [
+        "It grows by about 5% a year",
+        "It grows by about 2% a year",
+        "It stays the same",
+        "It shrinks by about 1% a year"
+      ],
+      "answer": 3,
+      "work": "Your money grows 2% but prices grow 3%, so each year it buys about 3 − 2 = 1% less. That's why the interest rate compared with inflation matters.",
+      "set": "D"
+    },
+    {
+      "id": "i8",
+      "topic": "interest",
+      "q": "You borrow $800 from a family member at 5% simple interest a year and pay it all back after 18 months. How much do you pay back in total?",
+      "options": [
+        "$840",
+        "$860",
+        "$880",
+        "$60"
+      ],
+      "answer": 1,
+      "work": "18 months is 1.5 years. Interest: I = P × r × t = 800 × 0.05 × 1.5 = $60. Total: 800 + 60 = $860.",
+      "set": "D"
+    },
+    {
+      "id": "e7",
+      "topic": "earning",
+      "q": "Why does starting to save early make such a big difference?",
+      "options": [
+        "Banks pay higher rates to young savers",
+        "Compound growth: what your money earns starts earning too, for more years",
+        "Savings are only taxed after age 30",
+        "You have to save less in total to end up with the same deposits"
+      ],
+      "answer": 1,
+      "work": "With compound growth, interest and growth earn their own returns. Starting earlier gives that more years to work, so the same deposits end up much bigger.",
+      "set": "D"
+    },
+    {
+      "id": "e8",
+      "topic": "earning",
+      "q": "You put $25 a week into savings and the account pays no interest. How much have you saved after one year?",
+      "options": [
+        "$1,200",
+        "$1,250",
+        "$1,300",
+        "$100"
+      ],
+      "answer": 2,
+      "work": "A year has 52 weeks: 25 × 52 = $1,300. (Using 12 months × $100 gives $1,200, which misses 4 weeks.)",
+      "set": "D"
+    },
+    {
+      "id": "t7",
+      "topic": "taxes",
+      "q": "A concert ticket costs $113.00 including 13% HST. What was the price before tax?",
+      "options": [
+        "$98.31",
+        "$99.00",
+        "$100.00",
+        "$113.00"
+      ],
+      "answer": 2,
+      "work": "Price with tax = price × 1.13, so price = 113.00 ÷ 1.13 = $100.00. Taking 13% off $113 ($98.31) is a common mistake: the tax was 13% of the smaller, before-tax price.",
+      "set": "D"
+    },
+    {
+      "id": "t8",
+      "topic": "taxes",
+      "q": "Who collects the income tax taken off an Ontario worker's pay?",
+      "options": [
+        "Only the federal government",
+        "Only the Ontario government",
+        "The Canada Revenue Agency collects federal and Ontario income tax together",
+        "Your city or town"
+      ],
+      "answer": 2,
+      "work": "In Ontario, the Canada Revenue Agency (CRA) collects both federal and provincial income tax through one deduction and one tax return. Cities are funded mainly by property taxes.",
+      "set": "D"
+    },
+    {
+      "id": "c7",
+      "topic": "credit",
+      "q": "You carry a $2,000 balance for a year. Roughly how much less interest would you pay on a line of credit at 9% than on a credit card at 20%?",
+      "options": [
+        "$180",
+        "$400",
+        "$220",
+        "$11"
+      ],
+      "answer": 2,
+      "work": "Card: 2,000 × 0.20 = about $400. Line of credit: 2,000 × 0.09 = about $180. Difference: 400 − 180 = about $220 a year.",
+      "set": "D"
+    },
+    {
+      "id": "c8",
+      "topic": "credit",
+      "q": "A “buy now, pay later” offer splits a $400 headset into 4 payments of $100, every 2 weeks. What is the main risk?",
+      "options": [
+        "There is no risk, since there's no interest",
+        "Missing a payment can bring fees, and it's easy to stack several plans at once",
+        "You can't use the headset until it's paid off",
+        "The price goes up after each payment"
+      ],
+      "answer": 1,
+      "work": "These plans are a form of borrowing. Late payments can bring fees, and several small plans can add up to more than your budget can cover.",
+      "set": "D"
+    },
+    {
+      "id": "u7",
+      "topic": "consumer",
+      "q": "A streaming service costs $12.99 a month or $119.99 a year. How much do you save in a year by paying yearly?",
+      "options": [
+        "$35.89",
+        "$12.99",
+        "$7.00",
+        "$155.88"
+      ],
+      "answer": 0,
+      "work": "Monthly for a year: 12.99 × 12 = $155.88. Saving: 155.88 − 119.99 = $35.89. It only saves money if you'd keep it all year.",
+      "set": "D"
+    },
+    {
+      "id": "u8",
+      "topic": "consumer",
+      "q": "A store has a “buy 2, get 1 free” deal on $6 items. If you take 3, what is the real price of each?",
+      "options": [
+        "$2",
+        "$3",
+        "$4",
+        "$6"
+      ],
+      "answer": 2,
+      "work": "You pay for 2: 2 × 6 = $12 for 3 items. 12 ÷ 3 = $4 each. It's only a deal if you wanted 3.",
+      "set": "D"
+    },
+    {
+      "id": "f7",
+      "topic": "fraud",
+      "q": "Someone you've only chatted with online for weeks says they have an emergency and asks you to send money. What should you do?",
+      "options": [
+        "Send a small amount to show you care",
+        "Send it by gift card so it's quick",
+        "Don't send money; talk to someone you trust",
+        "Send it if they promise to pay you back"
+      ],
+      "answer": 2,
+      "work": "Asking an online-only contact for money is a common romance or friendship scam. Don't send money, and talk to a parent, a friend or the Canadian Anti-Fraud Centre.",
+      "set": "D"
+    },
+    {
+      "id": "f8",
+      "topic": "fraud",
+      "q": "You're selling your bike for $200. A buyer mails you a cheque for $300 and asks you to send back the extra $100. What should you do?",
+      "options": [
+        "Send the $100 back right away",
+        "Wait for the cheque to clear, then send the $100",
+        "Don't send money back; this is a common overpayment scam",
+        "Cash the cheque and keep the extra"
+      ],
+      "answer": 2,
+      "work": "In an overpayment scam the cheque bounces days later, after you've sent your own money. Never send back an overpayment. Ask for the exact amount, and check with your bank.",
+      "set": "D"
     }
   ]
 }

@@ -35,7 +35,7 @@ const privacy = [
 ];
 
 const faqs = [
-  { q: "Is the Grade 10 practice test the official test?", a: "No. It's a bank of 28 original practice questions written by Ontario Money on the seven topics TVO lists. The official modules and test are made by TVO and given by schools." },
+  { q: "Is the Grade 10 practice test the official test?", a: "No. It's a bank of 56 original practice questions written by Ontario Money on the seven topics TVO lists. The official modules and test are made by TVO and given by schools." },
   { q: "Do my students need accounts or email addresses?", a: "No. There are no accounts at all. Students open a link and start." },
   { q: "Has this been used in classrooms?", a: "Not yet. The tools are new. Run through a tool yourself before you teach with it, and check the numbers against your own lesson." },
   { q: "Can I print things?", a: "Yes. Every classroom tool has a one-page lesson sheet, and the practice test has a paper version and a separate answer key. Use the print buttons in the teacher view." },
@@ -120,7 +120,7 @@ const toolList = (e: Expectation) => e.tools.length ? e.tools : null;
     <section class="om-teach-sec" id="grade10" aria-labelledby="g10H">
       <h2 id="g10H">Grade 10: the financial literacy graduation requirement</h2>
       <p>From 2026–27, students who started Grade 9 in 2025–26 or later must reach 70% on a financial literacy test in Grade 10 Career Studies (GLC2O). It counts for 5% of the course and students get up to two tries. TVO makes the modules and the test: <a href={TVO}>TVO Learn</a>.</p>
-      <p>Our practice test is a warm-up, not the test. Each try picks {N} of our {BANK} original questions, two on each of TVO's seven topics, in a new order, so a retake is a real check. Students see the working for every answer and a link to the tool that teaches each one they missed. For paper, there are two fixed forms and one answer key for all {BANK}.</p>
+      <p>Our practice test is a warm-up, not the test. Each try picks {N} of our {BANK} original questions, two on each of TVO's seven topics, choosing ones the student hasn't seen on that device first, so four tries cover the whole bank. Students see the working for every answer and a link to the tool that teaches each one they missed. For paper, there are four fixed forms and one answer key for all {BANK}.</p>
       <div class="om-sheet-scroll"><table class="om-sheet om-map-table"><thead><tr><th>TVO topic</th><th>Practice questions</th><th>Tools to practise with</th></tr></thead><tbody>
         {tvoTopics.map((t) => (
           <tr><td>{t.name}</td><td><a href={`${tools.test.href}?topic=${t.id}`}>{perTopic(t.id)} in the bank</a></td>
@@ -158,7 +158,7 @@ const toolList = (e: Expectation) => e.tools.length ? e.tools : null;
               <li>A tool for the projector, with one big button and nothing to set up</li>
               <li>A one-page printable lesson for each tool, with the answer</li>
               <li>Matched to Strand F (Gr 1 to 8), MTH1W (Gr 9) and the Grade 10 financial literacy requirement</li>
-              <li>A Grade 10 practice test with new questions each try, two paper forms and an answer key</li>
+              <li>A Grade 10 practice test with new questions each try, four paper forms and an answer key</li>
               <li>No student accounts, nothing collected, nothing to buy</li>
             </ul>
           </div>
