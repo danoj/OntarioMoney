@@ -53,6 +53,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
   description={`The most a lender would approve under the stress test, a comfortable price, and what limits you. Ontario property tax by city. Checked ${checked}.`}
   current="afford"
   jsonLd={jsonLd}
+  source={`5-year fixed rate from Ratehub, ${formatDate(rates.housing.mortgageRate.asOf)}. Stress test from OSFI and CMHC, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span>Lenders approve up to</span><strong id="pinVal">{money(r.maxPrice)}</strong></div>
 

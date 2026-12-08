@@ -1,6 +1,7 @@
 import rates from "../../data/rates-2026.json";
 import { respProject, yearlyForMaxGrant, type IncomeBand, type RespInput, type RespResult } from "../lib/calc/resp";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const R = rates.resp;
 // Kids/family pages keep their own device-only key; they never touch the adult profile.
@@ -191,7 +192,7 @@ function render(opts: { save?: boolean } = {}) {
 export function initRespPage() {
   const start = fromUrl() ?? load();
   if (start) writeForm(start);
-  const moneyInput = (id: string) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); render(); }); };
+  const moneyInput = (id: string) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); reformat(el); render(); }); };
   ["amount", "balance", "grantSoFar"].forEach(moneyInput);
   ["age", "growth"].forEach((id) => inp(id).addEventListener("input", () => render()));
   document.querySelectorAll('input[name="cesg"], input[name="inc"]').forEach((el) => el.addEventListener("change", () => render()));

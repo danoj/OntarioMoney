@@ -1,6 +1,6 @@
 export interface Tool { id: string; short: string; title: string; href: string; live: boolean }
 
-/** The tools (nine adult pages, then RESP), in build order. Flip `live` when a page ships. */
+/** The tools (eleven adult pages, then RESP), in build order. Flip `live` when a page ships. */
 export const tools: Tool[] = [
   { id: "salary", short: "Salary after tax", title: "Salary after tax", href: "/salary-after-tax-ontario/", live: true },
   { id: "rrsp-tfsa", short: "RRSP vs TFSA", title: "RRSP vs TFSA", href: "/rrsp-vs-tfsa/", live: true },
@@ -11,6 +11,8 @@ export const tools: Tool[] = [
   { id: "ltt", short: "Land transfer tax", title: "Ontario land transfer tax", href: "/land-transfer-tax-ontario/", live: true },
   { id: "fhsa", short: "FHSA", title: "FHSA calculator", href: "/fhsa-room/", live: true },
   { id: "hack", short: "House hack", title: "House hack calculator", href: "/house-hack-calculator/", live: true },
+  { id: "cpp-oas", short: "CPP + OAS", title: "CPP and OAS calculator", href: "/cpp-oas-calculator/", live: true },
+  { id: "renewal", short: "Renewal", title: "Mortgage renewal calculator", href: "/mortgage-renewal-calculator/", live: true },
   { id: "resp", short: "RESP", title: "RESP calculator", href: "/kids/resp-calculator/", live: true },
 ];
 
@@ -26,6 +28,8 @@ export const blurbs: Record<string, string> = {
   hack: "Rent out part of the home you buy",
   fhsa: "Save your down payment tax-free",
   resp: "Grants and growth for a child's education",
+  "cpp-oas": "Your government pensions, after tax",
+  renewal: "Your new payment when your term ends",
   kids: "Money lessons by grade, for home and class",
   allowance: "Watch a weekly allowance grow",
 };

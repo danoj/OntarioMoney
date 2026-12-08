@@ -1,0 +1,246 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { cppAt, oasAt, yearAt, drawdown, breakEvenAge, type RetirementRules } from "../../lib/calc/retirement";
+import { retirementDefaults as D } from "../../lib/home-previews";
+import { formatDate, money, percent } from "../../lib/site";
+import type { RatesYear } from "../../lib/calc/salary";
+
+const R = rates as unknown as RatesYear;
+const RT = rates.retirement as unknown as RetirementRules;
+const T = rates.retirement;
+const YEAR = rates.taxYear;
+const checked = formatDate(T.checked);
+const you = { cpp65: D.cpp65, cppStart: D.cppStart, oasStart: D.oasStart, yearsInCanada: D.years, pension: D.pension, work: D.work };
+const h = { you, couple: false, split: false };
+const full = Math.max(D.cppStart, D.oasStart);
+const dd = drawdown({ household: h, balance: D.balance, startAge: Math.min(D.cppStart, D.oasStart), spending: D.spending, growth: (1 + D.growth) / (1 + T.inflation) - 1 }, R, RT);
+const y = dd.rows.find((x) => x.age === full)?.picture ?? yearAt(h, full, 0, R, RT);
+const govMonth = (y.cpp + y.oas) / 12;
+const share = y.you.netIncome > 0 ? (y.cpp + y.oas) / y.you.netIncome : 0;
+const govAfter = govMonth - (y.you.totalTaken * share) / 12;
+const cpp60 = cppAt(D.cpp65, 60, RT), cpp65 = cppAt(D.cpp65, 65, RT), cpp70 = cppAt(D.cpp65, 70, RT);
+const be70 = breakEvenAge(1, 65, 70, RT), be60 = breakEvenAge(1, 60, 65, RT);
+const runText = dd.neverRunsOut ? "Your savings last past 100" : `Your savings run out at ${dd.runOutAge}`;
+
+const faqs = [
+  { q: `How much CPP will I get in ${YEAR}?`,
+    a: `It depends on how much and how long you paid in. The most anyone starting at 65 in January ${YEAR} gets is ${money(T.cpp.max65, 2)} a month, but the average new pension at 65 was ${money(T.cpp.avgNew65, 2)} (${T.cpp.avgAsOf}). Your own estimate is in your My Service Canada Account, under your CPP Statement of Contributions.` },
+  { q: "Should I take CPP at 60, 65 or 70?",
+    a: `Each month before 65 cuts your pension by 0.6% (36% less at 60). Each month after 65 adds 0.7% (42% more at 70). Waiting from 65 to 70 pays off if you live past about ${Math.round(be70)}; taking it at 60 instead of 65 comes out ahead only if you die before about ${Math.round(be60)}. Health, other savings and whether you need the money now matter more than the math.` },
+  { q: "How much OAS will I get?",
+    a: `From ${T.oas.quarter}, the full OAS pension is ${money(T.oas.max65to74, 2)} a month at 65 to 74 and ${money(T.oas.max75plus, 2)} at 75 and over. You need 40 years in Canada after age 18 for the full amount; with fewer you get 1/40 for each year, if you have at least 10. Delaying adds 0.6% a month, up to 36% at 70. OAS is adjusted every three months for inflation.` },
+  { q: "What is the OAS clawback?",
+    a: `It's the OAS recovery tax: 15% of your net income above ${money(T.oasRecovery.threshold)} (${T.oasRecovery.incomeYear} income), repaid from OAS paid ${T.oasRecovery.collected}. OAS is gone completely at about ${money(T.oasRecovery.fullyRecovered65to74)} (65 to 74). It runs a year behind: payments from ${T.oasRecovery.prior.paid} are based on ${T.oasRecovery.prior.incomeYear} income, with a threshold of ${money(T.oasRecovery.prior.threshold)}.` },
+  { q: "Who gets the Guaranteed Income Supplement?",
+    a: `Low-income seniors who get OAS and live in Canada. For a single person the most is ${money(T.gis.single.max, 2)} a month (${T.gis.quarter}), for income under ${money(T.gis.single.cutoff)} a year, not counting OAS. CPP, pensions and RRIF withdrawals all lower it. GIS is not taxed and is not clawed back. You must file a tax return every year to keep getting it.` },
+  { q: "Can my spouse and I split pension income?",
+    a: "Yes. You can move up to half of your eligible pension income to your spouse or common-law partner on your tax returns. At 65 and over that includes a workplace pension and RRIF withdrawals; CPP is shared differently, by asking Service Canada. Splitting helps most when one of you has much more income than the other: it can lower your total tax and the OAS clawback." },
+  { q: "When do I have to turn my RRSP into a RRIF?",
+    a: `By December 31 of the year you turn 71. From the next year you must take a minimum each year: ${percent(T.rrifFactors["71"], 2)} of the balance at 71, rising every year to 20% at 95. All RRIF withdrawals are taxable income, and they count for the OAS clawback and GIS.` },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "CPP and OAS calculator: your retirement income after tax", url: "https://ontariomoney.ca/cpp-oas-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `Estimate CPP at 60, 65 or 70, OAS after the clawback, GIS, and your total retirement income after Ontario tax, with pension splitting and how long your RRSP or RRIF lasts.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+---
+<Base
+  title={`CPP and OAS Calculator ${YEAR}: Your Pension After Tax`}
+  description={`CPP at 60, 65 or 70, OAS after the clawback, GIS, and your monthly retirement income after Ontario tax. No login. Checked ${checked}.`}
+  current="cpp-oas"
+  jsonLd={jsonLd}
+  source={`CPP, OAS and GIS amounts from Service Canada, tax rules from the Canada Revenue Agency, checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">CPP + OAS a month</span><strong id="pinVal">{money(govMonth)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">CPP · OAS · GIS · {YEAR}</span>
+      <h1>How much will I get from CPP and OAS?</h1>
+      <p class="lede">Your government pensions at the age you pick, what's left after tax and the OAS clawback, any GIS you qualify for, and how long your savings last on top.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="hhLbl">You are</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="hhLbl">
+            <input type="radio" name="hh" id="hSingle" value="single" checked /><label for="hSingle">Single</label>
+            <input type="radio" name="hh" id="hCouple" value="couple" /><label for="hCouple">A couple</label>
+          </div>
+        </div>
+
+        <div class="om-field">
+          <label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(D.cpp65)}</output></label>
+          <input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="1" value={D.cpp65} style={pct(D.cpp65, 0, T.cpp.max65)} />
+          <div class="om-ref"><span>Quick pick:</span><button type="button" data-cpp={T.cpp.avgNew65}>Use the average, {money(T.cpp.avgNew65, 2)}</button><button type="button" data-cpp={T.cpp.max65}>Use the maximum, {money(T.cpp.max65, 2)}</button></div>
+          <p class="om-help">Your own number is on your CPP Statement of Contributions in My Service Canada Account. Few people get the most.</p>
+        </div>
+
+        <div class="om-field">
+          <label for="cppStart">Start CPP at <output id="cppStartOut" for="cppStart">{D.cppStart}</output></label>
+          <input class="om-range" id="cppStart" type="range" min="60" max="70" step="1" value={D.cppStart} style={pct(D.cppStart, 60, 70)} />
+          <div class="om-range-ends" aria-hidden="true"><span>60 (−36%)</span><span>70 (+42%)</span></div>
+        </div>
+
+        <div class="om-field">
+          <label for="oasStart">Start OAS at <output id="oasStartOut" for="oasStart">{D.oasStart}</output></label>
+          <input class="om-range" id="oasStart" type="range" min="65" max="70" step="1" value={D.oasStart} style={pct(D.oasStart, 65, 70)} />
+          <div class="om-range-ends" aria-hidden="true"><span>65</span><span>70 (+36%)</span></div>
+        </div>
+
+        <div class="om-field">
+          <label for="pension">Workplace pension, a year</label>
+          <div class="om-money"><input class="om-input" id="pension" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+        </div>
+
+        <div class="om-field">
+          <label for="balance">RRSP or RRIF savings when you retire</label>
+          <div class="om-money"><input class="om-input" id="balance" inputmode="numeric" value={D.balance.toLocaleString("en-CA")} autocomplete="off" /></div>
+        </div>
+
+        <div class="om-field">
+          <label for="growth">Yearly growth on your savings <output id="growthOut" for="growth">{percent(D.growth, 1)}</output></label>
+          <input class="om-range" id="growth" type="range" min="0" max="0.1" step="0.0025" value={D.growth} style={pct(D.growth, 0, 0.1)} />
+          <div class="om-range-ends" aria-hidden="true"><span>0%</span><span>10%</span></div>
+          <span class="om-help">5% is typical for a balanced mix of stocks and bonds. We take off {percent(T.inflation, 0)} a year for inflation, since your spending, CPP and OAS all rise with prices.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="spending">You'll spend a year, after tax</label>
+          <div class="om-money"><input class="om-input" id="spending" inputmode="numeric" value={D.spending.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <p class="om-help" id="spendTxt">In today's dollars. We take what's missing from your RRSP or RRIF.</p>
+        </div>
+
+        <div class="om-spouse" id="partnerBox" hidden>
+          <h3>Your partner</h3>
+          <div class="om-field">
+            <label for="pCpp65">Their CPP at 65, a month <output id="pCpp65Out" for="pCpp65">{money(D.cpp65)}</output></label>
+            <input class="om-range" id="pCpp65" type="range" min="0" max={T.cpp.max65} step="1" value={D.cpp65} style={pct(D.cpp65, 0, T.cpp.max65)} />
+          </div>
+          <div class="om-field">
+            <label for="pPension">Their workplace pension, a year</label>
+            <div class="om-money"><input class="om-input" id="pPension" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+          </div>
+          <label class="om-check-row"><input type="checkbox" id="split" checked /> Split pension income to lower our tax</label>
+          <p class="om-help">We assume you're the same age, both start CPP and OAS at the ages above, and your partner has full OAS.</p>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Part-time work, years in Canada</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="work">Part-time pay in retirement, a year</label>
+              <div class="om-money"><input class="om-input" id="work" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+              <span class="om-help">See what extra pay does to your tax, GIS and OAS.</span>
+            </div>
+            <div class="om-field">
+              <label for="years">Years you lived in Canada after 18 <output id="yearsOut" for="years">{D.years}</output></label>
+              <input class="om-range" id="years" type="range" min="0" max="40" step="1" value={D.years} style="--pct:100%" />
+              <span class="om-help">40 or more gets full OAS. Under 10 gets none.</span>
+            </div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>OAS {T.oas.quarter}</span><a href={rates.sources.oasAmounts.url} rel="noopener" target="_blank">Source: Service Canada</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">At {full}, CPP + OAS =</span>
+            <span class="big"><span id="heroVal">{money(govMonth)}</span></span>
+            <span id="heroSub">a month, {money(govAfter)} after their share of the tax.</span></p>
+          <div class="om-periods" id="periods">
+            <div><span class="k">CPP</span><span class="v" id="vCpp">{money(y.cpp / 12)}</span></div>
+            <div><span class="k" id="kOas">OAS after {money(y.clawback / 12)} clawback</span><span class="v" id="vOas">{money((y.oas - y.clawback) / 12)}</span></div>
+            <div><span class="k">GIS, tax-free</span><span class="v" id="vGis">{money(y.gis / 12)}</span></div>
+            <div class="is-on"><span class="k" id="kAll">All income after tax</span><span class="v" id="vAll">{money(y.afterTax / 12)}</span></div>
+          </div>
+          <p class="om-plain" id="plain1"></p>
+          <div class="om-note good" id="gisNote" hidden><span class="ic" aria-hidden="true">$</span><span></span></div>
+          <p class="om-verdict" id="runLine"><strong>{runText}</strong> at {money(D.spending)} a year.</p>
+        </section>
+
+        <div class="om-note warn" id="clawNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        <div class="om-note info" id="maxNote"><span class="ic" aria-hidden="true">i</span><span>The most CPP anyone starting at 65 gets is {money(T.cpp.max65, 2)} a month. To get it, you'd have paid in the maximum (on earnings of at least {money(rates.payroll.cpp.ympe)} in {YEAR}) for about 39 years. Most people earn less in some years or take time off, so the average new pension is {money(T.cpp.avgNew65, 2)}. With the full OAS, the most from both is {money(T.cpp.max65 + T.oas.max65to74, 2)} a month before tax.</span></div>
+
+        <section class="om-card is-tint" aria-labelledby="lvH">
+          <div class="om-card-head"><h2 id="lvH">What would change this</h2><span class="om-help">“Try it” puts it in your numbers</span></div>
+          <div class="om-levers" id="levers"></div>
+        </section>
+
+        <section class="om-card is-feature" aria-labelledby="ageH">
+          <div class="om-card-head"><h2 id="ageH">CPP and OAS by start age</h2><span class="om-help">A month, before tax</span></div>
+          <svg class="om-agebars" id="ageBars" viewBox="0 0 640 260" role="img" aria-labelledby="ageDesc"><desc id="ageDesc">CPP at 60: {money(cpp60)}, at 65: {money(cpp65)}, at 70: {money(cpp70)} a month.</desc></svg>
+          <div class="om-key"><span><i class="cpp"></i>CPP</span><span><i class="oas"></i>OAS</span></div>
+          <p class="om-plain" id="agePlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="stackH">
+          <div class="om-card-head"><h2 id="stackH">Where your income comes from</h2><span class="om-help" id="stackSub">A year, at {full}</span></div>
+          <div class="om-stackrows" id="stack"></div>
+          <div class="om-key"><span><i class="cpp"></i>CPP</span><span><i class="oas"></i>OAS</span><span><i class="gis"></i>GIS</span><span><i class="pen"></i>Pension</span><span><i class="rrif"></i>RRSP/RRIF</span><span><i class="work"></i>Work</span><span><i class="keep"></i>Kept</span><span><i class="tax"></i>Tax</span><span><i class="claw"></i>OAS clawback</span></div>
+          <p class="om-plain" id="splitPlain" hidden></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="ddH">
+          <div class="om-card-head"><h2 id="ddH">How long your savings last</h2><span class="om-help">Today's dollars</span></div>
+          <svg class="om-lines" id="dd" viewBox="0 0 640 260" role="img" aria-labelledby="ddDesc"><desc id="ddDesc"></desc></svg>
+          <p class="om-plain" id="ddPlain"></p>
+          <details class="om-more">
+            <summary>Year by year</summary>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="ddTable">
+              <thead><tr><th>Age</th><th class="r">Savings at start</th><th class="r">Taken out</th><th class="r">RRIF minimum</th><th class="r">Income after tax</th><th class="r">Short by</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </details>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">All in today's dollars: CPP, OAS, GIS and tax brackets rise with inflation, so we keep spending flat and grow savings at your rate minus {percent(T.inflation, 0)} inflation (the Bank of Canada's target). Tax uses {YEAR} federal and Ontario rates with the age amount, pension credit, surtax and Health Premium. GIS is worked out from the same year's income (Service Canada uses last year's) and can differ from their table by a few dollars. Part-time pay is counted before CPP and EI. An estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/rrsp-vs-tfsa/"><span class="t">RRSP or TFSA for retirement?</span><span class="d">TFSA withdrawals don't count for the clawback or GIS. See which leaves you more.</span></a>
+            <a href="/tfsa-room/"><span class="t">How much TFSA room do you have?</span><span class="d">Room you can still use, rebuilt year by year from 2009.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How CPP, OAS and GIS fit together</h2>
+      <p><strong>CPP</strong> is the pension you paid into while you worked. How much you get depends on your earnings and how many years you contributed. You can start it any time from 60 to 70: it's 0.6% smaller for each month before 65 and 0.7% bigger for each month after, for life. Taking it at 70 instead of 65 means 42% more each month; you come out ahead overall if you live past about {Math.round(be70)}.</p>
+      <p><strong>OAS</strong> doesn't depend on work: it's paid from 65 to almost everyone who lived in Canada at least 10 years after 18, in full after 40. In {T.oas.quarter} the full amount is {money(T.oas.max65to74, 2)} a month (10% more from 75). You can delay it to 70 for up to 36% more. The catch is the <strong>clawback</strong>: if your net income is over {money(T.oasRecovery.threshold)}, you repay 15% of the extra, which acts like a 15-point tax on top of your normal rate. It runs a year behind: OAS paid {T.oasRecovery.prior.paid} is based on {T.oasRecovery.prior.incomeYear} income, with a threshold of {money(T.oasRecovery.prior.threshold)}; the {money(T.oasRecovery.threshold)} threshold for {T.oasRecovery.incomeYear} income applies to OAS paid {T.oasRecovery.collected}.</p>
+      <p><strong>GIS</strong> is for seniors with low income. It isn't taxed, but every $2 of other income (CPP included, OAS not) cuts it by about $1, and by more on the first few thousand. That's why, for people who will get GIS, CPP at 70 and big RRIF withdrawals can work against them, and TFSA savings, which don't count as income, work for them.</p>
+      <h3>Taxes in retirement</h3>
+      <p>CPP, OAS, workplace pensions and RRIF withdrawals are all taxable. At 65 and over you get two extra credits: the age amount (federal {money(T.credits.federal.ageAmount)}, Ontario {money(T.credits.ontario.ageAmount)}, both shrinking above about {money(T.credits.federal.ageThreshold)} of income) and the pension income amount on the first {money(T.credits.federal.pensionAmount)} of eligible pension income. Couples can split eligible pension income, up to half, to even out their incomes.</p>
+      <p class="om-help">Sources: <a href={rates.sources.oasAmounts.url} rel="noopener" target="_blank">ESDC, CPP and OAS maximum amounts ({T.oas.quarter})</a>; <a href={rates.sources.cpp.url} rel="noopener" target="_blank">Service Canada, CPP amounts</a>; <a href={rates.sources.oas.url} rel="noopener" target="_blank">OAS recovery tax</a>; <a href={rates.sources.indexation.url} rel="noopener" target="_blank">CRA, {YEAR} indexed amounts</a>; <a href={rates.sources.rrif.url} rel="noopener" target="_blank">CRA, RRIF minimum factors</a>. Checked {checked}. OAS and GIS change every three months; we re-check each quarter.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initCppOasPage } from "../../scripts/cpp-oas-page";
+  initCppOasPage();
+</script>

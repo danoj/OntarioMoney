@@ -124,3 +124,28 @@ export const fhsa = (() => {
   return { atPurchase: p.atPurchase, purchaseYear: p.purchaseYear, down, taxBack, hbp: F.hbpLimit, annual: F.annual,
     fShare: Math.min(1, p.atPurchase / down), hShare: Math.min(1 - Math.min(1, p.atPurchase / down), F.hbpLimit / down) };
 })();
+
+// ---------- P10 CPP + OAS (single, average new CPP, start both at 65, $200,000 saved, $40,000 a year) ----------
+import { drawdown, yearAt, cppAt, oasAt, type RetirementRules } from "./calc/retirement";
+export const retirementDefaults = { cpp65: Math.round(rates.retirement.cpp.avgNew65), cppStart: 65, oasStart: 65, years: 40, pension: 0, work: 0, balance: 200000, spending: 40000, growth: 0.05 };
+export const retirement = (() => {
+  const RT = rates.retirement as unknown as RetirementRules, d = retirementDefaults;
+  const you = { cpp65: d.cpp65, cppStart: 65, oasStart: 65, yearsInCanada: 40, pension: 0, work: 0 };
+  const y = yearAt({ you, couple: false, split: false }, 65, 0, R, RT);
+  const dd = drawdown({ household: { you, couple: false, split: false }, balance: d.balance, startAge: 65, spending: d.spending, growth: (1 + d.growth) / (1 + rates.retirement.inflation) - 1 }, R, RT);
+  return { cpp: y.cpp / 12, oas: y.oas / 12, gis: y.gis / 12, cpp60: cppAt(d.cpp65, 60, RT), cpp65: cppAt(d.cpp65, 65, RT), cpp70: cppAt(d.cpp65, 70, RT),
+    oas65: oasAt(65, 40, RT), oas70: oasAt(70, 40, RT), runOut: dd.runOutAge, balance: d.balance, spending: d.spending };
+})();
+
+// ---------- P11 mortgage renewal (plan §11: $500,000 at 1.89% in 2021, 25 years; renew the balance at today's rate) ----------
+import { renewal as renewalCalc, balanceAfter } from "./calc/renewal";
+import { mortgagePayment as mp } from "./calc/rent-vs-buy";
+export const renewalDefaults = (() => {
+  const orig = 500000, oldRate = 0.0189, pay = mp(orig, oldRate, 300);
+  return { balance: Math.round(balanceAfter(orig, oldRate, pay, 60)), currentRate: oldRate, remainingYears: 20, offeredRate: Hs.mortgageRate.rate, termYears: 5 };
+})();
+export const renewal = (() => {
+  const d = renewalDefaults, sh = Math.max(0, d.offeredRate - Hs.renewal.shopDiscount);
+  const x = renewalCalc({ ...d, shoppedRate: sh, newAmortYears: d.remainingYears });
+  return { ...d, shoppedRate: sh, current: x.currentPayment, next: x.newPayment, shock: x.shock, shockPct: x.shockPct, shopSaves: x.shopSaves, shopSavesTerm: x.shopSavesTerm };
+})();

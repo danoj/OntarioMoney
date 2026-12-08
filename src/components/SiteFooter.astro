@@ -1,8 +1,10 @@
 ---
 import rates from "../../data/rates-2026.json";
 import { formatDate } from "../lib/site";
-interface Props { kids?: boolean }
-const { kids = false } = Astro.props;
+interface Props { kids?: boolean; source?: string }
+// source: the page's own "where the numbers come from" sentence; tax pages use the CRA default.
+const { kids = false, source } = Astro.props;
+const sourceLine = source ?? `Tax rates from the Canada Revenue Agency, checked ${formatDate(rates.checked)}.`;
 ---
 <footer class="om-footer">
   <div class="om-wrap">
@@ -14,7 +16,7 @@ const { kids = false } = Astro.props;
     ) : (
       <>
         <p class="om-disclaimer">Estimate, not advice. Confirm with an accountant, mortgage broker or lawyer before you make a decision.</p>
-        <p>Ontario Money · Ontario money, worked out. Rates from the Canada Revenue Agency, checked {formatDate(rates.checked)}. Your numbers stay in your browser.</p>
+        <p>Ontario Money · Ontario money, worked out. {sourceLine} Your numbers stay in your browser.</p>
       </>
     )}
   </div>

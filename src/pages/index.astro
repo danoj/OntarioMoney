@@ -44,15 +44,16 @@ const hScale = (v: number) => (v / hMax) * 118;
 
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "Ontario Money", url: "https://ontariomoney.ca/", inLanguage: "en-CA",
-    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking and RESP savings." },
+    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking, CPP and OAS, mortgage renewal and RESP savings." },
   { "@context": "https://schema.org", "@type": "ItemList", name: "Ontario Money calculators", itemListElement: [
     ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
     ["How much mortgage can I afford?", "/how-much-mortgage-can-i-afford/"], ["Mortgage payment + closing costs", "/mortgage-payment-calculator/"],
     ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/kids/resp-calculator/"], ["FHSA calculator", "/fhsa-room/"],
+    ["CPP and OAS calculator", "/cpp-oas-calculator/"], ["Mortgage renewal calculator", "/mortgage-renewal-calculator/"],
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
 ];
 ---
-<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators: take-home pay, RRSP vs TFSA, TFSA, FHSA, rent vs buy, mortgages, land transfer tax and RESP. ${year} rates, every line shown.`} jsonLd={jsonLd}>
+<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators: take-home pay, RRSP vs TFSA, TFSA, FHSA, CPP and OAS, rent vs buy, mortgages, renewal, land transfer tax. ${year} rates.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
     <section class="om-hero">
@@ -63,7 +64,7 @@ const jsonLd = [
           <p class="lede">Pay, savings and buying a home, with this year's CRA and city rates. Every line shown, nothing to sign up for, and your numbers never leave your browser.</p>
           <div class="om-hero-cta">
             <a class="om-btn" id="liveStart" href="/salary-after-tax-ontario/">Start with your salary</a>
-            <a class="om-btn ghost" href="#tools">See all 10 calculators</a>
+            <a class="om-btn ghost" href="#tools">See all 12 calculators</a>
           </div>
           <ul class="om-ticks">
             <li>{year} rates, checked {checked}</li>
@@ -126,7 +127,7 @@ const jsonLd = [
               <li>Take-home per year, month and paycheque</li>
               <li>Your marginal rate and the next bracket</li>
               <li>"What can this salary buy?" in one click</li>
-              <li>Then RRSP, TFSA and your child's RESP</li>
+              <li>Then RRSP, TFSA, your child's RESP, and CPP + OAS</li>
             </ul>
             <a class="om-btn" href="/salary-after-tax-ontario/">Work out my take-home</a>
           </div>
@@ -147,7 +148,7 @@ const jsonLd = [
         <div class="om-duo-tiles">
           <a class="om-tile side" href="/rrsp-vs-tfsa/">
             <div class="om-side-copy">
-              <span class="om-tile-no">02 / RRSP vs TFSA</span>
+              <span class="om-tile-no">RRSP vs TFSA</span>
               <h3>Which leaves me richer?</h3>
               <p>Uses your real tax rate now and later, not a rule of thumb.</p>
               <span class="om-tile-cta">Compare with my numbers</span>
@@ -165,7 +166,7 @@ const jsonLd = [
           </a>
           <a class="om-tile side" href="/tfsa-room/">
             <div class="om-side-copy">
-              <span class="om-tile-no">03 / TFSA room</span>
+              <span class="om-tile-no">TFSA room</span>
               <h3>How much can I put in my TFSA?</h3>
               <p>Your room today, what opens on January 1, and a deposit checker.</p>
               <span class="om-tile-cta">Check my room</span>
@@ -184,7 +185,7 @@ const jsonLd = [
         </div>
         <a class="om-tile side wide-side" href="/kids/resp-calculator/">
           <div class="om-side-copy">
-            <span class="om-tile-no">09 / RESP</span>
+            <span class="om-tile-no">RESP</span>
             <h3>What will my child's RESP be worth at 18?</h3>
             <p>Your contributions, the free 20% government grant, and the growth, year by year, with how to get every grant dollar.</p>
             <span class="om-tile-cta">Plan my child's RESP</span>
@@ -200,6 +201,20 @@ const jsonLd = [
                 <li><i style="background:var(--s2)"></i>Free grant <b class="num">{money(P.resp.grant)}</b></li>
                 <li><i style="background:var(--s3)"></i>Growth <b class="num">{money(P.resp.growth)}</b></li>
               </ul>
+            </div>
+          </div>
+        </a>
+        <a class="om-tile side wide-side" href="/cpp-oas-calculator/">
+          <div class="om-side-copy">
+            <span class="om-tile-no">CPP + OAS</span>
+            <h3>How much will I get from CPP and OAS?</h3>
+            <p>Start at 60, 65 or 70, the OAS clawback, GIS, and your monthly income after tax, with how long your savings last.</p>
+            <span class="om-tile-cta">Estimate my pension</span>
+          </div>
+          <div class="om-tile-viz">
+            <div class="om-resp">
+              <div class="om-tfsa-big"><span>{money(P.retirement.cpp + P.retirement.oas)}</span><small>a month from CPP + OAS at 65, on the average new CPP pension</small></div>
+              <p class="om-viz-foot">CPP at 60, 65 or 70: <b class="num">{money(P.retirement.cpp60)}</b> · <b class="num">{money(P.retirement.cpp65)}</b> · <b class="num">{money(P.retirement.cpp70)}</b>. OAS at 65 or 70: <b class="num">{money(P.retirement.oas65)}</b> · <b class="num">{money(P.retirement.oas70)}</b>.</p>
             </div>
           </div>
         </a>
@@ -238,7 +253,7 @@ const jsonLd = [
         </div>
         <a class="om-tile side wide-side" href="/fhsa-room/">
           <div class="om-side-copy">
-            <span class="om-tile-no">10 / FHSA</span>
+            <span class="om-tile-no">FHSA</span>
             <h3>How much of my down payment can an FHSA cover?</h3>
             <p>Your room with the one-year carry-forward, the tax you get back, and the Home Buyers' Plan on top.</p>
             <span class="om-tile-cta">Work out my FHSA</span>
@@ -259,7 +274,7 @@ const jsonLd = [
         </a>
         <div class="om-three">
           <a class="om-tile" href="/how-much-mortgage-can-i-afford/">
-            <span class="om-tile-no">05 / Affordability</span>
+            <span class="om-tile-no">Affordability</span>
             <h3>How much house can I afford?</h3>
             <p>The bank's maximum, a comfortable price, and what's holding you back.</p>
             <div class="om-tile-viz">
@@ -276,7 +291,7 @@ const jsonLd = [
             <span class="om-tile-cta">Find my price</span>
           </a>
           <a class="om-tile" href="/mortgage-payment-calculator/">
-            <span class="om-tile-no">06 / Mortgage payment</span>
+            <span class="om-tile-no">Mortgage payment</span>
             <h3>What will my mortgage cost?</h3>
             <p>Any payment frequency, plus the full cash-to-close receipt.</p>
             <div class="om-tile-viz">
@@ -295,7 +310,7 @@ const jsonLd = [
             <span class="om-tile-cta">Price my mortgage</span>
           </a>
           <a class="om-tile" href="/land-transfer-tax-ontario/">
-            <span class="om-tile-no">07 / Land transfer tax</span>
+            <span class="om-tile-no">Land transfer tax</span>
             <h3>How much land transfer tax will I pay?</h3>
             <p>Ontario and Toronto, bracket by bracket, with first-time rebates.</p>
             <div class="om-tile-viz">
@@ -314,9 +329,23 @@ const jsonLd = [
             <span class="om-tile-cta">Work out my tax</span>
           </a>
         </div>
+        <a class="om-tile side wide-side" href="/mortgage-renewal-calculator/">
+          <div class="om-side-copy">
+            <span class="om-tile-no">Mortgage renewal</span>
+            <h3>How much will my payment go up at renewal?</h3>
+            <p>Your new payment on what you still owe, what a better rate saves, when to start shopping, and whether breaking early pays.</p>
+            <span class="om-tile-cta">Check my renewal</span>
+          </div>
+          <div class="om-tile-viz">
+            <div class="om-resp">
+              <div class="om-tfsa-big"><span style="color:var(--ink)">+{money(P.renewal.shock)}</span><small>a month: {percent(P.renewal.currentRate, 2)} from 2021 renewed at {percent(P.renewal.offeredRate, 2)}, {money(P.renewal.current)} → <b class="num">{money(P.renewal.next)}</b> (+{Math.round(P.renewal.shockPct * 100)}%)</small></div>
+              <p class="om-viz-foot">Shop {percent(P.renewal.offeredRate - P.renewal.shoppedRate, 2)} lower and save <b class="num">{money(P.renewal.shopSaves)}</b> a month, {money(P.renewal.shopSavesTerm)} over 5 years.</p>
+            </div>
+          </div>
+        </a>
         <div class="om-split om-split-sub">
           <div class="om-split-copy">
-            <span class="om-tile-no">08 / House hack</span>
+            <span class="om-tile-no">House hack</span>
             <h3>Let a suite help carry the mortgage.</h3>
             <p>Rent out a basement suite, or buy a duplex or triplex, and see what it really does to your monthly cost, your taxes and what the bank will lend you.</p>
             <ul class="om-points">

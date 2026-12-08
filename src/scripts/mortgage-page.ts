@@ -4,6 +4,7 @@ import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import { minimumDown } from "../lib/calc/rent-vs-buy";
 import { mortgageCalc, FREQ, type Frequency, type MortgageInput, type MortgageResult } from "../lib/calc/mortgage";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
@@ -317,6 +318,12 @@ function render(opts: { save?: boolean } = {}) {
 
   if (opts.save !== false) {
     saveProfile(s);
+    // For the renewal calculator (P11): where this mortgage stands when the term ends.
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+      p.renewal = { balance: Math.round(r.term.balance), rate: s.rate, remainingYears: Math.max(1, Math.round(r.life.years - s.term)), payment: Math.round(r.monthlyEquivalent * 100) / 100 };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+    } catch { /* storage blocked */ }
     try { history.replaceState(null, "", location.pathname + new URL(shareUrl(s)).search); } catch { /* ignore */ }
   }
 }
@@ -328,7 +335,7 @@ export function initMortgagePage() {
   if (start) writeForm(start);
   const moneyField = (id: string, after?: () => void) => {
     const el = inp(id);
-    el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); after?.(); render(); });
+    el.addEventListener("input", () => { const v = num(el.value); reformat(el); after?.(); render(); });
   };
   // Price keeps the down payment's percent, like a real search.
   let downPct = clamp(num(inp("down").value) / Math.max(1, num(inp("price").value)), 0, 1);

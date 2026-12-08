@@ -45,6 +45,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
   description={`Ontario and Toronto land transfer tax, first-time buyer rebates (up to $8,475) and Toronto's 2026 rates above $3M. Every bracket. Checked ${checked}.`}
   current="ltt"
   jsonLd={jsonLd}
+  source={`Land transfer tax from the Ontario Ministry of Finance and the City of Toronto, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span>Land transfer tax</span><strong id="pinVal">{money(r.net)}</strong></div>
 

@@ -1,6 +1,7 @@
 import rates from "../../data/rates-2026.json";
 import { tfsaRoom, checkDeposit, trackerYear, firstEligibleYear, type TfsaResult } from "../lib/calc/tfsa";
 import { money } from "../lib/site";
+import { reformat } from "./money-input";
 
 const LIM = rates.registered.tfsaLimitsByYear as Record<string, number>;
 const PROFILE_KEY = "ontario-money-profile-v1";
@@ -279,13 +280,13 @@ export function initTfsaPage() {
   document.querySelectorAll(".ny").forEach((el) => (el.textContent = String(YEAR + 1)));
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start);
-  const moneyField = (id: string) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); render(); }); };
+  const moneyField = (id: string) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); reformat(el); render(); }); };
   ["cin", "cout", "yin", "yout", "cra", "craCheck", "amt"].forEach(moneyField);
   ["born", "away"].forEach((id) => inp(id).addEventListener("input", () => { const b = inp("born").value; if (id === "born" && b.length < 4) return; render(); }));
   $("since").addEventListener("change", () => render());
   document.querySelectorAll('input[name="mode"]').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
-  inp("logAmt").addEventListener("input", () => { const el = inp("logAmt"); if (el.value.trim() !== "") el.value = num(el.value).toLocaleString("en-CA"); });
+  inp("logAmt").addEventListener("input", () => { const el = inp("logAmt"); reformat(el); });
   inp("logAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addLog("in"); } });
   $("logIn").addEventListener("click", () => addLog("in"));
   $("logOut").addEventListener("click", () => addLog("out"));

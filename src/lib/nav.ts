@@ -35,12 +35,13 @@ const band = (b: string, label = `Grade${b.length > 2 ? "s" : ""} ${b}`): NavLin
 const earn: NavCard = {
   id: "earn",
   label: "Earn & save",
-  chip: "3 tools",
-  tagline: "Pay, tax and the accounts that grow what you keep.",
+  chip: "4 tools",
+  tagline: "Pay, tax, the accounts that grow what you keep, and what you'll get in retirement.",
   links: [
     tool("salary", { badge: "Start here", blurb: "Ontario tax, CPP and EI on any salary: what actually lands in your account" }),
     tool("rrsp-tfsa", { blurb: "Which account leaves you with more, side by side in after-tax dollars" }),
     tool("tfsa", { blurb: "Your contribution room today, rebuilt year by year from 2009" }),
+    tool("cpp-oas", { badge: "New", blurb: "CPP at 60, 65 or 70, OAS after the clawback, GIS, and your retirement income after tax" }),
   ],
   spotlight: {
     eyebrow: "Start here",
@@ -58,14 +59,15 @@ const earn: NavCard = {
 const home: NavCard = {
   id: "home",
   label: "Buy a home",
-  chip: "6 tools",
-  tagline: "From your first savings account to closing day, every cost in one place.",
+  chip: "7 tools",
+  tagline: "From your first savings account to closing day and your first renewal, every cost in one place.",
   links: [
-    tool("fhsa", { badge: "New", blurb: "First Home Savings Account room, tax saved, and how it stacks with the Home Buyers' Plan" }),
+    tool("fhsa", { blurb: "First Home Savings Account room, tax saved, and how it stacks with the Home Buyers' Plan" }),
     tool("rent-buy", { blurb: "Five, ten, twenty years out: which one leaves you ahead, with real Ontario prices" }),
     tool("afford", { blurb: "The most you can borrow under the stress test, at your real income" }),
     tool("mortgage", { blurb: "Monthly payment plus everything due on closing day, in one number" }),
     tool("ltt", { blurb: "Ontario and Toronto tax, with the first-time buyer rebates applied" }),
+    tool("renewal", { badge: "New", blurb: "How much your payment goes up at renewal, and what shopping the rate saves" }),
     tool("hack", { blurb: "Rent out a suite, duplex or triplex and see what it does to your cost of owning" }),
   ],
   spotlight: {

@@ -3,6 +3,7 @@ import { clearProfile } from "./clear-profile";
 import type { RatesYear } from "../lib/calc/salary";
 import { rrspVsTfsa, grossUp, newRrspRoom, bracketRateAt, type RrspTfsaResult } from "../lib/calc/rrsp-vs-tfsa";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const R = rates as RatesYear;
 const L = rates.registered;
@@ -227,7 +228,7 @@ function render(opts: { save?: boolean } = {}) {
 export function initRrspTfsaPage() {
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start);
-  const money2 = (id: string) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); render(); }); };
+  const money2 = (id: string) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); reformat(el); render(); }); };
   ["salary", "cash", "rrspRoom", "tfsaRoom"].forEach(money2);
   ["later", "years", "growth"].forEach((id) => inp(id).addEventListener("input", () => render()));
   document.querySelectorAll('input[name="often"], input[name="refund"]').forEach((el) => el.addEventListener("change", () => render()));

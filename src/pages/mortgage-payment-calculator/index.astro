@@ -56,6 +56,7 @@ const freqs = Object.entries(FREQ) as [Frequency, (typeof FREQ)[Frequency]][];
   description={`Your mortgage payment with CMHC insurance, plus every dollar due on closing day: land transfer tax, rebates and tax on CMHC. Checked ${checked}.`}
   current="mortgage"
   jsonLd={jsonLd}
+  source={`5-year fixed rate from Ratehub, ${formatDate(rates.housing.mortgageRate.asOf)}. CMHC premiums and land transfer tax from CMHC, Ontario and Toronto, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span>Your payment</span><strong id="pinVal">{money(r.payment)}</strong></div>
 
@@ -198,6 +199,7 @@ const freqs = Object.entries(FREQ) as [Frequency, (typeof FREQ)[Frequency]][];
           <div class="om-card-head"><h2 id="rnH">When you renew</h2><span class="om-help" id="rnSub">Your rate is only locked for the term</span></div>
           <div class="om-sheet-scroll"><table class="om-sheet om-cost" id="renew"><thead><tr><th>If rates at renewal are</th><th class="r">Monthly payment</th><th class="r">Change</th></tr></thead><tbody></tbody></table></div>
           <p class="om-help" id="rnHelp"></p>
+          <p class="om-help"><a href="/mortgage-renewal-calculator/">Renewing soon? See your new payment, what shopping the rate saves, and whether breaking early pays.</a></p>
         </section>
 
         <section class="om-card" aria-labelledby="fqH">

@@ -13,8 +13,9 @@ interface Props {
   current?: string;
   section?: "kids";
   jsonLd?: object[];
+  source?: string;
 }
-const { title, description, current, section, jsonLd = [] } = Astro.props;
+const { title, description, current, section, jsonLd = [], source } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Suggestion board: homepage + adult tools only, never on /kids/ (plan v2.2 §16).
 const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
@@ -50,7 +51,7 @@ const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
     <SiteHeader current={current} section={section} />
     <slot />
     {boardSlug && <SuggestionBoard slug={boardSlug} />}
-    <SiteFooter kids={section === "kids" && !Astro.url.pathname.startsWith("/kids/resp-calculator")} />
+    <SiteFooter source={source} kids={section === "kids" && !Astro.url.pathname.startsWith("/kids/resp-calculator")} />
     {section === "kids" && (
       <script is:inline>
         /* Lesson links (?view=grown#lesson) land on a section hidden until the page script switches to the teacher view. */

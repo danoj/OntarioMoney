@@ -53,6 +53,7 @@ const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).
   description={`Rent or buy in Ontario? Net wealth both ways, the year buying catches up, and city presets. Land transfer tax and CMHC included. Checked ${checked}.`}
   current="rent-buy"
   jsonLd={jsonLd}
+  source={`5-year fixed rate from Ratehub, ${formatDate(rates.housing.mortgageRate.asOf)}. Prices from CREA, rents from Rentals.ca, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">{lead} ahead by</span><strong id="pinVal">{money(Math.abs(r.gap))}</strong></div>
 
