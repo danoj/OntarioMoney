@@ -3,6 +3,7 @@ import { fhsaPlan, fhsaVsTfsa, closeByYear, type FhsaPlan } from "../lib/calc/fh
 import { rrspRefund } from "../lib/calc/rrsp-vs-tfsa";
 import type { RatesYear } from "../lib/calc/salary";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const R = rates as unknown as RatesYear;
 const F = rates.registered.fhsa;
@@ -285,9 +286,9 @@ export function initFhsaPage() {
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start); else drawPastList(YEAR, {});
   if (!num(inp("down").value)) inp("down").value = $("down").getAttribute("value") ?? "";
-  const moneyField = (el: HTMLInputElement) => el.addEventListener("input", () => { if (el.value.trim() !== "") el.value = num(el.value).toLocaleString("en-CA"); render(); });
+  const moneyField = (el: HTMLInputElement) => el.addEventListener("input", () => { reformat(el); render(); });
   ["soFar", "perYear", "down", "salary", "balance"].forEach((id) => moneyField(inp(id)));
-  $("pastList").addEventListener("input", (e) => { const el = e.target as HTMLInputElement; if (el.value.trim() !== "") el.value = num(el.value).toLocaleString("en-CA"); render(); });
+  $("pastList").addEventListener("input", (e) => { const el = e.target as HTMLInputElement; reformat(el); render(); });
   $("openYear").addEventListener("change", () => { drawPastList(+$<HTMLSelectElement>("openYear").value, readPast()); render(); });
   ["years", "growth"].forEach((id) => inp(id).addEventListener("input", () => render()));
   inp("partner").addEventListener("change", () => render());

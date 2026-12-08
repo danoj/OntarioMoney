@@ -1,6 +1,7 @@
 import rates from "../../data/rates-2026.json";
 import { renewal, paymentGrid, qualifyingRate, breakPenalty, breakVerdict, postedForMonths, shopBy, type RenewalRules, type RenewalPath, type RenewalResult } from "../lib/calc/renewal";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const Hs = rates.housing;
 const RN = Hs.renewal as unknown as RenewalRules;
@@ -262,7 +263,7 @@ export function initRenewalPage() {
   inp("renewDate").value = defaultRenewal();
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start);
-  const moneyField = (el: HTMLInputElement) => el.addEventListener("input", () => { if (el.value.trim() !== "") el.value = num(el.value).toLocaleString("en-CA"); render(); });
+  const moneyField = (el: HTMLInputElement) => el.addEventListener("input", () => { reformat(el); render(); });
   ["balance", "payNow", "quote"].forEach((id) => moneyField(inp(id)));
   ["curRate", "remain", "offer"].forEach((id) => inp(id).addEventListener("input", () => render()));
   inp("shop").addEventListener("input", () => { shopTouched = true; render(); });

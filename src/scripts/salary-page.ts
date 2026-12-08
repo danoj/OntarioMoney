@@ -2,6 +2,7 @@ import rates from "../../data/rates-2026.json";
 import { clearProfile } from "./clear-profile";
 import { salaryAfterTax, marginalTaxRate, nextDollarsLost, nextBracket, type RatesYear, type SalaryInput } from "../lib/calc/salary";
 import { money, percent } from "../lib/site";
+import { keepCaret } from "./money-input";
 
 const R = rates as RatesYear;
 const PROFILE_KEY = "ontario-money-profile-v1";
@@ -208,7 +209,7 @@ export function initSalaryPage() {
   if (start) writeForm(start);
 
   const salary = $<HTMLInputElement>("salary");
-  salary.addEventListener("input", () => { setSalary(num(salary.value)); render(); });
+  salary.addEventListener("input", () => { keepCaret(salary, () => setSalary(num(salary.value))); render(); });
   $<HTMLInputElement>("salaryRange").addEventListener("input", (e) => { setSalary(+(e.target as HTMLInputElement).value); render(); });
   ["rrsp", "bonus", "dues", "rpp", "offer"].forEach((id) => $(id).addEventListener("input", () => render()));
   document.querySelectorAll('input[name="freq"]').forEach((el) => el.addEventListener("change", () => render()));

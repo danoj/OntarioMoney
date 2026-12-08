@@ -4,6 +4,7 @@ import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import { minimumDown } from "../lib/calc/rent-vs-buy";
 import { mortgageCalc, FREQ, type Frequency, type MortgageInput, type MortgageResult } from "../lib/calc/mortgage";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
@@ -334,7 +335,7 @@ export function initMortgagePage() {
   if (start) writeForm(start);
   const moneyField = (id: string, after?: () => void) => {
     const el = inp(id);
-    el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); after?.(); render(); });
+    el.addEventListener("input", () => { const v = num(el.value); reformat(el); after?.(); render(); });
   };
   // Price keeps the down payment's percent, like a real search.
   let downPct = clamp(num(inp("down").value) / Math.max(1, num(inp("price").value)), 0, 1);

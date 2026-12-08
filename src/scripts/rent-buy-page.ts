@@ -5,6 +5,7 @@ import { bracketRateAt } from "../lib/calc/rrsp-vs-tfsa";
 import { rentVsBuy, sensitivity, flipPoint, type HousingRates, type RentBuyInput, type RentBuyResult } from "../lib/calc/rent-vs-buy";
 import type { HackRules, Units } from "../lib/calc/house-hack";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
@@ -382,7 +383,7 @@ function renderCompare(s: State, r: RentBuyResult) {
 export function initRentBuyPage() {
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start);
-  const moneyField = (id: string, clearCity = false) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); if (clearCity) showCity(""); render(); }); };
+  const moneyField = (id: string, clearCity = false) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); reformat(el); if (clearCity) showCity(""); render(); }); };
   moneyField("price"); moneyField("rent");
   inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); render(); });
   ["condo", "hins", "tins", "close", "salary"].forEach((id) => moneyField(id));

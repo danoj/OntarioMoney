@@ -4,6 +4,7 @@ import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import { affordability, checkPrice, whatItTakes, sensitivity, hackCareful, hackMostGenerous, rentNeeded, type AffordInput, type AffordResult, type StressTest } from "../lib/calc/affordability";
 import type { HackRules, Units } from "../lib/calc/house-hack";
 import { formatDate, money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
@@ -304,7 +305,7 @@ export function initAffordPage() {
   if (start) writeForm(start);
   const moneyField = (id: string, slider?: string) => {
     const el = inp(id);
-    el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); render(); });
+    el.addEventListener("input", () => { const v = num(el.value); reformat(el); render(); });
     if (slider) inp(slider).addEventListener("input", () => { el.value = (+inp(slider).value).toLocaleString("en-CA"); render(); });
   };
   moneyField("income", "incomeR"); moneyField("down", "downR"); moneyField("target", "targetR");

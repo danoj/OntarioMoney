@@ -3,6 +3,7 @@ import { clearProfile } from "./clear-profile";
 import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import { landTransfer, type BracketRow } from "../lib/calc/mortgage";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
@@ -120,7 +121,7 @@ export function initLttPage() {
   const u = fromUrl(), pr = loadProfile();
   const start = u || pr ? { ...(pr ?? {}), ...(u ?? {}) } : null;
   if (start) writeForm(start);
-  inp("price").addEventListener("input", () => { const v = num(inp("price").value); if (inp("price").value.trim() !== "") inp("price").value = v.toLocaleString("en-CA"); inp("priceR").value = String(clamp(v, 100000, 3500000)); render(); });
+  inp("price").addEventListener("input", () => { const v = num(inp("price").value); reformat(inp("price")); inp("priceR").value = String(clamp(v, 100000, 3500000)); render(); });
   inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); render(); });
   document.querySelectorAll('input[name="where"], #first, #nonres').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());

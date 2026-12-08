@@ -7,6 +7,7 @@ import type { HackRules, Units } from "../lib/calc/house-hack";
 import type { StressTest } from "../lib/calc/affordability";
 import { houseHackReport, minDownByUnits, hackGrid, hackFlip, incomeNeeded, type HackPageInput, type HackReport } from "../lib/calc/house-hack-report";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
@@ -409,7 +410,7 @@ export function initHackPage() {
   const start = fromUrl() ?? loadProfile();
   let rentTyped = !!(start && start.hackRent != null && start.hackRent !== unitRent((start.units ?? "suite") as Units, start.city ?? ""));
   if (start) writeForm(start);
-  const moneyField = (id: string, after?: () => void) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); if (el.value.trim() !== "") el.value = v.toLocaleString("en-CA"); after?.(); render(); }); };
+  const moneyField = (id: string, after?: () => void) => { const el = inp(id); el.addEventListener("input", () => { const v = num(el.value); reformat(el); after?.(); render(); }); };
   moneyField("price", () => showCity("")); moneyField("rent"); moneyField("hackRent", () => { rentTyped = true; }); moneyField("salary");
   ["hins", "lins", "xup", "tins", "close"].forEach((id) => moneyField(id));
   inp("priceR").addEventListener("input", () => { inp("price").value = (+inp("priceR").value).toLocaleString("en-CA"); render(); });

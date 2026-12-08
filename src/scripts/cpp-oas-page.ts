@@ -2,6 +2,7 @@ import rates from "../../data/rates-2026.json";
 import { cppAt, oasAt, yearAt, drawdown, breakEvenAge, lifetimeCpp, type RetirementRules, type Household, type YearPicture, type Drawdown } from "../lib/calc/retirement";
 import type { RatesYear } from "../lib/calc/salary";
 import { money, percent } from "../lib/site";
+import { reformat } from "./money-input";
 
 const R = rates as unknown as RatesYear;
 const RT = rates.retirement as unknown as RetirementRules;
@@ -246,7 +247,7 @@ function render(opts: { save?: boolean } = {}) {
 export function initCppOasPage() {
   const start = fromUrl() ?? loadProfile();
   if (start) writeForm(start);
-  const moneyField = (el: HTMLInputElement) => el.addEventListener("input", () => { if (el.value.trim() !== "") el.value = num(el.value).toLocaleString("en-CA"); render(); });
+  const moneyField = (el: HTMLInputElement) => el.addEventListener("input", () => { reformat(el); render(); });
   ["pension", "balance", "spending", "pPension", "work"].forEach((id) => moneyField(inp(id)));
   ["cpp65", "cppStart", "oasStart", "pCpp65", "years", "growth"].forEach((id) => inp(id).addEventListener("input", () => render()));
   inp("split").addEventListener("change", () => render());
