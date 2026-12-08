@@ -8,7 +8,7 @@ import { kidsLd } from "../../../lib/kids-seo";
 import { qrSvg } from "../../../lib/qr";
 import { resp } from "../../../lib/home-previews";
 import { money } from "../../../lib/site";
-import { CAFC } from "../../../lib/kids-curriculum";
+import { CAFC, tvoTopics } from "../../../lib/kids-curriculum";
 
 const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
 const BANK = bank.questions.length, N = bank.topics.length * 2, PASS = Math.ceil(N * 0.7);
@@ -109,6 +109,7 @@ const jsonLd = [
       <section class="om-card" aria-labelledby="akH" id="answerKey">
         <p class="om-print-only om-paper-head">Grade 10 financial literacy practice test · Answer key · ontariomoney.ca · Original practice questions, not the official TVO test.</p>
         <div class="om-card-head"><h2 id="akH">Answer key</h2><span class="om-help">All {BANK} questions, {BANK / bank.topics.length} per topic, in four paper forms: A1 to A14, B1 to B14, C1 to C14 and D1 to D14.</span></div>
+        <p class="om-help no-print">This key is public, like everything here: there are no accounts, so a student who opens the parent and teacher view can see it. For a supervised paper test, print it rather than showing this page.</p>
         <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>#</th><th>Topic</th><th>Question</th><th>Answer</th><th>Working</th></tr></thead><tbody>
           {forms.flatMap(({ f, qs }) => qs.map((q, i) => <tr><td>{f}{i + 1}</td><td>{tName(q.topic)}</td><td class="q">{q.q}</td><td>{L[q.answer]}. {q.options[q.answer]}</td><td>{q.work}</td></tr>))}
         </tbody></table></div>
@@ -116,13 +117,7 @@ const jsonLd = [
       <section class="om-card" aria-labelledby="tlH">
         <div class="om-card-head"><h2 id="tlH">Practise each topic with a tool</h2></div>
         <div class="om-sheet-scroll"><table class="om-sheet"><tbody>
-          <tr><td>Budgeting</td><td><a href="/kids/budget-builder/">Budget builder</a> · <a href="/kids/savings-goal-calculator/">Savings goal planner</a></td></tr>
-          <tr><td>Interest rates</td><td><a href="/kids/compound-interest-calculator/">Simple vs compound interest</a></td></tr>
-          <tr><td>Earning and saving</td><td><a href="/kids/first-paycheque-calculator/">First paycheque</a> · <a href="/tfsa-room/">TFSA room</a></td></tr>
-          <tr><td>Taxes</td><td><a href="/kids/first-paycheque-calculator/">First paycheque</a> · <a href="/salary-after-tax-ontario/">Salary after tax</a></td></tr>
-          <tr><td>Credit and debt</td><td><a href="/kids/credit-card-interest-calculator/">What $500 on a credit card costs</a> · <a href="/kids/buy-vs-lease-calculator/">Buy vs lease</a></td></tr>
-          <tr><td>Consumer awareness</td><td><a href="/kids/car-cost-calculator/">The full cost of a car</a></td></tr>
-          <tr><td>Financial fraud</td><td>Canadian Anti-Fraud Centre (antifraudcentre-centreantifraude.ca)</td></tr>
+          {tvoTopics.map((t) => <tr><td>{t.name}</td><td>{t.tools.map((x, k) => <>{k > 0 && " · "}<a href={x.href}>{x.name}</a></>)}</td></tr>)}
         </tbody></table></div>
       </section>
       {forms.map(({ f, qs }) => (

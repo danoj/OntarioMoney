@@ -86,10 +86,10 @@ export const FRAUD_EXPLAINER = { name: "How to spot a money scam", href: "/kids/
 export const tvoTopics: { id: string; name: string; gap: ToolRef[]; tools: ToolRef[] }[] = [
   { id: "budgeting", name: "Budgeting", gap: [t.budget], tools: [t.budget, t.goal] },
   { id: "interest", name: "Interest rates", gap: [t.race], tools: [t.race] },
-  { id: "earning", name: "Earning and saving", gap: [t.pay1, t.goal], tools: [t.pay1, t.goal, t.tfsa] },
+  { id: "earning", name: "Earning and saving", gap: [t.pay1, t.goal], tools: [t.pay1, t.goal] },
   { id: "taxes", name: "Taxes", gap: [t.pay1], tools: [t.pay1, t.salary] },
   { id: "credit", name: "Credit and debt", gap: [t.card], tools: [t.card, t.lease] },
-  { id: "consumer", name: "Consumer awareness", gap: [t.lease], tools: [t.lease, t.car] },
+  { id: "consumer", name: "Consumer awareness", gap: [t.lease], tools: [t.lease] },
   { id: "fraud", name: "Financial fraud", gap: [FRAUD_EXPLAINER, CAFC], tools: [FRAUD_EXPLAINER, CAFC] },
 ];
 
