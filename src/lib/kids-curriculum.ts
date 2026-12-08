@@ -78,15 +78,19 @@ export const mth1w: Expectation[] = [
   { grade: "Gr 9", code: "F1.4", text: "Change a budget when circumstances change", cov: "y", tools: [t.budget, t.pay1] },
 ];
 
-/** Grade 10 Career Studies (GLC2O): the seven topics TVO lists for the graduation requirement. */
-export const tvoTopics: { id: string; name: string; tools: ToolRef[] }[] = [
-  { id: "budgeting", name: "Budgeting", tools: [t.budget, t.goal] },
-  { id: "interest", name: "Interest rates", tools: [t.race] },
-  { id: "earning", name: "Earning and saving", tools: [t.pay1, t.tfsa] },
-  { id: "taxes", name: "Taxes", tools: [t.pay1, t.salary] },
-  { id: "credit", name: "Credit and debt", tools: [t.card, t.lease] },
-  { id: "consumer", name: "Consumer awareness", tools: [t.car] },
-  { id: "fraud", name: "Financial fraud", tools: [] },
+/** Grade 10 Career Studies (GLC2O): the seven topics TVO lists for the graduation requirement.
+ *  gap = the "learn this gap" links after a missed question (plan v2.8 K7 map); tools = everything that helps.
+ *  Fraud has no Ontario Money tool: it links to the fraud explainer on the test page and the Anti-Fraud Centre. */
+export const CAFC = { name: "Canadian Anti-Fraud Centre", href: "https://antifraudcentre-centreantifraude.ca/" };
+export const FRAUD_EXPLAINER = { name: "How to spot a money scam", href: "/kids/financial-literacy-practice-test/#fraud" };
+export const tvoTopics: { id: string; name: string; gap: ToolRef[]; tools: ToolRef[] }[] = [
+  { id: "budgeting", name: "Budgeting", gap: [t.budget], tools: [t.budget, t.goal] },
+  { id: "interest", name: "Interest rates", gap: [t.race], tools: [t.race] },
+  { id: "earning", name: "Earning and saving", gap: [t.pay1, t.goal], tools: [t.pay1, t.goal, t.tfsa] },
+  { id: "taxes", name: "Taxes", gap: [t.pay1], tools: [t.pay1, t.salary] },
+  { id: "credit", name: "Credit and debt", gap: [t.card], tools: [t.card, t.lease] },
+  { id: "consumer", name: "Consumer awareness", gap: [t.lease], tools: [t.lease, t.car] },
+  { id: "fraud", name: "Financial fraud", gap: [FRAUD_EXPLAINER, CAFC], tools: [FRAUD_EXPLAINER, CAFC] },
 ];
 
 /** Grades 11–12: courses each tool fits (by course, not by expectation). */

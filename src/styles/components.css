@@ -1317,3 +1317,26 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
   .om-handout.om-printing .om-qr svg { max-width: 240px; }
   .om-handout.om-printing .om-qr { font-size: 14px; }
 }
+/* v2.8 K7: score bar with pass line, best score, missed questions, parent box, fraud explainer */
+.om-scorebar { position: relative; height: 18px; background: var(--surface-2); border-radius: 999px; margin-block: 18px 4px; }
+.om-scorebar > i { position: absolute; inset: 0 auto 0 0; width: var(--got, 0%); background: var(--warn); border-radius: 999px; }
+.om-scorebar.is-pass > i { background: var(--keep); }
+.om-scorebar .line { position: absolute; top: -6px; bottom: -6px; left: var(--pass, 70%); width: 2px; background: var(--ink); }
+.om-scorebar .line span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; color: var(--ink); }
+.om-best { font-size: var(--t-sm); color: var(--ink-2); }
+.om-best .linkish, .om-missed .linkish { font-size: var(--t-sm); }
+.om-missed { display: grid; gap: var(--sp-3); }
+.om-missed h2 { font-size: var(--t-lg); }
+.om-missed ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.om-missed li { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: var(--r-md); padding: var(--sp-4); display: grid; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }
+.om-missed li p { margin: 0; }
+.om-missed .q { color: var(--ink-3); font-size: var(--t-xs); }
+.om-missed .a { color: var(--ink); }
+.om-missed .gap { font-weight: 600; }
+.om-parentbox { background: var(--brand-soft); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); font-size: var(--t-sm); color: var(--ink); }
+.om-parentbox p { margin: 0; }
+.om-fraud { display: grid; gap: var(--sp-3); max-width: var(--measure); padding-block: var(--sp-6); scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+.om-fraud h2 { font-size: var(--t-xl); }
+.om-fraud p { margin: 0; color: var(--ink-2); }
+.om-fraud .om-points { font-size: var(--t-md); }
+.om-sheet td.q { font-family: var(--font-body); min-width: 16em; }

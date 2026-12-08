@@ -4,7 +4,8 @@ import { strandF, mth1w, tvoTopics, seniorCourses, strandChips } from "../../src
 import bank from "../../data/grade10-practice.json";
 
 const pageExists = (href: string) => {
-  const p = href.split("?")[0].replace(/^\/|\/$/g, "");
+  if (/^https?:/.test(href)) return true;
+  const p = href.split(/[?#]/)[0].replace(/^\/|\/$/g, "");
   return fs.existsSync(`src/pages/${p}/index.astro`) || fs.existsSync(`src/pages/${p}.astro`);
 };
 

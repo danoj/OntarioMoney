@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-04",
+  "version": "2026-12-08",
   "note": "Original practice questions written for Ontario Money. Not the official Grade 10 financial literacy test, which is made by TVO and given in Career Studies (GLC2O).",
   "topics": [
     {
@@ -43,7 +43,8 @@
         "$424"
       ],
       "answer": 0,
-      "work": "Bills: 700 + 350 + 156 + 50 = $1,256. Left: 1,800 − 1,256 = $544. Saving 10%: 1,800 × 0.10 = $180. Left for everything else: 544 − 180 = $364."
+      "work": "Bills: 700 + 350 + 156 + 50 = $1,256. Left: 1,800 − 1,256 = $544. Saving 10%: 1,800 × 0.10 = $180. Left for everything else: 544 − 180 = $364.",
+      "set": "A"
     },
     {
       "id": "b2",
@@ -56,7 +57,8 @@
         "$400"
       ],
       "answer": 2,
-      "work": "48,000 × 0.30 = $14,400 a year. 14,400 ÷ 12 = $1,200 a month."
+      "work": "48,000 × 0.30 = $14,400 a year. 14,400 ÷ 12 = $1,200 a month.",
+      "set": "A"
     },
     {
       "id": "i1",
@@ -69,7 +71,8 @@
         "$2,249.73"
       ],
       "answer": 3,
-      "work": "A = P(1 + r)^t = 2,000 × 1.04^3 = $2,249.73. ($2,240 would be simple interest: 2,000 × 0.04 × 3 = $240.)"
+      "work": "A = P(1 + r)^t = 2,000 × 1.04^3 = $2,249.73. ($2,240 would be simple interest: 2,000 × 0.04 × 3 = $240.)",
+      "set": "A"
     },
     {
       "id": "i2",
@@ -82,7 +85,8 @@
         "6% over 3 years"
       ],
       "answer": 3,
-      "work": "Total interest: 6% over 3 years ≈ $952; 8% over 3 years ≈ $1,281; 6% over 5 years ≈ $1,600; 8% over 5 years ≈ $2,166. A lower rate and a shorter time both cut the interest."
+      "work": "Total interest: 6% over 3 years ≈ $952; 8% over 3 years ≈ $1,281; 6% over 5 years ≈ $1,600; 8% over 5 years ≈ $2,166. A lower rate and a shorter time both cut the interest.",
+      "set": "A"
     },
     {
       "id": "e1",
@@ -95,7 +99,8 @@
         "$1,014.00"
       ],
       "answer": 0,
-      "work": "15 hours × 2 weeks = 30 hours. 30 × $16.90 = $507.00 before deductions."
+      "work": "15 hours × 2 weeks = 30 hours. 30 × $16.90 = $507.00 before deductions.",
+      "set": "A"
     },
     {
       "id": "e2",
@@ -108,7 +113,8 @@
         "Interest and growth inside it, and withdrawals, are not taxed"
       ],
       "answer": 3,
-      "work": "Growth in a TFSA and money you take out are tax-free. Lowering this year's tax is how an RRSP works. A TFSA has a yearly contribution limit, and investments inside it can still lose value."
+      "work": "Growth in a TFSA and money you take out are tax-free. Lowering this year's tax is how an RRSP works. A TFSA has a yearly contribution limit, and investments inside it can still lose value.",
+      "set": "A"
     },
     {
       "id": "t1",
@@ -121,7 +127,8 @@
         "$61.30"
       ],
       "answer": 0,
-      "work": "HST: 60 × 0.13 = $7.80. Total: 60 + 7.80 = $67.80 (or 60 × 1.13)."
+      "work": "HST: 60 × 0.13 = $7.80. Total: 60 + 7.80 = $67.80 (or 60 × 1.13).",
+      "set": "A"
     },
     {
       "id": "t2",
@@ -134,7 +141,8 @@
         "HST"
       ],
       "answer": 2,
-      "work": "CPP is the Canada Pension Plan, deducted from age 18. EI is Employment Insurance, income tax pays for government services, and HST is a sales tax, not a payroll deduction."
+      "work": "CPP is the Canada Pension Plan, deducted from age 18. EI is Employment Insurance, income tax pays for government services, and HST is a sales tax, not a payroll deduction.",
+      "set": "A"
     },
     {
       "id": "c1",
@@ -147,7 +155,8 @@
         "$1.67"
       ],
       "answer": 2,
-      "work": "Monthly rate ≈ 20% ÷ 12 ≈ 1.667%. 1,000 × 0.20 ÷ 12 ≈ $16.67. Over a year with nothing paid it compounds to more than $200."
+      "work": "Monthly rate ≈ 20% ÷ 12 ≈ 1.667%. 1,000 × 0.20 ÷ 12 ≈ $16.67. Over a year with nothing paid it compounds to more than $200.",
+      "set": "A"
     },
     {
       "id": "c2",
@@ -160,7 +169,8 @@
         "Keep the balance under the credit limit"
       ],
       "answer": 0,
-      "work": "Paying the full statement balance by the due date means no interest on purchases. The minimum payment avoids a late fee but interest is still charged on the rest."
+      "work": "Paying the full statement balance by the due date means no interest on purchases. The minimum payment avoids a late fee but interest is still charged on the rest.",
+      "set": "A"
     },
     {
       "id": "u1",
@@ -173,7 +183,8 @@
         "The 1.89 L jug, at about $3.17 a litre"
       ],
       "answer": 3,
-      "work": "Bottle: 2.49 ÷ 0.5 = $4.98 a litre. Jug: 5.99 ÷ 1.89 ≈ $3.17 a litre. The jug is better value, if you'll drink it before it spoils."
+      "work": "Bottle: 2.49 ÷ 0.5 = $4.98 a litre. Jug: 5.99 ÷ 1.89 ≈ $3.17 a litre. The jug is better value, if you'll drink it before it spoils.",
+      "set": "A"
     },
     {
       "id": "u2",
@@ -186,7 +197,8 @@
         "$1,080"
       ],
       "answer": 2,
-      "work": "Monthly plan: 45 × 24 = $1,080. 1,080 − 899 = $181 more. “$0 down” isn't free; it spreads a higher total over time."
+      "work": "Monthly plan: 45 × 24 = $1,080. 1,080 − 899 = $181 more. “$0 down” isn't free; it spreads a higher total over time.",
+      "set": "A"
     },
     {
       "id": "f1",
@@ -199,7 +211,8 @@
         "Phishing: don't tap the link; delete it or report it"
       ],
       "answer": 3,
-      "work": "It's phishing: a fake message trying to steal your login. Real banks and prizes don't ask you to sign in through a text link. Delete it, or forward it to 7726 (SPAM) in Canada."
+      "work": "It's phishing: a fake message trying to steal your login. Real banks and prizes don't ask you to sign in through a text link. Delete it, or forward it to 7726 (SPAM) in Canada.",
+      "set": "A"
     },
     {
       "id": "f2",
@@ -212,7 +225,204 @@
         "Ask them to call back tomorrow"
       ],
       "answer": 2,
-      "work": "This is a well-known scam. The CRA doesn't demand gift cards or threaten arrest. Hang up, and report it to the Canadian Anti-Fraud Centre."
+      "work": "This is a well-known scam. The CRA doesn't demand gift cards or threaten arrest. Hang up, and report it to the Canadian Anti-Fraud Centre.",
+      "set": "A"
+    },
+    {
+      "id": "b3",
+      "topic": "budgeting",
+      "q": "Sam takes home $2,400 a month and uses the 50/30/20 rule: 50% for needs, 30% for wants and 20% for savings. How much goes to savings each month?",
+      "options": [
+        "$480",
+        "$720",
+        "$1,200",
+        "$240"
+      ],
+      "answer": 0,
+      "work": "Savings are 20% of take-home pay: 2,400 × 0.20 = $480. (Needs get 2,400 × 0.50 = $1,200 and wants get 2,400 × 0.30 = $720.)",
+      "set": "B"
+    },
+    {
+      "id": "b4",
+      "topic": "budgeting",
+      "q": "Jordan takes home $1,500 a month and spends $1,380, so there's money left over. Then the phone bill goes up $25 a month and the bus pass goes up $20. How much is left over each month now?",
+      "options": [
+        "$120",
+        "$75",
+        "$45",
+        "$165"
+      ],
+      "answer": 1,
+      "work": "Left over before: 1,500 − 1,380 = $120. New costs: 25 + 20 = $45 more a month. Left over now: 120 − 45 = $75.",
+      "set": "B"
+    },
+    {
+      "id": "i3",
+      "topic": "interest",
+      "q": "A $1,500 GIC pays 3.5% simple interest a year for 2 years. How much interest does it earn in total?",
+      "options": [
+        "$52.50",
+        "$106.84",
+        "$105.00",
+        "$1,605.00"
+      ],
+      "answer": 2,
+      "work": "Simple interest: I = P × r × t = 1,500 × 0.035 × 2 = $105.00. ($106.84 would be compound interest, and $1,605 is the total at the end, not the interest.)",
+      "set": "B"
+    },
+    {
+      "id": "i4",
+      "topic": "interest",
+      "q": "The “rule of 72” estimates how long money takes to double: divide 72 by the yearly interest rate. About how many years does it take to double at 6% a year?",
+      "options": [
+        "6 years",
+        "12 years",
+        "20 years",
+        "72 years"
+      ],
+      "answer": 1,
+      "work": "72 ÷ 6 = 12 years. Check: 1.06 to the power of 12 is about 2.01, so the money has just about doubled.",
+      "set": "B"
+    },
+    {
+      "id": "e3",
+      "topic": "earning",
+      "q": "Your pay stub shows gross pay of $640.00 and deductions of $82.40 for CPP, EI and income tax. What is your net pay, the amount that reaches your bank account?",
+      "options": [
+        "$722.40",
+        "$640.00",
+        "$557.60",
+        "$82.40"
+      ],
+      "answer": 2,
+      "work": "Net pay is gross pay minus deductions: 640.00 − 82.40 = $557.60.",
+      "set": "B"
+    },
+    {
+      "id": "e4",
+      "topic": "earning",
+      "q": "You want a $900 laptop in 6 months. You've already saved $180. How much do you need to save each month to reach your goal on time?",
+      "options": [
+        "$150",
+        "$120",
+        "$180",
+        "$720"
+      ],
+      "answer": 1,
+      "work": "Still needed: 900 − 180 = $720. Spread over 6 months: 720 ÷ 6 = $120 a month.",
+      "set": "B"
+    },
+    {
+      "id": "t3",
+      "topic": "taxes",
+      "q": "A restaurant meal costs $40.00 before tax. Ontario adds 13% HST, and you tip 15% of the price before tax. What do you pay in total?",
+      "options": [
+        "$45.20",
+        "$46.00",
+        "$52.00",
+        "$51.20"
+      ],
+      "answer": 3,
+      "work": "HST: 40.00 × 0.13 = $5.20. Tip: 40.00 × 0.15 = $6.00. Total: 40.00 + 5.20 + 6.00 = $51.20.",
+      "set": "B"
+    },
+    {
+      "id": "t4",
+      "topic": "taxes",
+      "q": "Mia earned $4,000 at a part-time job this year, and some income tax was taken off her pay. Why is it worth filing an income tax return even though she earned so little?",
+      "options": [
+        "She may get back the income tax that was taken off her pay",
+        "Filing moves her CPP contributions into her bank account",
+        "She has to file to keep her Social Insurance Number",
+        "Filing pays the HST on what she bought this year"
+      ],
+      "answer": 0,
+      "work": "Someone who earns less than the basic personal amount owes no income tax, so tax taken off their pay can come back as a refund when they file. Filing also starts a record that matters later, for example for benefits and RRSP room.",
+      "set": "B"
+    },
+    {
+      "id": "c3",
+      "topic": "credit",
+      "q": "Which habit does the most to build a good credit history?",
+      "options": [
+        "Checking your own credit report often",
+        "Paying every bill on time, every time",
+        "Keeping several credit cards close to their limits",
+        "Paying for everything with cash"
+      ],
+      "answer": 1,
+      "work": "Payment history is the biggest part of a credit score, so paying on time matters most. Checking your own report is smart but doesn't build credit, balances near the limit hurt it, and cash leaves no credit history at all.",
+      "set": "B"
+    },
+    {
+      "id": "c4",
+      "topic": "credit",
+      "q": "A store offers “no interest for 12 months” on a $1,200 couch. The fine print says that if any balance is left after 12 months, interest at 29.99% is charged back to the day you bought it. What is the safest plan?",
+      "options": [
+        "Pay at least $100 a month so it's paid off within the 12 months",
+        "Pay the minimum and clear the rest in month 13",
+        "Wait until month 12 and pay it all then, if you can",
+        "Don't worry about it, since the offer says no interest"
+      ],
+      "answer": 0,
+      "work": "1,200 ÷ 12 = $100 a month clears it in time. If even a little is left after 12 months, a year of interest at 29.99% could be added, so plan to finish early.",
+      "set": "B"
+    },
+    {
+      "id": "u3",
+      "topic": "consumer",
+      "q": "A jacket with a $120 price tag is 30% off. Ontario adds 13% HST to the sale price. What do you pay?",
+      "options": [
+        "$84.00",
+        "$94.92",
+        "$104.92",
+        "$135.60"
+      ],
+      "answer": 1,
+      "work": "Sale price: 120 × (1 − 0.30) = $84.00. With HST: 84.00 × 1.13 = $94.92.",
+      "set": "B"
+    },
+    {
+      "id": "u4",
+      "topic": "consumer",
+      "q": "A store's loyalty card gives 1 point for every $1 you spend, and 1,000 points are worth $10 off. How much do you have to spend to earn $10 off, and what is that as a percent back?",
+      "options": [
+        "$100, so 10% back",
+        "$500, so 2% back",
+        "$1,000, so 1% back",
+        "$10,000, so 0.1% back"
+      ],
+      "answer": 2,
+      "work": "$10 needs 1,000 points, and 1,000 points takes $1,000 of spending. 10 ÷ 1,000 = 0.01, so 1% back. Points are a small reward, not a reason to spend more.",
+      "set": "B"
+    },
+    {
+      "id": "f3",
+      "topic": "fraud",
+      "q": "Which online store is most likely a scam?",
+      "options": [
+        "A well-known retailer's website with a sale on last year's models",
+        "A brand-new site selling $200 sneakers for $40 that only takes e-transfer or crypto",
+        "A local shop's website that takes credit cards and lists a street address",
+        "A store that charges shipping and shows the cost before you pay"
+      ],
+      "answer": 1,
+      "work": "Prices far too good to be true, a brand-new site and payment only by e-transfer or crypto, which are hard to get back, are classic signs of a fake store. Paying by credit card gives you a way to dispute a charge.",
+      "set": "B"
+    },
+    {
+      "id": "f4",
+      "topic": "fraud",
+      "q": "A friend's account messages you: “I'm stuck and need $200 by e-transfer right now. Don't tell anyone.” What should you do first?",
+      "options": [
+        "Send it quickly, since they're a friend",
+        "Reply asking a question only they would know, then send it",
+        "Contact your friend another way, like calling them, before sending anything",
+        "Send half now and half later"
+      ],
+      "answer": 2,
+      "work": "Hacked accounts are often used to ask friends for money, and urgency plus secrecy is a warning sign. Check with your friend another way first. A reply to the same account could be answered by the scammer.",
+      "set": "B"
     }
   ]
 }

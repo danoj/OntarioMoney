@@ -21,14 +21,14 @@ const grades: { band: string; title: string; blurb: string; codes?: string; stra
     tools: [{ name: "Currency converter", href: "/kids/currency-converter/", tag: "Try it" }, { name: "Simple vs compound race", href: "/kids/compound-interest-calculator/", tag: "Try it" }, { name: "Savings goal planner", href: "/kids/savings-goal-calculator/", tag: "Try it" }] },
   { band: "9", title: "Interest, cars and changing budgets", blurb: "The interest formulas, buying vs leasing, appreciation and depreciation, budgets that change, and a first paycheque.", codes: "MTH1W F1.1–F1.4", live: true,
     tools: [{ name: "Interest formulas", href: "/kids/compound-interest-calculator/?view=grown", tag: "Try it" }, { name: "Buy vs lease a car", href: "/kids/buy-vs-lease-calculator/", tag: "Try it" }, { name: "Appreciation vs depreciation", href: "/kids/appreciation-depreciation/", tag: "Try it" }, { name: "Budget builder", href: "/kids/budget-builder/", tag: "Try it" }, { name: "First paycheque", href: "/kids/first-paycheque-calculator/", tag: "Try it" }, { name: "What $500 on a credit card costs", href: "/kids/credit-card-interest-calculator/", tag: "Try it" }] },
-  { band: "10", title: "The financial literacy test", blurb: "Practise for the Grade 10 graduation requirement: 14 questions on the seven topics, with worked answers.", codes: "GLC2O · 70% to pass", live: true,
+  { band: "10", title: "The financial literacy test", blurb: "Practise for the Grade 10 graduation requirement: 14 questions a try from a bank of 28, with worked answers.", codes: "GLC2O · 70% to pass", live: true,
     tools: [{ name: "Practice test", href: "/kids/financial-literacy-practice-test/", tag: "Try it" }, { name: "Official modules", href: TVO, tag: "TVO Learn", adult: true }] },
   { band: "11–12", title: "Annuities and real-world costs", blurb: "Present and future value as a geometric series, the full cost of a car, then the grown-up tools.", codes: "MCR3U · MAP4C · MCT4C · MBF3C · MEL3E", live: true,
     tools: [{ name: "Annuity calculator", href: "/kids/annuity-calculator/", tag: "Try it" }, { name: "The full cost of a car", href: "/kids/car-cost-calculator/", tag: "Try it" }, { name: "Salary after tax", href: "/salary-after-tax-ontario/", tag: "Grown-up version", adult: true }, { name: "RRSP vs TFSA", href: "/rrsp-vs-tfsa/", tag: "Grown-up version", adult: true }, { name: "Rent vs buy", href: "/rent-vs-buy/", tag: "Grown-up version", adult: true }, { name: "Mortgage payment", href: "/mortgage-payment-calculator/", tag: "Grown-up version", adult: true }] },
 ];
 
 /** For Teachers lesson index (plan v2.3 §14): every printable lesson by grade band. RESP is parent-facing, so it has no lesson. */
-type L = { name: string; slug: string; codes: string; min: number };
+type L = { name: string; slug: string; codes: string; min: number; href?: string };
 const lessonBands: { band: string; lessons: L[] }[] = [
   { band: "1–3", lessons: [
     { name: "Count the money (coins and change)", slug: "canadian-money-game", codes: "Gr 1–3 F1.1", min: 20 },
@@ -57,6 +57,7 @@ const lessonBands: { band: string; lessons: L[] }[] = [
   ] },
   { band: "10", lessons: [
     { name: "Getting ready for the test", slug: "financial-literacy-practice-test", codes: "GLC2O requirement", min: 40 },
+    { name: "Answer key: all 28 practice questions", slug: "financial-literacy-practice-test", codes: "GLC2O requirement", min: 30, href: "/kids/financial-literacy-practice-test/?view=grown#answerKey" },
   ] },
   { band: "11–12", lessons: [
     { name: "Annuities as a geometric series", slug: "annuity-calculator", codes: "MCR3U · MAP4C · MCT4C", min: 50 },
@@ -176,7 +177,7 @@ const jsonLd = [
               <p class="om-lessons-gr"><small>{b.band.length > 2 ? "Grades" : "Grade"}</small>{b.band}</p>
               <ul>
                 {b.lessons.map((l) => (
-                  <li><a href={lessonHref(l.slug)}><span class="nm">{l.name}</span><span class="cd">{l.codes}</span><span class="mn">{l.min} min</span><em>Lesson →</em></a></li>
+                  <li><a href={l.href ?? lessonHref(l.slug)}><span class="nm">{l.name}</span><span class="cd">{l.codes}</span><span class="mn">{l.min} min</span><em>Lesson →</em></a></li>
                 ))}
               </ul>
             </section>

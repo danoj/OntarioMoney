@@ -81,7 +81,7 @@ const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
         });
         addEventListener("beforeprint", function () { if (document.body.classList.contains("print-lesson") && !document.querySelector(".om-printing")) { var l = document.getElementById("lesson"); if (l) l.classList.add("om-printing"); } });
         addEventListener("afterprint", function () { document.body.classList.remove("print-lesson"); document.querySelectorAll(".om-printing").forEach(function (el) { el.classList.remove("om-printing"); }); });
-        if (location.hash === "#lesson") addEventListener("load", function () { requestAnimationFrame(function () { var l = document.getElementById("lesson"); if (l) l.scrollIntoView(); }); });
+        if (location.hash.length > 1) addEventListener("load", function () { requestAnimationFrame(function () { var l = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (l) l.scrollIntoView(); }); });
       </script>
     )}
   </body>
