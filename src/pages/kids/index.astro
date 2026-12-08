@@ -4,32 +4,31 @@ import KidJar from "../../components/KidJar.astro";
 import { allowanceProject } from "../../lib/calc/allowance";
 import { resp } from "../../lib/home-previews";
 import { money } from "../../lib/site";
+import { covLabel, strandChips, type Cov } from "../../lib/kids-curriculum";
 
 const D = { weekly: 10, startAge: 8, growth: 0.08, years: 10 };
 const a = allowanceProject(D);
 
 type T = { name: string; href?: string; tag?: string; adult?: boolean };
 const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
-/** Strand F expectations per grade (plan v2.3 §14 map): y = a tool covers it, p = partly, n = no tool yet. */
-type Cov = "y" | "p" | "n";
-const covLabel: Record<Cov, string> = { y: "covered by a tool", p: "partly covered", n: "no tool yet" };
+/** Strand F chips per grade come from the shared curriculum map (src/lib/kids-curriculum.ts). */
 const grades: { band: string; title: string; blurb: string; codes?: string; strand?: [string, [string, Cov][]][]; live?: boolean; tools: T[] }[] = [
-  { band: "1–3", title: "Coins, change and three jars", blurb: "Naming coins, making amounts, making change, and splitting money into spend, save and give.", strand: [["Gr 1", [["F1.1","y"]]], ["Gr 2", [["F1.1","y"]]], ["Gr 3", [["F1.1","y"]]]], live: true,
+  { band: "1–3", title: "Coins, change and three jars", blurb: "Naming coins, making amounts, making change, and splitting money into spend, save and give.", strand: strandChips(["Gr 1", "Gr 2", "Gr 3"]), live: true,
     tools: [{ name: "Name the coins", href: "/kids/canadian-money-game/?grade=1", tag: "Try it" }, { name: "Making change", href: "/kids/canadian-money-game/?grade=3", tag: "Try it" }, { name: "Spend, save, give jars", href: "/kids/spend-save-give-jars/", tag: "Try it" }] },
-  { band: "4–6", title: "Paying, shopping and choosing", blurb: "How money moves, totals with tax and change, the five money choices, needs vs wants, and a goal.", strand: [["Gr 4", [["F1.1","y"],["F1.2","y"],["F1.3","y"],["F1.4","y"],["F1.5","n"]]], ["Gr 5", [["F1.1","y"],["F1.2","y"],["F1.3","y"],["F1.4","n"],["F1.5","n"],["F1.6","n"]]], ["Gr 6", [["F1.1","y"],["F1.2","y"],["F1.3","y"],["F1.4","p"],["F1.5","p"]]]], live: true,
+  { band: "4–6", title: "Paying, shopping and choosing", blurb: "How money moves, totals with tax and change, the five money choices, needs vs wants, and a goal.", strand: strandChips(["Gr 4", "Gr 5", "Gr 6"]), live: true,
     tools: [{ name: "Ways to pay", href: "/kids/ways-to-pay/", tag: "Try it" }, { name: "Shopping and change", href: "/kids/shopping-and-change/", tag: "Try it" }, { name: "Spend, save, earn, invest, donate", href: "/kids/money-choices-sorter/", tag: "Try it" }, { name: "Needs vs wants", href: "/kids/needs-vs-wants/", tag: "Try it" }, { name: "Allowance jar", href: "/kids/allowance-compounder/", tag: "Try it" }, { name: "Save for a goal", href: "/kids/savings-goal-calculator/", tag: "Try it" }] },
-  { band: "7–8", title: "Exchange rates, interest and a plan", blurb: "Converting currencies, simple vs compound interest, and a plan with a budget and HST.", strand: [["Gr 7", [["F1.1","y"],["F1.2","n"],["F1.3","y"],["F1.4","n"],["F1.5","y"],["F1.6","p"]]], ["Gr 8", [["F1.1","y"],["F1.2","y"],["F1.3","y"],["F1.4","y"],["F1.5","n"],["F1.6","p"]]]], live: true,
+  { band: "7–8", title: "Exchange rates, interest and a plan", blurb: "Converting currencies, simple vs compound interest, and a plan with a budget and HST.", strand: strandChips(["Gr 7", "Gr 8"]), live: true,
     tools: [{ name: "Currency converter", href: "/kids/currency-converter/", tag: "Try it" }, { name: "Simple vs compound race", href: "/kids/compound-interest-calculator/", tag: "Try it" }, { name: "Savings goal planner", href: "/kids/savings-goal-calculator/", tag: "Try it" }] },
   { band: "9", title: "Interest, cars and changing budgets", blurb: "The interest formulas, buying vs leasing, appreciation and depreciation, budgets that change, and a first paycheque.", codes: "MTH1W F1.1–F1.4", live: true,
     tools: [{ name: "Interest formulas", href: "/kids/compound-interest-calculator/?view=grown", tag: "Try it" }, { name: "Buy vs lease a car", href: "/kids/buy-vs-lease-calculator/", tag: "Try it" }, { name: "Appreciation vs depreciation", href: "/kids/appreciation-depreciation/", tag: "Try it" }, { name: "Budget builder", href: "/kids/budget-builder/", tag: "Try it" }, { name: "First paycheque", href: "/kids/first-paycheque-calculator/", tag: "Try it" }, { name: "What $500 on a credit card costs", href: "/kids/credit-card-interest-calculator/", tag: "Try it" }] },
-  { band: "10", title: "The financial literacy test", blurb: "Practise for the Grade 10 graduation requirement: 14 questions on the seven topics, with worked answers.", codes: "GLC2O · 70% to pass", live: true,
+  { band: "10", title: "The financial literacy test", blurb: "Practise for the Grade 10 graduation requirement: 14 questions a try from a bank of 56, with worked answers.", codes: "GLC2O · 70% to pass", live: true,
     tools: [{ name: "Practice test", href: "/kids/financial-literacy-practice-test/", tag: "Try it" }, { name: "Official modules", href: TVO, tag: "TVO Learn", adult: true }] },
   { band: "11–12", title: "Annuities and real-world costs", blurb: "Present and future value as a geometric series, the full cost of a car, then the grown-up tools.", codes: "MCR3U · MAP4C · MCT4C · MBF3C · MEL3E", live: true,
     tools: [{ name: "Annuity calculator", href: "/kids/annuity-calculator/", tag: "Try it" }, { name: "The full cost of a car", href: "/kids/car-cost-calculator/", tag: "Try it" }, { name: "Salary after tax", href: "/salary-after-tax-ontario/", tag: "Grown-up version", adult: true }, { name: "RRSP vs TFSA", href: "/rrsp-vs-tfsa/", tag: "Grown-up version", adult: true }, { name: "Rent vs buy", href: "/rent-vs-buy/", tag: "Grown-up version", adult: true }, { name: "Mortgage payment", href: "/mortgage-payment-calculator/", tag: "Grown-up version", adult: true }] },
 ];
 
 /** For Teachers lesson index (plan v2.3 §14): every printable lesson by grade band. RESP is parent-facing, so it has no lesson. */
-type L = { name: string; slug: string; codes: string; min: number };
+type L = { name: string; slug: string; codes: string; min: number; href?: string };
 const lessonBands: { band: string; lessons: L[] }[] = [
   { band: "1–3", lessons: [
     { name: "Count the money (coins and change)", slug: "canadian-money-game", codes: "Gr 1–3 F1.1", min: 20 },
@@ -58,6 +57,7 @@ const lessonBands: { band: string; lessons: L[] }[] = [
   ] },
   { band: "10", lessons: [
     { name: "Getting ready for the test", slug: "financial-literacy-practice-test", codes: "GLC2O requirement", min: 40 },
+    { name: "Answer key: all 56 practice questions", slug: "financial-literacy-practice-test", codes: "GLC2O requirement", min: 30, href: "/kids/financial-literacy-practice-test/?view=grown#answerKey" },
   ] },
   { band: "11–12", lessons: [
     { name: "Annuities as a geometric series", slug: "annuity-calculator", codes: "MCR3U · MAP4C · MCT4C", min: 50 },
@@ -94,7 +94,7 @@ const jsonLd = [
           <p class="lede">Free tools that follow the Ontario math curriculum. One big button for the classroom screen, a printable lesson for teachers, and the grown-up numbers for parents.</p>
           <nav class="om-doors" aria-label="Who are you?">
             <a href="/kids/allowance-compounder/"><span class="who">Kids</span><b>Watch your money grow</b><span>The allowance jar, one year at a time.</span></a>
-            <a href="#teachers"><span class="who">Teachers</span><b>Lessons by grade</b><span>Projector view, lesson sheet, curriculum codes.</span></a>
+            <a href="/kids/teachers/"><span class="who">Teachers</span><b>Lessons by grade</b><span>Curriculum map, lesson sheets, Grade 10 test.</span></a>
             <a href="#parents"><span class="who">Parents</span><b>Save for their future</b><span>RESP grant and growth to age 18.</span></a>
           </nav>
         </div>
@@ -151,7 +151,7 @@ const jsonLd = [
               <li>Curriculum expectation codes printed on the page and the sheet</li>
               <li>No student accounts, no ads aimed at kids, no data collected</li>
             </ul>
-            <a class="om-btn" href="#lessons">See all {lessonCount} lessons</a>
+            <div class="om-jar-btns"><a class="om-btn" href="/kids/teachers/">Teacher page: curriculum map and handout</a><a class="om-btn ghost" href="#lessons">See all {lessonCount} lessons</a></div>
           </div>
           <a class="om-window" href={lessonHref("allowance-compounder")} aria-label="Allowance jar lesson sheet">
             <div class="om-window-bar"><i></i><i></i><i></i><span>Printable lesson · allowance jar</span></div>
@@ -177,7 +177,7 @@ const jsonLd = [
               <p class="om-lessons-gr"><small>{b.band.length > 2 ? "Grades" : "Grade"}</small>{b.band}</p>
               <ul>
                 {b.lessons.map((l) => (
-                  <li><a href={lessonHref(l.slug)}><span class="nm">{l.name}</span><span class="cd">{l.codes}</span><span class="mn">{l.min} min</span><em>Lesson →</em></a></li>
+                  <li><a href={l.href ?? lessonHref(l.slug)}><span class="nm">{l.name}</span><span class="cd">{l.codes}</span><span class="mn">{l.min} min</span><em>Lesson →</em></a></li>
                 ))}
               </ul>
             </section>

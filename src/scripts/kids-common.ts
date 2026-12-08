@@ -30,7 +30,7 @@ export function initShell(name: string, onPart?: (p: string) => void) {
   };
   document.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-v]"); if (b) setView(b.dataset.v as View); });
   document.querySelectorAll<HTMLButtonElement>("[data-part]").forEach((b) => b.addEventListener("click", () => { setPart(b.dataset.part!); onPart?.(b.dataset.part!); }));
-  $("print")?.addEventListener("click", () => { document.body.classList.add("print-lesson"); window.print(); });
+  $("print")?.addEventListener("click", () => { $("lesson")?.classList.add("om-printing"); document.body.classList.add("print-lesson"); window.print(); });
   addEventListener("afterprint", () => document.body.classList.remove("print-lesson"));
   $("inputs")?.addEventListener("submit", (e) => e.preventDefault());
   const q = new URLSearchParams(location.search);

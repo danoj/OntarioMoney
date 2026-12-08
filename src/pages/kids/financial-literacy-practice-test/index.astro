@@ -5,25 +5,34 @@ import KidsFaq from "../../../components/kids/KidsFaq.astro";
 import KidsNext from "../../../components/kids/KidsNext.astro";
 import bank from "../../../../data/grade10-practice.json";
 import { kidsLd } from "../../../lib/kids-seo";
+import { qrSvg } from "../../../lib/qr";
+import { resp } from "../../../lib/home-previews";
+import { money } from "../../../lib/site";
+import { CAFC } from "../../../lib/kids-curriculum";
 
 const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
-const N = bank.questions.length, PASS = Math.ceil(N * 0.7);
+const BANK = bank.questions.length, N = bank.topics.length * 2, PASS = Math.ceil(N * 0.7);
+const forms = ["A", "B", "C", "D"].map((f) => ({ f, qs: bank.questions.filter((q) => q.set === f) }));
 const L = ["A", "B", "C", "D"];
+const ONLINE = "https://ontariomoney.ca/kids/financial-literacy-practice-test/";
+const qr = await qrSvg(ONLINE);
 const tName = (id: string) => bank.topics.find((t) => t.id === id)!.name;
 const faqs = [
   { q: "What is the Grade 10 financial literacy test in Ontario?",
     a: "Starting in the 2026–27 school year, students who began Grade 9 in 2025–26 or later must pass a financial literacy test to graduate. It's part of the Grade 10 Career Studies course (GLC2O), counts for 5% of the course mark, and needs at least 70% to pass. Students get up to two tries. The modules and the test are made by TVO." },
   { q: "Is this the official test?",
-    a: `No. These are ${N} original practice questions written by Ontario Money, covering the same seven topics TVO lists. They are not TVO's questions. For the official learning modules, go to TVO Learn.` },
+    a: `No. These are ${BANK} original practice questions written by Ontario Money, covering the same seven topics TVO lists. They are not TVO's questions. For the official learning modules, go to TVO Learn.` },
+  { q: "Do I get the same questions every time?",
+    a: `No. Each try picks ${N} of the ${BANK} questions, two from each topic, choosing ones you haven't seen on this device first. Four tries show all ${BANK}, in a new order with the answers shuffled each time.` },
   { q: "What topics are on the test?",
-    a: `TVO lists seven: ${bank.topics.map((t) => t.name.toLowerCase()).join(", ")}. This practice test has two questions on each.` },
+    a: `TVO lists seven: ${bank.topics.map((t) => t.name.toLowerCase()).join(", ")}. Each practice try has two questions on each.` },
   { q: "What score do I need to pass?",
     a: `The real test needs 70%. On this practice test that's ${PASS} out of ${N}.` },
-  { q: "Does this site collect my answers?", a: "No. There are no accounts. Answers stay in this browser and nothing is sent anywhere." },
+  { q: "Does this site collect my answers?", a: "No. There are no accounts. Your best score is saved in this browser only, so it won't follow you to another device, and nothing is sent anywhere." },
 ];
 const jsonLd = [
   ...kidsLd({ name: "Grade 10 financial literacy practice test (Ontario)", path: "/kids/financial-literacy-practice-test/", level: "Grade 10", faqs,
-    description: `${N} original practice questions on the seven topics of Ontario's Grade 10 financial literacy graduation requirement, with worked answers, a score by topic and a 70% pass line. Not the official TVO test.` }),
+    description: `${BANK} original practice questions on the seven topics of Ontario's Grade 10 financial literacy graduation requirement, with worked answers, a score by topic and a 70% pass line. Not the official TVO test.` }),
   { "@context": "https://schema.org", "@type": "Quiz", name: "Grade 10 financial literacy practice test", educationalLevel: "Grade 10", about: bank.topics.map((t) => t.name), isAccessibleForFree: true, url: "https://ontariomoney.ca/kids/financial-literacy-practice-test/" },
 ];
 ---
@@ -33,8 +42,8 @@ const jsonLd = [
   current="practice-test" section="kids" jsonLd={jsonLd}
 >
   <main id="main" class="om-wrap" data-view="kid">
-    <KidsHead eyebrow="Kids · Grade 10 · Financial literacy graduation requirement" title="Grade 10 financial literacy: practice test">
-      {N} questions, two on each of the seven topics. You need <strong>{PASS} of {N} (70%)</strong> to pass, just like the real one. Every answer comes with the working.
+    <KidsHead eyebrow="Kids · Grade 10 · Financial literacy graduation requirement" title="Grade 10 financial literacy: practice test" shareLabel="Teachers: assign it to your class">
+      {N} questions, two on each of the seven topics, picked fresh from {BANK} every time. You need <strong>{PASS} of {N} (70%)</strong> to pass, just like the real one. Every answer comes with the working.
     </KidsHead>
     <p class="om-notice" style="margin-bottom:var(--sp-4)"><b>Not the official test.</b> These are original practice questions by Ontario Money. The real test and its learning modules are made by TVO: <a href={TVO}>go to TVO Learn</a>.</p>
 
@@ -54,14 +63,27 @@ const jsonLd = [
         </div>
         <div class="om-jar-btns">
           <button class="om-btn" type="button" data-next hidden>Next question</button>
-          <button class="om-btn ghost round" type="button" data-restart>Start over</button>
+          <button class="om-btn ghost round" type="button" data-restart>New set of questions</button>
         </div>
         <div class="om-years" data-dots aria-hidden="true"></div>
         <div id="result" hidden style="display:grid;gap:var(--sp-3)">
           <p class="om-answer-sentence" data-score></p>
+          <div class="om-scorebar" data-bar role="img"><i></i><span class="line"><span data-pass-label></span></span></div>
           <div class="om-topics" data-bytopic></div>
+          <div class="om-share">
+            <button type="button" class="om-share-btn" id="shareScore">Share my score</button>
+            <span class="om-share-done" id="shareDone" role="status" aria-live="polite"></span>
+          </div>
         </div>
       </section>
+      <p class="om-best" id="best" hidden><span id="bestText"></span> <button type="button" class="linkish" id="clearBest">Clear my score and question history</button></p>
+      <section class="om-missed" id="missed" hidden aria-labelledby="msH">
+        <h2 id="msH">What to look at again</h2>
+        <ol data-missed></ol>
+      </section>
+      <aside class="om-parentbox" id="parentBox" hidden aria-label="For parents">
+        <p><b>Parents:</b> {money(resp.yearly)} a year in an RESP from birth becomes about <b>{money(resp.total)}</b> by age 18, with the free government grant. <a href="/kids/resp-calculator/">See it for your child</a></p>
+      </aside>
       <p class="om-help">Answers stay in this browser. Teachers can see the answer key and a lesson plan in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
     </div>
 
@@ -73,10 +95,22 @@ const jsonLd = [
           on a financial literacy test in Grade 10 Career Studies, with up to two tries.</p>
         <p class="om-plain"><span>The test is 5% of the GLC2O mark. The learning modules and the test are made by TVO and given by schools. Details: <a href={TVO}>TVO Learn</a>.</span></p>
       </section>
-      <section class="om-card" aria-labelledby="akH">
-        <div class="om-card-head"><h2 id="akH">Answer key</h2><span class="om-help">{N} questions, 2 per topic</span></div>
-        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>#</th><th>Topic</th><th>Answer</th><th>Working</th></tr></thead><tbody>
-          {bank.questions.map((q, i) => <tr><td>{i + 1}</td><td>{tName(q.topic)}</td><td>{L[q.answer]}. {q.options[q.answer]}</td><td>{q.work}</td></tr>)}
+      <section class="om-card om-paper-tools" aria-labelledby="ppH" id="paper">
+        <div class="om-card-head"><h2 id="ppH">Paper version</h2><span class="om-help">For a class without devices, or a quiet test-day rehearsal</span></div>
+        <p class="om-help">Four paper forms of {N} questions each, two per topic, with no question repeated across forms. Each has a name line and a QR code to the online version. The answer key covers all four and prints on its own.</p>
+        <div class="om-jar-btns">
+          <button class="om-btn" type="button" data-print="paperTestA">Print form A (no answers)</button>
+          <button class="om-btn" type="button" data-print="paperTestB">Print form B (no answers)</button>
+          <button class="om-btn" type="button" data-print="paperTestC">Print form C (no answers)</button>
+          <button class="om-btn" type="button" data-print="paperTestD">Print form D (no answers)</button>
+          <button class="om-btn ghost" type="button" data-print="answerKey">Print the answer key</button>
+        </div>
+      </section>
+      <section class="om-card" aria-labelledby="akH" id="answerKey">
+        <p class="om-print-only om-paper-head">Grade 10 financial literacy practice test · Answer key · ontariomoney.ca · Original practice questions, not the official TVO test.</p>
+        <div class="om-card-head"><h2 id="akH">Answer key</h2><span class="om-help">All {BANK} questions, {BANK / bank.topics.length} per topic, in four paper forms: A1 to A14, B1 to B14, C1 to C14 and D1 to D14.</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>#</th><th>Topic</th><th>Question</th><th>Answer</th><th>Working</th></tr></thead><tbody>
+          {forms.flatMap(({ f, qs }) => qs.map((q, i) => <tr><td>{f}{i + 1}</td><td>{tName(q.topic)}</td><td class="q">{q.q}</td><td>{L[q.answer]}. {q.options[q.answer]}</td><td>{q.work}</td></tr>))}
         </tbody></table></div>
       </section>
       <section class="om-card" aria-labelledby="tlH">
@@ -91,6 +125,24 @@ const jsonLd = [
           <tr><td>Financial fraud</td><td>Canadian Anti-Fraud Centre (antifraudcentre-centreantifraude.ca)</td></tr>
         </tbody></table></div>
       </section>
+      {forms.map(({ f, qs }) => (
+      <section class="om-paper om-print-only" id={`paperTest${f}`} aria-label={`Printable paper test, form ${f}`}>
+        <header class="om-paper-top">
+          <div>
+            <h2>Grade 10 financial literacy: practice test, form {f}</h2>
+            <p>Original practice questions by Ontario Money. Not the official TVO test. You need {PASS} of {N} (70%) to pass.</p>
+            <p class="om-paper-lines"><span>Name</span><span>Date</span><span>Score&nbsp;&nbsp;&nbsp;&nbsp;/ {N}</span></p>
+          </div>
+          <figure class="om-qr"><Fragment set:html={qr} /><figcaption>Online, with the working:<br />ontariomoney.ca/kids</figcaption></figure>
+        </header>
+        <ol class="om-paper-qs">
+          {qs.map((q) => (
+            <li><p>{q.q} <em>({tName(q.topic)})</em></p><ol type="A">{q.options.map((o) => <li>{o}</li>)}</ol></li>
+          ))}
+        </ol>
+        <p class="foot">ontariomoney.ca · free, no accounts · Form {f}. The answer key and the working are in the teacher view online.</p>
+      </section>
+      ))}
       <section class="om-lesson" id="lesson" aria-labelledby="lsH">
         <div class="om-card-head no-print"><span class="om-eyebrow">Printable one-page lesson</span><button class="om-btn" type="button" id="print">Print the lesson</button></div>
         <h3 id="lsH">Getting ready: a 40-minute review before the financial literacy test</h3>
@@ -99,7 +151,7 @@ const jsonLd = [
           <div><h4>Setup</h4><p>Students open ontariomoney.ca/kids/financial-literacy-practice-test on their own devices. Nothing is saved or sent.</p></div>
           <div><h4>Ask first</h4><p>“Which of the seven topics do you feel least sure about?” Tally on the board.</p></div>
           <div><h4>What to say</h4><ol><li>Everyone takes the full practice test (about 20 minutes).</li><li>Students note their lowest topic from the score card.</li><li>Pairs redo that topic in “one topic at a time” and explain the working to each other.</li></ol></div>
-          <div><h4>The question</h4><p>“Why is a $0-down phone plan not free?” (Question {bank.questions.findIndex((q) => q.id === "u2") + 1})</p><p class="ans" style="margin-top:8px"><b>Answer:</b> {bank.questions.find((q) => q.id === "u2")!.work}</p></div>
+          <div><h4>The question</h4><p>“Why is a $0-down phone plan not free?” (form A, question {forms[0].qs.findIndex((q) => q.id === "u2") + 1})</p><p class="ans" style="margin-top:8px"><b>Answer:</b> {bank.questions.find((q) => q.id === "u2")!.work}</p></div>
         </div>
         <p class="foot">Ontario Money Kids · free, no accounts · Original practice questions, not the official TVO test.</p>
       </section>
@@ -109,10 +161,23 @@ const jsonLd = [
       ]} />
     </div>
 
+    <section class="om-fraud" id="fraud" aria-labelledby="frH">
+      <h2 id="frH">How to spot a money scam</h2>
+      <p>Financial fraud is one of the seven test topics. Most scams share the same few signs:</p>
+      <ul class="om-points">
+        <li><b>Hurry.</b> "Pay now or you'll be arrested", "offer ends in 10 minutes". Real organizations give you time.</li>
+        <li><b>Odd ways to pay.</b> Gift cards, crypto or e-transfer to a stranger. The CRA and banks never ask for gift cards.</li>
+        <li><b>Too good to be true.</b> A prize you didn't enter, or $200 sneakers for $40.</li>
+        <li><b>Keep it secret.</b> "Don't tell anyone." Scammers want to stop you checking.</li>
+        <li><b>Links that ask you to sign in.</b> Go to your bank's site or app yourself instead of tapping the link.</li>
+      </ul>
+      <p>Stop, and check another way: call the person or organization on a number you look up yourself. To report a scam, contact the <a href={CAFC.href}>Canadian Anti-Fraud Centre</a>.</p>
+    </section>
+
     <KidsFaq faqs={faqs}>
       <h2>About the Grade 10 financial literacy requirement</h2>
       <p>Ontario now requires a financial literacy test to graduate high school. It applies to students who started Grade 9 in 2025–26 or later, beginning in the 2026–27 school year. The test sits inside Grade 10 Career Studies, counts for 5% of that course, and needs 70% to pass. TVO built the learning modules and the test.</p>
-      <p>This page is a free warm-up, not the test itself. The questions are our own, written around the seven topics TVO lists, with real Ontario numbers: 13% HST, CPP and EI on a pay stub, about 20% interest on a credit card, and the 30% housing guideline.</p>
+      <p>This page is a free warm-up, not the test itself. The questions are our own, a bank of {BANK} with {N} picked for each try, written around the seven topics TVO lists, with real Ontario numbers: 13% HST, CPP and EI on a pay stub, about 20% interest on a credit card, and the 30% housing guideline.</p>
     </KidsFaq>
   </main>
 </Base>

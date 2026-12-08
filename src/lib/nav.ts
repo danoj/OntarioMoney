@@ -130,13 +130,13 @@ const kidsBands: NavCard = {
     eyebrow: "For teachers",
     title: "A printable lesson for every classroom tool",
     text: "Lesson sheets with worked answers and the curriculum codes they cover, listed by grade.",
-    cta: { label: "See the lessons", href: "/kids/#teachers" },
+    cta: { label: "Open the teacher page", href: "/kids/teachers/" },
   },
 };
 export const kidsNav: NavEntry[] = [
   { id: "kids", label: "Kids home", href: "/kids/" },
   kidsBands,
-  { id: "teachers", label: "For teachers", href: "/kids/#teachers" },
+  { id: "teachers", label: "For teachers", href: "/kids/teachers/" },
   { id: "resp", label: "RESP (for parents)", href: "/kids/resp-calculator/" },
   { id: "back", label: "Grown-up tools", href: "/" },
 ];
