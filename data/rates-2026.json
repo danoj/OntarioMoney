@@ -121,6 +121,10 @@
     "postedRates": {
       "name": "RBC posted fixed closed rates (1 to 5 years), checked Dec 7, 2026",
       "url": "https://www.rbcroyalbank.com/mortgages/mortgage-rates.html"
+    },
+    "inflationTarget": {
+      "name": "Bank of Canada, inflation-control target (2%)",
+      "url": "https://www.bankofcanada.ca/core-functions/monetary-policy/inflation/"
     }
   },
   "registered": {
@@ -934,6 +938,7 @@
       "94": 0.1879,
       "95": 0.2
     },
-    "splitShare": 0.5
+    "splitShare": 0.5,
+    "inflation": 0.02
   }
 }

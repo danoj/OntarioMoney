@@ -8,12 +8,14 @@ const R = rates as unknown as RatesYear;
 const RT = rates.retirement as unknown as RetirementRules;
 const T = rates.retirement;
 const PROFILE_KEY = "ontario-money-profile-v1";
+/** Growth after inflation: everything on the page is in today's dollars. */
+const real = (g: number) => (1 + g) / (1 + T.inflation) - 1;
 
 interface State {
   couple: boolean; cpp65: number; cppStart: number; oasStart: number; pension: number; balance: number; spending: number;
   pCpp65: number; pPension: number; split: boolean; work: number; years: number; growth: number;
 }
-const DEFAULTS: State = { couple: false, cpp65: Math.round(T.cpp.avgNew65), cppStart: 65, oasStart: 65, pension: 0, balance: 200000, spending: 40000, pCpp65: Math.round(T.cpp.avgNew65), pPension: 0, split: true, work: 0, years: 40, growth: 0.03 };
+const DEFAULTS: State = { couple: false, cpp65: Math.round(T.cpp.avgNew65), cppStart: 65, oasStart: 65, pension: 0, balance: 200000, spending: 40000, pCpp65: Math.round(T.cpp.avgNew65), pPension: 0, split: true, work: 0, years: 40, growth: 0.05 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const inp = (id: string) => $<HTMLInputElement>(id);
@@ -57,7 +59,7 @@ function fromUrl(): Partial<State> | null {
   for (const [f, k] of KEYS) if (q.has(k)) (s as Record<string, number>)[f] = num(q.get(k));
   if (q.has("couple")) s.couple = q.get("couple") === "1";
   if (q.has("split")) s.split = q.get("split") !== "0";
-  if (q.has("growth")) s.growth = clamp(num(q.get("growth")) / 100, 0, 0.06);
+  if (q.has("growth")) s.growth = clamp(num(q.get("growth")) / 100, 0, 0.1);
   return s;
 }
 function shareQuery(s: State) {
@@ -154,7 +156,7 @@ function ddChart(d: Drawdown, s: State) {
 function render(opts: { save?: boolean } = {}) {
   const s = readForm();
   const setPct = (id: string, lo: number, hi: number) => inp(id).style.setProperty("--pct", `${(((+inp(id).value - lo) / (hi - lo)) * 100).toFixed(2)}%`);
-  setPct("cpp65", 0, T.cpp.max65); setPct("pCpp65", 0, T.cpp.max65); setPct("cppStart", 60, 70); setPct("oasStart", 65, 70); setPct("years", 0, 40); setPct("growth", 0, 0.06);
+  setPct("cpp65", 0, T.cpp.max65); setPct("pCpp65", 0, T.cpp.max65); setPct("cppStart", 60, 70); setPct("oasStart", 65, 70); setPct("years", 0, 40); setPct("growth", 0, 0.1);
   $("cpp65Out").textContent = money(s.cpp65);
   $("pCpp65Out").textContent = money(s.pCpp65);
   $("cppStartOut").textContent = String(s.cppStart);
@@ -167,7 +169,7 @@ function render(opts: { save?: boolean } = {}) {
   const partner = { cpp65: s.pCpp65, cppStart: s.cppStart, oasStart: s.oasStart, yearsInCanada: 40, pension: s.pPension, work: 0 };
   const h: Household = { you, couple: s.couple, partner, split: s.split };
   const start = Math.min(s.cppStart, s.oasStart), full = Math.max(s.cppStart, s.oasStart);
-  const d = drawdown({ household: h, balance: s.balance, startAge: start, spending: s.spending, growth: s.growth }, R, RT);
+  const d = drawdown({ household: h, balance: s.balance, startAge: start, spending: s.spending, growth: real(s.growth) }, R, RT);
   const row = d.rows.find((r) => r.age === full)!;
   const y = row.picture;
 
@@ -221,7 +223,7 @@ function render(opts: { save?: boolean } = {}) {
   } else sp.hidden = true;
 
   ddChart(d, s);
-  $("ddPlain").innerHTML = `<span>${s.balance > 0 ? `Starting with ${money(s.balance)} at ${start}, growing ${percent(s.growth, 1)} a year after inflation, and taking out what's needed for ${money(s.spending)} a year after tax. From 72, at least the RRIF minimum comes out each year.` : "Add your RRSP or RRIF savings to see how long they last."}</span>`;
+  $("ddPlain").innerHTML = `<span>${s.balance > 0 ? `Starting with ${money(s.balance)} at ${start}, growing ${percent(s.growth, 1)} a year (${percent(real(s.growth), 1)} after ${percent(T.inflation, 0)} inflation), and taking out what's needed for ${money(s.spending)} a year after tax. From 72, at least the RRIF minimum comes out each year.` : "Add your RRSP or RRIF savings to see how long they last."}</span>`;
 
   // Worksheet
   const rows: [string, string, string, boolean?][] = [

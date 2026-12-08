@@ -14,7 +14,7 @@ const checked = formatDate(T.checked);
 const you = { cpp65: D.cpp65, cppStart: D.cppStart, oasStart: D.oasStart, yearsInCanada: D.years, pension: D.pension, work: D.work };
 const h = { you, couple: false, split: false };
 const full = Math.max(D.cppStart, D.oasStart);
-const dd = drawdown({ household: h, balance: D.balance, startAge: Math.min(D.cppStart, D.oasStart), spending: D.spending, growth: D.growth }, R, RT);
+const dd = drawdown({ household: h, balance: D.balance, startAge: Math.min(D.cppStart, D.oasStart), spending: D.spending, growth: (1 + D.growth) / (1 + T.inflation) - 1 }, R, RT);
 const y = dd.rows.find((x) => x.age === full)?.picture ?? yearAt(h, full, 0, R, RT);
 const govMonth = (y.cpp + y.oas) / 12;
 const share = y.you.netIncome > 0 ? (y.cpp + y.oas) / y.you.netIncome : 0;
@@ -103,10 +103,10 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
         </div>
 
         <div class="om-field">
-          <label for="growth">Savings growth after inflation <output id="growthOut" for="growth">{percent(D.growth, 1)}</output></label>
-          <input class="om-range" id="growth" type="range" min="0" max="0.06" step="0.0025" value={D.growth} style={pct(D.growth, 0, 0.06)} />
-          <div class="om-range-ends" aria-hidden="true"><span>0%</span><span>6%</span></div>
-          <span class="om-help">3% after inflation is about 5% a year in plain numbers, typical for a balanced mix of stocks and bonds.</span>
+          <label for="growth">Yearly growth on your savings <output id="growthOut" for="growth">{percent(D.growth, 1)}</output></label>
+          <input class="om-range" id="growth" type="range" min="0" max="0.1" step="0.0025" value={D.growth} style={pct(D.growth, 0, 0.1)} />
+          <div class="om-range-ends" aria-hidden="true"><span>0%</span><span>10%</span></div>
+          <span class="om-help">5% is typical for a balanced mix of stocks and bonds. We take off {percent(T.inflation, 0)} a year for inflation, since your spending, CPP and OAS all rise with prices.</span>
         </div>
 
         <div class="om-field">
@@ -199,7 +199,7 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
           <summary>How we got this number <span class="tag">Step by step</span></summary>
           <div class="om-working-body">
             <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
-            <p class="om-help">All in today's dollars: CPP, OAS, GIS and tax brackets rise with inflation, so we keep spending flat and grow savings at a rate after inflation. Tax uses {YEAR} federal and Ontario rates with the age amount, pension credit, surtax and Health Premium. GIS is worked out from the same year's income (Service Canada uses last year's) and can differ from their table by a few dollars. Part-time pay is counted before CPP and EI. An estimate, not advice.</p>
+            <p class="om-help">All in today's dollars: CPP, OAS, GIS and tax brackets rise with inflation, so we keep spending flat and grow savings at your rate minus {percent(T.inflation, 0)} inflation (the Bank of Canada's target). Tax uses {YEAR} federal and Ontario rates with the age amount, pension credit, surtax and Health Premium. GIS is worked out from the same year's income (Service Canada uses last year's) and can differ from their table by a few dollars. Part-time pay is counted before CPP and EI. An estimate, not advice.</p>
           </div>
         </details>
 

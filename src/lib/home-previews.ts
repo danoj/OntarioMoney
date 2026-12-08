@@ -127,12 +127,12 @@ export const fhsa = (() => {
 
 // ---------- P10 CPP + OAS (single, average new CPP, start both at 65, $200,000 saved, $40,000 a year) ----------
 import { drawdown, yearAt, cppAt, oasAt, type RetirementRules } from "./calc/retirement";
-export const retirementDefaults = { cpp65: Math.round(rates.retirement.cpp.avgNew65), cppStart: 65, oasStart: 65, years: 40, pension: 0, work: 0, balance: 200000, spending: 40000, growth: 0.03 };
+export const retirementDefaults = { cpp65: Math.round(rates.retirement.cpp.avgNew65), cppStart: 65, oasStart: 65, years: 40, pension: 0, work: 0, balance: 200000, spending: 40000, growth: 0.05 };
 export const retirement = (() => {
   const RT = rates.retirement as unknown as RetirementRules, d = retirementDefaults;
   const you = { cpp65: d.cpp65, cppStart: 65, oasStart: 65, yearsInCanada: 40, pension: 0, work: 0 };
   const y = yearAt({ you, couple: false, split: false }, 65, 0, R, RT);
-  const dd = drawdown({ household: { you, couple: false, split: false }, balance: d.balance, startAge: 65, spending: d.spending, growth: d.growth }, R, RT);
+  const dd = drawdown({ household: { you, couple: false, split: false }, balance: d.balance, startAge: 65, spending: d.spending, growth: (1 + d.growth) / (1 + rates.retirement.inflation) - 1 }, R, RT);
   return { cpp: y.cpp / 12, oas: y.oas / 12, gis: y.gis / 12, cpp60: cppAt(d.cpp65, 60, RT), cpp65: cppAt(d.cpp65, 65, RT), cpp70: cppAt(d.cpp65, 70, RT),
     oas65: oasAt(65, 40, RT), oas70: oasAt(70, 40, RT), runOut: dd.runOutAge, balance: d.balance, spending: d.spending };
 })();
