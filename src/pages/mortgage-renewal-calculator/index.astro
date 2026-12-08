@@ -40,6 +40,7 @@ const jsonLd = [
   description={`How much your mortgage payment goes up at renewal, what a lower rate saves, when to shop, and whether breaking early pays. Checked ${checked}.`}
   current="renewal"
   jsonLd={jsonLd}
+  source={`5-year fixed rate from Ratehub, ${rateDate}. Mortgage rules from OSFI and bank posted rates from RBC, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">New payment</span><strong id="pinVal">{money(P.next)}</strong></div>
 

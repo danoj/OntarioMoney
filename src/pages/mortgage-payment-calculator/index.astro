@@ -56,6 +56,7 @@ const freqs = Object.entries(FREQ) as [Frequency, (typeof FREQ)[Frequency]][];
   description={`Your mortgage payment with CMHC insurance, plus every dollar due on closing day: land transfer tax, rebates and tax on CMHC. Checked ${checked}.`}
   current="mortgage"
   jsonLd={jsonLd}
+  source={`5-year fixed rate from Ratehub, ${formatDate(rates.housing.mortgageRate.asOf)}. CMHC premiums and land transfer tax from CMHC, Ontario and Toronto, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span>Your payment</span><strong id="pinVal">{money(r.payment)}</strong></div>
 

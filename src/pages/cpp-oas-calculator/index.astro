@@ -53,6 +53,7 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
   description={`CPP at 60, 65 or 70, OAS after the clawback, GIS, and your monthly retirement income after Ontario tax. No login. Checked ${checked}.`}
   current="cpp-oas"
   jsonLd={jsonLd}
+  source={`CPP, OAS and GIS amounts from Service Canada, tax rules from the Canada Revenue Agency, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">CPP + OAS a month</span><strong id="pinVal">{money(govMonth)}</strong></div>
 
@@ -153,7 +154,7 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
           <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>OAS {T.oas.quarter}</span><a href={rates.sources.oasAmounts.url} rel="noopener" target="_blank">Source: Service Canada</a></div>
           <p class="om-answer-sentence"><span id="heroLead">At {full}, CPP + OAS =</span>
             <span class="big"><span id="heroVal">{money(govMonth)}</span></span>
-            <span id="heroSub">a month, {money(govAfter)} after tax.</span></p>
+            <span id="heroSub">a month, {money(govAfter)} after their share of the tax.</span></p>
           <div class="om-periods" id="periods">
             <div><span class="k">CPP</span><span class="v" id="vCpp">{money(y.cpp / 12)}</span></div>
             <div><span class="k" id="kOas">OAS after {money(y.clawback / 12)} clawback</span><span class="v" id="vOas">{money((y.oas - y.clawback) / 12)}</span></div>
@@ -226,7 +227,7 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
     <article class="om-prose" style="margin-top:var(--sp-7)">
       <h2>How CPP, OAS and GIS fit together</h2>
       <p><strong>CPP</strong> is the pension you paid into while you worked. How much you get depends on your earnings and how many years you contributed. You can start it any time from 60 to 70: it's 0.6% smaller for each month before 65 and 0.7% bigger for each month after, for life. Taking it at 70 instead of 65 means 42% more each month; you come out ahead overall if you live past about {Math.round(be70)}.</p>
-      <p><strong>OAS</strong> doesn't depend on work: it's paid from 65 to almost everyone who lived in Canada at least 10 years after 18, in full after 40. In {T.oas.quarter} the full amount is {money(T.oas.max65to74, 2)} a month (10% more from 75). You can delay it to 70 for up to 36% more. The catch is the <strong>clawback</strong>: if your net income is over {money(T.oasRecovery.threshold)}, you repay 15% of the extra, which acts like a 15-point tax on top of your normal rate.</p>
+      <p><strong>OAS</strong> doesn't depend on work: it's paid from 65 to almost everyone who lived in Canada at least 10 years after 18, in full after 40. In {T.oas.quarter} the full amount is {money(T.oas.max65to74, 2)} a month (10% more from 75). You can delay it to 70 for up to 36% more. The catch is the <strong>clawback</strong>: if your net income is over {money(T.oasRecovery.threshold)}, you repay 15% of the extra, which acts like a 15-point tax on top of your normal rate. It runs a year behind: OAS paid {T.oasRecovery.prior.paid} is based on {T.oasRecovery.prior.incomeYear} income, with a threshold of {money(T.oasRecovery.prior.threshold)}; the {money(T.oasRecovery.threshold)} threshold for {T.oasRecovery.incomeYear} income applies to OAS paid {T.oasRecovery.collected}.</p>
       <p><strong>GIS</strong> is for seniors with low income. It isn't taxed, but every $2 of other income (CPP included, OAS not) cuts it by about $1, and by more on the first few thousand. That's why, for people who will get GIS, CPP at 70 and big RRIF withdrawals can work against them, and TFSA savings, which don't count as income, work for them.</p>
       <h3>Taxes in retirement</h3>
       <p>CPP, OAS, workplace pensions and RRIF withdrawals are all taxable. At 65 and over you get two extra credits: the age amount (federal {money(T.credits.federal.ageAmount)}, Ontario {money(T.credits.ontario.ageAmount)}, both shrinking above about {money(T.credits.federal.ageThreshold)} of income) and the pension income amount on the first {money(T.credits.federal.pensionAmount)} of eligible pension income. Couples can split eligible pension income, up to half, to even out their incomes.</p>

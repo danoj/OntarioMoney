@@ -58,6 +58,7 @@ const jsonLd = [
   description={`Rent out a suite, duplex or triplex unit: your monthly cost after rent, tax on the rent, down payment, and whether it beats renting. Checked ${checked}.`}
   current="hack"
   jsonLd={jsonLd}
+  source={`5-year fixed rate from Ratehub, ${formatDate(rates.housing.mortgageRate.asOf)}. Rental income rules from CMHC, tax from the Canada Revenue Agency, checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Your cost after rent</span><strong id="pinVal">{money(r.outAfter)}/mo</strong></div>
 

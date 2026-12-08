@@ -201,10 +201,11 @@ function render(opts: { save?: boolean } = {}) {
   const gov = (y.cpp + y.oas + y.partnerCpp + y.partnerOas) / 12;
   const net = y.you.netIncome + (y.partner?.netIncome ?? 0);
   const taken = y.tax + y.clawback;
-  const govAfter = gov - (net > 0 ? (taken * (gov * 12)) / net : 0) / 12;
+  const govShareTax = net > 0 ? (taken * (gov * 12)) / net : 0; // yearly
+  const govAfter = gov - govShareTax / 12;
   $("heroLead").textContent = `At ${full}, ${s.couple ? "your CPP + OAS together" : "CPP + OAS"} =`;
   $("heroVal").textContent = money(gov);
-  $("heroSub").textContent = `a month, ${money(govAfter)} after tax.`;
+  $("heroSub").textContent = `a month, ${money(govAfter)} after their share of the tax.`;
   $("pinLbl").textContent = s.couple ? "Your CPP + OAS a month" : "CPP + OAS a month";
   $("pinVal").textContent = money(gov);
   $("vCpp").textContent = money((y.cpp + y.partnerCpp) / 12);
@@ -225,7 +226,7 @@ function render(opts: { save?: boolean } = {}) {
   const cn = $("clawNote");
   if (y.clawback > 0) {
     cn.hidden = false;
-    (cn.lastElementChild as HTMLElement).innerHTML = `Your income is over ${money(T.oasRecovery.threshold)}, so <strong>${money(y.clawback / 12)} a month</strong> of OAS is clawed back (15% of the extra). It runs a year behind: OAS paid ${T.oasRecovery.collected} is based on ${T.oasRecovery.incomeYear} income.${s.couple && !s.split ? " Try pension splitting to lower it." : ""}`;
+    (cn.lastElementChild as HTMLElement).innerHTML = `Your income is over ${money(T.oasRecovery.threshold)}, so <strong>${money(y.clawback / 12)} a month</strong> of OAS is clawed back (15% of the extra). It runs a year behind: OAS paid ${T.oasRecovery.collected} is based on ${T.oasRecovery.incomeYear} income (until then, ${T.oasRecovery.prior.incomeYear} income over ${money(T.oasRecovery.prior.threshold)}).${s.couple && !s.split ? " Try pension splitting to lower it." : ""}`;
   } else cn.hidden = true;
 
   // Run-out line
@@ -263,6 +264,8 @@ function render(opts: { save?: boolean } = {}) {
     ["", "GIS, tax-free", money(y.gis + y.partnerGis)],
     ["", "Income after tax, a year", money(y.afterTax), true],
     ["", "…a month", money(y.afterTax / 12), true],
+    ["", `Of the ${money(taken)} tax + clawback, the CPP + OAS share (${money(gov * 12)} of ${money(net)} income)`, "−" + money(govShareTax)],
+    ["", "CPP + OAS after their share of the tax, a month", money(govAfter), true],
   ];
   ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = rows.map(([n, k, v, sum]) => `<tr class="${sum ? "sum" : ""}"><td class="ln">${n}</td><td>${esc(k)}</td><td class="r">${v}</td></tr>`).join("");
 
