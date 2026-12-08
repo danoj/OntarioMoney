@@ -1,0 +1,178 @@
+---
+/** For teachers (plan v2.8 step 1): curriculum map, ready-made periods, privacy summary for admin, staff-room handout. */
+import Base from "../../../layouts/Base.astro";
+import bank from "../../../../data/grade10-practice.json";
+import { strandF, mth1w, tvoTopics, seniorCourses, covLabel, tools, type Expectation } from "../../../lib/kids-curriculum";
+import { qrSvg } from "../../../lib/qr";
+
+const PAGE = "https://ontariomoney.ca/kids/teachers/";
+const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
+const CAFC = "https://antifraudcentre-centreantifraude.ca/";
+const qr = await qrSvg(PAGE);
+const N = bank.questions.length;
+const perTopic = (id: string) => bank.questions.filter((q) => q.topic === id).length;
+const lesson = (href: string) => href.split("?")[0] + "?view=grown#lesson";
+
+const bands: { id: string; title: string; grades: string[] }[] = [
+  { id: "map-1-3", title: "Grades 1 to 3", grades: ["Gr 1", "Gr 2", "Gr 3"] },
+  { id: "map-4-6", title: "Grades 4 to 6", grades: ["Gr 4", "Gr 5", "Gr 6"] },
+  { id: "map-7-8", title: "Grades 7 and 8", grades: ["Gr 7", "Gr 8"] },
+];
+const rows = (g: string[]) => strandF.filter((e) => g.includes(e.grade));
+const covered = strandF.filter((e) => e.cov === "y").length;
+
+const periods = [
+  { gr: "Grade 10 Careers", t: "Getting ready for the test", min: 40, href: tools.test.href, d: `Students take the ${N}-question practice test, find their weakest of the seven topics, then redo it in pairs.` },
+  { gr: "Grade 9 math", t: "When life changes (budgets)", min: 40, href: tools.budget.href, d: "A take-home budget on a $20 an hour full-time job. Then hours are cut and rent goes up, and pairs rebalance it (MTH1W F1.4)." },
+  { gr: "Grades 4 to 6", t: "Needs vs wants", min: 30, href: tools.needs.href, d: "Sort ten cards into needs and wants together, then pack for camp on a budget (Gr 4 F1.3, F1.4 · Gr 5 F1.3)." },
+];
+
+const privacy = [
+  "No sign-up and no student accounts. Students just open the page.",
+  "Nothing students type is sent anywhere. Numbers stay in that browser on that device.",
+  "No cookies, no ads aimed at kids, and no tracking of children. We count visits with Cloudflare Web Analytics, which uses no cookies and doesn't identify anyone.",
+  "Free, with no paid version and nothing to buy.",
+  "English only for now.",
+];
+
+const faqs = [
+  { q: "Is the Grade 10 practice test the official test?", a: "No. It's 14 original practice questions written by Ontario Money on the seven topics TVO lists. The official modules and test are made by TVO and given by schools." },
+  { q: "Do my students need accounts or email addresses?", a: "No. There are no accounts at all. Students open a link and start." },
+  { q: "Has this been used in classrooms?", a: "Not yet. The tools are new, and teachers are trying them now. Run through a tool yourself before you teach with it, and check the numbers against your own lesson." },
+  { q: "Can I print things?", a: "Yes. Every classroom tool has a one-page lesson sheet, and the practice test has a paper version and a separate answer key. Use the print buttons in the teacher view." },
+  { q: "Is it free to use in class?", a: "Yes, free for classrooms, with nothing to buy." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebPage", name: "Ontario Money Kids for teachers", url: PAGE, audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+    description: "Free financial literacy tools for Ontario classrooms, mapped to the Grades 1 to 9 math curriculum and the Grade 10 graduation requirement, with printable lessons." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const toolList = (e: Expectation) => e.tools.length ? e.tools : null;
+---
+<Base
+  title="Financial Literacy Lessons for Ontario Teachers: Free"
+  description="Free money lessons for Ontario classrooms, Grades 1 to 12: a curriculum map, printable lessons and a Grade 10 practice test. No student accounts."
+  current="teachers" section="kids" jsonLd={jsonLd}
+>
+  <main id="main" class="om-wrap om-teach">
+    <section class="om-kidhead">
+      <span class="om-kicker"><i></i>Ontario Money Kids · For teachers</span>
+      <h1>Free money lessons for Ontario classrooms</h1>
+      <p class="lede">Tools a class can see on the projector, a one-page lesson for each, and a map to the curriculum: Strand F in Grades 1 to 8, MTH1W in Grade 9, and the new Grade 10 financial literacy requirement. No accounts, nothing to install.</p>
+      <div class="om-share no-print" data-share-url={PAGE} data-share-fixed>
+        <span class="om-share-label">Pass it on</span>
+        <a class="om-share-btn" href={`https://classroom.google.com/share?url=${encodeURIComponent(PAGE)}`}>Share to Google Classroom</a>
+        <button type="button" class="om-share-btn" data-copy-link>Copy link</button>
+        <button type="button" class="om-share-btn" data-print="handout">Print the staff-room handout</button>
+        <span class="om-share-done" role="status" aria-live="polite"></span>
+      </div>
+      <nav class="om-teach-jump no-print" aria-label="On this page">
+        <a href="#periods">Ready-made periods</a><a href="#map">Curriculum map</a><a href="#grade10">Grade 10 test</a><a href="#privacy">For your principal</a><a href="#handout">Handout</a>
+      </nav>
+    </section>
+
+    <section class="om-teach-sec" id="periods" aria-labelledby="pdH">
+      <h2 id="pdH">Ready for one period</h2>
+      <p class="om-help">Three lessons to start with. Each opens the teacher view at its printable sheet: setup, what to say, the question, the answer.</p>
+      <div class="om-teach-cards">
+        {periods.map((p) => (
+          <a class="om-teach-card" href={lesson(p.href)}>
+            <span class="gr">{p.gr} · {p.min} min</span>
+            <b>{p.t}</b>
+            <span class="d">{p.d}</span>
+            <em>Open the lesson →</em>
+          </a>
+        ))}
+      </div>
+      <p><a href="/kids/#lessons">See every lesson by grade</a></p>
+    </section>
+
+    <section class="om-teach-sec" id="map" aria-labelledby="mpH">
+      <h2 id="mpH">Curriculum map</h2>
+      <p class="om-help">Each Ontario expectation, in short, with the tools that support it. {covered} of {strandF.length} Strand F expectations in Grades 1 to 8 have a tool; the rest are marked so you know where to bring your own material. Summaries are ours, not the Ministry's wording.</p>
+      <p class="om-strand-key" aria-hidden="true"><span class="is-y">Has a tool</span> <span class="is-p">Partly</span> <span class="is-n">No tool yet</span></p>
+      {bands.map((b) => (
+        <details class="om-teach-map" id={b.id} open={b.id === "map-4-6"}>
+          <summary>{b.title} · Math, Strand F (Money and Finances)</summary>
+          <div class="om-sheet-scroll"><table class="om-sheet om-map-table"><thead><tr><th>Code</th><th>In short</th><th>Tools</th></tr></thead><tbody>
+            {rows(b.grades).map((e) => (
+              <tr><td class="cd"><span class={`om-cov is-${e.cov}`} title={covLabel[e.cov]}>{e.grade} {e.code}</span><span class="sr-only">, {covLabel[e.cov]}</span></td><td>{e.text}</td>
+                <td>{toolList(e) ? toolList(e)!.map((x, i) => <>{i > 0 && " · "}<a href={x.href}>{x.name}</a></>) : <span class="none">No tool yet</span>}</td></tr>
+            ))}
+          </tbody></table></div>
+        </details>
+      ))}
+      <details class="om-teach-map" id="map-9">
+        <summary>Grade 9 · MTH1W, Financial Literacy (F1)</summary>
+        <div class="om-sheet-scroll"><table class="om-sheet om-map-table"><thead><tr><th>Code</th><th>In short</th><th>Tools</th></tr></thead><tbody>
+          {mth1w.map((e) => (
+            <tr><td class="cd"><span class={`om-cov is-${e.cov}`}>MTH1W {e.code}</span></td><td>{e.text}</td><td>{e.tools.map((x, i) => <>{i > 0 && " · "}<a href={x.href}>{x.name}</a></>)}</td></tr>
+          ))}
+        </tbody></table></div>
+      </details>
+      <details class="om-teach-map" id="map-11-12">
+        <summary>Grades 11 and 12 · by course</summary>
+        <div class="om-sheet-scroll"><table class="om-sheet om-map-table"><thead><tr><th>Tool</th><th>Fits these courses</th></tr></thead><tbody>
+          {seniorCourses.map((c) => <tr><td><a href={c.tool.href}>{c.tool.name}</a></td><td>{c.courses}</td></tr>)}
+        </tbody></table></div>
+      </details>
+    </section>
+
+    <section class="om-teach-sec" id="grade10" aria-labelledby="g10H">
+      <h2 id="g10H">Grade 10: the financial literacy graduation requirement</h2>
+      <p>From 2026–27, students who started Grade 9 in 2025–26 or later must reach 70% on a financial literacy test in Grade 10 Career Studies (GLC2O). It counts for 5% of the course and students get up to two tries. TVO makes the modules and the test: <a href={TVO}>TVO Learn</a>.</p>
+      <p>Our practice test is a warm-up, not the test. It has {N} original questions, two on each of TVO's seven topics, with the working for every answer, a paper version and a separate answer key.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet om-map-table"><thead><tr><th>TVO topic</th><th>Practice questions</th><th>Tools to practise with</th></tr></thead><tbody>
+        {tvoTopics.map((t) => (
+          <tr><td>{t.name}</td><td><a href={`${tools.test.href}?topic=${t.id}`}>{perTopic(t.id)} questions</a></td>
+            <td>{t.tools.length ? t.tools.map((x, i) => <>{i > 0 && " · "}<a href={x.href}>{x.name}</a></>) : <a href={CAFC}>Canadian Anti-Fraud Centre</a>}</td></tr>
+        ))}
+      </tbody></table></div>
+      <div class="om-jar-btns">
+        <a class="om-btn" href={tools.test.href}>Open the practice test</a>
+        <a class="om-btn ghost" href={`${tools.test.href}?view=grown#paper`}>Paper version and answer key</a>
+      </div>
+    </section>
+
+    <section class="om-teach-sec om-teach-privacy" id="privacy" aria-labelledby="pvH">
+      <h2 id="pvH">For your principal or board</h2>
+      <p class="om-help">Boards often ask what a website does with student information before it's used in class. Here it is in five lines, ready to paste into an email.</p>
+      <div id="privacyText" class="om-teach-box">
+        <p><b>Ontario Money Kids (ontariomoney.ca/kids): privacy and safety</b></p>
+        <ul class="om-points">{privacy.map((p) => <li>{p}</li>)}</ul>
+      </div>
+      <div class="om-share no-print">
+        <button type="button" class="om-share-btn" data-copy-text="privacyText">Copy this summary</button>
+        <span class="om-share-done" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="om-teach-sec" id="handout-sec" aria-labelledby="hoH">
+      <h2 id="hoH">Staff-room handout</h2>
+      <p class="om-help">One page to pin up or pass to a colleague. The QR code opens this page.</p>
+      <div class="om-lesson om-handout" id="handout">
+        <div class="om-handout-grid">
+          <div>
+            <span class="om-eyebrow">Free for Ontario classrooms · Grades 1 to 12</span>
+            <h3>Money lessons your class can see</h3>
+            <ul class="om-points">
+              <li>A tool for the projector, with one big button and nothing to set up</li>
+              <li>A one-page printable lesson for each tool, with the answer</li>
+              <li>Matched to Strand F (Gr 1 to 8), MTH1W (Gr 9) and the Grade 10 financial literacy requirement</li>
+              <li>A Grade 10 practice test with a paper version and answer key</li>
+              <li>No student accounts, nothing collected, nothing to buy</li>
+            </ul>
+          </div>
+          <figure class="om-qr"><Fragment set:html={qr} /><figcaption><b>ontariomoney.ca/kids/teachers</b></figcaption></figure>
+        </div>
+        <p class="foot">Ontario Money Kids · The practice test is original practice material, not the official TVO test.</p>
+      </div>
+      <div class="om-jar-btns no-print"><button class="om-btn" type="button" data-print="handout">Print the handout</button></div>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-8)">
+      <h2>Questions teachers ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+</Base>

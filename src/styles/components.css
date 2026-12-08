@@ -804,10 +804,12 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-lesson .foot { font-size: var(--t-xs); color: var(--ink-3); border-top: 1px solid var(--line-2); padding-top: var(--sp-3); }
 @media (max-width: 620px) { .om-lesson .grid { grid-template-columns: minmax(0, 1fr); } .om-lesson { padding: var(--sp-4); } }
 @media print {
-  body.print-lesson > *:not(main), body.print-lesson main > *:not(.om-tool), body.print-lesson .om-tool > *:not(.om-results), body.print-lesson .om-results > *:not(#lesson) { display: none !important; }
-  body.print-lesson .om-tool, body.print-lesson .om-results { display: block !important; }
+  /* Keep only the element being printed (.om-printing) and the boxes that hold it, whatever the page layout. */
+  body.print-lesson > *:not(main) { display: none !important; }
+  body.print-lesson main *:not(:has(.om-printing)):not(.om-printing):not(.om-printing *) { display: none !important; }
+  body.print-lesson main, body.print-lesson main :has(.om-printing) { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; max-width: none !important; }
   body.print-lesson { background: #fff; }
-  body.print-lesson #lesson { border: 0; padding: 0; box-shadow: none; }
+  body.print-lesson .om-printing { border: 0; padding: 0; box-shadow: none; }
   body.print-lesson .no-print { display: none !important; }
 }
 
@@ -1234,3 +1236,84 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-card.is-feature .om-card-head h2 { color: var(--ink); }
 .om-card.is-feature:hover { border-color: #0b4152; }
 .om-card.is-tint { background: var(--brand-soft); border-color: transparent; }
+
+/* =====================================================================
+   KIDS PLAN v2.8 ADDITIONS: teacher page, share row, paper test, QR
+   ===================================================================== */
+.om-share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--t-sm); }
+.om-share-label { color: var(--ink-3); font-weight: 600; margin-right: 2px; }
+.om-share-btn { font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--brand); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.om-share-btn:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+.om-share-btn:focus-visible { box-shadow: var(--focus); outline: none; }
+.om-share-btn.om-ext::after { content: none; }
+.om-share-done { color: var(--keep); font-weight: 600; font-size: var(--t-sm); }
+.om-teach-jump { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-sm); font-weight: 600; border-top: 1px solid var(--line-2); padding-top: var(--sp-3); }
+.om-teach-jump a { text-decoration: none; }
+.om-teach-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); padding-block: var(--sp-6); border-top: 1px solid var(--line-2); scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+.om-teach-sec h2 { font-size: var(--t-xl); font-weight: 700; }
+.om-teach-sec > p:not(.om-help) { max-width: var(--measure); color: var(--ink-2); }
+.om-teach-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.om-teach-card { display: grid; gap: 6px; align-content: start; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); transition: border-color .15s, transform .15s; }
+.om-teach-card:hover { border-color: var(--brand); color: var(--ink); transform: translateY(-1px); }
+.om-teach-card .gr { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--ink-3); }
+.om-teach-card b { font-family: var(--font-display); font-size: var(--t-lg); }
+.om-teach-card .d { font-size: var(--t-sm); color: var(--ink-2); }
+.om-teach-card em { font-style: normal; font-weight: 600; font-size: var(--t-sm); color: var(--brand); margin-top: 4px; }
+.om-teach-map { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.om-teach-map summary { cursor: pointer; padding: var(--sp-4) var(--sp-5); font-weight: 700; font-family: var(--font-display); list-style: none; display: flex; justify-content: space-between; gap: var(--sp-3); min-height: 44px; }
+.om-teach-map summary::-webkit-details-marker { display: none; }
+.om-teach-map summary::after { content: "+"; color: var(--brand); }
+.om-teach-map[open] summary::after { content: "−"; }
+.om-teach-map .om-sheet-scroll { padding: 0 var(--sp-5) var(--sp-4); }
+.om-map-table { font-family: var(--font-body); font-size: var(--t-sm); min-width: 560px; }
+.om-map-table td { vertical-align: top; }
+.om-map-table td.cd { white-space: nowrap; width: 1%; }
+.om-map-table .none { color: var(--ink-3); }
+.om-cov { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; border-radius: 4px; padding: 2px 6px; }
+.om-cov { border: 1px solid transparent; }
+.om-cov.is-y { background: var(--keep-soft); color: var(--ink); }
+.om-cov.is-p { background: var(--surface-2); color: var(--ink-2); border-color: var(--line); }
+.om-cov.is-n { background: transparent; color: var(--ink-3); border: 1px dashed var(--line); }
+.om-teach-box { background: var(--keep-soft); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-3); max-width: var(--measure); color: var(--ink); }
+.om-teach-box .om-points { color: var(--ink); }
+.om-handout { max-width: 820px; }
+.om-handout-grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: var(--sp-6); align-items: center; }
+.om-handout h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); margin: 6px 0 var(--sp-3); }
+.om-qr { margin: 0; display: grid; gap: 6px; justify-items: center; text-align: center; font-size: var(--t-xs); color: var(--ink-2); }
+.om-qr svg { width: 100%; max-width: 180px; height: auto; display: block; background: #fff; border-radius: 6px; }
+.om-print-only { display: none; }
+.om-paper-top { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 16px; align-items: start; border-bottom: 2px solid #102229; padding-bottom: 10px; margin-bottom: 12px; }
+.om-paper-top h2 { font-size: 20px; margin: 0 0 4px; }
+.om-paper-top p { margin: 0 0 6px; font-size: 12px; }
+.om-paper-lines { display: flex; gap: 18px; flex-wrap: wrap; }
+.om-paper-lines span { flex: 1 1 140px; border-bottom: 1px solid #102229; padding-top: 14px; font-size: 12px; }
+.om-paper-top .om-qr svg { max-width: 110px; }
+.om-paper-qs { margin: 0; padding-left: 1.6em; display: grid; gap: 12px; font-size: 13px; color: #102229; }
+.om-paper-qs > li { break-inside: avoid; }
+.om-paper-qs p { margin: 0 0 4px; }
+.om-paper-qs em { color: #6b7f88; font-style: normal; font-size: 11px; }
+.om-paper-qs ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; padding-left: 1.6em; margin: 0; }
+.om-paper .foot { font-size: 11px; color: #6b7f88; border-top: 1px solid #d4dfe3; padding-top: 6px; margin-top: 12px; }
+@media (max-width: 760px) { .om-teach-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .om-handout-grid { grid-template-columns: minmax(0, 1fr); } .om-share-label { flex-basis: 100%; } }
+@media print {
+  .om-print-only.om-printing, .om-printing .om-print-only { display: block !important; }
+  .om-printing .om-paper-top { display: grid !important; }
+  .om-printing .om-paper-qs ol { display: grid !important; }
+  .om-printing .om-paper-lines { display: flex !important; }
+  .om-printing .om-handout-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) 180px; }
+  .om-printing .om-points li { display: flex !important; }
+  .om-printing details { display: block !important; }
+  body.print-lesson .om-printing .om-sheet-scroll { overflow: visible; }
+  .om-paper-head { font-size: 11px; color: #445962; margin: 0 0 6px; }
+}
+.om-teach-map, .om-teach-sec > * { min-width: 0; }
+.om-teach-sec .om-sheet-scroll { position: relative; }
+@media print {
+  .om-handout.om-printing { max-width: none; font-size: 16px; padding-top: 40px !important; }
+  .om-handout.om-printing h3 { font-size: 34px; margin: 10px 0 20px; }
+  .om-handout.om-printing .om-points { font-size: 16px; gap: 12px; }
+  .om-handout.om-printing .om-handout-grid { grid-template-columns: minmax(0, 1fr) 240px !important; gap: 32px; }
+  .om-handout.om-printing .om-qr svg { max-width: 240px; }
+  .om-handout.om-printing .om-qr { font-size: 14px; }
+}

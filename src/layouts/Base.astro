@@ -61,6 +61,26 @@ const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
           a.target = "_blank"; a.rel = "noopener"; a.classList.add("om-ext"); a.title = "Opens another website";
           var s = document.createElement("span"); s.className = "sr-only"; s.textContent = " (opens another website)"; a.appendChild(s);
         });
+        /* Share row: share the address as seen (keeps ?grade=, drops the teacher view), and copy it. */
+        var shareUrl = (function () { var u = new URL(location.href); u.hash = ""; u.searchParams.delete("view"); return u.href; })();
+        document.querySelectorAll("[data-share-url]").forEach(function (row) {
+          if (row.hasAttribute("data-share-fixed")) shareUrl = row.getAttribute("data-share-url");
+          var a = row.querySelector("a"); if (a) a.href = "https://classroom.google.com/share?url=" + encodeURIComponent(row.hasAttribute("data-share-fixed") ? row.getAttribute("data-share-url") : shareUrl);
+        });
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest("[data-copy-link], [data-copy-text]");
+          if (b) {
+            var row = b.closest("[data-share-url]"), box = b.parentNode.querySelector("[role=status]");
+            var text = b.hasAttribute("data-copy-text") ? document.getElementById(b.getAttribute("data-copy-text")).innerText : (row && row.hasAttribute("data-share-fixed") ? row.getAttribute("data-share-url") : shareUrl);
+            var done = function (ok) { if (box) { box.textContent = ok ? "Copied" : "Couldn't copy. Select the text and copy it yourself."; setTimeout(function () { box.textContent = ""; }, 2500); } };
+            if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); else done(false);
+          }
+          /* Print one part of the page: [data-print="id"] marks that element, and the print CSS keeps only it. */
+          var p = e.target.closest && e.target.closest("[data-print]");
+          if (p) { var el = document.getElementById(p.getAttribute("data-print")); if (el) { el.classList.add("om-printing"); document.body.classList.add("print-lesson"); window.print(); } }
+        });
+        addEventListener("beforeprint", function () { if (document.body.classList.contains("print-lesson") && !document.querySelector(".om-printing")) { var l = document.getElementById("lesson"); if (l) l.classList.add("om-printing"); } });
+        addEventListener("afterprint", function () { document.body.classList.remove("print-lesson"); document.querySelectorAll(".om-printing").forEach(function (el) { el.classList.remove("om-printing"); }); });
         if (location.hash === "#lesson") addEventListener("load", function () { requestAnimationFrame(function () { var l = document.getElementById("lesson"); if (l) l.scrollIntoView(); }); });
       </script>
     )}

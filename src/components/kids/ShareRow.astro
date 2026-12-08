@@ -1,0 +1,14 @@
+---
+/** Teacher share row: a plain Google Classroom share link (no Google script, so nothing is tracked) and Copy link.
+ *  Shares the page's clean address, which opens in the kid view. */
+interface Props { path?: string; label?: string }
+const path = Astro.props.path ?? Astro.url.pathname;
+const url = new URL(path, Astro.site).href;
+const label = Astro.props.label ?? "Teachers: share with your class";
+---
+<div class="om-share no-print" data-share-url={url}>
+  <span class="om-share-label">{label}</span>
+  <a class="om-share-btn" href={`https://classroom.google.com/share?url=${encodeURIComponent(url)}`}>Share to Google Classroom</a>
+  <button type="button" class="om-share-btn" data-copy-link>Copy link</button>
+  <span class="om-share-done" role="status" aria-live="polite"></span>
+</div>
