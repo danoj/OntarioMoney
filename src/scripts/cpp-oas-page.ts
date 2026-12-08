@@ -45,7 +45,7 @@ function writeForm(s: Partial<State>) {
   if (s.work != null) inp("work").value = fmt(s.work);
   if (s.years != null) inp("years").value = String(clamp(s.years, 0, 40));
   if (s.growth != null) inp("growth").value = String(s.growth);
-  if (s.work || (s.years != null && s.years < 40) || (s.growth != null && s.growth !== DEFAULTS.growth)) ($("more") as HTMLDetailsElement).open = true;
+  if (s.work || (s.years != null && s.years < 40)) ($("more") as HTMLDetailsElement).open = true;
 }
 
 // ---------- share link + profile ----------

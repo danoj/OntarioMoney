@@ -103,6 +103,13 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
         </div>
 
         <div class="om-field">
+          <label for="growth">Savings growth after inflation <output id="growthOut" for="growth">{percent(D.growth, 1)}</output></label>
+          <input class="om-range" id="growth" type="range" min="0" max="0.06" step="0.0025" value={D.growth} style={pct(D.growth, 0, 0.06)} />
+          <div class="om-range-ends" aria-hidden="true"><span>0%</span><span>6%</span></div>
+          <span class="om-help">3% after inflation is about 5% a year in plain numbers, typical for a balanced mix of stocks and bonds.</span>
+        </div>
+
+        <div class="om-field">
           <label for="spending">You'll spend a year, after tax</label>
           <div class="om-money"><input class="om-input" id="spending" inputmode="numeric" value={D.spending.toLocaleString("en-CA")} autocomplete="off" /></div>
           <p class="om-help" id="spendTxt">In today's dollars. We take what's missing from your RRSP or RRIF.</p>
@@ -123,7 +130,7 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
         </div>
 
         <details class="om-more" id="more">
-          <summary>Part-time work, years in Canada, growth</summary>
+          <summary>Part-time work, years in Canada</summary>
           <div class="om-more-body">
             <div class="om-field">
               <label for="work">Part-time pay in retirement, a year</label>
@@ -134,10 +141,6 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
               <label for="years">Years you lived in Canada after 18 <output id="yearsOut" for="years">{D.years}</output></label>
               <input class="om-range" id="years" type="range" min="0" max="40" step="1" value={D.years} style="--pct:100%" />
               <span class="om-help">40 or more gets full OAS. Under 10 gets none.</span>
-            </div>
-            <div class="om-field">
-              <label for="growth">Savings growth after inflation <output id="growthOut" for="growth">{percent(D.growth, 1)}</output></label>
-              <input class="om-range" id="growth" type="range" min="0" max="0.06" step="0.0025" value={D.growth} style={pct(D.growth, 0, 0.06)} />
             </div>
           </div>
         </details>
