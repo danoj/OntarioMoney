@@ -184,6 +184,7 @@ function render(opts: { save?: boolean } = {}) {
   $("pinLbl").textContent = s.couple ? "Your CPP + OAS a month" : "CPP + OAS a month";
   $("pinVal").textContent = money(gov);
   $("vCpp").textContent = money((y.cpp + y.partnerCpp) / 12);
+  $("kOas").textContent = `OAS after ${money(y.clawback / 12)} clawback`;
   $("vOas").textContent = money((y.oas + y.partnerOas - y.clawback) / 12);
   $("vGis").textContent = money((y.gis + y.partnerGis) / 12);
   $("kAll").textContent = y.rrif > 0 ? "All income after tax, with RRIF" : "All income after tax";

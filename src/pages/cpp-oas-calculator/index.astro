@@ -156,7 +156,7 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
             <span id="heroSub">a month, {money(govAfter)} after tax.</span></p>
           <div class="om-periods" id="periods">
             <div><span class="k">CPP</span><span class="v" id="vCpp">{money(y.cpp / 12)}</span></div>
-            <div><span class="k">OAS after clawback</span><span class="v" id="vOas">{money((y.oas - y.clawback) / 12)}</span></div>
+            <div><span class="k" id="kOas">OAS after {money(y.clawback / 12)} clawback</span><span class="v" id="vOas">{money((y.oas - y.clawback) / 12)}</span></div>
             <div><span class="k">GIS, tax-free</span><span class="v" id="vGis">{money(y.gis / 12)}</span></div>
             <div class="is-on"><span class="k" id="kAll">All income after tax</span><span class="v" id="vAll">{money(y.afterTax / 12)}</span></div>
           </div>
