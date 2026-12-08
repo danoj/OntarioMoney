@@ -156,6 +156,29 @@ function grid(s: State, amortYears: number) {
   ($("grid") as HTMLTableElement).innerHTML = head + `<tbody>${body}</tbody>`;
 }
 
+// ---------- what would change this ----------
+let levers: (() => void)[] = [];
+function drawLevers(s: State, x: RenewalResult, amortYears: number) {
+  const base = { balance: s.balance, currentRate: s.curRate, currentPayment: s.payNow ?? undefined, remainingYears: s.remain, offeredRate: s.offer, shoppedRate: s.shop, newAmortYears: amortYears, termYears: s.term };
+  const L: { if: string; then: string; why: string; up: boolean; act: () => void }[] = [];
+  const half = Math.max(0.02, s.offer - 0.005);
+  const h = renewal({ ...base, offeredRate: half });
+  L.push({ if: `Get ${percent(half, 2)} instead`, then: `−${money(x.newPayment - h.newPayment)} a month`, why: `Half a point off the offer saves ${money((x.newPayment - h.newPayment) * s.term * 12)} over the ${s.term}-year term. Ask your lender to match a broker's quote.`, up: true, act: () => { inp("offer").value = String(half); } });
+  if (amortYears < 30 && s.remain < 30) {
+    const to = amortYears < 25 && s.remain < 25 ? 25 : 30;
+    const st = renewal({ ...base, newAmortYears: to });
+    L.push({ if: `Stretch to ${to} years`, then: `−${money(x.newPayment - st.newPayment)} a month`, why: `Lower payment, but about ${money(st.extendCost - x.extendCost)} more interest over the life of the mortgage.`, up: false, act: () => { inp(to === 25 ? "a25" : "a30").checked = true; } });
+  } else {
+    const back = renewal({ ...base, newAmortYears: s.remain });
+    L.push({ if: `Keep ${s.remain} years`, then: `+${money(back.newPayment - x.newPayment)} a month`, why: `Higher payment, but about ${money(x.extendCost)} less interest, and mortgage-free ${amortYears - s.remain} years sooner.`, up: true, act: () => { inp("aKeep").checked = true; } });
+  }
+  const pre = Math.min(10000, Math.max(0, s.balance - 1000));
+  const p = renewal({ ...base, balance: s.balance - pre });
+  L.push({ if: `Pay ${money(pre)} down at renewal`, then: `−${money(x.newPayment - p.newPayment)} a month`, why: "Renewal is the one time you can pay down any amount without a penalty.", up: true, act: () => { inp("balance").value = Math.round(s.balance - pre).toLocaleString("en-CA"); } });
+  levers = L.map((l) => l.act);
+  $("levers").innerHTML = L.map((l, i) => `<div class="om-lever"><span class="if">${l.if}</span><span class="then${l.up ? " up" : ""}">${l.then}</span><span class="why">${l.why}</span><button class="try" type="button" data-l="${i}">Try it</button></div>`).join("");
+}
+
 // ---------- render ----------
 function render(opts: { save?: boolean } = {}) {
   if (!shopTouched) inp("shop").value = String(Math.max(0.02, +inp("offer").value - RN.shopDiscount));
@@ -216,6 +239,7 @@ function render(opts: { save?: boolean } = {}) {
   else en.hidden = true;
   $("amortTxt").textContent = amortYears > s.remain ? `${amortYears - s.remain} more years to pay. Keep ${s.remain} to pay it off on time.` : "Stretching it lowers the payment and adds interest.";
 
+  drawLevers(s, x, amortYears);
   shockBars(x, s);
   balChart(x, s);
   grid(s, amortYears);
@@ -272,6 +296,11 @@ export function initRenewalPage() {
   $("term").addEventListener("change", () => render());
   document.querySelectorAll('input[name="amort"], input[name="path"], input[name="mtype"]').forEach((el) => el.addEventListener("change", () => render()));
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
+  $("levers").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-l]");
+    if (!b) return;
+    levers[+b.dataset.l!]?.(); render(); $("answer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
   $("clear").addEventListener("click", () => {
     try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); delete p.renewalPage; localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* ignore */ }
     location.href = location.pathname;
