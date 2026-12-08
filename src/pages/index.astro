@@ -37,10 +37,6 @@ const RB = P.rentBuy;
 const c4 = lines([{ vals: RB.rows.map((r) => r.buy), cls: "l1" }, { vals: RB.rows.map((r) => r.rent), cls: "l2" }], 560, 170, 120);
 const lastRB = RB.rows[RB.rows.length - 1];
 
-// P10 CPP + OAS by start age
-const RA = [[60, P.retirement.cpp60, 0], [65, P.retirement.cpp65, P.retirement.oas65], [70, P.retirement.cpp70, P.retirement.oas70]].map(([age, cpp, oas]) => ({ age, cpp, oas, tot: cpp + oas }));
-const rScale = (v: number) => (v / RA[2].tot) * 118;
-
 // P8 house hack waterfall
 const HH = P.hack;
 const hMax = HH.before;
@@ -208,35 +204,20 @@ const jsonLd = [
             </div>
           </div>
         </a>
-        <div class="om-split om-split-sub flip">
-          <div class="om-split-copy">
+        <a class="om-tile side wide-side" href="/cpp-oas-calculator/">
+          <div class="om-side-copy">
             <span class="om-tile-no">11 / CPP + OAS</span>
-            <h3>What will CPP and OAS pay you?</h3>
-            <p>Pick when to start, from 60 to 70, and see your government pensions, the OAS clawback, any GIS, and your monthly income after tax, with how long your savings last.</p>
-            <ul class="om-points">
-              <li>CPP at 60, 65 or 70, side by side</li>
-              <li>OAS clawback and GIS worked out for you</li>
-              <li>Pension splitting for couples</li>
-            </ul>
-            <a class="om-btn" href="/cpp-oas-calculator/">Estimate my pension</a>
+            <h3>How much will I get from CPP and OAS?</h3>
+            <p>Start at 60, 65 or 70, the OAS clawback, GIS, and your monthly income after tax, with how long your savings last.</p>
+            <span class="om-tile-cta">Estimate my pension</span>
           </div>
-          <a class="om-window is-feature" href="/cpp-oas-calculator/" aria-label="Open the CPP and OAS calculator">
-            <span class="om-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>ontariomoney.ca/cpp-oas-calculator/</span></span>
-            <div class="om-window-body">
-              <svg class="om-fall-mini" viewBox="0 0 360 170" role="img" aria-label={`Average CPP plus full OAS a month: start at 60 ${money(RA[0].tot)}, at 65 ${money(RA[1].tot)}, at 70 ${money(RA[2].tot)}.`}>
-                {RA.map((d, i) => (
-                  <g>
-                    <rect class="b" x={20 + i * 120} y={146 - rScale(d.cpp)} width="80" height={rScale(d.cpp)} rx="4"></rect>
-                    {d.oas > 0 && <rect class="a" x={20 + i * 120} y={146 - rScale(d.tot)} width="80" height={rScale(d.oas)} rx="4"></rect>}
-                    <text class="v" x={60 + i * 120} y={140 - rScale(d.tot)} text-anchor="middle">{money(d.tot)}</text>
-                    <text class="k" x={60 + i * 120} y="164" text-anchor="middle">Start at {d.age}</text>
-                  </g>
-                ))}
-              </svg>
-              <p class="om-viz-foot">A month on the average new CPP pension, plus full OAS from 65. <b>CPP</b> in green, <b>OAS</b> in blue. Waiting to 70 pays <b class="num">{money(RA[2].tot - RA[1].tot)}</b> more a month, for life.</p>
+          <div class="om-tile-viz">
+            <div class="om-resp">
+              <div class="om-tfsa-big"><span>{money(P.retirement.cpp + P.retirement.oas)}</span><small>a month from CPP + OAS at 65, on the average new CPP pension</small></div>
+              <p class="om-viz-foot">CPP at 60, 65 or 70: <b class="num">{money(P.retirement.cpp60)}</b> · <b class="num">{money(P.retirement.cpp65)}</b> · <b class="num">{money(P.retirement.cpp70)}</b>. OAS at 65 or 70: <b class="num">{money(P.retirement.oas65)}</b> · <b class="num">{money(P.retirement.oas70)}</b>.</p>
             </div>
-          </a>
-        </div>
+          </div>
+        </a>
       </section>
 
       <!-- ================= 02 BUY A HOME ================= -->
