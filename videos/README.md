@@ -40,12 +40,11 @@ systematically — pilot first, batch after the pilot proves the pipeline.
   Linux `apt install ffmpeg`). Used for assembly, captions, and thumbnails.
 - The repo: `danoj/OntarioMoney`. Videos do NOT go in git (large binaries).
   Working folder on Dan's PC: `~/OntarioMoney/videos/` (create it first run).
-  Voiceover mp3s are supplied by Muse. Each job file carries a `voiceover_url`;
-  Claude downloads it with curl into `videos/voiceovers/<job-id>.mp3` before
-  assembling. The URL is a Muse file link — it expires (the pilot link expires
-  2026-12-11), so run the job promptly after it is issued. Future jobs get a
-  fresh link each; the durable home for voiceovers is Dan's Google Drive once
-  that is connected. No manual file handling by Dan.
+  Voiceover mp3s live in Dan's Google Drive, in the "Ontario Money videos"
+  folder, shared anyone-with-link (reader). Each job file carries a
+  `voiceover_url` — a permanent Drive download link. Claude downloads it with
+  curl into `videos/voiceovers/<job-id>.mp3` before assembling. No manual file
+  handling by Dan; no expiry.
   Finished videos go to `videos/finished/<job-id>-720p.mp4`.
   Nothing in this folder is committed to the repo.
 
@@ -77,10 +76,15 @@ One JSON file per video in `videos/jobs/<job-id>.json`:
 ```
 
 Rules for every job:
-- Record the actions SILENTLY first (no live sync to the narration). Assemble
-  the voiceover over the footage in post with ffmpeg, trimming or gently
-  speeding the video to the narration length. Live sync is fragile; post
-  assembly is repeatable.
+- **Measure the voiceover first, then write timed steps.** Transcribe the
+  voiceover with word timestamps (Muse has a local faster-whisper setup in
+  `~/workspace/.venv-stt/`) and record the anchor times in the job file's
+  `timing_source`. Every step carries an exact `at` time and the `cue` — the
+  words spoken at that moment. Playwright sleeps to each timestamp and clicks;
+  the voiceover is overlaid at 0:00 in post. The video timeline is authored to
+  the voiceover timeline. Do NOT record at a fixed pace and stretch the video
+  afterwards — take 1 of the pilot did that and the race was at year 13–15
+  while the voice was still saying "Year one".
 - Never type a number into the tool that the script does not say. Never show a
   figure that is not the tool's own output.
 - Figures must be the tool's defaults unless the job says otherwise. If a
