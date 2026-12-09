@@ -1,0 +1,81 @@
+---
+// PRIVATE REVIEW PAGE for Daniel (dev preview only). Not linked anywhere, noindex.
+// DELETE THIS PAGE before merging the videos to main.
+import list from "../../../data/kids-videos.json";
+import { videoFiles, videoLength } from "../../../lib/videos";
+
+const NOTES: Record<string, string> = {
+  "k7-financial-fraud": "Re-take. Recorded in the parent and teacher view (the fraud questions only exist there).",
+  "allowance-compounder": "Switches to the parent view from 0:55 to 1:15 to show the grown-up card. Can be re-taken in kid view only.",
+  "annuity-calculator": "The voice says $4,387.93 and 0.005; the screen shows $4,388 and 0.5000%.",
+  "car-cost-calculator": "The voice says charging costs $351 a year; the screen shows it per month.",
+  "spend-save-give-jars": "The voice ends its count on \"thirty\"; the jar shows $32.",
+  "resp-calculator": "$50,722 has left the screen by the time the voice says it (it was shown 5 seconds earlier).",
+  "compound-interest": "Take 3, approved. The voice says $63.60; the screen rounds to $64.",
+  "savings-goal-calculator": "Re-take. Shows the new kid-view line \"Want it sooner? … $24.15 a week\" (dev only for now).",
+  "first-paycheque-calculator": "Re-take. Shows \"You keep $398.99\" while the voice says $99.75.",
+  "canadian-money-game": "Take 2, from Muse's new script.",
+  "credit-card-interest-calculator": "$551.49 and $865.23 are said by the voice only (the kid view shows the interest).",
+  "k7-credit-debt": "$551.49 and $865.23 are said by the voice only.",
+  "needs-vs-wants": "$51 is said by the voice only (it's the sum of the prices on screen).",
+};
+type V = { id: string; title: string; tool_url: string; seconds: number; take: number };
+const vids = list as V[];
+const groups = [
+  { h: "Kids tools", items: vids.filter((v) => !v.id.startsWith("k7-")) },
+  { h: "Grade 10 test topic explainers", items: vids.filter((v) => v.id.startsWith("k7-")) },
+];
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Video review (private)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7f8; color: #102229; }
+    header { background: #0d5c73; color: #fff; padding: 16px; position: sticky; top: 0; z-index: 2; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: .85rem; opacity: .9; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px; background: #e1eff3; font-size: .8rem; }
+    nav a { color: #08465a; background: #fff; border-radius: 999px; padding: 4px 10px; text-decoration: none; }
+    main { max-width: 900px; margin: 0 auto; padding: 12px; display: grid; gap: 16px; }
+    h2 { margin: 12px 4px 0; font-size: 1.05rem; }
+    article { background: #fff; border-radius: 12px; padding: 12px; display: grid; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); scroll-margin-top: 90px; }
+    article h3 { margin: 0; font-size: 1rem; }
+    .meta { font-size: .8rem; color: #445962; }
+    .meta a { color: #0d5c73; }
+    video { width: 100%; aspect-ratio: 16/9; background: #0d5c73; border-radius: 8px; }
+    .note { background: #fff7e6; border-left: 4px solid #e0a100; padding: 6px 10px; font-size: .85rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kids videos: review ({vids.length})</h1>
+    <p>Private page, dev preview only. Captions are on; tap a video to play.</p>
+  </header>
+  <nav>{vids.map((v, i) => <a href={`#${v.id}`}>{i + 1}</a>)}</nav>
+  <main>
+    {groups.map((g) => (
+      <>
+        <h2>{g.h}</h2>
+        {g.items.map((v) => {
+          const f = videoFiles(v.id);
+          return (
+            <article id={v.id}>
+              <h3>{vids.indexOf(v) + 1}. {v.title}</h3>
+              <p class="meta">{videoLength(v.seconds)} · take {v.take} · page: <a href={v.tool_url}>{v.tool_url}</a></p>
+              {NOTES[v.id] && <p class="note">{NOTES[v.id]}</p>}
+              <video controls playsinline preload="none" poster={f.poster}>
+                <source src={f.mp4} type="video/mp4" />
+                <track kind="captions" src={f.vtt} srclang="en" label="English" default />
+              </video>
+            </article>
+          );
+        })}
+      </>
+    ))}
+  </main>
+</body>
+</html>
