@@ -8,6 +8,7 @@ const HL = Hs.heloc as unknown as HelocRules & typeof Hs.heloc;
 const FIXED = Hs.mortgageRate.rate;
 const PROFILE_KEY = "ontario-money-profile-v1";
 const MARGIN_MAX = 0.015;
+const SAVE_V = 2;
 
 type Repay = "io" | "fixed" | "by";
 interface State { value: number; mort: number; have: number; type: HelocType; draw: number; margin: number; repay: Repay; pay: number; years: number; refi: boolean }
@@ -78,18 +79,21 @@ function loadProfile(): Partial<State> | null {
   try {
     const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     if (!p || p.version !== 1) return null;
-    if (p.helocPage) return p.helocPage as Partial<State>;
+    // Saved HELOC numbers from before 2026-12-09 23:55 UTC (v1) are ignored: they could carry a buying-page
+    // price into "what your home is worth" (Daniel saw $1,600,000).
+    if (p.helocPage && p.helocPage.v === SAVE_V) return p.helocPage as Partial<State>;
+    // Home value is NOT taken from the buying pages: their price is a home you plan to buy, not what yours is worth now.
+    // Mortgage balance only from the renewal calculator (your real mortgage today), not the payment page's projection.
     const s: Partial<State> = {};
-    if (p.homePrice > 0) { s.value = p.homePrice; $("valTxt").textContent = "From the price on your other Ontario Money pages. Update it to today's value."; }
-    const bal = p.renewalPage?.balance ?? p.renewal?.balance;
-    if (bal > 0) { s.mort = bal; $("mortTxt").textContent = "From your numbers on the mortgage pages. Use your latest statement if it's changed."; }
+    const bal = p.renewalPage?.balance;
+    if (bal > 0) { s.mort = bal; $("mortTxt").textContent = "From your numbers on the mortgage renewal calculator. Use your latest statement if it's changed."; }
     return Object.keys(s).length ? s : null;
   } catch { return null; }
 }
 function saveProfile(s: State) {
   try {
     const prev = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
-    localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...prev, version: 1, helocPage: s, heloc: { drawn: s.draw + s.have, rate: HL.prime + s.margin } }));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...prev, version: 1, helocPage: { ...s, v: SAVE_V }, heloc: { drawn: s.draw + s.have, rate: HL.prime + s.margin } }));
   } catch { /* storage blocked: the page still works */ }
 }
 
