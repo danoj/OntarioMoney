@@ -22,5 +22,17 @@
     "ACCESS_TEAM_DOMAIN": "late-shape-f53f.cloudflareaccess.com",
     "ACCESS_AUD": "28ee2842f019bb304de70403df5eea208827e3efc7a8b582e0d04d2795cf481d"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Worker Previews (each branch / pull request gets its own preview URL).
+  // Previews use a separate, empty suggestions database so test branches never touch the live board.
+  // Admin stays locked on previews: the Access check fails there and no ADMIN_PASSWORD is set.
+  "previews": {
+    "vars": {
+      "ACCESS_TEAM_DOMAIN": "late-shape-f53f.cloudflareaccess.com",
+      "ACCESS_AUD": "28ee2842f019bb304de70403df5eea208827e3efc7a8b582e0d04d2795cf481d"
+    },
+    "d1_databases": [
+      { "binding": "DB", "database_name": "ontariomoney-suggestions-preview", "database_id": "5e9c7d80-20f3-40c8-b4d4-5239010e385c" }
+    ]
+  }
 }
