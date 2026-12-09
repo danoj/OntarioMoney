@@ -1,7 +1,8 @@
 ---
 /** Kids page header: eyebrow, title, lede (slot) and the kid / grown-up view switch. */
-interface Props { eyebrow: string; title: string }
-const { eyebrow, title } = Astro.props;
+import ShareRow from "./ShareRow.astro";
+interface Props { eyebrow: string; title: string; shareLabel?: string }
+const { eyebrow, title, shareLabel } = Astro.props;
 ---
 <section class="om-kidhead">
   <span class="om-eyebrow">{eyebrow}</span>
@@ -11,4 +12,5 @@ const { eyebrow, title } = Astro.props;
     <button type="button" data-v="kid" aria-pressed="true">Kid view</button>
     <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
   </div>
+  <ShareRow label={shareLabel} />
 </section>

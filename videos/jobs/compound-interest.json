@@ -1,0 +1,98 @@
+{
+ "captions": "Captions come from the script field above, one sentence per cue. Do not auto-transcribe \u2014 the script IS the caption source.",
+ "download": "curl -L -o videos/voiceovers/compound-interest.mp3 \"https://drive.google.com/uc?export=download&id=1F3SOjjuqCF8lVKROTQZ1zMrS15BDw5Yv\" \u2014 run this first. If the download fails, stop and tell Dan to ask Muse for help; do not regenerate the voiceover yourself.",
+ "id": "compound-interest",
+ "output": "videos/finished/compound-interest-720p.mp4",
+ "script": "Two jars. Same thousand dollars. Same six percent a year. After twenty years, one has twenty-two hundred dollars, and the other has three thousand two hundred and seven. Same money, same rate. What's different? The simple jar only earns interest on the thousand dollars you started with. Sixty dollars a year, every year. Twenty years, twelve hundred dollars of interest, twenty-two hundred total. The compound jar earns interest on the interest too. Year one: sixty dollars. Year two: you're earning interest on a thousand and sixty, so sixty-three dollars and sixty cents instead of sixty. It starts slow, and then it takes off. By year twenty: three thousand two hundred and seven dollars. The difference is a thousand and seven dollars, and you didn't add a single dollar. That's why starting early matters. And it works the other way too. Borrow five hundred dollars on a credit card at twenty percent, pay nothing back, and the debt grows the same way, against you. Try it yourself. Race the jars on Ontario Money.",
+ "steps": [
+  {
+   "at": "0:00",
+   "cue": "Two jars.",
+   "do": "Open the tool page, kid view, both jars at $1,000, year 0. Hold."
+  },
+  {
+   "at": "0:07",
+   "cue": "After twenty years, one has twenty-two hundred dollars...",
+   "do": "PREVIEW: click Wait another year 20 times rapidly to reach year 20 ($2,200 vs $3,207). Verify with a screenshot that the frame shows year 20 totals, then hold. This is the destination preview \u2014 the zoom in the effects section applies here."
+  },
+  {
+   "at": "0:13",
+   "cue": "...and the other has three thousand two hundred and seven.",
+   "do": "Still holding the year 20 preview. No click."
+  },
+  {
+   "at": "0:15",
+   "cue": "Same money, same rate. What is different?",
+   "do": "Click Start over to reset to year 0, both jars $1,000. Hold."
+  },
+  {
+   "at": "0:16",
+   "cue": "The simple jar only earns interest on the thousand dollars you started with.",
+   "do": "Click Wait another year ONCE: year 1, both jars $1,060. Hold. This one click illustrates the $60 the voice is describing."
+  },
+  {
+   "at": "0:33",
+   "cue": "Year one: sixty dollars.",
+   "do": "No click. Already at year 1 ($1,060). Hold."
+  },
+  {
+   "at": "0:36",
+   "cue": "Year two: you are earning interest on a thousand and sixty...",
+   "do": "Click Wait another year ONCE: year 2, simple $1,120, compound $1,124. Hold while the voice explains the $63.60."
+  },
+  {
+   "at": "0:44",
+   "cue": "It starts slow, and then it takes off.",
+   "do": "Race: click Wait another year 18 times, about 3 clicks/second, from year 2 to year 20. Land on year 20 ($2,200 vs $3,207) by 0:50."
+  },
+  {
+   "at": "0:50",
+   "cue": "By year twenty: three thousand two hundred and seven dollars.",
+   "do": "Hold on the year 20 totals: $2,200 vs $3,207."
+  },
+  {
+   "at": "0:52",
+   "cue": "The difference is a thousand and seven dollars...",
+   "do": "Hold on the totals. No click."
+  },
+  {
+   "at": "1:00",
+   "cue": "And it works the other way, too.",
+   "do": "Switch to borrowing mode ($500 on a credit card at 19.99%)."
+  },
+  {
+   "at": "1:02",
+   "cue": "Borrow five hundred dollars on a credit card at twenty percent...",
+   "do": "Advance the borrowing jars 5 years (to $1,347) by about 1:09, then hold."
+  },
+  {
+   "at": "1:11",
+   "cue": "Try it yourself. Race the jars on Ontario Money.",
+   "do": "Switch back to the You are saving tab. Note: this resets the race to year 0 ($1,000/$1,000) \u2014 that is fine, it is the starting state inviting the viewer to try it. Hold to the end of the voiceover (74.7s), then the end card."
+  }
+ ],
+ "title": "Simple vs compound interest: which grows faster?",
+ "tool_url": "https://ontariomoney.ca/kids/compound-interest-calculator/",
+ "viewport": {
+  "width": 1920,
+  "height": 1080
+ },
+ "voiceover_local": "videos/voiceovers/compound-interest.mp3",
+ "voiceover_seconds": 74.7,
+ "voiceover_url": "https://drive.google.com/uc?export=download&id=1F3SOjjuqCF8lVKROTQZ1zMrS15BDw5Yv",
+ "youtube_description": "Two jars. Same $1,000, same 6% a year. After 20 years one has $2,200 and the other has $3,207. Try it yourself: https://ontariomoney.ca/kids/compound-interest-calculator/",
+ "youtube_title": "Simple vs Compound Interest: $1,000 at 6% for 20 Years",
+ "voiceover_source": "Google Drive, Ontario Money videos folder, anyone-with-link (permanent)",
+ "timing_source": "Whisper word timestamps measured from the voiceover mp3, 2026-12-08. Anchors: Year one 33.5s, Year two 35.8s, takes off 46.2s, By year 20 47.5s, difference 52.0s, other way 60.9s, Try it yourself 71.0s, Race the jars 72.2s. Total voiceover 74.7s.",
+ "method": "Author the video timeline to the voiceover timeline. Playwright sleeps to each step timestamp and clicks; the voiceover is overlaid at 0:00 in post. Do NOT record at a fixed pace and stretch the video afterwards \u2014 that is what broke the sync in take 1. NOTE: this tool advances BOTH jars together with Wait another year; there is no per-jar advance, so do not try to run the simple jar alone and then the compound jar.",
+ "retake_reason": "Take 2 fixed the sync. Take 3 adds the destination preview (show year 20 briefly during the intro, then reset) with a slight zoom into the jars, plus fade in/out. House style for the batch: record 1080p, deliver 720p, one zoom at the key moment.",
+ "take": 3,
+ "effects": {
+  "record": "Record at 1920x1080 so zooms stay sharp; deliver at 720p.",
+  "fade": "Fade in 0.5s at the start, fade out 0.5s at the end.",
+  "zoom_preview": "During the year-20 preview (0:07-0:13), zoom about 1.4x into the jars panel \u2014 the left half of the frame containing both jars and the $2,200 / $3,207 totals \u2014 easing in over 0.5s, easing out when returning to year 0. Measure the exact region from a screenshot of the frame; do not guess pixel coordinates blind."
+ },
+ "known_nits": [
+  "At year 2 the tool displays Compound earned $64 (rounded) while the voice says sixty-three dollars and sixty cents. 40 cents of rounding. NOT worth re-rendering the voiceover; leave as is."
+ ]
+}

@@ -13,7 +13,8 @@
     "url": "git+https://github.com/danoj/OntarioMoney.git"
   },
   "dependencies": {
-    "astro": "7.4.12"
+    "astro": "7.4.12",
+    "qrcode": "1.5.4"
   },
   "private": true,
   "type": "module",
