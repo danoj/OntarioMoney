@@ -6,6 +6,7 @@ import KidsNext from "../../../components/kids/KidsNext.astro";
 import { SHOP, receipt, billFor, countUp } from "../../../lib/calc/kids-g46";
 import { fmt } from "../../../lib/calc/coins";
 import { kidsLd } from "../../../lib/kids-seo";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const d = (c: number) => "$" + (c / 100).toFixed(2);
 const ex4 = receipt(["ball", "stickers", "notebook"], 4), b4 = billFor(ex4.cash)!;
@@ -34,6 +35,8 @@ const jsonLd = kidsLd({ name: "Shopping and making change game for kids", path: 
     <KidsHead eyebrow="Kids · Grades 4–5 · Shopping and change" title="Add it up. What's your change?">
       Fill your basket, pay with a bill, and work out the change in your head. In Grade 5 mode, the <strong>13% HST</strong> goes on at the till, just like a real store.
     </KidsHead>
+
+    <KidsVideo id="shopping-and-change" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-modeswitch" role="group" aria-label="Which grade">

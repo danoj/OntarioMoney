@@ -1,14 +1,16 @@
 ---
-import { KIDS_VIDEOS, videoFiles } from "../../lib/videos";
-interface Props { id: string; intro?: string }
-const { id, intro } = Astro.props;
+import { KIDS_VIDEOS, videoFiles, videoLength } from "../../lib/videos";
+interface Props { id: string; intro?: string; heading?: string; level?: 2 | 3 }
+const { id, intro, heading = "Watch it first", level = 2 } = Astro.props;
 const v = KIDS_VIDEOS[id];
+if (!v) throw new Error(`Unknown kids video: ${id}`);
 const f = videoFiles(id);
-const len = `${Math.floor(v.seconds / 60)}:${String(v.seconds % 60).padStart(2, "0")}`;
+const H = level === 3 ? "h3" : "h2";
+const hid = `vid-${id}`;
 ---
-<section class="om-card om-video" aria-labelledby={`vid-${id}`}>
+<section class="om-card om-video" id={`video-${id}`} aria-labelledby={hid}>
   <div class="om-card-head">
-    <h2 id={`vid-${id}`}>▶ Watch it first <span class="om-video-len">{len}</span></h2>
+    <H id={hid}><span aria-hidden="true">▶</span> {heading} <span class="om-video-len">{videoLength(v.seconds)}</span></H>
     <span class="om-help">Captions on. Works with the sound off.</span>
   </div>
   {intro && <p class="om-help">{intro}</p>}
@@ -19,6 +21,6 @@ const len = `${Math.floor(v.seconds / 60)}:${String(v.seconds % 60).padStart(2, 
   </video>
   <details class="om-video-tx">
     <summary>Read what the video says</summary>
-    <p>{v.transcript}</p>
+    <p>{v.script}</p>
   </details>
 </section>

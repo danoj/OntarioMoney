@@ -3,6 +3,7 @@ import Base from "../../../layouts/Base.astro";
 import KidJar from "../../../components/KidJar.astro";
 import { allowanceProject, monthlyToAge } from "../../../lib/calc/allowance";
 import { money } from "../../../lib/site";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const D = { weekly: 10, startAge: 8, growth: 0.08, years: 10 };
 const r = allowanceProject(D);
@@ -48,6 +49,8 @@ const jsonLd = [
         <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
       </div>
     </section>
+
+    <KidsVideo id="allowance-compounder" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <p class="om-guess"><span aria-hidden="true">✋</span><span><b>Guess first:</b> how much will be in the jar when you're {r.endAge}? Then press the button.</span></p>

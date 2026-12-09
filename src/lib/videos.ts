@@ -1,21 +1,23 @@
-// Kids videos. Files are self-hosted (no YouTube player on /kids/: no tracking, no ads).
-// Files live in the private R2 bucket ontariomoney-media and are served by our Worker at /media/*.
+// Kids videos (made by recording the real tools; scripts by Muse, approved by Daniel).
+// Files live in the private R2 bucket ontariomoney-media and are served by our Worker at /media/*:
+// no YouTube player on /kids/, so no tracking and no ads.
+import list from "../data/kids-videos.json";
+
 export const VIDEO_BASE = "/media/videos/kids";
 
-export interface KidsVideo {
-  id: string;            // folder name under VIDEO_BASE
-  title: string;
-  seconds: number;
-  transcript: string;    // the voiceover script, shown under the player
-}
+export interface KidsVideo { id: string; title: string; tool_url: string; seconds: number; script: string; take: number }
 
-export const KIDS_VIDEOS: Record<string, KidsVideo> = {
-  "compound-interest": {
-    id: "compound-interest",
-    title: "Simple vs compound interest: which grows faster?",
-    seconds: 78,
-    transcript: "Two jars. Same thousand dollars. Same six percent a year. After twenty years, one has twenty-two hundred dollars, and the other has three thousand two hundred and seven. Same money, same rate. What's different? The simple jar only earns interest on the thousand dollars you started with. Sixty dollars a year, every year. Twenty years, twelve hundred dollars of interest, twenty-two hundred total. The compound jar earns interest on the interest too. Year one: sixty dollars. Year two: you're earning interest on a thousand and sixty, so sixty-three dollars and sixty cents instead of sixty. It starts slow, and then it takes off. By year twenty: three thousand two hundred and seven dollars. The difference is a thousand and seven dollars, and you didn't add a single dollar. That's why starting early matters. And it works the other way too. Borrow five hundred dollars on a credit card at twenty percent, pay nothing back, and the debt grows the same way, against you. Try it yourself. Race the jars on Ontario Money.",
-  },
+export const KIDS_VIDEOS: Record<string, KidsVideo> = Object.fromEntries((list as KidsVideo[]).map((v) => [v.id, v]));
+
+/** The one-minute explainer for each Grade 10 test topic (data/grade10-practice.json topic ids). */
+export const TOPIC_VIDEOS: Record<string, string> = {
+  budgeting: "k7-budgeting",
+  interest: "compound-interest",
+  earning: "k7-earning-saving",
+  taxes: "k7-taxes",
+  credit: "k7-credit-debt",
+  consumer: "k7-consumer-awareness",
+  fraud: "k7-financial-fraud",
 };
 
 export const videoFiles = (id: string) => ({
@@ -23,3 +25,5 @@ export const videoFiles = (id: string) => ({
   vtt: `${VIDEO_BASE}/${id}/${id}.vtt`,
   poster: `${VIDEO_BASE}/${id}/poster.jpg`,
 });
+
+export const videoLength = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "compound-interest",
+    "title": "Simple vs compound interest: which grows faster?",
+    "tool_url": "/kids/compound-interest-calculator/",
+    "seconds": 78,
+    "script": "Two jars. Same thousand dollars. Same six percent a year. After twenty years, one has twenty-two hundred dollars, and the other has three thousand two hundred and seven. Same money, same rate. What's different? The simple jar only earns interest on the thousand dollars you started with. Sixty dollars a year, every year. Twenty years, twelve hundred dollars of interest, twenty-two hundred total. The compound jar earns interest on the interest too. Year one: sixty dollars. Year two: you're earning interest on a thousand and sixty, so sixty-three dollars and sixty cents instead of sixty. It starts slow, and then it takes off. By year twenty: three thousand two hundred and seven dollars. The difference is a thousand and seven dollars, and you didn't add a single dollar. That's why starting early matters. And it works the other way too. Borrow five hundred dollars on a credit card at twenty percent, pay nothing back, and the debt grows the same way, against you. Try it yourself. Race the jars on Ontario Money.",
+    "take": 3
+  },
+  {
+    "id": "annuity-calculator",
+    "title": "Annuities: what regular payments are worth",
+    "tool_url": "/kids/annuity-calculator/",
+    "seconds": 63,
+    "script": "Put a hundred dollars a month away for ten years at six percent, and it grows to sixteen thousand three hundred and eighty-eight dollars. You put in twelve thousand dollars, and interest adds four thousand three hundred and eighty-seven dollars and ninety-three cents. Flip it around. Receiving a hundred dollars a month for ten years is worth nine thousand and seven dollars and thirty-five cents today. That's the present value, and it's also how much you could borrow if you can afford a hundred dollars a month. Same payments, same rate, two directions. The trick is matching the rate and the number of periods to the payments. Six percent a year, paid monthly, means i is zero point zero zero five, and n is a hundred and twenty. Get that wrong and the answer is wildly off. Try it yourself. Work out an annuity on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "appreciation-depreciation",
+    "title": "What's it worth in a few years?",
+    "tool_url": "/kids/appreciation-depreciation/",
+    "seconds": 66,
+    "script": "Some things lose value the day you buy them. Others can gain. A thirty thousand dollar car losing fifteen percent a year is worth about twenty-five thousand five hundred dollars after one year, and thirteen thousand three hundred and eleven dollars after five. It lost sixteen thousand six hundred and eighty-nine dollars. A phone falls even faster. Twelve hundred dollars, losing thirty percent a year, is worth just two hundred and two dollars after five years. But a home bought for six hundred thousand dollars, gaining three percent a year, is worth six hundred and ninety-five thousand five hundred and sixty-four dollars after five years. Same formula for all three. V equals P times one plus r to the power of t, with r negative when value drops. The lines curve because the change is a percentage of the current value, not a fixed amount. Try it yourself. Slide the years on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "buy-vs-lease-calculator",
+    "title": "Buy the car or lease it?",
+    "tool_url": "/kids/buy-vs-lease-calculator/",
+    "seconds": 59,
+    "script": "Thirty thousand dollars for a car. Lease it for four hundred and eighty-five dollars a month, or buy it with a loan for six hundred and twelve dollars a month. The lease looks cheaper, and the payment is lower. But what do you have after three years? Leasing costs twenty thousand four hundred and fifty dollars over three years, and the car goes back. You own nothing. Buying costs twenty-two thousand one hundred and eighty-six dollars once you count what the car is still worth, and the car is yours, worth about sixteen thousand five hundred dollars. So over three years, the lease is cheaper, but you walk away empty-handed. Keep the bought car for ten years after the loan is paid off, and buying usually wins. A lower payment isn't always a lower cost. Try it yourself. Compare buy and lease on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "car-cost-calculator",
+    "title": "What does a car really cost a month?",
+    "tool_url": "/kids/car-cost-calculator/",
+    "seconds": 60,
+    "script": "The loan payment is about five hundred and twenty-eight dollars a month. But a twenty-eight thousand dollar car costs about nine hundred and thirty-one dollars a month, all in. Where does the rest go? Insurance, gas, upkeep, and the value the car loses while you own it. Over five years it adds up to fifty-five thousand eight hundred and thirty-two dollars, about seventy-four cents for every kilometre you drive. Switch to electric, and charging costs about three hundred and fifty-one dollars a year instead of fifteen hundred and seventy-five for gas. But the electric car costs forty-two thousand dollars to buy, so over five years it totals sixty thousand six hundred and sixty-one dollars, more than the gas car. The payment is the smallest surprise. Try it yourself. Add up the real cost of a car on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "credit-card-interest-calculator",
+    "title": "What does $500 on a credit card really cost?",
+    "tool_url": "/kids/credit-card-interest-calculator/",
+    "seconds": 65,
+    "script": "A five hundred dollar purchase on a credit card at nineteen point nine nine percent. Pay the whole bill when it comes, and it costs exactly five hundred dollars. No interest. Pay fifty dollars a month, and it takes twelve months and costs five hundred and fifty-one dollars and forty-nine cents. That's fifty-one dollars and forty-nine cents of interest. But pay only the minimum, and it takes six years and eight months, and costs eight hundred and sixty-five dollars and twenty-three cents. That's three hundred and sixty-five dollars of interest on a five hundred dollar purchase. Why so long? The minimum payment is three percent of what you owe, or ten dollars, whichever is more. As the balance shrinks, the payment shrinks too, and most of it goes to interest. The minimum isn't a plan, it's the slowest way out. Pay in full when you can. Try it yourself. Race the three ways to pay on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "allowance-compounder",
+    "title": "Your allowance could grow to $7,957 — watch the jar grow",
+    "tool_url": "/kids/allowance-compounder/",
+    "seconds": 82,
+    "script": "Ten dollars a week, from age eight to eighteen. How much is in the jar at the end? Seven thousand nine hundred and fifty-seven dollars. You only put in five thousand two hundred. The other two thousand seven hundred and fifty-seven dollars is money your money made. How? The jar grows eight percent a year, and the growth stays in the jar, so next year it grows on everything, even last year's growth. In a piggy bank, with no growth at all, it would just be five thousand two hundred dollars. Watch the orange part. At first it's a thin line on top. But in the very last year, the jar grows five hundred and ninety-one dollars all on its own. That's more than the five hundred and twenty dollars you put in that year. That's the moment the money starts working harder than you do. It works for grown-ups too. Fifty dollars a month from age fifteen grows to about a hundred and eighty-nine thousand three hundred and sixty dollars by sixty-five. Start ten years later and it's ninety-nine thousand five hundred and seventy-five. Starting early beats saving more. Try it yourself. Grow your jar on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "budget-builder",
+    "title": "Your first budget: $20 an hour in Ontario",
+    "tool_url": "/kids/budget-builder/",
+    "seconds": 62,
+    "script": "You're nineteen, working full time at twenty dollars an hour. Before tax, that's three thousand two hundred and fifty dollars a month. After tax, CPP, and EI, you take home two thousand six hundred and seventy-two dollars. That's the money you actually get to plan with. Rent for a room in a shared apartment is nine hundred dollars. A common guideline says keep rent under about thirty percent of your pay before tax. Nine hundred is twenty-eight percent, so you're inside it. Food, transit, a phone, and some fun, and three hundred dollars to savings, and you still have five hundred and forty-one dollars left over. Then life happens. Rent goes up, hours get cut, a bill arrives. Something has to give. That's what a budget is for. You decide in advance what gives. Try it yourself. Build your first budget on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "canadian-money-game",
+    "title": "Canadian money game: nickels, dimes, quarters, loonies and toonies",
+    "tool_url": "/kids/canadian-money-game/",
+    "seconds": 62,
+    "script": "Nickels, dimes, quarters, loonies and toonies. How well do you know Canadian money? In grade one, you name the coins. Which one is the nickel? The small one — even next to a five-dollar bill. In grade two, you make the same amount in different ways. Make a dollar sixty. A loonie, a fifty-cent coin and a dime. Or six quarters and a dime. Or sixteen dimes. Any coins that add up are right. In grade three, you work out the change. A ball costs seven dollars. You pay with ten. What's your change? Three dollars. Count up from the price. Seven to eight is a dollar. Eight to ten is two more. Three dollars. And no pennies. Canada stopped using them in twenty thirteen, so prices round to five cents. Try it yourself. Play the Canadian money game on Ontario Money.",
+    "take": 2
+  },
+  {
+    "id": "currency-converter",
+    "title": "How far does $100 Canadian go? (Rates: Bank of Canada, Dec 3, 2026)",
+    "tool_url": "/kids/currency-converter/",
+    "seconds": 72,
+    "script": "How far does a hundred Canadian dollars go? On December third, two thousand and twenty-six, one US dollar cost one dollar forty-two sixty-six Canadian. So a hundred Canadian dollars buys about seventy US dollars and ten cents. The same hundred dollars buys sixty-four euros and eighty cents, or eleven thousand two hundred and sixty-one yen. Rates change every day, so these are a snapshot, not a promise. Check the Bank of Canada for today's numbers. Now here's the part that costs real money. A hoodie priced at eighty US dollars costs a hundred and fourteen dollars and thirteen cents on a no-fee card. On most cards, with a two and a half percent fee, a hundred and sixteen dollars and ninety-eight cents. Cash from your bank before you go, a hundred and seventeen dollars and fifty-five cents. Cash from an airport booth, a hundred and twenty-four dollars and forty cents. Same hoodie, ten dollars and twenty-seven cents more, just for how you paid. Try it yourself. Convert your dollars on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "financial-literacy-practice-test",
+    "title": "How the Grade 10 financial literacy practice test works",
+    "tool_url": "/kids/financial-literacy-practice-test/",
+    "seconds": 65,
+    "script": "In Grade ten in Ontario, you need seventy percent on a financial literacy test to graduate. That's ten out of fourteen questions, and you get up to two tries. This is not the official test. It's Ontario Money's own practice version, with the same seven topics: budgeting, interest rates, earning and saving, taxes, credit and debt, consumer awareness, and financial fraud. Two questions per topic, fourteen in all, picked at random from fifty-six. After every question you get the worked answer, so you can see exactly where the numbers came from. At the end there's a score sheet by topic, so you know what to work on next. Your best score is saved on this device only. No accounts, no sign-in. When you're ready for the real thing, the learning modules and the official test are made by TVO. Try it yourself. Take the practice test on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "first-paycheque-calculator",
+    "title": "Your first paycheque: $405.60 earned, $398.99 kept — where does the rest go?",
+    "tool_url": "/kids/first-paycheque-calculator/",
+    "seconds": 79,
+    "script": "Your first job. Ontario's student minimum wage is sixteen dollars and ninety cents an hour. Work twelve hours a week, and every two weeks you earn four hundred and five dollars and sixty cents. But you don't keep all of it. Your pay stub shows the story. Employment insurance takes six dollars and sixty-one cents. CPP takes nothing yet, because it only starts at eighteen. Income tax takes nothing too, because you don't earn enough in a year. So you keep three hundred and ninety-eight dollars and ninety-nine cents. That's net pay. Gross pay is what you earned. Net pay is what lands in your account. At eighteen, the wage goes up to seventeen dollars and ninety-five cents, so the same hours earn four hundred and thirty dollars and eighty cents, and CPP starts. You keep four hundred and six dollars and sixteen cents. That CPP money isn't gone. It builds your pension. Want a saving habit? Take twenty-five percent of every paycheque. That's ninety-nine dollars and seventy-five cents a pay. Try it yourself. See your first paycheque on Ontario Money.",
+    "take": 2
+  },
+  {
+    "id": "k7-budgeting",
+    "title": "Budgeting for the Grade 10 test: a first-job budget that has to bend",
+    "tool_url": "/kids/budget-builder/",
+    "seconds": 61,
+    "script": "You missed questions on budgeting, so here is the idea in sixty seconds. A budget is a plan for your money: what comes in, what goes out, and what's left over. Try it with a first job. You're nineteen, working full time at twenty dollars an hour. That's three thousand two hundred and fifty dollars a month before tax, and two thousand six hundred and seventy-two after tax. Rent is nine hundred dollars, about twenty-eight percent of your pay before tax. The guideline says keep housing under thirty percent. Food, transit, a phone and some fun, plus three hundred dollars to savings, leave five hundred and forty-one dollars to spare. Then life happens. Rent goes up, or your hours get cut, and something has to give. That's the whole skill: when one number moves, you decide what changes. Try it yourself. Build your budget on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "k7-consumer-awareness",
+    "title": "Buy or lease a car? Compare the whole deal",
+    "tool_url": "/kids/buy-vs-lease-calculator/",
+    "seconds": 78,
+    "script": "You missed questions on consumer awareness, so here is the idea in sixty seconds. Before you buy, compare the whole deal, not just the monthly payment. A thirty thousand dollar car. Lease it for four hundred and eighty-five dollars a month, or buy it with a loan for six hundred and twelve dollars a month. The lease looks cheaper, and it is, at first. After three years, leasing has cost twenty thousand four hundred and fifty dollars, and buying has cost twenty-two thousand one hundred and eighty-six dollars, once you count what the car is still worth. But look at what you have. The leased car goes back. You own nothing. The bought car is yours, worth about sixteen thousand five hundred dollars, even though you still owe thirteen thousand six hundred and sixty-four dollars on the loan. And if you keep a bought car after the loan is paid off, buying usually wins. A lower payment is not always a lower cost. Read the deal, count the total, and ask what you own at the end. Try it yourself. Compare buy and lease on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "k7-credit-debt",
+    "title": "What $500 on a credit card really costs",
+    "tool_url": "/kids/credit-card-interest-calculator/",
+    "seconds": 75,
+    "script": "You missed questions on credit and debt, so here is the idea in sixty seconds. Buy something for five hundred dollars on a credit card at nineteen point nine nine percent. Pay the whole bill when it comes, and it costs exactly five hundred dollars. Pay fifty dollars a month, and it takes twelve months and costs five hundred and fifty-one dollars and forty-nine cents. That is fifty-one dollars and forty-nine cents of interest. Now pay only the minimum, three percent of what you owe, or ten dollars, whichever is more. It takes six years and eight months, and it costs eight hundred and sixty-five dollars and twenty-three cents. Three hundred and sixty-five dollars of interest, on a five hundred dollar purchase. Why so long? The minimum shrinks as your balance shrinks, so most of each payment is interest for years. The minimum is the smallest amount you can pay without a penalty. It is not a plan. Never pay interest: pay the full statement balance by the due date, every month. Try it yourself. See what five hundred dollars really costs on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "k7-earning-saving",
+    "title": "Earning and saving for the Grade 10 test: gross pay vs net pay",
+    "tool_url": "/kids/first-paycheque-calculator/",
+    "seconds": 83,
+    "script": "You missed questions on earning and saving, so here is the idea in sixty seconds. Your first job pays Ontario's student minimum wage, sixteen dollars and ninety cents an hour. Work twelve hours a week and every two weeks you earn four hundred and five dollars and sixty cents. That's gross pay, what you earned. But it isn't what lands in your account. Employment insurance comes off, six dollars and sixty-one cents. Canada Pension Plan starts at eighteen, so it's zero for now. Income tax is zero too, because you don't earn enough in a year. What you keep, three hundred and ninety-eight dollars and ninety-nine cents, is net pay. Gross is what you earned. Net is what you keep. Turn eighteen and the wage goes up to seventeen dollars and ninety-five cents, and Canada Pension Plan starts coming off too. And saving works on net, because that's the money you actually have. Save a quarter of every paycheque and that's ninety-nine dollars and seventy-five cents a pay. Once you know your net pay, try the savings goal calculator next. Try it yourself. See your first paycheque on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "k7-financial-fraud",
+    "title": "Spot the scam: fake CRA refund texts and gift card calls",
+    "tool_url": "/kids/financial-literacy-practice-test/",
+    "seconds": 74,
+    "script": "You missed questions on financial fraud, so here is the idea in sixty seconds. Spot the scam before it costs you. A text arrives: the Canada Revenue Agency owes you a refund. Tap the link, sign in to your bank, claim it. Stop. No real bank or prize ever asks you to sign in through a text link. That is phishing, a fake message trying to steal your login. Do not tap the link. Delete it, or forward it to seven seven two six, S-P-A-M. The same trick comes by phone. A caller says you owe tax and will be arrested today unless you pay with gift cards. Hang up. The CRA never asks for payment by gift card, and never threatens arrest. If a deal looks too good to be true, like two hundred dollar sneakers for forty dollars on a new site that only takes e-transfer, it is. Report scams to the Canadian Anti-Fraud Centre. Talk to someone you trust. Try it yourself. Practise spotting scams on Ontario Money.",
+    "take": 2
+  },
+  {
+    "id": "k7-taxes",
+    "title": "Taxes on your first paycheque: gross pay vs net pay",
+    "tool_url": "/kids/first-paycheque-calculator/",
+    "seconds": 76,
+    "script": "You missed questions on taxes, so here is the idea in sixty seconds. Your first paycheque has two numbers, and they are not the same. You work twelve hours a week at Ontario's student minimum wage, sixteen dollars and ninety cents an hour. Every two weeks you earn four hundred and five dollars and sixty cents. That is gross pay, what you earned. Then a little comes off. Employment Insurance, six dollars and sixty-one cents. CPP is zero. That starts at eighteen. Income tax is zero too. You have not earned enough yet. What lands in your account is three hundred and ninety-eight dollars and ninety-nine cents. That is net pay, what you keep. Turn eighteen, and the wage rises to seventeen dollars and ninety-five cents. The same hours earn four hundred and thirty dollars and eighty cents, CPP starts, and you keep four hundred and six dollars and sixteen cents. A sixty dollar hoodie, plus thirteen percent HST, is sixty-seven dollars and eighty cents at the till. Try it yourself. See your first paycheque on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "money-choices-sorter",
+    "title": "Spend, save, earn, invest or donate? Sorting ten money choices",
+    "tool_url": "/kids/money-choices-sorter/",
+    "seconds": 65,
+    "script": "Every dollar you get has five places it can go. Spend it, save it, earn it, invest it, or donate it. This sorter gives you ten cards. A slushie after school: that's spending, the money is gone. Raking a neighbour's leaves for ten dollars: that's earning, you worked for it. Birthday money put away for later: that's saving. Two dollars to the school food drive: that's donating, you give it to help others. A share of a company, with a parent's help: that's investing, it could grow, but it could shrink too. Then comes the trade-off. You get ten dollars a week, and you want a sixty-dollar bike. Save four dollars a week and you get there in fifteen weeks, with six dollars a week left to spend. Save six a week and you're there in ten weeks, but only four left to spend. Same money, same bike. The only question is how fast you want it. Try it yourself. Sort the cards on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "needs-vs-wants",
+    "title": "Needs vs wants: pack a $40 camping trip",
+    "tool_url": "/kids/needs-vs-wants/",
+    "seconds": 66,
+    "script": "Winter boots. Need or want? A need keeps you safe, healthy, or gets you to school. Boots in an Ontario winter keep you warm and dry, so that's a need. A new video game? Fun, but you'd be fine without it. That's a want. Some cards could go either way. Shoes that fit are a need. The famous brand name on them is a want. The reason matters more than the answer. Now here's the test. You're packing for the class camping trip, and you have forty dollars. The needs cost twenty-nine dollars. A sleeping bag for ten, a water bottle for five, bug spray for six, and a flashlight for eight. Forty minus twenty-nine leaves eleven dollars. Everything on the list would cost fifty-one dollars, so you can't have it all. Which wants do you pick, and what do you save? Try it yourself. Sort the cards and pack your trip on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "resp-calculator",
+    "title": "The RESP: $2,500 a year becomes $84,691 by age 18",
+    "tool_url": "/kids/resp-calculator/",
+    "seconds": 73,
+    "script": "Here's free money for your child's education. Put two thousand five hundred dollars a year into an RESP from birth, and the government adds twenty percent on top. That's five hundred dollars a year, free, up to seven thousand two hundred dollars per child. By eighteen, the RESP could be worth eighty-four thousand six hundred and ninety-one dollars. Forty-five thousand is your money. Seven thousand two hundred is the grant. And thirty-two thousand four hundred and ninety-one dollars is growth. But watch what happens if you wait. Start the same two thousand five hundred dollars a year at age nine, and it's about thirty-three thousand nine hundred and sixty-nine dollars. That's fifty thousand seven hundred and twenty-two dollars less, just for starting nine years later. Started late? Unused grant room carries forward. You can put in up to five thousand dollars in a year and get up to a thousand dollars of grant until you've caught up. The grant is free money, but only if you claim it. Try it yourself. See your child's RESP on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "savings-goal-calculator",
+    "title": "Save for a laptop: $1,200 is really $1,356",
+    "tool_url": "/kids/savings-goal-calculator/",
+    "seconds": 59,
+    "script": "A laptop costs twelve hundred dollars. But the price tag is not the price. In Ontario, thirteen percent HST goes on at the till, so the real cost is one thousand three hundred and fifty-six dollars. You've already saved a hundred dollars, so there's one thousand two hundred and fifty-six dollars to go. Here's your plan. You get twenty-five dollars a week, you spend ten, and you save fifteen. One thousand two hundred and fifty-six divided by fifteen is eighty-four weeks. About twenty months. Want it sooner? To have it in twelve months, you'd need to save twenty-four dollars and fifteen cents a week. Spend a little less, earn a little more, or both. The budget decides the speed. Try it yourself. Plan your goal on Ontario Money.",
+    "take": 2
+  },
+  {
+    "id": "shopping-and-change",
+    "title": "Making change: a $9.28 basket, 13% HST, and $9.50 back",
+    "tool_url": "/kids/shopping-and-change/",
+    "seconds": 65,
+    "script": "A notebook and some markers. The notebook is three dollars and forty-nine cents, the markers are five dollars and seventy-nine cents. Add them up: nine dollars and twenty-eight cents. But that's not what you pay at the till. In Ontario, thirteen percent HST goes on top. Thirteen percent of nine twenty-eight is a dollar twenty-one. So the total is ten dollars and forty-nine cents. Paying cash, that rounds to ten dollars and fifty cents, because Canada has no pennies. Now pay with a twenty. What's the change? Don't subtract. Count up. Ten fifty to eleven dollars is fifty cents. Eleven to thirteen is two dollars. Thirteen to fifteen is two more. Fifteen to twenty is five. Add it up: nine dollars and fifty cents. That's your change. Try it yourself. Fill a basket and make change on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "spend-save-give-jars",
+    "title": "Spend, save, give: split $10 a week and reach a $30 toy",
+    "tool_url": "/kids/spend-save-give-jars/",
+    "seconds": 65,
+    "script": "You get ten dollars every week. Where does it go? Three jars. Spend, save, and give. Here's one way to split it. Five dollars in spend, for right now. Four dollars in save, for something bigger. And one dollar in give, to help someone else. The save jar is the exciting one. Say you're saving for a thirty-dollar toy. Four dollars a week, and you'll get there in eight weeks. Count it with me. Four, eight, twelve, sixteen, twenty, twenty-four, twenty-eight, thirty. Eight weeks. Want it sooner? Save five dollars a week instead of four, and it's six weeks. Every loonie you move changes the date. And the give jar is small, but it adds up. One dollar a week is fifty-two dollars over a year, enough to help someone in a real way. Try it yourself. Split ten dollars and reach your goal on Ontario Money.",
+    "take": 1
+  },
+  {
+    "id": "ways-to-pay",
+    "title": "Ways to pay: cash, debit, credit or e-transfer?",
+    "tool_url": "/kids/ways-to-pay/",
+    "seconds": 63,
+    "script": "You buy a twenty-dollar book. How you pay changes where the money goes. Cash: the money leaves your wallet, right away, and costs nothing extra. A debit card: the money comes out of your own bank account, right away, the same day. An e-transfer: money from your bank account to another person, usually within minutes. Good for paying a babysitter. A credit card is the odd one out. The card company pays the store now, and you pay the card company back about a month later. That's borrowing. Pay the whole bill on time and it costs nothing extra. Pay less, and you're charged interest, about twenty percent a year. Debit and credit cards look the same when you tap them. But one spends money you already have, and the other borrows it. Then take the six-question quiz: which way to pay is it? Try it yourself. Follow the money on Ontario Money.",
+    "take": 1
+  }
+]

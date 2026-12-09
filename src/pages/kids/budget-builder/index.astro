@@ -8,6 +8,7 @@ import type { RatesYear } from "../../../lib/calc/salary";
 import { BASE, LINES, EVENTS, buildBudget } from "../../../lib/calc/budget-builder";
 import { money } from "../../../lib/site";
 import { kidsLd } from "../../../lib/kids-seo";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const R = rates as unknown as RatesYear;
 const b = buildBudget({}, new Set(), R);
@@ -35,6 +36,8 @@ const jsonLd = kidsLd({ name: "Budget builder for students: a first full-time jo
     <KidsHead eyebrow="Kids · Grade 9 · Budgets that change" title="Your first apartment budget">
       You're {BASE.age}, working full time at <strong>{money(BASE.wage)} an hour</strong>. That's <strong id="hNet">{money(b.net)}</strong> a month after tax. Make it work, then see what happens when life changes.
     </KidsHead>
+
+    <KidsVideo id="budget-builder" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <section class="om-stage is-one" id="stage" aria-label="Monthly budget">

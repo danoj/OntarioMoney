@@ -6,6 +6,7 @@ import KidsNext from "../../../components/kids/KidsNext.astro";
 import { carCost, type CarInput } from "../../../lib/calc/teen";
 import { money } from "../../../lib/site";
 import { kidsLd } from "../../../lib/kids-seo";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const GAS: CarInput = { price: 28000, years: 5, dep1: 0.2, depAfter: 0.15, insurance: 3600, km: 15000, fuel: "gas", lPer100: 7.5, gasPrice: 1.4, kwhPer100: 18, kwhPrice: 0.13, maintenance: 1000, rate: 0.07, down: 5000, loanMonths: 60 };
 const EV: CarInput = { ...GAS, fuel: "ev", price: 42000, maintenance: 600 };
@@ -34,6 +35,8 @@ const jsonLd = kidsLd({ name: "Full cost of owning a car calculator for students
     <KidsHead eyebrow="Kids · Grades 11–12 · The real cost of a car" title="What does a car really cost a month?">
       The loan payment is about <strong id="hPay">{money(g.payment)}</strong>. Add insurance, gas, upkeep and the value it loses, and a <strong id="hPrice">{money(GAS.price)}</strong> car costs about <strong id="hMo">{money(g.perMonth)}</strong> a month.
     </KidsHead>
+
+    <KidsVideo id="car-cost-calculator" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <section class="om-stage is-one" id="stage" aria-label="Car cost">

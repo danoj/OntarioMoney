@@ -1349,3 +1349,7 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-video-tx summary { cursor: pointer; color: var(--brand); font-weight: 600; }
 .om-video-tx p { margin-top: var(--sp-2); color: var(--ink-2); line-height: 1.55; }
 @media print { .om-video { display: none; } }
+.om-topicvids { display: grid; gap: var(--sp-3); }
+.om-topicvids-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.om-topicvids-grid .om-video { max-width: none; }
+.om-topicvids-grid .om-video .om-card-head .om-help { display: none; }
