@@ -47,7 +47,7 @@
       "url": "https://rentals.ca/national-rent-report"
     },
     "mortgageRate": {
-      "name": "Ratehub, lowest 5-year fixed (insured) 4.34%, Dec 3, 2026 (Wowa Ontario: 4.34% insured, 4.39% with 20%+ down, Dec 2, 2026)",
+      "name": "Ratehub, lowest 5-year fixed (insured) 4.39%, rates as of Dec 8, 2026, checked Dec 9, 2026 after the Bank of Canada raised its policy rate to 2.75% (fixed rates follow bond yields, not the policy rate)",
       "url": "https://www.ratehub.ca/best-mortgage-rates/5-year/fixed"
     },
     "propertyTax": {
@@ -119,7 +119,7 @@
       "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-exempts-uninsured-mortgage-straight-switches-prescribed-mqr-implements-portfolio-lti-limits"
     },
     "postedRates": {
-      "name": "RBC posted fixed closed rates (1 to 5 years), checked Dec 7, 2026",
+      "name": "RBC posted fixed closed rates (1 to 5 years), checked Dec 9, 2026 (unchanged since Dec 7)",
       "url": "https://www.rbcroyalbank.com/mortgages/mortgage-rates.html"
     },
     "inflationTarget": {
@@ -409,8 +409,8 @@
       "2027": 0.019
     },
     "mortgageRate": {
-      "rate": 0.0434,
-      "asOf": "2026-12-03",
+      "rate": 0.0439,
+      "asOf": "2026-12-09",
       "label": "lowest 5-year fixed, insured"
     },
     "defaults": {
@@ -790,7 +790,7 @@
       "rateHoldDays": 120,
       "shopDiscount": 0.0025,
       "postedRates": {
-        "asOf": "2026-12-07",
+        "asOf": "2026-12-09",
         "lender": "RBC",
         "byTerm": {
           "1": 0.0574,
