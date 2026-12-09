@@ -125,6 +125,22 @@
     "inflationTarget": {
       "name": "Bank of Canada, inflation-control target (2%)",
       "url": "https://www.bankofcanada.ca/core-functions/monetary-policy/inflation/"
+    },
+    "helocFcac": {
+      "name": "FCAC, Home equity lines of credit (up to 65% of value; standalone needs more than 35% equity, combined with a mortgage 20%; modified Oct 15, 2025)",
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/home-equity-line-credit.html"
+    },
+    "helocOsfi": {
+      "name": "OSFI, Clarification on combined loan plans under Guideline B-20 (Jun 30, 2022): revolving HELOC at most 65% of value, everything above it amortizing, 80% overall",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/clarification-treatment-innovative-real-estate-secured-lending-products-under-guideline-b-20"
+    },
+    "prime": {
+      "name": "Bank of Canada policy rate 2.75% (raised Dec 9, 2026); big-bank prime 4.95% from Dec 10, 2026",
+      "url": "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"
+    },
+    "interestDeduct": {
+      "name": "CRA, Income Tax Folio S3-F6-C1, Interest deductibility (deductible only when the money is used to earn income)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plan-folio-6-interest-expense/income-tax-folio-s3-f6-c1-interest-deductibility.html"
     }
   },
   "registered": {
@@ -801,6 +817,27 @@
         }
       },
       "defaultSigningDiscount": 0.015
+    },
+    "heloc": {
+      "checked": "2026-12-09",
+      "_note": "Plan v2.11 P12. Prime = Bank of Canada policy rate + 2.20 (big-bank prime). Re-check with every BoC decision.",
+      "policyRate": 0.0275,
+      "prime": 0.0495,
+      "primeAsOf": "2026-12-09",
+      "nextDecision": "2027-01-27",
+      "defaultMargin": 0.005,
+      "marginLow": -0.0025,
+      "marginHigh": 0.01,
+      "revolvingMaxLtv": 0.65,
+      "totalMaxLtv": 0.8,
+      "standaloneMinEquity": 0.35,
+      "readvanceMinEquity": 0.2,
+      "stressFloor": 0.0525,
+      "stressBuffer": 0.02,
+      "qualifyAmortYears": 25,
+      "defaultDraw": 100000,
+      "defaultValue": 800000,
+      "defaultMortgage": 400000
     }
   },
   "resp": {

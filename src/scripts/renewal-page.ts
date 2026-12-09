@@ -277,6 +277,8 @@ function render(opts: { save?: boolean } = {}) {
   ];
   ($("sheet") as HTMLTableElement).tBodies[0].innerHTML = rows.map(([n, k, val, sum]) => `<tr class="${sum ? "sum" : ""}"><td class="ln">${n}</td><td>${esc(k)}</td><td class="r">${val}</td></tr>`).join("");
 
+  ($("nxHeloc") as HTMLAnchorElement).href = `/heloc-calculator/?mort=${Math.round(s.balance)}`;
+
   if (opts.save !== false) {
     saveProfile(s);
     try { history.replaceState(null, "", location.pathname + shareQuery(s)); } catch { /* ignore */ }

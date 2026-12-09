@@ -1,6 +1,6 @@
 export interface Tool { id: string; short: string; title: string; href: string; live: boolean }
 
-/** The tools (eleven adult pages, then RESP), in build order. Flip `live` when a page ships. */
+/** The tools (twelve adult pages, then RESP), in build order. Flip `live` when a page ships. */
 export const tools: Tool[] = [
   { id: "salary", short: "Salary after tax", title: "Salary after tax", href: "/salary-after-tax-ontario/", live: true },
   { id: "rrsp-tfsa", short: "RRSP vs TFSA", title: "RRSP vs TFSA", href: "/rrsp-vs-tfsa/", live: true },
@@ -13,6 +13,7 @@ export const tools: Tool[] = [
   { id: "hack", short: "House hack", title: "House hack calculator", href: "/house-hack-calculator/", live: true },
   { id: "cpp-oas", short: "CPP + OAS", title: "CPP and OAS calculator", href: "/cpp-oas-calculator/", live: true },
   { id: "renewal", short: "Renewal", title: "Mortgage renewal calculator", href: "/mortgage-renewal-calculator/", live: true },
+  { id: "heloc", short: "HELOC", title: "HELOC calculator", href: "/heloc-calculator/", live: true },
   { id: "resp", short: "RESP", title: "RESP calculator", href: "/kids/resp-calculator/", live: true },
 ];
 
@@ -30,6 +31,7 @@ export const blurbs: Record<string, string> = {
   resp: "Grants and growth for a child's education",
   "cpp-oas": "Your government pensions, after tax",
   renewal: "Your new payment when your term ends",
+  heloc: "Borrow against your home: room and payments",
   kids: "Money lessons by grade, for home and class",
   allowance: "Watch a weekly allowance grow",
 };

@@ -1340,3 +1340,14 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-fraud p { margin: 0; color: var(--ink-2); }
 .om-fraud .om-points { font-size: var(--t-md); }
 .om-sheet td.q { font-family: var(--font-body); min-width: 16em; }
+
+/* ---------- P12 HELOC (plan v2.10): repayment trio + home-value split ---------- */
+.om-periods .s { font-size: var(--t-xs); color: var(--ink-2); }
+.om-periods .v.bad { color: var(--bad); }
+.om-stackbar .mort, .om-key i.mort { background: var(--ink-3); opacity: .55; }
+.om-stackbar .room, .om-key i.room { background: var(--s2); }
+.om-stackbar .used, .om-key i.used { background: var(--s3); }
+.om-stackbar .kept, .om-key i.kept { background: var(--keep); }
+.om-stackrow.wide { grid-template-columns: 128px minmax(0, 1fr) auto; }
+@media (max-width: 560px) { .om-stackrow.wide { grid-template-columns: minmax(0, 1fr) auto; } .om-stackrow.wide .om-stackbar { grid-column: 1 / -1; grid-row: 2; } }
+.om-lines .l4 { stroke: var(--s3); fill: var(--s3); }
