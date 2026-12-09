@@ -3,7 +3,7 @@ import { tvoTopics } from "../lib/kids-curriculum";
 import { drawFull, drawTopic, nextSeen, scoreByTopic, passMark, betterBest, type PQ, type Best } from "../lib/calc/practice-test";
 import { $, initShell, save, loadKey } from "./kids-common";
 
-/** Grade 10 practice test (plan v2.8 K7): every try draws 2 questions per topic from the 28-question bank,
+/** Grade 10 practice test (plan v2.8 K7): every try draws 2 questions per topic from the 56-question bank (unseen on this device first),
  *  in a new order with the answers shuffled. Best full-test score stays on this device only. */
 const L = ["A", "B", "C", "D"];
 const QS = bank.questions as PQ[];
