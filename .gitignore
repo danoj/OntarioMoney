@@ -4,3 +4,12 @@ dist/
 .DS_Store
 .wrangler/
 .dev.vars
+
+# Video pipeline working files (never commit video/audio)
+videos/voiceovers/
+videos/finished/
+videos/frames/
+videos/raw/
+*.mp4
+*.mp3
+*.webm
