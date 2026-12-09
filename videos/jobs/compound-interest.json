@@ -1,1 +1,45 @@
-{"captions":"Captions come from the script field above, one sentence per cue. Do not auto-transcribe — the script IS the caption source.","download":"curl -L -o videos/voiceovers/compound-interest.mp3 \"https://muse.ai/files/1451700394687423/2215662379302126/7yie2s39dxv55gb8w2jsiysv/compound-interest-voiceover-draft.mp3\" — run this first. If the link has expired, stop and tell Dan to ask Muse for a fresh link; do not regenerate the voiceover yourself.","id":"compound-interest","output":"videos/finished/compound-interest-720p.mp4","script":"Two jars. Same thousand dollars. Same six percent a year. After twenty years, one has twenty-two hundred dollars, and the other has three thousand two hundred and seven. Same money, same rate. What's different? The simple jar only earns interest on the thousand dollars you started with. Sixty dollars a year, every year. Twenty years, twelve hundred dollars of interest, twenty-two hundred total. The compound jar earns interest on the interest too. Year one: sixty dollars. Year two: you're earning interest on a thousand and sixty, so sixty-three dollars and sixty cents instead of sixty. It starts slow, and then it takes off. By year twenty: three thousand two hundred and seven dollars. The difference is a thousand and seven dollars, and you didn't add a single dollar. That's why starting early matters. And it works the other way too. Borrow five hundred dollars on a credit card at twenty percent, pay nothing back, and the debt grows the same way, against you. Try it yourself. Race the jars on Ontario Money.","steps":[{"at":"0:00","do":"Open the tool page, kid view, both jars at $1,000, year 0. Hold 3 seconds."},{"at":"0:08","do":"Click 'Wait another year' until the simple jar reaches year 20 ($2,200). Hold on the totals."},{"at":"0:20","do":"Start over. Click 'Wait another year' through the compound jar to year 20 ($3,207), slow enough to see it pull ahead."},{"at":"0:45","do":"Show both totals side by side: $2,200 vs $3,207."},{"at":"0:55","do":"Switch to the borrowing mode ($500 on a credit card at 19.99%). Advance a few years so the debt visibly grows."},{"at":"1:05","do":"Back to the saving view, both jars, end card: ontariomoney.ca."}],"title":"Simple vs compound interest: which grows faster?","tool_url":"https://ontariomoney.ca/kids/compound-interest-calculator/","viewport":{"height":720,"width":1280},"voiceover_local":"videos/voiceovers/compound-interest.mp3","voiceover_seconds":74.7,"voiceover_url":"https://muse.ai/files/1451700394687423/2215662379302126/7yie2s39dxv55gb8w2jsiysv/compound-interest-voiceover-draft.mp3","voiceover_url_expires":"2026-12-11T02:16:17Z","youtube_description":"Two jars. Same $1,000, same 6% a year. After 20 years one has $2,200 and the other has $3,207. Try it yourself: https://ontariomoney.ca/kids/compound-interest-calculator/","youtube_title":"Simple vs Compound Interest: $1,000 at 6% for 20 Years"}
+{
+ "captions": "Captions come from the script field above, one sentence per cue. Do not auto-transcribe \u2014 the script IS the caption source.",
+ "download": "curl -L -o videos/voiceovers/compound-interest.mp3 \"https://drive.google.com/uc?export=download&id=1F3SOjjuqCF8lVKROTQZ1zMrS15BDw5Yv\" \u2014 run this first. If the download fails, stop and tell Dan to ask Muse for help; do not regenerate the voiceover yourself.",
+ "id": "compound-interest",
+ "output": "videos/finished/compound-interest-720p.mp4",
+ "script": "Two jars. Same thousand dollars. Same six percent a year. After twenty years, one has twenty-two hundred dollars, and the other has three thousand two hundred and seven. Same money, same rate. What's different? The simple jar only earns interest on the thousand dollars you started with. Sixty dollars a year, every year. Twenty years, twelve hundred dollars of interest, twenty-two hundred total. The compound jar earns interest on the interest too. Year one: sixty dollars. Year two: you're earning interest on a thousand and sixty, so sixty-three dollars and sixty cents instead of sixty. It starts slow, and then it takes off. By year twenty: three thousand two hundred and seven dollars. The difference is a thousand and seven dollars, and you didn't add a single dollar. That's why starting early matters. And it works the other way too. Borrow five hundred dollars on a credit card at twenty percent, pay nothing back, and the debt grows the same way, against you. Try it yourself. Race the jars on Ontario Money.",
+ "steps": [
+  {
+   "at": "0:00",
+   "do": "Open the tool page, kid view, both jars at $1,000, year 0. Hold 3 seconds."
+  },
+  {
+   "at": "0:08",
+   "do": "Click 'Wait another year' until the simple jar reaches year 20 ($2,200). Hold on the totals."
+  },
+  {
+   "at": "0:20",
+   "do": "Start over. Click 'Wait another year' through the compound jar to year 20 ($3,207), slow enough to see it pull ahead."
+  },
+  {
+   "at": "0:45",
+   "do": "Show both totals side by side: $2,200 vs $3,207."
+  },
+  {
+   "at": "0:55",
+   "do": "Switch to the borrowing mode ($500 on a credit card at 19.99%). Advance a few years so the debt visibly grows."
+  },
+  {
+   "at": "1:05",
+   "do": "Back to the saving view, both jars, end card: ontariomoney.ca."
+  }
+ ],
+ "title": "Simple vs compound interest: which grows faster?",
+ "tool_url": "https://ontariomoney.ca/kids/compound-interest-calculator/",
+ "viewport": {
+  "height": 720,
+  "width": 1280
+ },
+ "voiceover_local": "videos/voiceovers/compound-interest.mp3",
+ "voiceover_seconds": 74.7,
+ "voiceover_url": "https://drive.google.com/uc?export=download&id=1F3SOjjuqCF8lVKROTQZ1zMrS15BDw5Yv",
+ "youtube_description": "Two jars. Same $1,000, same 6% a year. After 20 years one has $2,200 and the other has $3,207. Try it yourself: https://ontariomoney.ca/kids/compound-interest-calculator/",
+ "youtube_title": "Simple vs Compound Interest: $1,000 at 6% for 20 Years",
+ "voiceover_source": "Google Drive, Ontario Money videos folder, anyone-with-link (permanent)"
+}

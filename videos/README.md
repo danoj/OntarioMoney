@@ -40,12 +40,11 @@ systematically — pilot first, batch after the pilot proves the pipeline.
   Linux `apt install ffmpeg`). Used for assembly, captions, and thumbnails.
 - The repo: `danoj/OntarioMoney`. Videos do NOT go in git (large binaries).
   Working folder on Dan's PC: `~/OntarioMoney/videos/` (create it first run).
-  Voiceover mp3s are supplied by Muse. Each job file carries a `voiceover_url`;
-  Claude downloads it with curl into `videos/voiceovers/<job-id>.mp3` before
-  assembling. The URL is a Muse file link — it expires (the pilot link expires
-  2026-12-11), so run the job promptly after it is issued. Future jobs get a
-  fresh link each; the durable home for voiceovers is Dan's Google Drive once
-  that is connected. No manual file handling by Dan.
+  Voiceover mp3s live in Dan's Google Drive, in the "Ontario Money videos"
+  folder, shared anyone-with-link (reader). Each job file carries a
+  `voiceover_url` — a permanent Drive download link. Claude downloads it with
+  curl into `videos/voiceovers/<job-id>.mp3` before assembling. No manual file
+  handling by Dan; no expiry.
   Finished videos go to `videos/finished/<job-id>-720p.mp4`.
   Nothing in this folder is committed to the repo.
 
