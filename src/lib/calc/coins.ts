@@ -57,7 +57,7 @@ export function question(level: Level, rand: () => number): Question {
     return { level, ask: "more", a, b, answer: Math.max(a, b) };
   }
   if (level === 2) {
-    if (rand() < 0.6) { const target = 5 * (5 + Math.floor(rand() * 36)); return { level, target, allowed: [5, 10, 25, 100] }; } // 25¢–200¢ in coins (no 50¢ coin: it hardly circulates)
+    if (rand() < 0.6) { const target = 5 * (5 + Math.floor(rand() * 36)); return { level, target, allowed: [5, 10, 25, 100, 200] }; } // 25¢–200¢ in coins, toonie included (no 50¢ coin: it hardly circulates)
     const target = 100 * (5 + Math.floor(rand() * 196)); return { level, target: Math.min(target, 20000), allowed: [100, 200, 500, 1000, 2000, 5000, 10000] }; // up to $200
   }
   const [item, price] = pick(ITEMS);
