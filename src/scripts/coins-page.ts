@@ -44,7 +44,7 @@ function draw() {
     return;
   }
   pickrow.hidden = true; build.hidden = false; clear.hidden = solved;
-  const allowed = q.level === 2 ? q.allowed : [5, 10, 25, 50, 100, 200];
+  const allowed = q.level === 2 ? q.allowed : [5, 10, 25, 100, 200];
   root.querySelectorAll<HTMLButtonElement>("[data-add]").forEach((b) => (b.hidden = !allowed.includes(+b.dataset.add!)));
   x("[data-tray]").innerHTML = tray.length ? tray.map((c, k) => coinHtml(c, `" data-k="${k}`)).join("") : `<span class="empty">Empty</span>`;
   x("[data-sum]").textContent = amt(q, sum(tray));
@@ -89,7 +89,7 @@ function renderKey() {
   $("setOut").textContent = String(st);
   $("keyTitle").textContent = `Answer key: Grade ${lv}, set ${st}`;
   const names = (cs: number[]) => cs.map((c) => byCents(c).label).join(" + ");
-  ($("key") as HTMLTableElement).tBodies[0].innerHTML = setQs(lv, st).map((q, k) => `<tr><td>${k + 1}</td><td>${q.level === 1 ? (q.ask === "name" ? `${fmt(q.a)} or ${fmt(q.b)}: which is the ${byCents(q.answer).name}?` : `${fmt(q.a)} or ${fmt(q.b)}: which is more?`) : qText(q)}</td><td>${q.level === 1 ? fmt(q.answer) : q.level === 2 ? names(fewest(q.target, q.allowed)) : `${fmt(q.change)} (${names(fewest(q.change, [5, 10, 25, 50, 100, 200]))})`}</td></tr>`).join("");
+  ($("key") as HTMLTableElement).tBodies[0].innerHTML = setQs(lv, st).map((q, k) => `<tr><td>${k + 1}</td><td>${q.level === 1 ? (q.ask === "name" ? `${fmt(q.a)} or ${fmt(q.b)}: which is the ${byCents(q.answer).name}?` : `${fmt(q.a)} or ${fmt(q.b)}: which is more?`) : qText(q)}</td><td>${q.level === 1 ? fmt(q.answer) : q.level === 2 ? names(fewest(q.target, q.allowed)) : `${fmt(q.change)} (${names(fewest(q.change, [5, 10, 25, 100, 200]))})`}</td></tr>`).join("");
   const r = $("set") as HTMLInputElement; r.style.setProperty("--pct", ((st - 1) / 19 * 100) + "%");
 }
 

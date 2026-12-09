@@ -25,7 +25,7 @@ describe("shopping and change", () => {
     const c = countUp(1130, 2000);
     expect(c.give.reduce((a, b) => a + b, 0)).toBe(870);
     expect(c.steps.at(-1)).toBe(2000);
-    expect(c.steps).toEqual([1130, 1140, 1150, 1200, 1300, 1500, 2000]);
+    expect(c.steps).toEqual([1130, 1140, 1150, 1175, 1200, 1300, 1500, 2000]);
   });
   it("every shop price is a whole dollar in grade 4", () => {
     for (const i of SHOP) expect(Number.isInteger(i.g4)).toBe(true);
