@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import { weeksToGoal } from "../../../lib/calc/jars";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const D = { allowance: 10, spend: 5, save: 4, give: 1, goal: 30 };
 const wk = weeksToGoal(D.goal, D.save)!;
@@ -40,6 +41,8 @@ const jsonLd = [
         <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
       </div>
     </section>
+
+    <KidsVideo id="spend-save-give-jars" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <section class="om-stage om-jars3" id="jars" aria-label="Three jars">

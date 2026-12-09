@@ -9,6 +9,8 @@ import { qrSvg } from "../../../lib/qr";
 import { resp } from "../../../lib/home-previews";
 import { money } from "../../../lib/site";
 import { CAFC, tvoTopics } from "../../../lib/kids-curriculum";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
+import { TOPIC_VIDEOS } from "../../../lib/videos";
 
 const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
 const BANK = bank.questions.length, N = bank.topics.length * 2, PASS = Math.ceil(N * 0.7);
@@ -47,6 +49,8 @@ const jsonLd = [
     </KidsHead>
     <p class="om-notice" style="margin-bottom:var(--sp-4)"><b>Not the official test.</b> These are original practice questions by Ontario Money. The real test and its learning modules are made by TVO: <a href={TVO}>go to TVO Learn</a>.</p>
 
+    <KidsVideo id="financial-literacy-practice-test" intro="Watch it first, then try it yourself below." />
+
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-modeswitch" role="group" aria-label="Which test">
         <button type="button" data-mode="full" aria-pressed="true">Full practice test</button>
@@ -80,6 +84,13 @@ const jsonLd = [
       <section class="om-missed" id="missed" hidden aria-labelledby="msH">
         <h2 id="msH">What to look at again</h2>
         <ol data-missed></ol>
+      </section>
+      <section class="om-topicvids" id="topicVideos" aria-labelledby="tvH">
+        <h2 id="tvH">One-minute videos for each topic</h2>
+        <p class="om-help">Missed a topic? Each video explains the idea with a real Ontario Money tool, then you can try it yourself.</p>
+        <div class="om-topicvids-grid">
+          {bank.topics.map((t) => <KidsVideo id={TOPIC_VIDEOS[t.id]} heading={t.name} level={3} />)}
+        </div>
       </section>
       <aside class="om-parentbox" id="parentBox" hidden aria-label="For parents">
         <p><b>Parents:</b> {money(resp.yearly)} a year in an RESP from birth becomes about <b>{money(resp.total)}</b> by age 18, with the free government grant. <a href="/kids/resp-calculator/">See it for your child</a></p>

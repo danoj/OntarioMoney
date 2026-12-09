@@ -6,6 +6,7 @@ import KidsNext from "../../../components/kids/KidsNext.astro";
 import { valueAt } from "../../../lib/calc/teen";
 import { money } from "../../../lib/site";
 import { kidsLd } from "../../../lib/kids-seo";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const ITEMS = [
   { id: "car", icon: "🚗", name: "New car", price: 30000, rate: -0.15 },
@@ -37,6 +38,8 @@ const jsonLd = kidsLd({ name: "Appreciation and depreciation calculator for stud
     <KidsHead eyebrow="Kids · Grade 9 · Appreciation and depreciation" title="What's it worth in a few years?">
       Some things lose value the day you buy them. Others can gain. Slide the years and watch a <strong>car</strong>, a <strong>phone</strong> and a <strong>home</strong> change.
     </KidsHead>
+
+    <KidsVideo id="appreciation-depreciation" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <section class="om-stage is-one" id="stage" aria-label="Value over time">

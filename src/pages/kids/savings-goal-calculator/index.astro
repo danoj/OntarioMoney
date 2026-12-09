@@ -2,6 +2,7 @@
 import Base from "../../../layouts/Base.astro";
 import { goalPlan, weeklyNeeded, HST_ON } from "../../../lib/calc/goal";
 import { money } from "../../../lib/site";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const GOALS = [
   { id: "bike", icon: "🚲", name: "Bike", price: 450 },
@@ -57,6 +58,8 @@ const jsonLd = [
       </div>
     </section>
 
+    <KidsVideo id="savings-goal-calculator" intro="Watch it first, then try it yourself below." />
+
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-goalpick" role="group" aria-label="Pick a goal" id="kidGoals">
         {GOALS.map((x) => <button type="button" data-goal={x.id} aria-pressed={String(x.id === D.goal)}><span aria-hidden="true">{x.icon}</span>{x.name}<small>{money(x.price)}</small></button>)}
@@ -79,6 +82,7 @@ const jsonLd = [
           <button class="om-btn ghost round" type="button" data-reset>Start over</button>
         </div>
       </section>
+      <p class="om-plain" id="kidFaster"><span>Want it sooner? To have it in 12 months instead, save <strong>{money(in12, 2)}</strong> a week.</span></p>
       <p class="om-help">The plan: {money(D.saved)} already saved, {money(D.income[0].amount)} allowance plus {money(D.income[1].amount)} from chores each week, {money(g.spendWeekly)} spent on treats and games. Grown-ups can change the budget in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
     </div>
 
