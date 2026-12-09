@@ -1,0 +1,24 @@
+---
+import { KIDS_VIDEOS, videoFiles } from "../../lib/videos";
+interface Props { id: string; intro?: string }
+const { id, intro } = Astro.props;
+const v = KIDS_VIDEOS[id];
+const f = videoFiles(id);
+const len = `${Math.floor(v.seconds / 60)}:${String(v.seconds % 60).padStart(2, "0")}`;
+---
+<section class="om-card om-video" aria-labelledby={`vid-${id}`}>
+  <div class="om-card-head">
+    <h2 id={`vid-${id}`}>▶ Watch it first <span class="om-video-len">{len}</span></h2>
+    <span class="om-help">Captions on. Works with the sound off.</span>
+  </div>
+  {intro && <p class="om-help">{intro}</p>}
+  <video class="om-video-player" controls playsinline preload="none" poster={f.poster} width="1280" height="720" aria-label={v.title}>
+    <source src={f.mp4} type="video/mp4" />
+    <track kind="captions" src={f.vtt} srclang="en" label="English" default />
+    <a href={f.mp4}>Download the video</a>
+  </video>
+  <details class="om-video-tx">
+    <summary>Read what the video says</summary>
+    <p>{v.transcript}</p>
+  </details>
+</section>

@@ -5,11 +5,13 @@
  *   POST /api/vote               upvote an approved suggestion (one per browser + one per hashed IP)
  *   GET  /api/suggestions?page=  approved suggestions for one page
  *   GET  /admin/                 Daniel's approval page (locked, see adminAuth)
+ *   GET  /media/<key>          kids videos etc. from R2 (binding MEDIA), with Range support
  *   GET  /api/admin/list, POST /api/admin/approve|reject   (locked)
  * Storage: Cloudflare D1 (binding DB). No names, emails or cookies are collected.
  */
 import { cleanSuggestion, isBoardSlug, normalizeForMatch, boardPageNames, MIN_LEN, MAX_PER_HOUR } from "../lib/board";
 import { adminPage } from "./admin-page";
+import { serveMedia, type R2BucketLike } from "./media";
 
 // ---- Minimal Cloudflare types (no extra dependency) ----
 export interface D1Result<T = unknown> { results?: T[]; meta?: { changes?: number } }
@@ -29,6 +31,8 @@ export interface Env {
   ACCESS_AUD?: string;
   /** Fallback lock if Access is not set up: a secret password (set as a Worker secret). */
   ADMIN_PASSWORD?: string;
+  /** R2 bucket "ontariomoney-media": kids videos, captions and posters, served at /media/*. */
+  MEDIA?: R2BucketLike;
 }
 
 const SCHEMA = [
@@ -228,6 +232,7 @@ async function adminDecide(req: Request, env: Env, status: "approved" | "rejecte
 export async function handle(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
+  if (path.startsWith("/media/")) return serveMedia(req, env.MEDIA, path);
   const isApi = path.startsWith("/api/");
   const isAdmin = path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/admin/");
   if (!isApi && !isAdmin) return env.ASSETS ? env.ASSETS.fetch(req) : new Response("Not found", { status: 404 });

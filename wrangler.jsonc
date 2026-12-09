@@ -1,5 +1,5 @@
 // Cloudflare Workers: the static site from ./dist, plus a small Worker for the suggestion board.
-// Only /api/* and /admin/* run the Worker; every other request is served straight from ./dist.
+// Only /api/*, /admin/* and /media/* run the Worker; every other request is served straight from ./dist.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ontariomoney",
@@ -10,12 +10,14 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/media/*"]
   },
   // Suggestion board storage (plan v2.2 §16). Tables are created by the Worker on first use.
   "d1_databases": [
     { "binding": "DB", "database_name": "ontariomoney-suggestions", "database_id": "90dbbf6c-659e-4235-ba13-6ac07fd41d5c" }
   ],
+  // Kids videos, captions and posters (private bucket, served by the Worker at /media/*).
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ontariomoney-media" }],
   // Admin lock. Cloudflare Access (team domain + app audience tag) is preferred;
   // if these are empty, the Worker falls back to the ADMIN_PASSWORD secret (set in the dashboard).
   "vars": {
@@ -31,6 +33,7 @@
       "ACCESS_TEAM_DOMAIN": "late-shape-f53f.cloudflareaccess.com",
       "ACCESS_AUD": "28ee2842f019bb304de70403df5eea208827e3efc7a8b582e0d04d2795cf481d"
     },
+    "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ontariomoney-media" }],
     "d1_databases": [
       { "binding": "DB", "database_name": "ontariomoney-suggestions-preview", "database_id": "5e9c7d80-20f3-40c8-b4d4-5239010e385c" }
     ]

@@ -1340,3 +1340,12 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-fraud p { margin: 0; color: var(--ink-2); }
 .om-fraud .om-points { font-size: var(--t-md); }
 .om-sheet td.q { font-family: var(--font-body); min-width: 16em; }
+
+/* KIDS VIDEOS (self-hosted player, no third-party embeds) */
+.om-video { max-width: 860px; }
+.om-video h2 { display: flex; align-items: baseline; gap: var(--sp-2); }
+.om-video-len { font-family: var(--font-mono, monospace); font-size: var(--t-sm, .875rem); font-weight: 400; color: var(--ink-3); }
+.om-video-player { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r-sm, 8px); background: var(--brand); display: block; }
+.om-video-tx summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+.om-video-tx p { margin-top: var(--sp-2); color: var(--ink-2); line-height: 1.55; }
+@media print { .om-video { display: none; } }
