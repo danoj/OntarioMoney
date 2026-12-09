@@ -11,6 +11,21 @@
    "do": "Open the tool page, kid view, both jars at $1,000, year 0. Hold."
   },
   {
+   "at": "0:07",
+   "cue": "After twenty years, one has twenty-two hundred dollars...",
+   "do": "PREVIEW: click Wait another year 20 times rapidly to reach year 20 ($2,200 vs $3,207). Verify with a screenshot that the frame shows year 20 totals, then hold. This is the destination preview \u2014 the zoom in the effects section applies here."
+  },
+  {
+   "at": "0:13",
+   "cue": "...and the other has three thousand two hundred and seven.",
+   "do": "Still holding the year 20 preview. No click."
+  },
+  {
+   "at": "0:15",
+   "cue": "Same money, same rate. What is different?",
+   "do": "Click Start over to reset to year 0, both jars $1,000. Hold."
+  },
+  {
    "at": "0:16",
    "cue": "The simple jar only earns interest on the thousand dollars you started with.",
    "do": "Click Wait another year ONCE: year 1, both jars $1,060. Hold. This one click illustrates the $60 the voice is describing."
@@ -23,7 +38,7 @@
   {
    "at": "0:36",
    "cue": "Year two: you are earning interest on a thousand and sixty...",
-   "do": "Click Wait another year ONCE: year 2, simple $1,120, compound $1,123.60. Hold while the voice explains the $63.60."
+   "do": "Click Wait another year ONCE: year 2, simple $1,120, compound $1,124. Hold while the voice explains the $63.60."
   },
   {
    "at": "0:44",
@@ -53,14 +68,14 @@
   {
    "at": "1:11",
    "cue": "Try it yourself. Race the jars on Ontario Money.",
-   "do": "Back to the saving view, both jars at year 20. Hold to the end of the voiceover (74.7s)."
+   "do": "Switch back to the You are saving tab. Note: this resets the race to year 0 ($1,000/$1,000) \u2014 that is fine, it is the starting state inviting the viewer to try it. Hold to the end of the voiceover (74.7s), then the end card."
   }
  ],
  "title": "Simple vs compound interest: which grows faster?",
  "tool_url": "https://ontariomoney.ca/kids/compound-interest-calculator/",
  "viewport": {
-  "height": 720,
-  "width": 1280
+  "width": 1920,
+  "height": 1080
  },
  "voiceover_local": "videos/voiceovers/compound-interest.mp3",
  "voiceover_seconds": 74.7,
@@ -70,5 +85,14 @@
  "voiceover_source": "Google Drive, Ontario Money videos folder, anyone-with-link (permanent)",
  "timing_source": "Whisper word timestamps measured from the voiceover mp3, 2026-12-08. Anchors: Year one 33.5s, Year two 35.8s, takes off 46.2s, By year 20 47.5s, difference 52.0s, other way 60.9s, Try it yourself 71.0s, Race the jars 72.2s. Total voiceover 74.7s.",
  "method": "Author the video timeline to the voiceover timeline. Playwright sleeps to each step timestamp and clicks; the voiceover is overlaid at 0:00 in post. Do NOT record at a fixed pace and stretch the video afterwards \u2014 that is what broke the sync in take 1. NOTE: this tool advances BOTH jars together with Wait another year; there is no per-jar advance, so do not try to run the simple jar alone and then the compound jar.",
- "retake_reason": "Take 1 recorded the race at a constant ~2.3s/year, so the video was at year 13-15 while the voice was still saying Year one / Year two. Take 2 uses measured voiceover timings."
+ "retake_reason": "Take 2 fixed the sync. Take 3 adds the destination preview (show year 20 briefly during the intro, then reset) with a slight zoom into the jars, plus fade in/out. House style for the batch: record 1080p, deliver 720p, one zoom at the key moment.",
+ "take": 3,
+ "effects": {
+  "record": "Record at 1920x1080 so zooms stay sharp; deliver at 720p.",
+  "fade": "Fade in 0.5s at the start, fade out 0.5s at the end.",
+  "zoom_preview": "During the year-20 preview (0:07-0:13), zoom about 1.4x into the jars panel \u2014 the left half of the frame containing both jars and the $2,200 / $3,207 totals \u2014 easing in over 0.5s, easing out when returning to year 0. Measure the exact region from a screenshot of the frame; do not guess pixel coordinates blind."
+ },
+ "known_nits": [
+  "At year 2 the tool displays Compound earned $64 (rounded) while the voice says sixty-three dollars and sixty cents. 40 cents of rounding. NOT worth re-rendering the voiceover; leave as is."
+ ]
 }

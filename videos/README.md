@@ -85,6 +85,18 @@ Rules for every job:
   the voiceover timeline. Do NOT record at a fixed pace and stretch the video
   afterwards — take 1 of the pilot did that and the race was at year 13–15
   while the voice was still saying "Year one".
+- **Show the destination first.** When the script states the end result in
+  the intro, jump the tool to the end state briefly, hold it while the voice
+  says the numbers, then reset (Start over) before the step-by-step part.
+  Viewers need to see where the story ends before they care how it gets
+  there. Verify the preview frame shows the end totals with a screenshot.
+- **House style (one zoom, fades, high-res record).** Record at 1920x1080 and
+  deliver at 720p so zooms stay sharp. Fade in 0.5s at the start, fade out
+  0.5s at the end. One zoom per video at the key moment (zoompan into the
+  element the voice is naming), about 1.4x, easing in over 0.5s. Measure the
+  zoom region from a screenshot of the frame; do not guess pixel coordinates
+  blind. Keep the effect set small and identical across videos so the batch
+  stays repeatable.
 - Never type a number into the tool that the script does not say. Never show a
   figure that is not the tool's own output.
 - Figures must be the tool's defaults unless the job says otherwise. If a
