@@ -6,16 +6,16 @@ import { HST_ON } from "./goal";
 
 /* ---------- Currency (Gr 7 F1.1, Gr 8 F1.1) ---------- */
 /** Bank of Canada daily rates: Canadian dollars for one unit of each currency. */
-export const FX_DATE = "2026-12-03";
+export const FX_DATE = "2026-12-08";
 export const FX: { code: string; name: string; flag: string; cad: number; sym: string }[] = [
-  { code: "USD", name: "US dollar", flag: "🇺🇸", cad: 1.4266, sym: "US$" },
-  { code: "EUR", name: "Euro", flag: "🇪🇺", cad: 1.5431, sym: "€" },
-  { code: "GBP", name: "UK pound", flag: "🇬🇧", cad: 1.8507, sym: "£" },
-  { code: "MXN", name: "Mexican peso", flag: "🇲🇽", cad: 0.07248, sym: "MX$" },
-  { code: "JPY", name: "Japanese yen", flag: "🇯🇵", cad: 0.00888, sym: "¥" },
-  { code: "CNY", name: "Chinese yuan", flag: "🇨🇳", cad: 0.2142, sym: "CN¥" },
-  { code: "INR", name: "Indian rupee", flag: "🇮🇳", cad: 0.01535, sym: "₹" },
-  { code: "AUD", name: "Australian dollar", flag: "🇦🇺", cad: 0.9446, sym: "A$" },
+  { code: "USD", name: "US dollar", flag: "🇺🇸", cad: 1.4256, sym: "US$" },
+  { code: "EUR", name: "Euro", flag: "🇪🇺", cad: 1.5485, sym: "€" },
+  { code: "GBP", name: "UK pound", flag: "🇬🇧", cad: 1.8539, sym: "£" },
+  { code: "MXN", name: "Mexican peso", flag: "🇲🇽", cad: 0.07161, sym: "MX$" },
+  { code: "JPY", name: "Japanese yen", flag: "🇯🇵", cad: 0.00887, sym: "¥" },
+  { code: "CNY", name: "Chinese yuan", flag: "🇨🇳", cad: 0.2136, sym: "CN¥" },
+  { code: "INR", name: "Indian rupee", flag: "🇮🇳", cad: 0.01541, sym: "₹" },
+  { code: "AUD", name: "Australian dollar", flag: "🇦🇺", cad: 0.9372, sym: "A$" },
 ];
 export const toForeign = (cad: number, rate: number) => cad / rate;
 export const toCad = (foreign: number, rate: number) => foreign * rate;

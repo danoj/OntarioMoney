@@ -46,9 +46,11 @@ describe("money choices", () => {
 
 describe("currency", () => {
   it("converts both ways and ranks the ways to pay", () => {
-    const usd = FX.find((f) => f.code === "USD")!;
-    expect(toForeign(100, usd.cad)).toBeCloseTo(70.10, 2);
-    const p = payAbroad(100, usd.cad);
+    // Fixed example rate so the test doesn't change when the daily rates in FX are refreshed.
+    expect(FX.find((f) => f.code === "USD")!.cad).toBeGreaterThan(0);
+    const rate = 1.4266;
+    expect(toForeign(100, rate)).toBeCloseTo(70.10, 2);
+    const p = payAbroad(100, rate);
     expect(p[0].cad).toBeCloseTo(142.66, 2);
     expect(p[1].cad).toBeCloseTo(146.23, 2);
     expect(p.at(-1)!.cad).toBeGreaterThan(p[0].cad);
