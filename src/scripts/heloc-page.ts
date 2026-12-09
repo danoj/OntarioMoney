@@ -8,7 +8,7 @@ const HL = Hs.heloc as unknown as HelocRules & typeof Hs.heloc;
 const FIXED = Hs.mortgageRate.rate;
 const PROFILE_KEY = "ontario-money-profile-v1";
 const MARGIN_MAX = 0.015;
-const SAVE_V = 2;
+const SAVE_V = 3; // 3: "Paid off by" became the default (Daniel, 2026-12-09)
 
 type Repay = "io" | "fixed" | "by";
 interface State { value: number; mort: number; have: number; type: HelocType; draw: number; margin: number; repay: Repay; pay: number; years: number; refi: boolean }
@@ -29,7 +29,7 @@ function readForm(): State {
     value: num(inp("value").value), mort: num(inp("mort").value), have: num(inp("have").value),
     type: (inp("tSa").checked ? "standalone" : "readvanceable"),
     draw: +inp("draw").value, margin: +inp("margin").value,
-    repay: (document.querySelector<HTMLInputElement>('input[name="repay"]:checked')?.value ?? "io") as Repay,
+    repay: (document.querySelector<HTMLInputElement>('input[name="repay"]:checked')?.value ?? "by") as Repay,
     pay: num(inp("pay").value), years: +inp("years").value, refi: inp("refi").checked,
   };
 }
@@ -58,7 +58,7 @@ function fromUrl(): Partial<State> | null {
   if (q.has("type")) s.type = q.get("type") === "standalone" ? "standalone" : "readvanceable";
   if (q.has("draw")) s.draw = num(q.get("draw"));
   if (q.has("margin")) s.margin = num(q.get("margin")) / 100;
-  if (q.has("repay")) s.repay = (["io", "fixed", "by"].includes(q.get("repay")!) ? q.get("repay") : "io") as Repay;
+  if (q.has("repay")) s.repay = (["io", "fixed", "by"].includes(q.get("repay")!) ? q.get("repay") : "by") as Repay;
   if (q.has("pay")) s.pay = num(q.get("pay"));
   if (q.has("years")) s.years = num(q.get("years"));
   if (q.get("refi") === "1") s.refi = true;
@@ -69,7 +69,7 @@ function shareQuery(s: State) {
   q.set("value", String(Math.round(s.value))); q.set("mort", String(Math.round(s.mort)));
   if (s.have) q.set("have", String(Math.round(s.have)));
   q.set("type", s.type); q.set("draw", String(s.draw)); q.set("margin", (s.margin * 100).toFixed(2));
-  if (s.repay !== "io") q.set("repay", s.repay);
+  q.set("repay", s.repay);
   if (s.repay === "fixed") q.set("pay", String(Math.round(s.pay)));
   if (s.repay === "by") q.set("years", String(s.years));
   if (s.refi) q.set("refi", "1");
