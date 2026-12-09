@@ -40,7 +40,12 @@ systematically — pilot first, batch after the pilot proves the pipeline.
   Linux `apt install ffmpeg`). Used for assembly, captions, and thumbnails.
 - The repo: `danoj/OntarioMoney`. Videos do NOT go in git (large binaries).
   Working folder on Dan's PC: `~/OntarioMoney/videos/` (create it first run).
-  Voiceover mp3s are supplied by Muse and live in `videos/voiceovers/<job-id>.mp3`.
+  Voiceover mp3s are supplied by Muse. Each job file carries a `voiceover_url`;
+  Claude downloads it with curl into `videos/voiceovers/<job-id>.mp3` before
+  assembling. The URL is a Muse file link — it expires (the pilot link expires
+  2026-12-11), so run the job promptly after it is issued. Future jobs get a
+  fresh link each; the durable home for voiceovers is Dan's Google Drive once
+  that is connected. No manual file handling by Dan.
   Finished videos go to `videos/finished/<job-id>-720p.mp4`.
   Nothing in this folder is committed to the repo.
 
@@ -90,10 +95,9 @@ Rules for every job:
 - Tool: https://ontariomoney.ca/kids/compound-interest-calculator/
   (Simple vs Compound Interest Calculator, Grades 7–9. Defaults: $1,000 at 6%
   for 20 years → $2,200 simple, $3,207 compound; borrowing mode $500 at 19.99%.)
-- Voiceover: already made by Muse — `videos/voiceovers/compound-interest.mp3`
-  (74.7 seconds; draft at ~/workspace/your_files/compound-interest-voiceover-draft.mp3
-  on Muse's side — Dan to save it into the project videos folder, or ask Muse
-  for a fresh render). Script text:
+- Voiceover: already made by Muse — download it from the `voiceover_url` in
+  `videos/jobs/compound-interest.json` (74.7 seconds) into
+  `videos/voiceovers/compound-interest.mp3`. Do not regenerate it.
   > "Two jars. Same thousand dollars. Same six percent a year. After twenty
   > years, one has twenty-two hundred dollars, and the other has three thousand
   > two hundred and seven. Same money, same rate. What's different? The simple
