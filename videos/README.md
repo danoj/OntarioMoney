@@ -76,10 +76,15 @@ One JSON file per video in `videos/jobs/<job-id>.json`:
 ```
 
 Rules for every job:
-- Record the actions SILENTLY first (no live sync to the narration). Assemble
-  the voiceover over the footage in post with ffmpeg, trimming or gently
-  speeding the video to the narration length. Live sync is fragile; post
-  assembly is repeatable.
+- **Measure the voiceover first, then write timed steps.** Transcribe the
+  voiceover with word timestamps (Muse has a local faster-whisper setup in
+  `~/workspace/.venv-stt/`) and record the anchor times in the job file's
+  `timing_source`. Every step carries an exact `at` time and the `cue` — the
+  words spoken at that moment. Playwright sleeps to each timestamp and clicks;
+  the voiceover is overlaid at 0:00 in post. The video timeline is authored to
+  the voiceover timeline. Do NOT record at a fixed pace and stretch the video
+  afterwards — take 1 of the pilot did that and the race was at year 13–15
+  while the voice was still saying "Year one".
 - Never type a number into the tool that the script does not say. Never show a
   figure that is not the tool's own output.
 - Figures must be the tool's defaults unless the job says otherwise. If a
