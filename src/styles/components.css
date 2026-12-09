@@ -1353,3 +1353,8 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-topicvids-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .om-topicvids-grid .om-video { max-width: none; }
 .om-topicvids-grid .om-video .om-card-head .om-help { display: none; }
+/* One-tap CC button on kids videos */
+.om-vwrap { position: relative; }
+.om-cc { position: absolute; right: 12px; bottom: 56px; z-index: 1; font: 700 14px/1 var(--font-body, system-ui), sans-serif; letter-spacing: .04em; padding: 8px 12px; border-radius: 8px; cursor: pointer; border: 2px solid #fff; }
+.om-cc[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.om-cc[aria-pressed="false"] { background: rgba(0,0,0,.45); color: rgba(255,255,255,.6); border-color: rgba(255,255,255,.45); }

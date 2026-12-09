@@ -14,13 +14,21 @@ const hid = `vid-${id}`;
     <span class="om-help">Captions on. Works with the sound off.</span>
   </div>
   {intro && <p class="om-help">{intro}</p>}
+  <div class="om-vwrap">
   <video class="om-video-player" controls playsinline preload="none" poster={f.poster} width="1280" height="720" aria-label={v.title}>
     <source src={f.mp4} type="video/mp4" />
     <track kind="captions" src={f.vtt} srclang="en" label="English" default />
     <a href={f.mp4}>Download the video</a>
   </video>
+  <button type="button" class="om-cc" aria-pressed="true" aria-label="Captions">CC</button>
+  </div>
   <details class="om-video-tx">
     <summary>Read what the video says</summary>
     <p>{v.script}</p>
   </details>
 </section>
+
+<script>
+  import { initVideoCC } from "../../scripts/video-cc";
+  initVideoCC();
+</script>

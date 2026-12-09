@@ -48,6 +48,11 @@ const groups = [
     .meta a { color: #0d5c73; }
     video { width: 100%; aspect-ratio: 16/9; background: #0d5c73; border-radius: 8px; }
     .note { background: #fff7e6; border-left: 4px solid #e0a100; padding: 6px 10px; font-size: .85rem; border-radius: 4px; }
+    .om-vwrap { position: relative; }
+    .om-vwrap video { display: block; }
+    .om-cc { position: absolute; right: 12px; bottom: 56px; z-index: 1; font: 700 14px/1 system-ui, sans-serif; letter-spacing: .04em; padding: 8px 12px; border-radius: 8px; cursor: pointer; border: 2px solid #fff; }
+    .om-cc[aria-pressed="true"] { background: #fff; color: #0d5c73; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+    .om-cc[aria-pressed="false"] { background: rgba(0,0,0,.45); color: rgba(255,255,255,.6); border-color: rgba(255,255,255,.45); }
   </style>
 </head>
 <body>
@@ -67,15 +72,22 @@ const groups = [
               <h3>{vids.indexOf(v) + 1}. {v.title}</h3>
               <p class="meta">{videoLength(v.seconds)} · take {v.take} · page: <a href={v.tool_url}>{v.tool_url}</a></p>
               {NOTES[v.id] && <p class="note">{NOTES[v.id]}</p>}
+              <div class="om-vwrap">
               <video controls playsinline preload="none" poster={f.poster}>
                 <source src={f.mp4} type="video/mp4" />
                 <track kind="captions" src={f.vtt} srclang="en" label="English" default />
               </video>
+              <button type="button" class="om-cc" aria-pressed="true" aria-label="Captions">CC</button>
+              </div>
             </article>
           );
         })}
       </>
     ))}
   </main>
+  <script>
+    import { initVideoCC } from "../../../scripts/video-cc";
+    initVideoCC();
+  </script>
 </body>
 </html>
