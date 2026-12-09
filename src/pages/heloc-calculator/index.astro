@@ -92,13 +92,13 @@ const jsonLd = [
         <div class="om-field">
           <span class="om-label" id="repayLbl">How you'll pay it back</span>
           <div class="om-seg" role="radiogroup" aria-labelledby="repayLbl">
-            <input type="radio" name="repay" id="rIo" value="io" checked /><label for="rIo">Interest only</label>
+            <input type="radio" name="repay" id="rIo" value="io" /><label for="rIo">Interest only</label>
             <input type="radio" name="repay" id="rFix" value="fixed" /><label for="rFix">Set amount</label>
-            <input type="radio" name="repay" id="rBy" value="by" /><label for="rBy">Paid off by</label>
+            <input type="radio" name="repay" id="rBy" value="by" checked /><label for="rBy">Paid off by</label>
           </div>
         </div>
 
-        <div class="om-field" id="fixField">
+        <div class="om-field" id="fixField" hidden>
           <label for="pay">Set amount a month</label>
           <div class="om-money"><input class="om-input" id="pay" inputmode="numeric" value="1,500" autocomplete="off" /></div>
         </div>
