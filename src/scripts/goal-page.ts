@@ -79,6 +79,9 @@ function drawKid() {
   q("[data-saved]").textContent = money(p.balance);
   q("[data-budget]").textContent = `You get ${cents(r.incomeWeekly)} a week, spend ${cents(r.spendWeekly)}, and save ${cents(Math.max(0, r.saveWeekly))}.`;
   root.classList.toggle("is-done", done);
+  const need = weeklyNeeded(r.cost, s.saved, Math.round(s.by * WEEKS_PER_MONTH), s.rate), fast = $("kidFaster");
+  fast.hidden = need <= 0.005 || need <= Math.max(0, r.saveWeekly) + 0.005;
+  fast.innerHTML = `<span>Want it sooner? To have it in ${mo(s.by)} instead, save <strong>${money(need, 2)}</strong> a week.</span>`;
   const msg = q("[data-msg]"); msg.className = "om-jar-msg";
   if (r.weeks == null) msg.textContent = "You're spending as much as you get, so the bar never moves. Something in the budget has to change.";
   else if (month === 0) msg.textContent = r.weeks === 0 ? "You already have enough!" : `The tag says ${money(s.price)}${s.hst ? `, but with tax it's ${money(r.cost)}` : ""}. Press the button to jump ahead one month.`;
