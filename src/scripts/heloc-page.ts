@@ -147,19 +147,19 @@ function render(opts: { save?: boolean } = {}) {
     ? `Combined with the mortgage under one lender (a "readvanceable" plan). Needs at least ${pc0(HL.readvanceMinEquity)} equity.`
     : `A separate line, from any lender or on a paid-off home. Needs more than ${pc0(HL.standaloneMinEquity)} equity.`;
 
-  // Hero 1: room
+  // Hero: the amount on the slider; the maximum room goes in the sub-headline (Daniel, 2026-12-09).
   const equity = s.value > 0 ? (s.value - s.mort) / s.value : 0;
-  $("heroLead").textContent = mine.eligible ? "You can borrow up to" : "Not enough equity yet:";
-  $("heroVal").textContent = money(mine.available);
-  const typeName = s.type === "readvanceable" ? "on a HELOC with your mortgage" : "on a standalone HELOC";
-  const otherName = s.type === "readvanceable" ? "A standalone HELOC" : "Combined with your mortgage";
-  $("heroSub").textContent = mine.eligible && s.mort <= 0
-    ? `on a HELOC${s.have ? `, after the ${money(s.have)} you already owe` : ""}: ${pc0(HL.revolvingMaxLtv)} of your home's value, since it's paid off.`
-    : mine.eligible
-    ? `${typeName}${s.have ? `, after the ${money(s.have)} you already owe` : ""}. ${otherName}: ${other.eligible ? money(other.available) : "not possible at this equity"}.`
-    : `you own ${pc0(Math.max(0, equity))} of your home; ${s.type === "readvanceable" ? `a HELOC with your mortgage needs at least ${pc0(HL.readvanceMinEquity)}` : `a standalone HELOC needs more than ${pc0(HL.standaloneMinEquity)}`}.${other.eligible ? ` ${otherName}: ${money(other.available)}.` : ""}`;
-  $("pinLbl").textContent = "You can borrow";
-  $("pinVal").textContent = money(mine.available);
+  const after = s.have ? `, after the ${money(s.have)} you already owe` : "";
+  $("heroLead").textContent = "You're borrowing";
+  $("heroVal").textContent = money(s.draw);
+  const maxLine = s.mort <= 0
+    ? `The most you can borrow is ${money(mine.available)}${after}: ${pc0(HL.revolvingMaxLtv)} of your home's value, since it's paid off.`
+    : mine.eligible || other.eligible
+      ? `The most you can borrow: ${money(ra.eligible ? ra.available : 0)} on a HELOC with your mortgage, or ${st.eligible ? money(st.available) : "none"} on a standalone HELOC${after}.`
+      : `You own ${pc0(Math.max(0, equity))} of your home: not enough for a HELOC yet. With your mortgage needs at least ${pc0(HL.readvanceMinEquity)}, standalone more than ${pc0(HL.standaloneMinEquity)}.`;
+  $("heroSub").textContent = maxLine;
+  $("pinLbl").textContent = "You're borrowing";
+  $("pinVal").textContent = money(s.draw);
 
   // Hero 2: interest-only minimum
   const io = interestOnly(owed, rate), five = interestOnlyCost(owed, rate, 60);

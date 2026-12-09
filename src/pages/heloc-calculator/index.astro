@@ -45,7 +45,7 @@ const jsonLd = [
   jsonLd={jsonLd}
   source={`Prime rate ${percent(HL.prime, 2)} from the Bank of Canada decision of ${primeDate}. HELOC rules from OSFI and FCAC, checked ${checked}.`}
 >
-  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">You can borrow</span><strong id="pinVal">{money(P.room)}</strong></div>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">You're borrowing</span><strong id="pinVal">{money(P.draw)}</strong></div>
 
   <main id="main" class="om-wrap">
     <section class="om-toolhead">
@@ -126,9 +126,9 @@ const jsonLd = [
       <div class="om-results">
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
           <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Prime {percent(HL.prime, 2)} on {primeDate}</span><a href={rates.sources.helocOsfi.url} rel="noopener" target="_blank">Source: OSFI</a></div>
-          <p class="om-answer-sentence"><span id="heroLead">You can borrow up to</span>
-            <span class="big"><span id="heroVal">{money(P.room)}</span></span>
-            <span id="heroSub">on a HELOC with your mortgage. A standalone HELOC: {money(P.standalone)}.</span></p>
+          <p class="om-answer-sentence"><span id="heroLead">You're borrowing</span>
+            <span class="big"><span id="heroVal">{money(P.draw)}</span></span>
+            <span id="heroSub">The most you can borrow: {money(P.room)} on a HELOC with your mortgage, or {money(P.standalone)} on a standalone HELOC.</span></p>
           <div class="om-periods" id="periods">
             <div class="is-on"><span class="k">Interest-only minimum</span><span class="v" id="vAvg">{money(P.io.avg)}</span></div>
             <div><span class="k">In a 30-day month</span><span class="v" id="v30">{money(P.io.d30, 2)}</span></div>
@@ -153,7 +153,7 @@ const jsonLd = [
         </section>
 
         <section class="om-card" aria-labelledby="roomH">
-          <div class="om-card-head"><h2 id="roomH">Where your home's value goes</h2><span class="om-help">Both kinds of HELOC</span></div>
+          <div class="om-card-head"><h2 id="roomH">Where your home's value goes at the most you can borrow</h2><span class="om-help">Both kinds of HELOC, at their limit</span></div>
           <div class="om-stackrows" id="roomBars"></div>
           <div class="om-key"><span><i class="mort"></i>Mortgage</span><span><i class="used"></i>You draw</span><span><i class="room"></i>Room left</span><span><i class="kept"></i>Equity the rules keep</span></div>
           <p class="om-plain" id="roomPlain"></p>
