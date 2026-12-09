@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import { DENOMS } from "../../../lib/calc/coins";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const faqs = [
   { q: "What Canadian coins and bills do kids learn in Grades 1 to 3?",
@@ -39,6 +40,8 @@ const coin = (d: (typeof DENOMS)[number]) => `om-money-${d.kind} c${d.cents}`;
         <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
       </div>
     </section>
+
+    <KidsVideo id="canadian-money-game" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-modeswitch" role="group" aria-label="Pick a grade">

@@ -1351,3 +1351,20 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-stackrow.wide { grid-template-columns: 128px minmax(0, 1fr) auto; }
 @media (max-width: 560px) { .om-stackrow.wide { grid-template-columns: minmax(0, 1fr) auto; } .om-stackrow.wide .om-stackbar { grid-column: 1 / -1; grid-row: 2; } }
 .om-lines .l4 { stroke: var(--s3); fill: var(--s3); }
+/* KIDS VIDEOS (self-hosted player, no third-party embeds) */
+.om-video { max-width: 860px; }
+.om-video h2 { display: flex; align-items: baseline; gap: var(--sp-2); }
+.om-video-len { font-family: var(--font-mono, monospace); font-size: var(--t-sm, .875rem); font-weight: 400; color: var(--ink-3); }
+.om-video-player { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r-sm, 8px); background: var(--brand); display: block; }
+.om-video-tx summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+.om-video-tx p { margin-top: var(--sp-2); color: var(--ink-2); line-height: 1.55; }
+@media print { .om-video { display: none; } }
+.om-topicvids { display: grid; gap: var(--sp-3); }
+.om-topicvids-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.om-topicvids-grid .om-video { max-width: none; }
+.om-topicvids-grid .om-video .om-card-head .om-help { display: none; }
+/* One-tap CC button on kids videos */
+.om-vwrap { position: relative; }
+.om-cc { position: absolute; right: 12px; bottom: 56px; z-index: 1; font: 700 14px/1 var(--font-body, system-ui), sans-serif; letter-spacing: .04em; padding: 8px 12px; border-radius: 8px; cursor: pointer; border: 2px solid #fff; }
+.om-cc[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.om-cc[aria-pressed="false"] { background: rgba(0,0,0,.45); color: rgba(255,255,255,.6); border-color: rgba(255,255,255,.45); }

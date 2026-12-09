@@ -2,6 +2,7 @@
 import Base from "../../../layouts/Base.astro";
 import { interestRace } from "../../../lib/calc/interest";
 import { money } from "../../../lib/site";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const D = { principal: 1000, rate: 0.06, years: 20, perYear: 1 as const };
 const B = { principal: 500, rate: 0.1999, years: 5, perYear: 12 as const };
@@ -47,6 +48,8 @@ const jsonLd = [
         <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
       </div>
     </section>
+
+    <KidsVideo id="compound-interest" intro="Watch the two jars race for 20 years, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-modeswitch" role="group" aria-label="Saving or borrowing">
