@@ -3,7 +3,7 @@
  * Kept free of browser and Worker APIs so tests can check it directly.
  */
 
-/** Pages that show the board, by path. Homepage + the 11 adult tools. Never anything under /kids/. */
+/** Pages that show the board, by path. Homepage + the 12 adult tools. Never anything under /kids/. */
 export const boardPages: Record<string, string> = {
   "/": "home",
   "/salary-after-tax-ontario/": "salary",
@@ -17,6 +17,7 @@ export const boardPages: Record<string, string> = {
   "/fhsa-room/": "fhsa",
   "/cpp-oas-calculator/": "cpp-oas",
   "/mortgage-renewal-calculator/": "renewal",
+  "/heloc-calculator/": "heloc",
 };
 
 /** Friendly names for the admin page. */
@@ -33,6 +34,7 @@ export const boardPageNames: Record<string, string> = {
   fhsa: "FHSA calculator",
   "cpp-oas": "CPP and OAS",
   renewal: "Mortgage renewal",
+  heloc: "HELOC",
 };
 
 /** The board slug for a page path, or null when the page must not show a board. */

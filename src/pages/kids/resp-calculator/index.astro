@@ -3,6 +3,7 @@ import Base from "../../../layouts/Base.astro";
 import rates from "../../../../data/rates-2027.json";
 import { respProject, yearlyForMaxGrant } from "../../../lib/calc/resp";
 import { formatDate, money } from "../../../lib/site";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const R = rates.resp;
 const A = R.additional;
@@ -48,6 +49,8 @@ const jsonLd = [
       <h1>How much will my child's RESP be worth at 18?</h1>
       <p class="lede">Put money in, and the government adds 20% on top. See what it grows to, how much is free grant, and what starting later costs.</p>
     </section>
+
+    <KidsVideo id="resp-calculator" intro="Watch it first, then try it yourself below." />
 
     <div class="om-tool">
       <form class="om-inputs" id="inputs" aria-label="Your numbers">

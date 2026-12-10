@@ -59,7 +59,7 @@ const earn: NavCard = {
 const home: NavCard = {
   id: "home",
   label: "Buy a home",
-  chip: "7 tools",
+  chip: "8 tools",
   tagline: "From your first savings account to closing day and your first renewal, every cost in one place.",
   links: [
     tool("fhsa", { blurb: "First Home Savings Account room, tax saved, and how it stacks with the Home Buyers' Plan" }),
@@ -67,7 +67,8 @@ const home: NavCard = {
     tool("afford", { blurb: "The most you can borrow under the stress test, at your real income" }),
     tool("mortgage", { blurb: "Monthly payment plus everything due on closing day, in one number" }),
     tool("ltt", { blurb: "Ontario and Toronto tax, with the first-time buyer rebates applied" }),
-    tool("renewal", { badge: "New", blurb: "How much your payment goes up at renewal, and what shopping the rate saves" }),
+    tool("renewal", { blurb: "How much your payment goes up at renewal, and what shopping the rate saves" }),
+    tool("heloc", { badge: "New", blurb: "How much you can borrow against your home, the interest-only trap, and what a prime rise costs" }),
     tool("hack", { blurb: "Rent out a suite, duplex or triplex and see what it does to your cost of owning" }),
   ],
   spotlight: {

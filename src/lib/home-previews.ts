@@ -149,3 +149,14 @@ export const renewal = (() => {
   const x = renewalCalc({ ...d, shoppedRate: sh, newAmortYears: d.remainingYears });
   return { ...d, shoppedRate: sh, current: x.currentPayment, next: x.newPayment, shock: x.shock, shockPct: x.shockPct, shopSaves: x.shopSaves, shopSavesTerm: x.shopSavesTerm };
 })();
+
+// ---------- P12 HELOC (plan §11: $800,000 home, $400,000 mortgage, draw $100,000 at prime + 0.50%) ----------
+import { readvanceRoom, standaloneRoom, interestOnly, interestOnlyCost, payoffIn, qualifying, type HelocRules } from "./calc/heloc";
+export const heloc = (() => {
+  const HL = Hs.heloc as unknown as HelocRules;
+  const home = { value: Hs.heloc.defaultValue, mortgage: Hs.heloc.defaultMortgage };
+  const rate = HL.prime + HL.defaultMargin, draw = Hs.heloc.defaultDraw;
+  const ra = readvanceRoom(home, HL), st = standaloneRoom(home, HL);
+  const io = interestOnly(draw, rate), five = interestOnlyCost(draw, rate, 60), ten = payoffIn(draw, rate, 120);
+  return { ...home, rate, prime: HL.prime, margin: HL.defaultMargin, draw, room: ra.limit, standalone: st.limit, io, five, ten, q: qualifying(ra.limit, rate, HL) };
+})();

@@ -44,16 +44,16 @@ const hScale = (v: number) => (v / hMax) * 118;
 
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "Ontario Money", url: "https://ontariomoney.ca/", inLanguage: "en-CA",
-    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking, CPP and OAS, mortgage renewal and RESP savings." },
+    description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking, CPP and OAS, mortgage renewal, HELOC and RESP savings." },
   { "@context": "https://schema.org", "@type": "ItemList", name: "Ontario Money calculators", itemListElement: [
     ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
     ["How much mortgage can I afford?", "/how-much-mortgage-can-i-afford/"], ["Mortgage payment + closing costs", "/mortgage-payment-calculator/"],
     ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/kids/resp-calculator/"], ["FHSA calculator", "/fhsa-room/"],
-    ["CPP and OAS calculator", "/cpp-oas-calculator/"], ["Mortgage renewal calculator", "/mortgage-renewal-calculator/"],
+    ["CPP and OAS calculator", "/cpp-oas-calculator/"], ["Mortgage renewal calculator", "/mortgage-renewal-calculator/"], ["HELOC calculator", "/heloc-calculator/"],
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
 ];
 ---
-<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators: take-home pay, RRSP vs TFSA, TFSA, FHSA, CPP and OAS, rent vs buy, mortgages, renewal, land transfer tax. ${year} rates.`} jsonLd={jsonLd}>
+<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators: take-home pay, RRSP vs TFSA, TFSA, FHSA, CPP and OAS, rent vs buy, mortgages, renewal, HELOC, land transfer tax. ${year} rates.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
     <section class="om-hero">
@@ -64,7 +64,7 @@ const jsonLd = [
           <p class="lede">Pay, savings and buying a home, with this year's CRA and city rates. Every line shown, nothing to sign up for, and your numbers never leave your browser.</p>
           <div class="om-hero-cta">
             <a class="om-btn" id="liveStart" href="/salary-after-tax-ontario/">Start with your salary</a>
-            <a class="om-btn ghost" href="#tools">See all 12 calculators</a>
+            <a class="om-btn ghost" href="#tools">See all 13 calculators</a>
           </div>
           <ul class="om-ticks">
             <li>{year} rates, checked {checked}</li>
@@ -340,6 +340,20 @@ const jsonLd = [
             <div class="om-resp">
               <div class="om-tfsa-big"><span style="color:var(--ink)">+{money(P.renewal.shock)}</span><small>a month: {percent(P.renewal.currentRate, 2)} from 2021 renewed at {percent(P.renewal.offeredRate, 2)}, {money(P.renewal.current)} → <b class="num">{money(P.renewal.next)}</b> (+{Math.round(P.renewal.shockPct * 100)}%)</small></div>
               <p class="om-viz-foot">Shop {percent(P.renewal.offeredRate - P.renewal.shoppedRate, 2)} lower and save <b class="num">{money(P.renewal.shopSaves)}</b> a month, {money(P.renewal.shopSavesTerm)} over 5 years.</p>
+            </div>
+          </div>
+        </a>
+        <a class="om-tile side wide-side" href="/heloc-calculator/">
+          <div class="om-side-copy">
+            <span class="om-tile-no">HELOC</span>
+            <h3>How much can I borrow against my home?</h3>
+            <p>Your room under the 65% and 80% rules, the interest-only payment, how long payoff really takes, and what a prime rise costs.</p>
+            <span class="om-tile-cta">Check my HELOC room</span>
+          </div>
+          <div class="om-tile-viz">
+            <div class="om-resp">
+              <div class="om-tfsa-big"><span style="color:var(--ink)">{money(P.heloc.room)}</span><small>of room on a {money(P.heloc.value)} home with {money(P.heloc.mortgage)} left on the mortgage. Standalone: <b class="num">{money(P.heloc.standalone)}</b></small></div>
+              <p class="om-viz-foot">Draw {money(P.heloc.draw)} at {percent(P.heloc.rate, 2)}: <b class="num">{money(P.heloc.io.avg)}</b> a month interest only, and the balance never falls. Paid off in 10 years: {money(P.heloc.ten.payment)} a month.</p>
             </div>
           </div>
         </a>

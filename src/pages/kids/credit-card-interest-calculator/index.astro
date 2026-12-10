@@ -2,6 +2,7 @@
 import Base from "../../../layouts/Base.astro";
 import { payoff } from "../../../lib/calc/payoff";
 import { money } from "../../../lib/site";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const D = { price: 500, rate: 0.1999, fixed: 50, pct: 0.03, floor: 10 };
 const fx = payoff(D.price, D.rate, { kind: "fixed", amount: D.fixed });
@@ -45,6 +46,8 @@ const jsonLd = [
         <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
       </div>
     </section>
+
+    <KidsVideo id="credit-card-interest-calculator" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <p class="om-guess"><span aria-hidden="true">✋</span><span><b>Guess first:</b> if you only pay the minimum, how long until the {money(D.price)} is paid off?</span></p>

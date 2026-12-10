@@ -1,0 +1,234 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { heloc as P } from "../../lib/home-previews";
+import { formatDate, money, percent } from "../../lib/site";
+
+const Hs = rates.housing;
+const HL = Hs.heloc;
+const checked = formatDate(HL.checked);
+const primeDate = formatDate(HL.primeAsOf);
+const nextDecision = formatDate(HL.nextDecision);
+const fixedDate = formatDate(Hs.mortgageRate.asOf);
+const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+const pc0 = (v: number) => Math.round(v * 100) + "%";
+const signed = (v: number) => (v < 0 ? "−" : "+") + percent(Math.abs(v), 2);
+
+const faqs = [
+  { q: "How much can I borrow on a HELOC in Canada?",
+    a: `At a bank or other federally regulated lender, the revolving HELOC itself can be at most ${pc0(HL.revolvingMaxLtv)} of your home's value, and everything secured by the home (mortgage plus HELOC) at most ${pc0(HL.totalMaxLtv)}. On a ${money(P.value)} home with ${money(P.mortgage)} left on the mortgage, a HELOC combined with the mortgage can go up to ${money(P.room)}; a standalone HELOC behind that mortgage only ${money(P.standalone)}.` },
+  { q: "How is HELOC interest calculated?",
+    a: `Daily, on the amount you've actually drawn, and charged monthly. At ${percent(P.rate, 2)}, ${money(P.draw)} drawn costs ${money(P.io.daily, 2)} a day: ${money(P.io.d30, 2)} in a 30-day month, ${money(P.io.d31, 2)} in a 31-day month, ${money(P.io.avg, 2)} on average. The undrawn part of the limit costs nothing.` },
+  { q: "What happens if I only pay the interest?",
+    a: `The balance never goes down. Paying the ${money(P.io.avg, 2)} minimum on ${money(P.draw)} for five years costs ${money(P.five.paid)} and you still owe ${money(P.draw)}. To clear it in 10 years at today's rate you'd pay ${money(P.ten.payment, 2)} a month.` },
+  { q: "What is the HELOC rate today?",
+    a: `HELOCs are variable: prime plus a margin. The big banks' prime is ${percent(HL.prime, 2)} (set ${primeDate}, after the Bank of Canada raised its rate to ${percent(HL.policyRate, 2)}). The most commonly published margin is +${percent(HL.defaultMargin, 2)}, so ${percent(P.rate, 2)}, but big banks often charge prime + 1.00% and some brokers quote below prime. Your rate changes the day prime changes. The next Bank of Canada decision is ${nextDecision}.` },
+  { q: "Do I have to pass a stress test for a HELOC?",
+    a: `Yes, at a bank. The lender qualifies you at the higher of your rate + 2% or ${percent(HL.stressFloor, 2)}, on the full approved limit paid off over ${HL.qualifyAmortYears} years, not just on what you plan to draw. A ${money(P.room)} limit at ${percent(P.q.rate, 2)} is tested as a ${money(P.q.payment)} monthly payment.` },
+  { q: "Is a HELOC the same as refinancing?",
+    a: "No. A refinance replaces your mortgage with a new, bigger one, usually at a fixed rate, paid down on a schedule. A HELOC is revolving credit on top of the mortgage, at a variable rate, where you choose what to pay above the interest. Refinancing gives certainty; a HELOC gives flexibility, and the risk that comes with it." },
+  { q: "Is HELOC interest tax-deductible?",
+    a: "Usually not. Interest is deductible only when the borrowed money is used to earn income, for example to invest in a non-registered account or a business. Using a HELOC for renovations, a car or a vacation makes the interest a personal cost. Ask a tax professional before counting on a deduction." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "HELOC calculator: how much you can borrow and what it costs", url: "https://ontariomoney.ca/heloc-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "How much you can borrow on a home equity line of credit under the 65% and 80% rules, the interest-only payment, how long payoff takes, and what happens if prime rises." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="HELOC Calculator Canada: How Much Can You Borrow?"
+  description={`How much you can borrow on a HELOC, the interest-only payment, how long it takes to pay off, and what a prime rate rise costs. Checked ${checked}.`}
+  current="heloc"
+  jsonLd={jsonLd}
+  source={`Prime rate ${percent(HL.prime, 2)} from the Bank of Canada decision of ${primeDate}. HELOC rules from OSFI and FCAC, checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">You're borrowing</span><strong id="pinVal">{money(P.draw)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">HELOC · Home equity line of credit · Canada</span>
+      <h1>How much can I borrow on a HELOC, and what will it cost?</h1>
+      <p class="lede">Your HELOC room under the 65% and 80% rules, the interest-only payment, how long it really takes to pay off, and what happens when prime goes up.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="value">What your home is worth</label>
+          <div class="om-money"><input class="om-input" id="value" inputmode="numeric" value={P.value.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <p class="om-help" id="valTxt">Your best guess at today's price. The lender will order an appraisal.</p>
+        </div>
+
+        <div class="om-field">
+          <label for="mort">What you still owe on your mortgage</label>
+          <div class="om-money"><input class="om-input" id="mort" inputmode="numeric" value={P.mortgage.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <p class="om-help" id="mortTxt">On your latest statement. Enter 0 if your home is paid off.</p>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="typeLbl">Type of HELOC</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="typeLbl">
+            <input type="radio" name="type" id="tRe" value="readvanceable" checked /><label for="tRe">With your mortgage</label>
+            <input type="radio" name="type" id="tSa" value="standalone" /><label for="tSa">Standalone</label>
+          </div>
+          <span class="om-help" id="typeTxt">Combined with the mortgage under one lender (a "readvanceable" plan). Needs at least 20% equity.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="draw">How much you plan to borrow <output id="drawOut" for="draw">{money(P.draw)}</output></label>
+          <input class="om-range" id="draw" type="range" min="5000" max="500000" step="5000" value={P.draw} style={pct(P.draw, 5000, 500000)} />
+          <span class="om-help" id="drawTxt">You pay interest only on what you draw, not on the whole limit.</span>
+        </div>
+
+        <div class="om-field">
+          <label for="margin">Your rate: prime {percent(HL.prime, 2)} <output id="marginOut" for="margin">{signed(HL.defaultMargin)} = {percent(P.rate, 2)}</output></label>
+          <input class="om-range" id="margin" type="range" min={HL.marginLow} max="0.015" step="0.0005" value={HL.defaultMargin} style={pct(HL.defaultMargin, HL.marginLow, 0.015)} />
+          <span class="om-help">Prime set {primeDate}. Lenders charge from about prime {signed(HL.marginLow)} to prime {signed(HL.marginHigh)}; +{percent(HL.defaultMargin, 2)} is the most often published. Ask yours.</span>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="repayLbl">How you'll pay it back</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="repayLbl">
+            <input type="radio" name="repay" id="rIo" value="io" /><label for="rIo">Interest only</label>
+            <input type="radio" name="repay" id="rFix" value="fixed" /><label for="rFix">Set amount</label>
+            <input type="radio" name="repay" id="rBy" value="by" checked /><label for="rBy">Paid off by</label>
+          </div>
+        </div>
+
+        <div class="om-field" id="fixField" hidden>
+          <label for="pay">Set amount a month</label>
+          <div class="om-money"><input class="om-input" id="pay" inputmode="numeric" value="1,500" autocomplete="off" /></div>
+        </div>
+
+        <div class="om-field" id="byField">
+          <label for="years">Paid off in <output id="yearsOut" for="years">10 years</output></label>
+          <input class="om-range" id="years" type="range" min="1" max="25" step="1" value="10" style={pct(10, 1, 25)} />
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Already have a HELOC? Compare with a refinance</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="have">HELOC balance you already owe</label>
+              <div class="om-money"><input class="om-input" id="have" inputmode="numeric" value="0" autocomplete="off" /></div>
+              <span class="om-help">It comes off your room.</span>
+            </div>
+            <label class="om-check"><input type="checkbox" id="refi" /> <span>Compare with a refinance at {percent(Hs.mortgageRate.rate, 2)} fixed ({fixedDate})</span></label>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Prime {percent(HL.prime, 2)} on {primeDate}</span><a href={rates.sources.helocOsfi.url} rel="noopener" target="_blank">Source: OSFI</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">You're borrowing</span>
+            <span class="big"><span id="heroVal">{money(P.draw)}</span></span>
+            <span id="heroSub">The most you can borrow: {money(P.room)} on a HELOC with your mortgage, or {money(P.standalone)} on a standalone HELOC.</span></p>
+          <div class="om-periods" id="periods">
+            <div class="is-on"><span class="k">Interest-only minimum</span><span class="v" id="vAvg">{money(P.io.avg)}</span></div>
+            <div><span class="k">In a 30-day month</span><span class="v" id="v30">{money(P.io.d30, 2)}</span></div>
+            <div><span class="k">In a 31-day month</span><span class="v" id="v31">{money(P.io.d31, 2)}</span></div>
+            <div><span class="k">Owed after 5 years</span><span class="v" id="v5">{money(P.draw)}</span></div>
+          </div>
+          <p class="om-plain" id="trapLine"><span><strong>{money(P.io.avg)} a month, and the balance never falls.</strong> Five years of minimums costs {money(P.five.paid)} and you still owe {money(P.draw)}.</span></p>
+        </section>
+
+        <div class="om-note warn" id="overNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        <div class="om-note info" id="varNote"><span class="ic" aria-hidden="true">i</span><span></span></div>
+
+        <section class="om-card is-feature" aria-labelledby="wayH">
+          <div class="om-card-head"><h2 id="wayH">Three ways to pay it back</h2><span class="om-help" id="waySub"></span></div>
+          <div class="om-periods om-trio" id="ways"></div>
+          <p class="om-plain" id="wayPlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="balH">
+          <div class="om-card-head"><h2 id="balH">What you'll owe over time</h2><span class="om-help" id="balSub"></span></div>
+          <svg class="om-lines" id="bal" viewBox="0 0 640 260" role="img" aria-labelledby="balDesc"><desc id="balDesc"></desc></svg>
+        </section>
+
+        <section class="om-card" aria-labelledby="roomH">
+          <div class="om-card-head"><h2 id="roomH">Where your home's value goes at the most you can borrow</h2><span class="om-help">Both kinds of HELOC, at their limit</span></div>
+          <div class="om-stackrows" id="roomBars"></div>
+          <div class="om-key"><span><i class="mort"></i>Mortgage</span><span><i class="used"></i>You draw</span><span><i class="room"></i>Room left</span><span><i class="kept"></i>Equity the rules keep</span></div>
+          <p class="om-plain" id="roomPlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="primeH">
+          <div class="om-card-head"><h2 id="primeH">If prime goes up</h2><span class="om-help" id="primeSub"></span></div>
+          <div class="om-periods om-trio" id="stress"></div>
+          <svg class="om-lines" id="prime" viewBox="0 0 640 240" role="img" aria-labelledby="primeDesc"><desc id="primeDesc"></desc></svg>
+          <p class="om-plain" id="qualLine"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="refiH" id="refiCard" hidden>
+          <div class="om-card-head"><h2 id="refiH">HELOC or refinance?</h2><span class="om-help" id="refiSub"></span></div>
+          <div class="om-periods om-trio" id="refiGrid"></div>
+          <p class="om-plain" id="refiPlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="knowH">
+          <div class="om-card-head"><h2 id="knowH">Before you sign</h2></div>
+          <ul class="om-checklist">
+            <li><span><strong>The rate moves with prime,</strong> the same day. Prime is {percent(HL.prime, 2)} today; the next Bank of Canada decision is {nextDecision}.</span></li>
+            <li><span><strong>It's a demand loan.</strong> The lender can lower your limit, freeze the unused part, or ask for the balance back. Don't treat the limit as guaranteed money.</span></li>
+            <li><span><strong>Room above 65% doesn't come back.</strong> In a plan set up near 80%, the part above 65% of your home's value has to be paid down like a mortgage, and repaying it shrinks the plan instead of freeing new credit, until you're under 65%.</span></li>
+            <li><span><strong>Switching lenders isn't free.</strong> A HELOC with your mortgage is one product under one registration (often a collateral charge), so moving usually means moving both, with legal and discharge fees.</span></li>
+            <li><span><strong>The interest usually isn't tax-deductible.</strong> Only when the money is used to earn income, such as investing outside an RRSP or TFSA. Not for renovations, a car or debt payoff.</span></li>
+          </ul>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got these numbers <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">HELOC interest is worked out daily (balance × rate ÷ 365) and charged monthly; payoff schedules use the rate ÷ 12 a month. The refinance uses a fixed mortgage, which in Canada compounds twice a year. Estimates, not advice: your lender's terms decide.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/mortgage-renewal-calculator/" id="nx1"><span class="t">Renewing soon?</span><span class="d">Your new payment at renewal, and what shopping the rate saves.</span></a>
+            <a href="/mortgage-payment-calculator/" id="nx2"><span class="t">See your whole mortgage</span><span class="d">Payment schedules, prepayments and what you'll owe at each renewal.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How a HELOC works</h2>
+      <p>A <strong>home equity line of credit</strong> lets you borrow against the part of your home you own. You get a limit, draw what you need, pay interest only on what you've drawn, and can borrow again as you repay, a bit like a credit card secured by your house, at a much lower rate. The rate is variable: <strong>prime plus a margin</strong>, so it changes every time the Bank of Canada moves.</p>
+      <h3>The 65% and 80% rules</h3>
+      <p>At banks and other federally regulated lenders, the revolving HELOC can be at most <strong>{pc0(HL.revolvingMaxLtv)} of your home's value</strong>, and your mortgage plus HELOC together at most <strong>{pc0(HL.totalMaxLtv)}</strong>. That gives two kinds of HELOC:</p>
+      <ul>
+        <li><strong>With your mortgage</strong> (a readvanceable or combined plan): room is the lower of {pc0(HL.revolvingMaxLtv)} of value, or {pc0(HL.totalMaxLtv)} of value minus your mortgage. You need at least {pc0(HL.readvanceMinEquity)} equity. Since OSFI's 2022 clarification, anything above {pc0(HL.revolvingMaxLtv)} must be paid down like a mortgage and can't be re-borrowed.</li>
+        <li><strong>Standalone</strong>, from a lender other than your mortgage, or on a paid-off home: {pc0(HL.revolvingMaxLtv)} of value minus what you owe on the mortgage. You need more than {pc0(HL.standaloneMinEquity)} equity.</li>
+      </ul>
+      <h3>The interest-only trap</h3>
+      <p>Most HELOCs only require the interest each month. That keeps the payment low, but not one dollar of it reduces what you owe. Decide on a payoff plan before you draw, and see what it looks like if prime rises 1% or 2%.</p>
+      <h3>Getting approved</h3>
+      <p>Banks stress-test a HELOC like a mortgage: at the higher of your rate + 2% or {percent(HL.stressFloor, 2)}, on the <strong>full limit</strong> paid off over {HL.qualifyAmortYears} years. A big limit you never use still counts against what you can borrow elsewhere.</p>
+      <p class="om-help">Sources: <a href={rates.sources.helocOsfi.url} rel="noopener" target="_blank">OSFI, combined loan plans under Guideline B-20</a>; <a href={rates.sources.helocFcac.url} rel="noopener" target="_blank">FCAC, home equity lines of credit</a>; <a href={rates.sources.stressTest.url} rel="noopener" target="_blank">OSFI, minimum qualifying rate</a>; <a href={rates.sources.prime.url} rel="noopener" target="_blank">Bank of Canada policy rate ({primeDate})</a>; <a href={rates.sources.interestDeduct.url} rel="noopener" target="_blank">CRA, interest deductibility</a>; <a href={rates.sources.mortgageRate.url} rel="noopener" target="_blank">today's 5-year fixed ({fixedDate})</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initHelocPage } from "../../scripts/heloc-page";
+  initHelocPage();
+</script>

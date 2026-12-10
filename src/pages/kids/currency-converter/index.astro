@@ -6,6 +6,7 @@ import KidsNext from "../../../components/kids/KidsNext.astro";
 import { FX, FX_DATE, toForeign, payAbroad, PAY_WAYS } from "../../../lib/calc/teen";
 import { formatDate, money } from "../../../lib/site";
 import { kidsLd } from "../../../lib/kids-seo";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const usd = FX[0];
 const D = { cad: 100, price: 80 };
@@ -36,6 +37,8 @@ const jsonLd = kidsLd({ name: "Currency converter for students", path: "/kids/cu
     <KidsHead eyebrow="Kids · Grades 7–8 · Exchange rates" title="How far does $100 Canadian go?">
       One US dollar costs <strong>${usd.cad.toFixed(4)}</strong> Canadian (Bank of Canada, {date}). So $100 Canadian buys about <strong>US${f2(toForeign(100, usd.cad))}</strong>. And how you pay changes the price.
     </KidsHead>
+
+    <KidsVideo id="currency-converter" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-modeswitch" role="group" aria-label="Which part">

@@ -5,8 +5,8 @@ import { weeksToGoal, afterWeeks } from "../../src/lib/calc/jars";
 describe("Canadian money (K3)", () => {
   it("no penny: smallest coin is 5¢", () => { expect(DENOMS[0].cents).toBe(5); });
   it("formats cents and dollars", () => { expect(fmt(85)).toBe("85¢"); expect(fmt(135)).toBe("$1.35"); expect(fmt(500)).toBe("$5"); });
-  it("fewest coins: 85¢ = 50 + 25 + 10", () => { expect(fewest(85)).toEqual([50, 25, 10]); });
-  it("change from a toonie for a $1.35 juice box is 65¢ = 50 + 10 + 5", () => { expect(fewest(200 - 135)).toEqual([50, 10, 5]); });
+  it("fewest coins: 85¢ = 25 + 25 + 25 + 10 (no 50¢ coin)", () => { expect(fewest(85)).toEqual([25, 25, 25, 10]); });
+  it("change from a toonie for a $1.35 juice box is 65¢ = 25 + 25 + 10 + 5", () => { expect(fewest(200 - 135)).toEqual([25, 25, 10, 5]); });
   it("different ways", () => {
     expect(sameWay([25, 25, 25, 10], [10, 25, 25, 25])).toBe(true);
     expect(sameWay([50, 25, 10], [25, 25, 25, 10])).toBe(false);

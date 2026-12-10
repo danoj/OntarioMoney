@@ -7,7 +7,6 @@ export const DENOMS: Denom[] = [
   { cents: 5, label: "5¢", kind: "coin", name: "nickel" },
   { cents: 10, label: "10¢", kind: "coin", name: "dime" },
   { cents: 25, label: "25¢", kind: "coin", name: "quarter" },
-  { cents: 50, label: "50¢", kind: "coin", name: "50-cent coin" },
   { cents: 100, label: "$1", kind: "coin", name: "loonie" },
   { cents: 200, label: "$2", kind: "coin", name: "toonie" },
   { cents: 500, label: "$5", kind: "bill", name: "five-dollar bill" },
@@ -45,7 +44,7 @@ export type Question =
   | { level: 2; target: number; allowed: number[] }
   | { level: 3; item: string; price: number; paid: number; change: number };
 
-const G1 = [5, 10, 25, 50, 100, 200, 500, 1000, 2000, 5000];
+const G1 = [5, 10, 25, 100, 200]; // coins only: Daniel 2026-12-09, the game is about coins
 const ITEMS: [string, number][] = [["juice box", 135], ["pencil", 85], ["apple", 60], ["comic book", 450], ["bag of popcorn", 275], ["sticker pack", 120], ["ball", 700], ["notebook", 315],
   ["eraser", 45], ["banana", 35], ["muffin", 195], ["toy car", 380], ["skipping rope", 560], ["box of crayons", 240], ["yo-yo", 165], ["puzzle", 825]];
 
@@ -58,8 +57,7 @@ export function question(level: Level, rand: () => number): Question {
     return { level, ask: "more", a, b, answer: Math.max(a, b) };
   }
   if (level === 2) {
-    if (rand() < 0.6) { const target = 5 * (5 + Math.floor(rand() * 36)); return { level, target, allowed: [5, 10, 25, 50, 100] }; } // 25¢–200¢ in coins
-    const target = 100 * (5 + Math.floor(rand() * 196)); return { level, target: Math.min(target, 20000), allowed: [100, 200, 500, 1000, 2000, 5000, 10000] }; // up to $200
+    const target = 5 * (5 + Math.floor(rand() * 36)); return { level, target, allowed: [5, 10, 25, 100, 200] }; // 25¢–200¢ in coins (no 50¢ coin, no bills)
   }
   const [item, price] = pick(ITEMS);
   // Pay with the next coin or bill up, or sometimes the one after it, so the same item gives different change.

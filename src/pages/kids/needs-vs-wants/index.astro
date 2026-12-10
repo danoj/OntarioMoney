@@ -2,6 +2,7 @@
 import Base from "../../../layouts/Base.astro";
 import { DECK, TRIP, checkBudget } from "../../../lib/calc/needs-wants";
 import { money } from "../../../lib/site";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const BUDGET = 40;
 const base = checkBudget(BUDGET, TRIP.filter((i) => i.need).map((i) => i.id));
@@ -44,6 +45,8 @@ const jsonLd = [
         <button type="button" data-v="grown" aria-pressed="false">Parent and teacher view</button>
       </div>
     </section>
+
+    <KidsVideo id="needs-vs-wants" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-modeswitch" role="group" aria-label="Which part">

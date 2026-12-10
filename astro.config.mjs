@@ -12,5 +12,6 @@ export default defineConfig({
     "/fhsa-calculator/": "/fhsa-room/",
     "/cpp-calculator/": "/cpp-oas-calculator/",
     "/mortgage-renewal-payment-shock/": "/mortgage-renewal-calculator/",
+    "/home-equity-line-of-credit-calculator/": "/heloc-calculator/",
   },
 });

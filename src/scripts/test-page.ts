@@ -1,5 +1,6 @@
 import bank from "../../data/grade10-practice.json";
 import { tvoTopics } from "../lib/kids-curriculum";
+import { TOPIC_VIDEOS } from "../lib/videos";
 import { drawFull, drawTopic, nextSeen, scoreByTopic, passMark, betterBest, type PQ, type Best } from "../lib/calc/practice-test";
 import { $, initShell, save, loadKey } from "./kids-common";
 
@@ -54,7 +55,7 @@ function drawResult() {
   const gap = (topic: string) => tvoTopics.find((t) => t.id === topic)!.gap.map((g) => `<a href="${g.href}">${esc(g.name)}</a>`).join(" · ");
   $("missed").hidden = missed.length === 0;
   document.querySelector("[data-missed]")!.innerHTML = missed.map(({ x, i }) =>
-    `<li><p class="q"><b>Question ${i + 1}</b> · ${esc(tName(x.topic))}</p><p>${esc(x.q)}</p><p class="a"><b>Answer: ${L[x.answer]}. ${esc(x.options[x.answer])}</b> ${esc(x.work)}</p><p class="gap">Learn this gap: ${gap(x.topic)}</p></li>`).join("");
+    `<li><p class="q"><b>Question ${i + 1}</b> · ${esc(tName(x.topic))}</p><p>${esc(x.q)}</p><p class="a"><b>Answer: ${L[x.answer]}. ${esc(x.options[x.answer])}</b> ${esc(x.work)}</p><p class="gap">Learn this gap: <a href="#video-${TOPIC_VIDEOS[x.topic]}">▶ 1-minute video</a> · ${gap(x.topic)}</p></li>`).join("");
   if (mode === "full") {
     const best = betterBest(loadKey<Best>("testBest"), { score: right, of: list.length, date: today() });
     save({ testBest: best });

@@ -5,6 +5,7 @@ import KidsFaq from "../../../components/kids/KidsFaq.astro";
 import KidsNext from "../../../components/kids/KidsNext.astro";
 import { METHODS, PAY_QUIZ } from "../../../lib/calc/kids-g46";
 import { kidsLd } from "../../../lib/kids-seo";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const name = (id: string) => METHODS.find((m) => m.id === id)!.name;
 const faqs = [
@@ -30,6 +31,8 @@ const jsonLd = kidsLd({ name: "Ways to pay: cash, debit, credit and e-transfer f
     <KidsHead eyebrow="Kids · Grades 4–6 · Ways to pay" title="Where does the money go when you pay?">
       Pick a way to pay and watch where the money comes from and where it ends up. Then try the quiz: <strong>which way to pay is it?</strong>
     </KidsHead>
+
+    <KidsVideo id="ways-to-pay" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <div class="om-modeswitch" role="group" aria-label="Which part">

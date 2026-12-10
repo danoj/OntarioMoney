@@ -6,6 +6,7 @@ import KidsNext from "../../../components/kids/KidsNext.astro";
 import { buyVsLease } from "../../../lib/calc/teen";
 import { money } from "../../../lib/site";
 import { kidsLd } from "../../../lib/kids-seo";
+import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const D = { price: 30000, down: 3000, rate: 0.0699, loanMonths: 60, leaseMonths: 36, residual: 0.55 };
 const r = buyVsLease(D);
@@ -32,6 +33,8 @@ const jsonLd = kidsLd({ name: "Buy vs lease a car calculator for students", path
     <KidsHead eyebrow="Kids · Grade 9 · Buy or lease" title="Buy the car or lease it?">
       A <strong id="hP">{money(D.price)}</strong> car. Lease it for <strong id="hL">{money(r.lease.payment)}</strong> a month, or buy it with a loan for <strong id="hB">{money(r.buy.payment)}</strong> a month. Lower payment, but what do you have after three years?
     </KidsHead>
+
+    <KidsVideo id="buy-vs-lease-calculator" intro="Watch it first, then try it yourself below." />
 
     <div class="kid-only" style="display:grid;gap:var(--sp-4)">
       <section class="om-stage is-one" id="stage" aria-label="Buy or lease">
