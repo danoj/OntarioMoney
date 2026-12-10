@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import rates from "../../../data/rates-2027.json";
-import type { RatesYear } from "../../lib/calc/salary";
+import { marginalTaxRate, type RatesYear } from "../../lib/calc/salary";
 import { rrspVsTfsa, grossUp, bracketRateAt, newRrspRoom } from "../../lib/calc/rrsp-vs-tfsa";
 import { formatDate, money, percent } from "../../lib/site";
 
@@ -10,6 +10,7 @@ const L = rates.registered;
 const SALARY = 75000, CASH = 7000, YEARS = 25, GROWTH = 0.05;
 const LATER = bracketRateAt(55000, R); // 23.15%: federal 14% + Ontario 9.15%
 const g = grossUp(SALARY, CASH, R);
+const margNow = marginalTaxRate({ salary: SALARY }, R);
 const r = rrspVsTfsa({ cash: CASH, years: YEARS, growth: GROWTH, rateNow: g.rate, rateLater: LATER, yearly: true });
 const checked = formatDate(R.checked);
 const deadline = formatDate(L.rrspDeadline);
@@ -57,7 +58,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
         <div class="om-field">
           <label for="salary">Your yearly salary, before tax</label>
           <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div>
-          <p class="om-help" id="rateNowTxt">An RRSP contribution gets you back about <strong>{percent(g.rate)}</strong> in tax at this salary.</p>
+          <p class="om-help" id="rateNowTxt">An RRSP contribution gets you back about <strong>{percent(g.rate)}</strong> in tax at this salary.{g.rate > margNow + 0.005 ? ` It's higher than your tax rate on the next dollar of pay (${percent(margNow, 2)}) because the RRSP deduction also lowers your Ontario Health Premium.` : ""}</p>
         </div>
 
         <div class="om-field">

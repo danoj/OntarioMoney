@@ -141,6 +141,10 @@
     "interestDeduct": {
       "name": "CRA, Income Tax Folio S3-F6-C1, Interest deductibility (deductible only when the money is used to earn income)",
       "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plan-folio-6-interest-expense/income-tax-folio-s3-f6-c1-interest-deductibility.html"
+    },
+    "ontarioTaxReduction": {
+      "name": "CRA T4127 Payroll Deductions Formulas, 124th edition (Jan 1, 2027), Ontario tax reduction factor S: $306 basic + $566 per dependant under 19. Not used by any calculator yet: all assume no dependants.",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html"
     }
   },
   "registered": {

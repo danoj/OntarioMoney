@@ -7,6 +7,8 @@ import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const R = rates.resp;
 const A = R.additional;
+const kAmt = (n: number) => { const k = n / 1000; return "$" + (k < 100 ? String(+k.toFixed(1)) : String(Math.round(k))) + "k"; };
+const LOW = kAmt(A.lowIncomeMax), MID = kAmt(A.midIncomeMax);
 const AGE = 0, YEARLY = 2500, GROWTH = 0.05;
 const r = respProject({ age: AGE, yearly: YEARLY, growth: GROWTH, cesg: true, income: "high" }, R);
 const late = respProject({ age: 9, yearly: YEARLY, growth: GROWTH, cesg: true, income: "high" }, R);
@@ -86,9 +88,9 @@ const jsonLd = [
         <div class="om-field">
           <span class="om-label" id="incLbl">Family net income</span>
           <div class="om-seg" role="radiogroup" aria-labelledby="incLbl">
-            <input type="radio" name="inc" id="iLow" value="low" /><label for="iLow">Up to $58.5k</label>
-            <input type="radio" name="inc" id="iMid" value="mid" /><label for="iMid">$58.5k–$117k</label>
-            <input type="radio" name="inc" id="iHigh" value="high" checked /><label for="iHigh">Over $117k</label>
+            <input type="radio" name="inc" id="iLow" value="low" /><label for="iLow">Up to {LOW}</label>
+            <input type="radio" name="inc" id="iMid" value="mid" /><label for="iMid">{LOW}–{MID}</label>
+            <input type="radio" name="inc" id="iHigh" value="high" checked /><label for="iHigh">Over {MID}</label>
           </div>
           <span class="om-help" id="incHelp">Lower incomes get extra grant on the first {money(A.firstDollars)} a year.</span>
         </div>

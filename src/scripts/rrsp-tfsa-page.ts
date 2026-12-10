@@ -1,6 +1,6 @@
 import rates from "../../data/rates-2027.json";
 import { clearProfile } from "./clear-profile";
-import type { RatesYear } from "../lib/calc/salary";
+import { marginalTaxRate, type RatesYear } from "../lib/calc/salary";
 import { rrspVsTfsa, grossUp, newRrspRoom, bracketRateAt, type RrspTfsaResult } from "../lib/calc/rrsp-vs-tfsa";
 import { money, percent } from "../lib/site";
 import { reformat } from "./money-input";
@@ -211,7 +211,7 @@ function render(opts: { save?: boolean } = {}) {
   $("grossTxt").innerHTML = s.invest
     ? `To compare fairly, both cost you the same ${money(s.cash)}. In the RRSP that means a bigger contribution of <strong>${money(contrib)}</strong>, because the tax refund pays for the rest.`
     : `With the refund spent, the RRSP gets the same ${money(s.cash)} as the TFSA.`;
-  $("rateNowTxt").innerHTML = `An RRSP contribution gets you back about <strong>${percent(g.rate)}</strong> in tax at this salary.`;
+  $("rateNowTxt").innerHTML = `An RRSP contribution gets you back about <strong>${percent(g.rate)}</strong> in tax at this salary.${(() => { const m = marginalTaxRate({ salary: s.salary }, R); return g.rate > m + 0.005 ? ` It's higher than your tax rate on the next dollar of pay (${percent(m, 2)}) because the RRSP deduction also lowers your Ontario Health Premium.` : ""; })()}`;
   $("beMark").style.left = (be / MAX_RATE * 100).toFixed(2) + "%";
   $("beMarkTxt").textContent = `Break-even ${percent(be)}`;
   ["later", "years", "growth"].forEach((id) => setPct(inp(id)));
