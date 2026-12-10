@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
+import rates from "../../../data/rates-2027.json";
 import { rentVsBuy, landTransferTax, type HousingRates, type RentBuyInput } from "../../lib/calc/rent-vs-buy";
 import { formatDate, money, percent } from "../../lib/site";
 
@@ -49,7 +49,7 @@ const jsonLd = [
 const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
 ---
 <Base
-  title="Rent vs Buy Calculator Ontario 2026: Who Ends Up Richer?"
+  title={`Rent vs Buy Calculator Ontario ${rates.taxYear}: Who Ends Up Richer?`}
   description={`Rent or buy in Ontario? Net wealth both ways, the year buying catches up, and city presets. Land transfer tax and CMHC included. Checked ${checked}.`}
   current="rent-buy"
   jsonLd={jsonLd}

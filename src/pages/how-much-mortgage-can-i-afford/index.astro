@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
+import rates from "../../../data/rates-2027.json";
 import type { HousingRates } from "../../lib/calc/rent-vs-buy";
 import { affordability, type AffordInput, type StressTest } from "../../lib/calc/affordability";
 import { formatDate, money, percent } from "../../lib/site";
@@ -49,7 +49,7 @@ const jsonLd = [
 const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
 ---
 <Base
-  title="How Much Mortgage Can I Afford? Ontario Calculator 2026"
+  title={`How Much Mortgage Can I Afford? Ontario Calculator ${rates.taxYear}`}
   description={`The most a lender would approve under the stress test, a comfortable price, and what limits you. Ontario property tax by city. Checked ${checked}.`}
   current="afford"
   jsonLd={jsonLd}

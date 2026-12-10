@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
+import rates from "../../../data/rates-2027.json";
 import type { HousingRates } from "../../lib/calc/rent-vs-buy";
 import { mortgageCalc, FREQ, type MortgageInput, type Frequency } from "../../lib/calc/mortgage";
 import { formatDate, money, percent } from "../../lib/site";
@@ -52,7 +52,7 @@ const DLO = 0.05, DHI = 0.35;
 const freqs = Object.entries(FREQ) as [Frequency, (typeof FREQ)[Frequency]][];
 ---
 <Base
-  title="Mortgage Payment Calculator Ontario 2026 + Closing Costs"
+  title={`Mortgage Payment Calculator Ontario ${rates.taxYear} + Closing Costs`}
   description={`Your mortgage payment with CMHC insurance, plus every dollar due on closing day: land transfer tax, rebates and tax on CMHC. Checked ${checked}.`}
   current="mortgage"
   jsonLd={jsonLd}

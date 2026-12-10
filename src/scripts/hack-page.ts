@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { clearProfile } from "./clear-profile";
 import type { RatesYear } from "../lib/calc/salary";
 import { bracketRateAt } from "../lib/calc/rrsp-vs-tfsa";
@@ -384,7 +384,7 @@ function render(opts: { save?: boolean } = {}) {
     : c ? `Filled in with ${c.name}'s average 2-bedroom apartment rent (${money(c.rent2)}, ${c.rentAsOf})${s.units === "triplex" ? " for each unit" : ""}. Check listings for the actual units.` : "Check listings for similar units nearby.";
   $("rentHelp").textContent = c ? `Used only for the rent-or-buy comparison. ${c.name}'s average 3-bedroom apartment rent${c.rentBasis === "estimate" ? " (estimate)" : ""}, ${c.rentAsOf}.` : "Used only for the rent-or-buy comparison.";
   $("cityHelp").textContent = c ? `Typical home ${money(c.price)} (${c.priceArea}, ${c.priceAsOf}); homes with a legal suite or a duplex often cost more. Property tax ${percent(c.propertyTaxRate, 3)}. Change anything to match yours.` : "Your own numbers.";
-  $("salaryHelp").textContent = `Your next dollar is taxed at ${percent(I.marginalRate!, 2)} (2026 federal + Ontario). Rental profit is added to your income.`;
+  $("salaryHelp").textContent = `Your next dollar is taxed at ${percent(I.marginalRate!, 2)} (${rates.taxYear} federal + Ontario). Rental profit is added to your income.`;
   $("vacOut").textContent = `${percent(s.vacancy, s.vacancy * 100 % 1 ? 1 : 0)} of the year`;
   $("shareOut").textContent = percent(s.share, 0);
   $("yearsOut").textContent = yrs;

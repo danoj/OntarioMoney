@@ -1,6 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import rates from "../../../../data/rates-2026.json";
+import rates from "../../../../data/rates-2027.json";
 import KidsHead from "../../../components/kids/KidsHead.astro";
 import KidsFaq from "../../../components/kids/KidsFaq.astro";
 import KidsNext from "../../../components/kids/KidsNext.astro";
@@ -17,7 +17,7 @@ const faqs = [
   { q: "What is the 30% rule for rent?",
     a: `A common guideline: keep housing at or under about 30% of your income before tax. At ${money(BASE.wage)} an hour full time, that's ${money(b.gross)} a month, so about ${money(b.gross * 0.3)} for rent. Here rent is ${money(LINES[0].amount)}, ${pc(b.shelterOfGross)}.` },
   { q: "How much is take-home pay on $20 an hour in Ontario?",
-    a: `About ${money(b.net)} a month at ${BASE.hours} hours a week (2026 rates, age ${BASE.age}), after income tax, CPP and EI. Before tax it's ${money(b.gross)}.` },
+    a: `About ${money(b.net)} a month at ${BASE.hours} hours a week (${R.taxYear} rates, age ${BASE.age}), after income tax, CPP and EI. Before tax it's ${money(b.gross)}.` },
   { q: "What happens to a budget when life changes?",
     a: "Something has to give. If rent goes up or hours are cut, the money comes out of fun, savings or another line. Try the life events in the tool and rebalance until the budget isn't in the red." },
   { q: "Which Ontario curriculum expectations does this fit?",
@@ -57,7 +57,7 @@ const jsonLd = kidsLd({ name: "Budget builder for students: a first full-time jo
         </div>
         <p class="om-jar-msg" id="kMsg" aria-live="polite"></p>
       </section>
-      <p class="om-help">Take-home pay uses 2026 Ontario tax, CPP and EI. The 30% guideline compares rent with pay before tax. Grown-ups can see the working and a printable lesson in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
+      <p class="om-help">Take-home pay uses {R.taxYear} Ontario tax, CPP and EI. The 30% guideline compares rent with pay before tax. Grown-ups can see the working and a printable lesson in the <button type="button" class="linkish" data-v="grown">parent and teacher view</button>.</p>
     </div>
 
     <div class="grown-only om-grown">
@@ -84,11 +84,11 @@ const jsonLd = kidsLd({ name: "Budget builder for students: a first full-time jo
           <div><h4>What to say</h4><ol><li>Check rent against the 30% guideline.</li><li>Each pair picks two life events and rebalances so “Left over” isn't negative.</li><li>Pairs share: which line did they cut, and why?</li></ol></div>
           <div><h4>The question</h4><p>“Hours are cut to 30 a week and rent goes up $150. What do you change?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> <span id="lAns"></span></p></div>
         </div>
-        <p class="foot">Ontario Money Kids · free, no accounts · 2026 Ontario tax, CPP and EI · Example prices; real costs vary by city.</p>
+        <p class="foot">Ontario Money Kids · free, no accounts · {R.taxYear} Ontario tax, CPP and EI · Example prices; real costs vary by city.</p>
       </section>
       <KidsNext links={[
         { href: "/kids/first-paycheque-calculator/", t: "Your first paycheque", d: "Where the deductions go, pay by pay." },
-        { href: "/salary-after-tax-ontario/", t: "Salary after tax (grown-up version)", d: "Any salary, 2026 Ontario rates." },
+        { href: "/salary-after-tax-ontario/", t: "Salary after tax (grown-up version)", d: `Any salary, ${R.taxYear} Ontario rates.` },
       ]} />
     </div>
 

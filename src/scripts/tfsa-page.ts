@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { tfsaRoom, checkDeposit, trackerYear, firstEligibleYear, type TfsaResult } from "../lib/calc/tfsa";
 import { money } from "../lib/site";
 import { reformat } from "./money-input";

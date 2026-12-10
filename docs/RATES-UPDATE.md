@@ -8,4 +8,8 @@ When: late November (CRA publishes next year's indexation), January 1 (new tax y
 4. Run `npm test`. If a test fails, fix the data or the formula, never the expected number (unless the official source changed it, and say so in the commit message).
 5. Point the pages at the new year's file and rebuild.
 
-Known 2027 changes already announced (CRA T4127, 2027 edition): base CPP employee rate drops from 4.95% to 4.75% on January 1, 2027; Ontario surtax thresholds $5,940 / $7,603; Ontario tax reduction basic amount $306; federal basic personal amount $16,879 (min $15,214). Re-check all of these against the 2027 T4032-ON before using them.
+Done for 2027 on 2026-12-08 (data/rates-2027.json, tests/calc/salary-2027.test.ts). Not yet known at that time, so left at their last values for the January check: CPP maximum pension for 2027, OAS/GIS for January to March 2027, the 2028 TFSA limit (set to null; pages hide it), Ontario age and pension amounts (worked out with Ontario's official 2.1% index, re-check against the 2027 TD1ON).
+
+The 2026 file stays for the 2026 test vectors.
+
+Old note: known 2027 changes already announced (CRA T4127, 2027 edition): base CPP employee rate drops from 4.95% to 4.75% on January 1, 2027; Ontario surtax thresholds $5,940 / $7,603; Ontario tax reduction basic amount $306; federal basic personal amount $16,879 (min $15,214). Re-check all of these against the 2027 T4032-ON before using them.

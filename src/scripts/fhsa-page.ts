@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { fhsaPlan, fhsaVsTfsa, closeByYear, type FhsaPlan } from "../lib/calc/fhsa";
 import { rrspRefund } from "../lib/calc/rrsp-vs-tfsa";
 import type { RatesYear } from "../lib/calc/salary";

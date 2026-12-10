@@ -1,12 +1,14 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import rates from "../../../../data/rates-2026.json";
+import rates from "../../../../data/rates-2027.json";
 import { respProject, yearlyForMaxGrant } from "../../../lib/calc/resp";
 import { formatDate, money } from "../../../lib/site";
 import KidsVideo from "../../../components/kids/KidsVideo.astro";
 
 const R = rates.resp;
 const A = R.additional;
+const kAmt = (n: number) => { const k = n / 1000; return "$" + (k < 100 ? String(+k.toFixed(1)) : String(Math.round(k))) + "k"; };
+const LOW = kAmt(A.lowIncomeMax), MID = kAmt(A.midIncomeMax);
 const AGE = 0, YEARLY = 2500, GROWTH = 0.05;
 const r = respProject({ age: AGE, yearly: YEARLY, growth: GROWTH, cesg: true, income: "high" }, R);
 const late = respProject({ age: 9, yearly: YEARLY, growth: GROWTH, cesg: true, income: "high" }, R);
@@ -25,7 +27,7 @@ const faqs = [
   { q: "Is RESP money taxed?",
     a: "What you put in isn't tax-deductible, and you can take it back out tax-free. The grant and the growth are paid out as Educational Assistance Payments, which are taxed in your child's hands when they're a student. Most students pay little or no tax on them." },
   { q: "What is the Canada Learning Bond?",
-    a: `For lower-income families, the government puts ${money(rates.resp.clb.first)} into the RESP the first year, then ${money(rates.resp.clb.yearly)} a year up to age ${rates.resp.clb.lastAge}, up to ${money(rates.resp.clb.lifetime)}. You don't need to put in any money of your own, just open the RESP. For 1 to 3 children, it's for adjusted family incomes of ${money(rates.resp.clb.incomeMax1to3Kids)} or less (July 2026 to June 2027).` },
+    a: `For lower-income families, the government puts ${money(rates.resp.clb.first)} into the RESP the first year, then ${money(rates.resp.clb.yearly)} a year up to age ${rates.resp.clb.lastAge}, up to ${money(rates.resp.clb.lifetime)}. You don't need to put in any money of your own, just open the RESP. For 1 to 3 children, it's for adjusted family incomes of ${money(rates.resp.clb.incomeMax1to3Kids)} or less (July ${rates.taxYear} to June ${rates.taxYear + 1}).` },
 ];
 
 const jsonLd = [
@@ -36,7 +38,7 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="RESP Calculator Canada 2026: Grant, Growth, Cost of Waiting"
+  title={`RESP Calculator Canada ${rates.taxYear}: Grant, Growth, Cost of Waiting`}
   description={`See what your child's RESP could be worth at 18. The government adds 20%, up to ${money(R.cesgLifetime)} per child, plus the cost of starting late. Checked ${checked}.`}
   current="resp"
   jsonLd={jsonLd}
@@ -45,7 +47,7 @@ const jsonLd = [
 
   <main id="main" class="om-wrap">
     <section class="om-toolhead">
-      <span class="om-eyebrow">RESP · Saving for your child · 2026</span>
+      <span class="om-eyebrow">RESP · Saving for your child · {rates.taxYear}</span>
       <h1>How much will my child's RESP be worth at 18?</h1>
       <p class="lede">Put money in, and the government adds 20% on top. See what it grows to, how much is free grant, and what starting later costs.</p>
     </section>
@@ -86,9 +88,9 @@ const jsonLd = [
         <div class="om-field">
           <span class="om-label" id="incLbl">Family net income</span>
           <div class="om-seg" role="radiogroup" aria-labelledby="incLbl">
-            <input type="radio" name="inc" id="iLow" value="low" /><label for="iLow">Up to $58.5k</label>
-            <input type="radio" name="inc" id="iMid" value="mid" /><label for="iMid">$58.5k–$117k</label>
-            <input type="radio" name="inc" id="iHigh" value="high" checked /><label for="iHigh">Over $117k</label>
+            <input type="radio" name="inc" id="iLow" value="low" /><label for="iLow">Up to {LOW}</label>
+            <input type="radio" name="inc" id="iMid" value="mid" /><label for="iMid">{LOW}–{MID}</label>
+            <input type="radio" name="inc" id="iHigh" value="high" checked /><label for="iHigh">Over {MID}</label>
           </div>
           <span class="om-help" id="incHelp">Lower incomes get extra grant on the first {money(A.firstDollars)} a year.</span>
         </div>
@@ -111,7 +113,7 @@ const jsonLd = [
 
       <div class="om-results">
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
-          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grant rules checked {checked}</span><span>2026</span><a href={rates.sources.cesg.url} rel="noopener" target="_blank">Source: Government of Canada</a></div>
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grant rules checked {checked}</span><span>{rates.taxYear}</span><a href={rates.sources.cesg.url} rel="noopener" target="_blank">Source: Government of Canada</a></div>
           <p class="om-answer-sentence">Your child's RESP could be worth
             <span class="big" id="heroTotal">{money(r.total)}</span>
             <span id="heroSub">when they turn 18.</span></p>
@@ -175,7 +177,7 @@ const jsonLd = [
       <p>A <strong>Registered Education Savings Plan (RESP)</strong> is a savings account for your child's education after high school. Its best feature is the <strong>Canada Education Savings Grant (CESG)</strong>: the government adds 20% to the first {money(R.cesgMatchedPerYear)} you put in each year. That's {money(R.cesgRoomPerYear)} a year of free money, up to {money(R.cesgLifetime)} per child.</p>
       <p>Put in {money(YEARLY)} a year from birth at 5% growth and the RESP could be worth about <strong>{money(r.total)}</strong> at 18: {money(r.contributions)} of your money, {money(r.grant)} of grant and {money(r.growth)} of growth. Start the same {money(YEARLY)} a year at age 9 and it's about {money(late.total)}. Starting early matters more than the amount.</p>
       <p>Started late? Unused grant room carries forward. You can put in up to {money(R.cesgMaxPerYear / R.cesgRate)} in a year to get up to {money(R.cesgMaxPerYear)} of grant until you've caught up. Use the "least for the full grant" number above to see what it takes from your child's age.</p>
-      <p>Lower-income families get more: an extra 20% on the first {money(A.firstDollars)} a year if family net income is up to {money(A.lowIncomeMax)}, or 10% up to {money(A.midIncomeMax)} (2026 figures). They may also get the Canada Learning Bond, with no money of their own needed.</p>
+      <p>Lower-income families get more: an extra 20% on the first {money(A.firstDollars)} a year if family net income is up to {money(A.lowIncomeMax)}, or 10% up to {money(A.midIncomeMax)} ({rates.taxYear} figures). They may also get the Canada Learning Bond, with no money of their own needed.</p>
       <h2>Questions people ask</h2>
       <div class="om-faq">
         {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
