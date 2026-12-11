@@ -1,12 +1,11 @@
 ---
-import { KIDS_VIDEOS, videoFiles, videoLength, youtubeUrl } from "../../lib/videos";
+import { KIDS_VIDEOS, videoFiles, videoLength } from "../../lib/videos";
 interface Props { id: string; intro?: string; heading?: string; level?: 2 | 3 }
 const { id, intro, heading = "Watch it first", level = 2 } = Astro.props;
 const v = KIDS_VIDEOS[id];
 if (!v) throw new Error(`Unknown kids video: ${id}`);
 const f = videoFiles(id);
 const H = level === 3 ? "h3" : "h2";
-const yt = youtubeUrl(id);
 const hid = `vid-${id}`;
 ---
 <section class="om-card om-video" id={`video-${id}`} aria-labelledby={hid}>
@@ -23,7 +22,6 @@ const hid = `vid-${id}`;
   </video>
   <button type="button" class="om-cc" aria-pressed="true" aria-label="Captions">CC</button>
   </div>
-  {yt && <p class="om-help om-video-yt">Prefer YouTube? <a href={yt} rel="noopener">Watch this video on YouTube</a></p>}
   <details class="om-video-tx">
     <summary>Read what the video says</summary>
     <p>{v.script}</p>

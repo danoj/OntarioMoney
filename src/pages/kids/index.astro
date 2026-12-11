@@ -4,7 +4,6 @@ import KidJar from "../../components/KidJar.astro";
 import { allowanceProject } from "../../lib/calc/allowance";
 import { resp } from "../../lib/home-previews";
 import { money } from "../../lib/site";
-import { YOUTUBE_CHANNEL } from "../../lib/videos";
 import { covLabel, strandChips, type Cov } from "../../lib/kids-curriculum";
 
 const D = { weekly: 10, startAge: 8, growth: 0.08, years: 10 };
@@ -153,7 +152,7 @@ const jsonLd = [
               <li>No student accounts, no ads aimed at kids, no data collected</li>
             </ul>
             <div class="om-jar-btns"><a class="om-btn" href="/kids/teachers/">Teacher page: curriculum map and handout</a><a class="om-btn ghost" href="#lessons">See all {lessonCount} lessons</a></div>
-            <p class="om-help">Short videos for the lessons are also on <a href={YOUTUBE_CHANNEL} rel="noopener">the Ontario Money YouTube channel</a>.</p>
+            <p class="om-help"><a href="https://www.youtube.com/@OntarioMoney" rel="noopener" target="_blank">Watch the walkthroughs on YouTube</a></p>
           </div>
           <a class="om-window" href={lessonHref("allowance-compounder")} aria-label="Allowance jar lesson sheet">
             <div class="om-window-bar"><i></i><i></i><i></i><span>Printable lesson · allowance jar</span></div>
