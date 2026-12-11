@@ -72,7 +72,7 @@ const toolList = (e: Expectation) => e.tools.length ? e.tools : null;
 
     <section class="om-teach-sec" id="periods" aria-labelledby="pdH">
       <h2 id="pdH">Ready for one period</h2>
-      <p class="om-help">Three lessons to start with. Each opens the teacher view at its printable sheet: setup, what to say, the question, the answer.</p>
+      <p class="om-help">Three lessons to start with. Each opens the teacher view at its printable sheet: setup, what to say, the question, the answer. Each tool also has a one-minute video, on its page and on <a href="https://www.youtube.com/@OntarioMoney" rel="noopener">our YouTube channel</a>.</p>
       <div class="om-teach-cards">
         {periods.map((p) => (
           <a class="om-teach-card" href={lesson(p.href)}>
