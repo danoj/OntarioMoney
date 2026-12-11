@@ -1368,3 +1368,12 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-cc { position: absolute; right: 12px; bottom: 56px; z-index: 1; font: 700 14px/1 var(--font-body, system-ui), sans-serif; letter-spacing: .04em; padding: 8px 12px; border-radius: 8px; cursor: pointer; border: 2px solid #fff; }
 .om-cc[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 .om-cc[aria-pressed="false"] { background: rgba(0,0,0,.45); color: rgba(255,255,255,.6); border-color: rgba(255,255,255,.45); }
+
+/* Link to the YouTube channel. The white card keeps YouTube's icon on a light background, unaltered. */
+.om-yt { display: inline-flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); padding: 12px 18px; background: #fff; color: #0d5c73; border: 1px solid var(--line); border-radius: var(--r-sm); text-decoration: none; min-height: 56px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.om-yt:hover { border-color: var(--brand); box-shadow: 0 2px 8px rgba(13,92,115,.18); }
+.om-yt-ico { flex: none; display: block; }
+.om-yt span { display: grid; gap: 2px; }
+.om-yt b { font-weight: 600; font-size: var(--t-sm); }
+.om-yt small { font-size: var(--t-xs, .8125rem); color: #4a5b63; }
+@media print { .om-yt { display: none; } }

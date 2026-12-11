@@ -1,6 +1,7 @@
 ---
 import rates from "../../data/rates-2026.json";
 import { formatDate } from "../lib/site";
+import { YOUTUBE_CHANNEL } from "../lib/videos";
 interface Props { kids?: boolean; source?: string }
 // source: the page's own "where the numbers come from" sentence; tax pages use the CRA default.
 const { kids = false, source } = Astro.props;
@@ -11,12 +12,12 @@ const sourceLine = source ?? `Tax rates from the Canada Revenue Agency, checked 
     {kids ? (
       <>
         <p class="om-disclaimer">Practice numbers for learning about money. They're examples, not advice.</p>
-        <p>Ontario Money Kids · Free money lessons for Ontario classrooms. No accounts, no ads aimed at kids, and nothing you type leaves this device. <a href="/">Grown-up tools</a></p>
+        <p>Ontario Money Kids · Free money lessons for Ontario classrooms. No accounts, no ads aimed at kids, and nothing you type leaves this device. <a href="/">Grown-up tools</a> · <a href={YOUTUBE_CHANNEL} rel="noopener">Videos on YouTube</a></p>
       </>
     ) : (
       <>
         <p class="om-disclaimer">Estimate, not advice. Confirm with an accountant, mortgage broker or lawyer before you make a decision.</p>
-        <p>Ontario Money · Ontario money, worked out. {sourceLine} Your numbers stay in your browser.</p>
+        <p>Ontario Money · Ontario money, worked out. {sourceLine} Your numbers stay in your browser. <a href={YOUTUBE_CHANNEL} rel="noopener">Ontario Money on YouTube</a></p>
       </>
     )}
   </div>
