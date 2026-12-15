@@ -53,7 +53,7 @@ const jsonLd = [
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
 ];
 ---
-<Base title="Ontario Money: free Ontario money calculators, worked out" description={`Free Ontario calculators: take-home pay, RRSP vs TFSA, TFSA, FHSA, CPP and OAS, rent vs buy, mortgages, renewal, HELOC, land transfer tax. ${year} rates.`} jsonLd={jsonLd}>
+<Base title={`Ontario Money Calculators ${year}: Take-Home, TFSA, Mortgage`} description={`13 free Ontario calculators with ${year} rates: take-home pay, TFSA room, mortgage, RESP and more. Every line shown, no sign-up.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
     <section class="om-hero">

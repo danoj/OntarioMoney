@@ -36,8 +36,8 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="RESP Calculator Canada 2026: Grant, Growth, Cost of Waiting"
-  description={`See what your child's RESP could be worth at 18. The government adds 20%, up to ${money(R.cesgLifetime)} per child, plus the cost of starting late. Checked ${checked}.`}
+  title={`RESP Calculator: ${money(YEARLY)}/yr Grows to ${money(r.total)} by Age 18`}
+  description={`${money(YEARLY)} a year from birth at ${GROWTH * 100}% could be ${money(r.total)} at 18, incl. the ${money(R.cesgLifetime)} free CESG grant. See catch-up room and what starting at age 9 costs.`}
   current="resp"
   jsonLd={jsonLd}
 >
