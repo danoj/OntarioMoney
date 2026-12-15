@@ -67,9 +67,9 @@
     "id": "canadian-money-game",
     "title": "Canadian money game: nickels, dimes, quarters, loonies and toonies",
     "tool_url": "/kids/canadian-money-game/",
-    "seconds": 62,
-    "script": "Nickels, dimes, quarters, loonies and toonies. How well do you know Canadian money? In grade one, you name the coins. Which one is the nickel? The small one — even next to a five-dollar bill. In grade two, you make the same amount in different ways. Make a dollar sixty. A loonie, a fifty-cent coin and a dime. Or six quarters and a dime. Or sixteen dimes. Any coins that add up are right. In grade three, you work out the change. A ball costs seven dollars. You pay with ten. What's your change? Three dollars. Count up from the price. Seven to eight is a dollar. Eight to ten is two more. Three dollars. And no pennies. Canada stopped using them in twenty thirteen, so prices round to five cents. Try it yourself. Play the Canadian money game on Ontario Money.",
-    "take": 2
+    "seconds": 57,
+    "script": "Nickels, dimes, quarters, loonies and toonies. How well do you know Canadian money? In grade one, you name the coins. Which one is the nickel? The coin — worth five cents, even next to a loonie. In grade two, you make the same amount in different ways. Make a dollar sixty. A loonie, two quarters and a dime. Or six quarters and a dime. Or sixteen dimes. Any coins that add up are right. In grade three, you work out the change. A ball costs seven dollars. You pay with ten. What's your change? Three dollars. Count up from the price. Seven to eight is a dollar. Eight to ten is two more. Three dollars. And no pennies. Canada stopped using them in twenty thirteen, so prices round to five cents. Try it yourself. Play the Canadian money game on Ontario Money.",
+    "take": 4
   },
   {
     "id": "currency-converter",

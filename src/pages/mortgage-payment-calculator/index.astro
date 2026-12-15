@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2027.json";
+import rates from "../../../data/rates-2026.json";
 import type { HousingRates } from "../../lib/calc/rent-vs-buy";
 import { mortgageCalc, FREQ, type MortgageInput, type Frequency } from "../../lib/calc/mortgage";
 import { formatDate, money, percent } from "../../lib/site";
@@ -52,8 +52,8 @@ const DLO = 0.05, DHI = 0.35;
 const freqs = Object.entries(FREQ) as [Frequency, (typeof FREQ)[Frequency]][];
 ---
 <Base
-  title={`Mortgage Payment Calculator Ontario ${rates.taxYear} + Closing Costs`}
-  description={`Your mortgage payment with CMHC insurance, plus every dollar due on closing day: land transfer tax, rebates and tax on CMHC. Checked ${checked}.`}
+  title="Mortgage Payment Calculator Ontario: CMHC + Closing Cash"
+  description={`$500,000 home, 5% down at ${percent(RATE, 2)}: about ${money(e500.payment)}/month incl. CMHC. Plus land transfer tax and the full cash you need on closing day.`}
   current="mortgage"
   jsonLd={jsonLd}
   source={`5-year fixed rate from Ratehub, ${formatDate(rates.housing.mortgageRate.asOf)}. CMHC premiums and land transfer tax from CMHC, Ontario and Toronto, checked ${checked}.`}
