@@ -2,8 +2,8 @@
 import Base from "../../../layouts/Base.astro";
 import rates from "../../../../data/rates-2026.json";
 import defaults from "../../../../data/cost-of-living/defaults.json";
-import { costOfLiving, GROUP_LABELS } from "../../../lib/calc/cost-of-living";
-import { latestMunis, rankingYear, startInput, lineMeta, typicalAssessed, standardAssessed, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
+import { costOfLiving, inputFor, estimates, sqftFor, dwellingTypes, dwellingSizes, households, GROUP_LABELS, type Ctx } from "../../../lib/calc/cost-of-living";
+import { latestMunis, rankingYear, ctxFor, lineMeta, standardAssessed, dwellingShare, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
 import { formatDate, money } from "../../../lib/site";
 
 export function getStaticPaths() {
@@ -15,27 +15,29 @@ const CD = cityDataFor(m.slug);
 const mk = CD.marketKey ? defaults.market[CD.marketKey] : null;
 const tr = CD.transitKey ? defaults.transit[CD.transitKey] : null;
 const place = m.kind === "City" || m.kind === "Town" || m.kind === "Village" ? m.name : `${m.name}`;
-const r = costOfLiving(startInput(m, "couple", "rent", "typical", CD));
+const ctx: Ctx = ctxFor(m, CD);
+const r = costOfLiving(inputFor(ctx, { hh: "couple", type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical" }));
 const checked = formatDate(defaults.asOf);
-const typical = typicalAssessed(m);
+const typical = Math.round(ctx.assessedPerDwelling);
+const houseAssessed = Math.round(typical * dwellingTypes.house.valueFactor);
 const near = all.filter((x) => x.id !== m.id && m.upperTier && x.upperTier === m.upperTier && isLive(x.slug));
 const rank = rankingYear();
 const perMonth = Math.round(r.month / 10) * 10;
 
 const data = {
-  muni: { name: m.name, slug: m.slug, rate: m.rate, split: m.split, year: m.year, typical, standard: standardAssessed, upperTier: m.upperTier },
+  muni: { name: m.name, slug: m.slug, rate: m.rate, year: m.year, avgDwelling: typical, standard: standardAssessed, share: dwellingShare, households: m.households, assessment: m.assessment },
+  ctx,
   CD, hasPrice: !!mk, hasTransit: !!tr,
   meta: lineMeta(m, CD),
-  start: { single: startInput(m, "single", "rent", "typical", CD), couple: startInput(m, "couple", "rent", "typical", CD), family: startInput(m, "family", "rent", "typical", CD) },
-  labels: GROUP_LABELS,
+  labels: GROUP_LABELS, types: dwellingTypes, sizes: dwellingSizes, households,
 };
 const faqs = [
   { q: `How much does it cost to live in ${place}, Ontario?`,
     a: `For a couple renting in ${place}, about ${money(r.month)} a month (${money(r.year)} a year) once rent, utilities, groceries and getting around are added up. A single person comes in lower and a family with two kids higher. Change any line on this page to match your own life.` },
   { q: `What is the property tax rate in ${place}?`,
     a: `${m.name}'s residential rate was ${pctText(m.rate)} in ${m.year}, all levies included: ${pctText(m.split.municipal)} municipal${m.upperTier ? `, ${pctText(m.split.upper)} for ${m.upperTier}` : ""} and ${pctText(m.split.education)} education. It applies to the assessed value of the home, not to what it would sell for today.` },
-  { q: "Why is my property tax bill higher than this page shows?",
-    a: "Ontario property assessments are still frozen at what the home was worth on January 1, 2016. Tax is the rate times that old value. Homes in " + place + " are worth far more now, but the assessment hasn't moved, so a newer or pricier home's real bill depends on its 2016 assessment. Look it up on your bill or at MPAC, and type it in." },
+  { q: "What does 'assessed value' mean?",
+    a: "It's the value of the home that the province's assessor, MPAC, set for tax purposes, based on January 1, 2016, and it is still the base today. Your property tax is the municipal rate times that number, not times what the home would sell for now. It's on your tax bill and your assessment notice." },
   { q: "Where do these numbers come from?",
     a: "Property tax comes from the municipality's own Financial Information Return filed with the province. Rent, transit, insurance and the rest each show their source and date next to the line. Where we don't have a published figure for this city, the line says Estimate and you can type your own." },
 ];
@@ -75,6 +77,25 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
           <span class="om-help" id="hhHelp">Two adults. Family means two adults and two kids.</span>
         </div>
         <div class="om-field">
+          <span class="om-label" id="dtLbl">What kind of home?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="dtLbl">
+            <input type="radio" name="dt" id="dtA" value="apartment" /><label for="dtA">Apartment</label>
+            <input type="radio" name="dt" id="dtT" value="townhouse" /><label for="dtT">Townhouse</label>
+            <input type="radio" name="dt" id="dtH" value="house" checked /><label for="dtH">House</label>
+          </div>
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="dsLbl">How big?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="dsLbl">
+            <input type="radio" name="ds" id="dsS" value="small" /><label for="dsS">Small</label>
+            <input type="radio" name="ds" id="dsA" value="average" checked /><label for="dsA">Average</label>
+            <input type="radio" name="ds" id="dsL" value="large" /><label for="dsL">Large</label>
+          </div>
+          <label for="sqft" style="margin-top:4px">Floor area, sq ft</label>
+          <input class="om-input" id="sqft" inputmode="numeric" autocomplete="off" value={sqftFor("house", "average").toLocaleString("en-CA")} />
+          <span class="om-help">Heating, electricity, water, condo fees and the home's value all scale with the kind of home and its size. See the working under each line.</span>
+        </div>
+        <div class="om-field">
           <span class="om-label" id="tenLbl">Rent or own?</span>
           <div class="om-seg" role="radiogroup" aria-labelledby="tenLbl">
             <input type="radio" name="ten" id="tRent" value="rent" checked /><label for="tRent">Rent</label>
@@ -89,13 +110,13 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
           </div>
         </div>
         <div class="om-field" id="asmtField" hidden>
-          <span class="om-label" id="asLbl">Property tax is figured on…</span>
+          <span class="om-label" id="asLbl">Assessed value for property tax</span>
           <div class="om-seg" role="radiogroup" aria-labelledby="asLbl">
-            <input type="radio" name="as" id="asT" value="typical" checked /><label for="asT">City typical</label>
+            <input type="radio" name="as" id="asT" value="typical" checked /><label for="asT">This home</label>
             <input type="radio" name="as" id="asS" value="standard" /><label for="asS">{money(standardAssessed)}</label>
             <input type="radio" name="as" id="asC" value="custom" /><label for="asC">My own</label>
           </div>
-          <span class="om-help" id="asHelp">City typical is the average assessed value per household in {place}, on the 2016 base.</span>
+          <span class="om-help" id="asHelp"></span>
         </div>
         <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="reset">Reset to defaults</button></span></p>
       </form>
@@ -105,7 +126,7 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
           <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span id="stamp">Data as of {checked}. Property tax: FIR {m.year}.</span><a href="/cost-of-living/methodology/">Methodology</a></div>
           <p class="om-answer-sentence" id="heroSentence">Living in {place} costs about
             <span class="big"><span id="heroMonth">{money(r.month)}</span> <span class="unit">a month</span></span>
-            <span id="heroSub">that's {money(r.year)} a year, for a couple who rent and drive.</span></p>
+            <span id="heroSub">that's {money(r.year)} a year, for a couple renting a house of about 1,900 sq ft and driving.</span></p>
           <div class="col-bar" id="bar" role="img" aria-label="Where the money goes"></div>
           <ul class="col-legend" id="legend"></ul>
           <p class="om-plain" id="takehome" hidden></p>
@@ -124,8 +145,8 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
             <div><span class="k">{m.upperTier ? `${m.upperTier} Region` : "Upper tier"}</span><span class="v">{m.upperTier ? pctText(m.split.upper) : "none"}</span></div>
             <div><span class="k">Education</span><span class="v">{pctText(m.split.education)}</span></div>
           </div>
-          <p class="om-help" id="ptWork">Working: {pctText(m.rate)} × {money(typical)} = {money(m.rate * typical)} a year.</p>
-          <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span>Ontario assessments are frozen at January 1, 2016 values, so tax = rate × the home's 2016 assessed value, not today's price. "City typical" ({money(typical)}) is the total residential assessment in {place} divided by its households. It's rough, because apartment buildings are in the total. Use your own bill's assessed value for a real answer.</span></div>
+          <p class="om-help" id="ptWork">Working: {pctText(m.rate)} × {money(houseAssessed)} = {money(m.rate * houseAssessed)} a year for a house of average size.</p>
+          <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span><strong>"Assessed value" is not what the home is worth today.</strong> Ontario taxes homes on the value the provincial assessor (MPAC) gave them for January 1, 2016, and it hasn't changed since. Your bill is the rate above times that 2016 number. For an average home in {place} we work it out from the city's own filing: all the residential assessment ({money(m.assessment, 0)}) divided by about {Math.round((m.households ?? 0) * dwellingShare).toLocaleString("en-CA")} homes ({Math.round(dwellingShare * 100)}% of its {(m.households ?? 0).toLocaleString("en-CA")} households, the rest live in apartment buildings taxed separately) is {money(typical)}. A house is then scaled up, an apartment down, by size. Your own bill has the real number: type it in under Property tax.</span></div>
         </section>
 
         <div class="om-share">
@@ -147,7 +168,7 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
 
     <article class="om-prose" style="margin-top:var(--sp-7)">
       <h2>What this page counts</h2>
-      <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
+      <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. Heating, electricity, water and condo fees scale with the kind of home and its size. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
       <h2>About the figures</h2>
       <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {mk ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`}</p>
       <h2>Nearby</h2>

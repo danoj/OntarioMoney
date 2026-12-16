@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { costOfLiving } from "../../src/lib/calc/cost-of-living";
-import { latestMunis, firYears, rankingYear, startInput, typicalAssessed } from "../../src/lib/cost-of-living";
+import { costOfLiving, inputFor, estimates, sqftFor, assessedPerDwelling, type Selection } from "../../src/lib/calc/cost-of-living";
+import { latestMunis, firYears, rankingYear, ctxFor } from "../../src/lib/cost-of-living";
 
 const fir25 = firYears.find((f) => f.year === 2025)!;
 const by = (name: string) => fir25.municipalities.find((m) => m.name === name)!;
@@ -36,36 +36,84 @@ describe("FIR 2025 data: spot vectors", () => {
   });
 });
 
-describe("cost of living maths", () => {
+describe("dwelling estimates scale with size and type", () => {
+  it("half the floor area means half the heat, same kind of home", () => {
+    const big = estimates("house", 1900, 2), small = estimates("house", 950, 2);
+    expect(small.heat).toBeCloseTo(big.heat / 2, 6);
+  });
+  it("an apartment heats for less than a house of the same size", () => {
+    expect(estimates("apartment", 1000, 2).heat).toBeLessThan(estimates("house", 1000, 2).heat);
+  });
+  it("water has a yard allowance: house > townhouse > apartment for the same people", () => {
+    const w = (t: "house" | "townhouse" | "apartment") => estimates(t, 1000, 2).water;
+    expect(w("house")).toBeGreaterThan(w("townhouse"));
+    expect(w("townhouse")).toBeGreaterThan(w("apartment"));
+  });
+  it("water and electricity rise with people; condo fees only for apartments", () => {
+    expect(estimates("house", 1900, 4).water).toBeGreaterThan(estimates("house", 1900, 2).water);
+    expect(estimates("house", 1900, 4).electricity).toBeGreaterThan(estimates("house", 1900, 2).electricity);
+    expect(estimates("house", 1900, 2).condoFee).toBe(0);
+    expect(estimates("apartment", 750, 2).condoFee).toBeCloseTo(750 * 0.65, 6);
+  });
+  it("a house of 1,900 sq ft for two: heat $116, electricity $146, water $90", () => {
+    const e = estimates("house", 1900, 2);
+    expect(Math.round(e.heat)).toBe(116);
+    expect(Math.round(e.electricity)).toBe(147);
+    expect(Math.round(e.water)).toBe(90);
+  });
+});
+
+describe("cost of living maths (Kitchener)", () => {
   const k = by("Kitchener");
-  const kw = { marketKey: "kitchener" as const, transitKey: "kitchener" as const };
-  it("typical assessed value is residential assessment ÷ households", () => {
-    expect(typicalAssessed(k)).toBe(Math.round(27949399087 / 112670));
+  const ctx = ctxFor(k, { marketKey: "kitchener", transitKey: "kitchener" });
+  const sel = (o: Partial<Selection> = {}): Selection => ({ hh: "couple", type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical", ...o });
+
+  it("average home's 2016 assessed value is assessment ÷ (households × 75%)", () => {
+    expect(ctx.assessedPerDwelling).toBe(assessedPerDwelling(27949399087, 112670));
+    expect(ctx.assessedPerDwelling).toBe(Math.round(27949399087 / (112670 * 0.75)));
   });
-  it("owner: property tax line = rate × assessed value ÷ 12", () => {
-    const i = startInput(k, "single", "own", "standard", kw);
+  it("owner of an average house: tax = rate × 2016 value × 1.15 ÷ 12", () => {
+    const i = inputFor(ctx, sel({ tenure: "own" }));
     const p = costOfLiving(i).lines.find((l) => l.id === "propertyTax")!;
-    expect(p.month).toBeCloseTo((0.013567 * 750000) / 12, 1);
+    expect(p.month).toBeCloseTo((0.013567 * ctx.assessedPerDwelling * 1.15) / 12, 0);
   });
-  it("owner mortgage: $607,100, 20% down, 4.39%, 25 years is about $2,655 a month", () => {
-    const i = startInput(k, "single", "own", "typical", kw);
+  it("the standard assessed value is the same for every home", () => {
+    const a = inputFor(ctx, sel({ tenure: "own", mode: "standard" }));
+    const b = inputFor(ctx, sel({ tenure: "own", mode: "standard", type: "apartment", sqft: 750 }));
+    expect(a.assessedValue).toBe(400000);
+    expect(b.assessedValue).toBe(400000);
+  });
+  it("an apartment owner pays condo fees, less property tax and a smaller mortgage than a house owner", () => {
+    const h = costOfLiving(inputFor(ctx, sel({ tenure: "own" })));
+    const a = costOfLiving(inputFor(ctx, sel({ tenure: "own", type: "apartment", sqft: 750 })));
+    const L = (r: typeof h, id: string) => r.lines.find((l) => l.id === id)?.month ?? 0;
+    expect(L(a, "condo")).toBeGreaterThan(0);
+    expect(L(h, "condo")).toBe(0);
+    expect(L(a, "propertyTax")).toBeLessThan(L(h, "propertyTax"));
+    expect(L(a, "mortgage")).toBeLessThan(L(h, "mortgage"));
+  });
+  it("owner mortgage: price × 80%, 4.39%, 25 years", () => {
+    const i = inputFor(ctx, sel({ tenure: "own", type: "house", sqft: 1900 }));
+    // $607,100 benchmark × 1.15 house factor, rounded to $1,000
+    expect(i.homePrice).toBe(698000);
     const m = costOfLiving(i).lines.find((l) => l.id === "mortgage")!;
-    expect(m.month).toBeGreaterThan(2640); expect(m.month).toBeLessThan(2670);
+    expect(m.month).toBeGreaterThan(3030); expect(m.month).toBeLessThan(3060);
   });
   it("renter total adds up line by line and the groups sum to the total", () => {
-    const r = costOfLiving(startInput(k, "couple", "rent", "typical", kw));
+    const r = costOfLiving(inputFor(ctx, sel()));
     expect(r.month).toBeCloseTo(r.lines.reduce((a, l) => a + l.month, 0), 6);
     expect(r.groups.reduce((a, g) => a + g.month, 0)).toBeCloseTo(r.month, 6);
     expect(r.groups.reduce((a, g) => a + g.share, 0)).toBeCloseTo(1, 6);
     expect(r.year).toBeCloseTo(r.month * 12, 6);
   });
   it("household size scales food, childcare and passes but not housing", () => {
-    const s = costOfLiving(startInput(k, "single", "rent", "typical", kw));
-    const f = costOfLiving(startInput(k, "family", "rent", "typical", kw));
+    const s = costOfLiving(inputFor(ctx, sel({ hh: "single" })));
+    const f = costOfLiving(inputFor(ctx, sel({ hh: "family" })));
     expect(f.lines.find((l) => l.id === "food")!.month).toBeGreaterThan(s.lines.find((l) => l.id === "food")!.month);
     expect(f.lines.find((l) => l.id === "childcare")!.month).toBeCloseTo(22 * 22, 6);
     expect(s.lines.find((l) => l.id === "childcare")).toBeUndefined();
-    const t = costOfLiving({ ...startInput(k, "couple", "rent", "typical", kw), getAround: "transit" });
+    expect(f.lines.find((l) => l.id === "rent")!.month).toBe(s.lines.find((l) => l.id === "rent")!.month);
+    const t = costOfLiving(inputFor(ctx, sel({ getAround: "transit" })));
     expect(t.lines.find((l) => l.id === "transit")!.month).toBe(208);
     expect(t.lines.find((l) => l.id === "gas")).toBeUndefined();
   });

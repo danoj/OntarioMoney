@@ -1,12 +1,12 @@
 /**
  * Cost of living: the municipality data (Ontario FIR) and the page defaults, in one place.
- * Used at build time by the pages and in the browser by the page script.
+ * Used at build time by the pages. The browser gets only a small slice of it (see `ctxFor`).
  */
 import fir2025 from "../../data/cost-of-living/fir-2025.json";
 import fir2024 from "../../data/cost-of-living/fir-2024.json";
 import defaults from "../../data/cost-of-living/defaults.json";
 import rates from "../../data/rates-2026.json";
-import type { ColInput, HouseholdKind, Tenure, AssessedMode } from "./calc/cost-of-living";
+import { assessedPerDwelling, type Ctx } from "./calc/cost-of-living";
 
 export interface Muni {
   id: string; name: string; kind: string; slug: string; tier: "LT" | "ST";
@@ -36,31 +36,22 @@ export function rankingYear(): { year: number; share: number } {
 }
 
 export const standardAssessed = defaults.standardAssessedValue;
-
-/** "Average per household, 2016 MPAC base": residential assessment ÷ households. Rough by construction (apartment buildings count). */
-export const typicalAssessed = (m: Muni) => (m.households ? Math.round(m.assessment / m.households) : standardAssessed);
+export const dwellingShare = defaults.dwelling.dwellingShare;
 
 export type MarketKey = keyof typeof defaults.market;
 export interface CityDefaults { marketKey: MarketKey | null; transitKey: keyof typeof defaults.transit | null }
 
-/** Starting inputs for one municipality and household. Anything we have no data for stays an editable estimate. */
-export function startInput(m: Muni, hh: HouseholdKind, tenure: Tenure, mode: AssessedMode, c: CityDefaults): ColInput {
-  const H = defaults.households[hh];
+/** Everything the page needs to start, for one municipality. */
+export function ctxFor(m: Muni, c: CityDefaults): Ctx {
   const mk = c.marketKey ? defaults.market[c.marketKey] : null;
   const tr = c.transitKey ? defaults.transit[c.transitKey] : null;
-  const price = mk ? mk.price : 0;
   return {
-    tenure, getAround: "car",
     taxRate: m.rate,
-    assessedValue: mode === "standard" ? standardAssessed : typicalAssessed(m),
-    rent: mk ? (hh === "family" ? mk.rent3 : mk.rent2) : 0,
-    homePrice: price, downPct: 0.2, mortgageRate: rates.housing.mortgageRate.rate, amortYears: rates.housing.defaults.amortYears,
-    homeInsuranceYear: defaults.homeInsurance.perYear, maintenancePct: defaults.maintenancePct, tenantInsuranceMonth: defaults.tenantInsurance.perMonth,
-    electricity: defaults.electricity.perMonth[hh], heat: defaults.heat.perMonth[hh], water: defaults.water.perMonth[hh],
-    internet: defaults.internet.perMonth[hh], food: defaults.food.perMonth[hh],
-    gasPrice: defaults.gas.pricePerLitre, litres: defaults.gas.litresPerVehicle, vehicles: H.vehicles, autoInsuranceYear: defaults.autoInsurance.perYear,
-    transitPass: tr ? tr.pass : 0, adults: H.adults,
-    childcareDay: defaults.childcare.perDay, childcareDays: defaults.childcare.daysPerMonth, childcareKids: hh === "family" ? defaults.childcare.kids : 0,
+    assessedPerDwelling: assessedPerDwelling(m.assessment, m.households),
+    standardAssessed,
+    market: mk ? { price: mk.price, rent2: mk.rent2, rent3: mk.rent3 } : null,
+    transitPass: tr ? tr.pass : 0,
+    mortgageRate: rates.housing.mortgageRate.rate, amortYears: rates.housing.defaults.amortYears,
   };
 }
 
@@ -71,7 +62,7 @@ export function startInput(m: Muni, hh: HouseholdKind, tenure: Tenure, mode: Ass
 export const LAUNCH: string[] | "all" = ["kitchener"];
 export const isLive = (slug: string) => LAUNCH === "all" || LAUNCH.includes(slug);
 
-/** Which cities have the hand-collected market and transit data (Tier 2 and 3 style data; the CMHC and NRCan feeds come later). */
+/** Which cities have the hand-collected market and transit data (the CMHC and NRCan feeds come later). */
 export const cityData: Record<string, CityDefaults> = {
   kitchener: { marketKey: "kitchener", transitKey: "kitchener" },
 };
@@ -84,17 +75,19 @@ export interface LineMeta { kind: "published" | "data" | "estimate"; source: str
 export function lineMeta(m: MuniYear, c: CityDefaults): Record<string, LineMeta> {
   const d = defaults, mk = c.marketKey ? d.market[c.marketKey] : null, tr = c.transitKey ? d.transit[c.transitKey] : null;
   const mr = rates.housing.mortgageRate;
+  const est = (source: string, asOf = d.dwelling.asOf): LineMeta => ({ kind: "estimate", source, asOf });
   return {
     rent: mk ? { kind: "published", source: mk.rentSource, asOf: "Oct 2026" } : { kind: "estimate", source: "No rent data for this city yet. Type your own.", asOf: "" },
-    tenantIns: { kind: d.tenantInsurance.kind as "estimate", source: d.tenantInsurance.source, asOf: d.tenantInsurance.asOf },
+    tenantIns: est(d.tenantInsurance.source, d.tenantInsurance.asOf),
     mortgage: { kind: "data", source: `Price × 80%, ${(mr.rate * 100).toFixed(2)}% (${mr.label}), 25 years`, asOf: mr.asOf },
-    propertyTax: { kind: "data", source: `Ontario FIR ${m.year}: ${pctText(m.rate)} × assessed value (2016 MPAC base)`, asOf: `FIR ${m.year}` },
+    propertyTax: { kind: "data", source: `Ontario FIR ${m.year}: ${pctText(m.rate)} × assessed value (2016 base)`, asOf: `FIR ${m.year}` },
     homeIns: { kind: "published", source: `${d.homeInsurance.source}, $${d.homeInsurance.perYear.toLocaleString("en-CA")} a year`, asOf: d.homeInsurance.asOf },
-    maintenance: { kind: "estimate", source: "1% of the home's price a year", asOf: "" },
-    electricity: { kind: "estimate", source: d.electricity.source, asOf: d.electricity.asOf },
-    heat: { kind: "estimate", source: `${d.heat.source} Range $${d.heat.range[0]} to $${d.heat.range[1]}.`, asOf: d.heat.asOf },
-    water: { kind: "estimate", source: `${d.water.source} Range $${d.water.range[0]} to $${d.water.range[1]}.`, asOf: d.water.asOf },
-    internet: { kind: "estimate", source: d.internet.source, asOf: d.internet.asOf },
+    condo: est("Floor area × typical fee per square foot"),
+    maintenance: est("A share of the home's price a year: 1% house, 0.8% townhouse, 0.3% condo"),
+    electricity: est(`Scales with people and floor area. OEB tiered price 11.2 c/kWh (Nov 1, 2026) behind it. Delivery varies by distributor.`),
+    heat: est(`Scales with floor area and the kind of home.`),
+    water: est(`Scales with people, plus a yard allowance for houses and townhouses. Set by each municipality.`),
+    internet: est(d.internet.source, d.internet.asOf),
     food: { kind: "estimate", source: d.food.source, asOf: d.food.asOf },
     gas: { kind: "estimate", source: d.gas.source, asOf: d.gas.asOf },
     autoIns: { kind: "published", source: `${d.autoInsurance.source}, $${d.autoInsurance.perYear.toLocaleString("en-CA")} a year per vehicle. Range $${d.autoInsurance.range[0].toLocaleString("en-CA")} to $${d.autoInsurance.range[1].toLocaleString("en-CA")}.`, asOf: d.autoInsurance.asOf },

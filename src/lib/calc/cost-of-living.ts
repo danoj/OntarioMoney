@@ -1,15 +1,26 @@
 /**
  * Cost of living: one household's monthly bill in one Ontario municipality.
- * Pure maths, no browser code. Every line is editable on the page; this file works out the totals.
+ * Pure maths, no browser code. Every line is editable on the page; this file works out the totals
+ * and the "smart" estimates that scale with the kind of home and its size.
  */
 import { paymentFor } from "./mortgage";
+import defaults from "../../../data/cost-of-living/defaults.json";
 
 export type HouseholdKind = "single" | "couple" | "family";
 export type Tenure = "rent" | "own";
 export type GetAround = "car" | "transit";
 export type AssessedMode = "typical" | "standard" | "custom";
+export type DwellingType = "apartment" | "townhouse" | "house";
+export type DwellingSize = "small" | "average" | "large";
 
 export interface Household { label: string; adults: number; kids: number; vehicles: number }
+const DW = defaults.dwelling;
+export const households = defaults.households as Record<HouseholdKind, Household>;
+export const dwellingTypes = DW.types;
+export const dwellingSizes = DW.sizes as Record<DwellingSize, string>;
+/** Default dwelling for a household until the visitor picks one. */
+export const defaultType = (hh: HouseholdKind): DwellingType => (hh === "single" ? "apartment" : "house");
+export const sqftFor = (type: DwellingType, size: DwellingSize) => DW.types[type].sqft[size];
 
 export interface ColInput {
   tenure: Tenure;
@@ -26,6 +37,7 @@ export interface ColInput {
   homeInsuranceYear: number;
   maintenancePct: number;        // of price, per year
   tenantInsuranceMonth: number;
+  condoFee: number;              // monthly, owners of apartments and condos
   // Everyday
   electricity: number; heat: number; water: number; internet: number; food: number;
   // Getting around
@@ -45,6 +57,76 @@ export const GROUP_LABELS: Record<GroupId, string> = {
 
 export const propertyTaxYear = (rate: number, assessed: number) => rate * assessed;
 
+// ---------- Smart estimates: scale with the kind of home and its size ----------
+
+export interface Estimates {
+  sqft: number; persons: number;
+  heat: number; electricity: number; water: number; condoFee: number;
+  valueFactor: number; sizeFactor: number; maintPct: number;
+  work: { heat: string; electricity: string; water: string; condo: string; value: string };
+}
+const $0 = (n: number) => "$" + Math.round(n).toLocaleString("en-CA");
+const sq = (n: number) => Math.round(n).toLocaleString("en-CA");
+
+export function estimates(type: DwellingType, sqft: number, persons: number): Estimates {
+  const T = DW.types[type];
+  const avg = T.sqft.average;
+  const sizeFactor = Math.pow(Math.max(sqft, 1) / avg, DW.valueSizeExponent);
+  const heat = sqft * DW.heatPerSqftMonth * T.heatFactor;
+  const electricity = DW.elecBaseMonth + DW.elecPerPersonMonth * persons + sqft * DW.elecPerSqftMonth * T.elecFactor;
+  const water = DW.waterBaseMonth + DW.waterPerPersonMonth * persons + T.yardWater;
+  const condoFee = T.condoFees ? sqft * DW.condoFeePerSqftMonth : 0;
+  const ppl = `${persons} ${persons === 1 ? "person" : "people"}`;
+  return {
+    sqft, persons, heat, electricity, water, condoFee, valueFactor: T.valueFactor, sizeFactor, maintPct: T.maintPct,
+    work: {
+      heat: `${sq(sqft)} sq ft × $${DW.heatPerSqftMonth} a sq ft a month × ${T.heatFactor} (${T.label.toLowerCase()}: ${T.heatFactor < 1 ? "shared walls lose less heat" : "the most outside wall"}) = ${$0(heat)} a month. Half the floor area means about half the heat.`,
+      electricity: `${$0(DW.elecBaseMonth)} base + ${$0(DW.elecPerPersonMonth)} × ${ppl} + ${sq(sqft)} sq ft × $${DW.elecPerSqftMonth} × ${T.elecFactor} = ${$0(electricity)} a month.`,
+      water: `${$0(DW.waterBaseMonth)} base + ${$0(DW.waterPerPersonMonth)} × ${ppl}${T.yardWater ? ` + ${$0(T.yardWater)} for the yard` : " (no yard)"} = ${$0(water)} a month.`,
+      condo: T.condoFees ? `${sq(sqft)} sq ft × $${DW.condoFeePerSqftMonth} = ${$0(condoFee)} a month. Some condo fees include heat or water.` : "",
+      value: `${T.label} factor ${T.valueFactor} × size factor ${sizeFactor.toFixed(2)} (${sq(sqft)} sq ft against ${sq(avg)} typical, to the power ${DW.valueSizeExponent}) = ${(T.valueFactor * sizeFactor).toFixed(2)}× the city's average home`,
+    },
+  };
+}
+
+/** What a city needs to start a page. Built on the server, used in the browser too. */
+export interface Ctx {
+  taxRate: number;
+  /** 2016-base assessed value of an average residential dwelling in the city. */
+  assessedPerDwelling: number;
+  standardAssessed: number;
+  market: { price: number; rent2: number; rent3: number } | null;
+  transitPass: number;
+  mortgageRate: number; amortYears: number;
+}
+export interface Selection { hh: HouseholdKind; type: DwellingType; sqft: number; tenure: Tenure; getAround: GetAround; mode: AssessedMode }
+
+/** Average residential dwelling's 2016 assessed value: residential assessment ÷ (households × share living in the residential class). */
+export const assessedPerDwelling = (assessment: number, households: number | null) =>
+  households ? Math.round(assessment / (households * DW.dwellingShare)) : 0;
+
+export function inputFor(c: Ctx, s: Selection): ColInput {
+  const H = households[s.hh];
+  const e = estimates(s.type, s.sqft, H.adults + H.kids);
+  const mul = e.valueFactor * e.sizeFactor;
+  return {
+    tenure: s.tenure, getAround: s.getAround,
+    taxRate: c.taxRate, assessedValue: s.mode === "standard" ? c.standardAssessed : c.assessedPerDwelling * mul,
+    rent: c.market ? (s.type === "house" ? c.market.rent3 : c.market.rent2) : 0,
+    homePrice: c.market ? Math.round((c.market.price * mul) / 1000) * 1000 : 0,
+    downPct: 0.2, mortgageRate: c.mortgageRate, amortYears: c.amortYears,
+    homeInsuranceYear: defaults.homeInsurance.perYear, maintenancePct: e.maintPct, tenantInsuranceMonth: defaults.tenantInsurance.perMonth,
+    condoFee: Math.round(e.condoFee),
+    electricity: Math.round(e.electricity), heat: Math.round(e.heat), water: Math.round(e.water),
+    internet: defaults.internet.perMonth[s.hh], food: defaults.food.perMonth[s.hh],
+    gasPrice: defaults.gas.pricePerLitre, litres: defaults.gas.litresPerVehicle, vehicles: H.vehicles, autoInsuranceYear: defaults.autoInsurance.perYear,
+    transitPass: c.transitPass, adults: H.adults,
+    childcareDay: defaults.childcare.perDay, childcareDays: defaults.childcare.daysPerMonth, childcareKids: s.hh === "family" ? defaults.childcare.kids : 0,
+  };
+}
+
+// ---------- Totals ----------
+
 export function costOfLiving(i: ColInput): ColResult {
   const lines: Line[] = [];
   const add = (id: string, label: string, group: GroupId, month: number) => lines.push({ id, label, group, month: Math.max(0, month) });
@@ -57,6 +139,7 @@ export function costOfLiving(i: ColInput): ColResult {
     add("mortgage", "Mortgage payment", "housing", principal > 0 ? paymentFor(principal, i.mortgageRate, i.amortYears, "monthly") : 0);
     add("propertyTax", "Property tax", "housing", propertyTaxYear(i.taxRate, i.assessedValue) / 12);
     add("homeIns", "Home insurance", "housing", i.homeInsuranceYear / 12);
+    if (i.condoFee > 0) add("condo", "Condo fees", "housing", i.condoFee);
     add("maintenance", "Maintenance and repairs", "housing", (i.homePrice * i.maintenancePct) / 12);
   }
   add("electricity", "Electricity", "utilities", i.electricity);
@@ -71,7 +154,6 @@ export function costOfLiving(i: ColInput): ColResult {
     add("transit", "Transit passes", "transport", i.transitPass * i.adults);
   }
   if (i.childcareKids > 0) add("childcare", "Child care", "childcare", i.childcareDay * i.childcareDays * i.childcareKids);
-
   return summarize(lines);
 }
 
