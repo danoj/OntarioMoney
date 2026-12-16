@@ -1,0 +1,186 @@
+---
+import Base from "../../../layouts/Base.astro";
+import rates from "../../../../data/rates-2026.json";
+import defaults from "../../../../data/cost-of-living/defaults.json";
+import { costOfLiving, GROUP_LABELS } from "../../../lib/calc/cost-of-living";
+import { latestMunis, rankingYear, startInput, lineMeta, typicalAssessed, standardAssessed, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
+import { formatDate, money } from "../../../lib/site";
+
+export function getStaticPaths() {
+  return latestMunis().filter((m) => isLive(m.slug)).map((m) => ({ params: { city: m.slug } }));
+}
+const all = latestMunis();
+const m = all.find((x) => x.slug === Astro.params.city)!;
+const CD = cityDataFor(m.slug);
+const mk = CD.marketKey ? defaults.market[CD.marketKey] : null;
+const tr = CD.transitKey ? defaults.transit[CD.transitKey] : null;
+const place = m.kind === "City" || m.kind === "Town" || m.kind === "Village" ? m.name : `${m.name}`;
+const r = costOfLiving(startInput(m, "couple", "rent", "typical", CD));
+const checked = formatDate(defaults.asOf);
+const typical = typicalAssessed(m);
+const near = all.filter((x) => x.id !== m.id && m.upperTier && x.upperTier === m.upperTier && isLive(x.slug));
+const rank = rankingYear();
+const perMonth = Math.round(r.month / 10) * 10;
+
+const data = {
+  muni: { name: m.name, slug: m.slug, rate: m.rate, split: m.split, year: m.year, typical, standard: standardAssessed, upperTier: m.upperTier },
+  CD, hasPrice: !!mk, hasTransit: !!tr,
+  meta: lineMeta(m, CD),
+  start: { single: startInput(m, "single", "rent", "typical", CD), couple: startInput(m, "couple", "rent", "typical", CD), family: startInput(m, "family", "rent", "typical", CD) },
+  labels: GROUP_LABELS,
+};
+const faqs = [
+  { q: `How much does it cost to live in ${place}, Ontario?`,
+    a: `For a couple renting in ${place}, about ${money(r.month)} a month (${money(r.year)} a year) once rent, utilities, groceries and getting around are added up. A single person comes in lower and a family with two kids higher. Change any line on this page to match your own life.` },
+  { q: `What is the property tax rate in ${place}?`,
+    a: `${m.name}'s residential rate was ${pctText(m.rate)} in ${m.year}, all levies included: ${pctText(m.split.municipal)} municipal${m.upperTier ? `, ${pctText(m.split.upper)} for ${m.upperTier}` : ""} and ${pctText(m.split.education)} education. It applies to the assessed value of the home, not to what it would sell for today.` },
+  { q: "Why is my property tax bill higher than this page shows?",
+    a: "Ontario property assessments are still frozen at what the home was worth on January 1, 2016. Tax is the rate times that old value. Homes in " + place + " are worth far more now, but the assessment hasn't moved, so a newer or pricier home's real bill depends on its 2016 assessment. Look it up on your bill or at MPAC, and type it in." },
+  { q: "Where do these numbers come from?",
+    a: "Property tax comes from the municipality's own Financial Information Return filed with the province. Rent, transit, insurance and the rest each show their source and date next to the line. Where we don't have a published figure for this city, the line says Estimate and you can type your own." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: `Cost of living in ${place}, Ontario`, url: `https://ontariomoney.ca/cost-of-living/${m.slug}/`,
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `An itemized monthly cost of living for ${place}, Ontario: housing, property tax, utilities, food and getting around, with every line editable.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", childcare: "var(--s5)" };
+---
+<Base
+  title={`Cost of Living in ${place}: ~${money(perMonth)}/month, itemized`}
+  description={`What it costs to live in ${place}, Ontario, line by line: rent or mortgage, property tax (${pctText(m.rate, 2)}), utilities, food and getting around. Edit any number.`}
+  current="col"
+  jsonLd={jsonLd}
+  source={`Property tax from the Ontario Financial Information Return ${m.year} (Open Government Licence – Ontario). Other figures show their own source on each line. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Cost of living a month</span><strong id="pinVal">{money(r.month)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow"><a href="/cost-of-living/" style="color:inherit">Cost of living</a> · {m.region} Ontario{m.upperTier ? ` · ${m.upperTier} Region` : ""}</span>
+      <h1>Cost of living in {place}, Ontario</h1>
+      <p class="lede">What it costs to live in {place} a month, line by line. Every number is filled in from a published source where there is one. Change any of them and the total updates.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your household">
+        <div class="om-field">
+          <span class="om-label" id="hhLbl">Who's in your household?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="hhLbl">
+            <input type="radio" name="hh" id="hhS" value="single" /><label for="hhS">Single</label>
+            <input type="radio" name="hh" id="hhC" value="couple" checked /><label for="hhC">Couple</label>
+            <input type="radio" name="hh" id="hhF" value="family" /><label for="hhF">Family</label>
+          </div>
+          <span class="om-help" id="hhHelp">Two adults. Family means two adults and two kids.</span>
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="tenLbl">Rent or own?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="tenLbl">
+            <input type="radio" name="ten" id="tRent" value="rent" checked /><label for="tRent">Rent</label>
+            <input type="radio" name="ten" id="tOwn" value="own" /><label for="tOwn">Own</label>
+          </div>
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="gaLbl">How do you get around?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="gaLbl">
+            <input type="radio" name="ga" id="gCar" value="car" checked /><label for="gCar">Car</label>
+            <input type="radio" name="ga" id="gTr" value="transit" /><label for="gTr">Transit</label>
+          </div>
+        </div>
+        <div class="om-field" id="asmtField" hidden>
+          <span class="om-label" id="asLbl">Property tax is figured on…</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="asLbl">
+            <input type="radio" name="as" id="asT" value="typical" checked /><label for="asT">City typical</label>
+            <input type="radio" name="as" id="asS" value="standard" /><label for="asS">{money(standardAssessed)}</label>
+            <input type="radio" name="as" id="asC" value="custom" /><label for="asC">My own</label>
+          </div>
+          <span class="om-help" id="asHelp">City typical is the average assessed value per household in {place}, on the 2016 base.</span>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="reset">Reset to defaults</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span id="stamp">Data as of {checked}. Property tax: FIR {m.year}.</span><a href="/cost-of-living/methodology/">Methodology</a></div>
+          <p class="om-answer-sentence" id="heroSentence">Living in {place} costs about
+            <span class="big"><span id="heroMonth">{money(r.month)}</span> <span class="unit">a month</span></span>
+            <span id="heroSub">that's {money(r.year)} a year, for a couple who rent and drive.</span></p>
+          <div class="col-bar" id="bar" role="img" aria-label="Where the money goes"></div>
+          <ul class="col-legend" id="legend"></ul>
+          <p class="om-plain" id="takehome" hidden></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="elH">
+          <div class="om-card-head"><h2 id="elH">Line by line</h2><span class="om-help">Type over any amount. Dollars a month.</span></div>
+          <div id="lines" class="col-lines"></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="ptH">
+          <div class="om-card-head"><h2 id="ptH">Property tax in {place}</h2><span class="om-help">FIR {m.year}, residential</span></div>
+          <div class="om-periods">
+            <div class="is-on"><span class="k">Total rate</span><span class="v">{pctText(m.rate)}</span></div>
+            <div><span class="k">Municipal</span><span class="v">{pctText(m.split.municipal)}</span></div>
+            <div><span class="k">{m.upperTier ? `${m.upperTier} Region` : "Upper tier"}</span><span class="v">{m.upperTier ? pctText(m.split.upper) : "none"}</span></div>
+            <div><span class="k">Education</span><span class="v">{pctText(m.split.education)}</span></div>
+          </div>
+          <p class="om-help" id="ptWork">Working: {pctText(m.rate)} × {money(typical)} = {money(m.rate * typical)} a year.</p>
+          <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span>Ontario assessments are frozen at January 1, 2016 values, so tax = rate × the home's 2016 assessed value, not today's price. "City typical" ({money(typical)}) is the total residential assessment in {place} divided by its households. It's rough, because apartment buildings are in the total. Use your own bill's assessed value for a real answer.</span></div>
+        </section>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers</h2>
+          <div class="om-next">
+            <a href="/salary-after-tax-ontario/"><span class="t">Salary after tax</span><span class="d">What a paycheque has to be to cover this.</span></a>
+            <a href="/rent-vs-buy/"><span class="t">Rent vs buy</span><span class="d">Whether owning in {place} beats renting over time.</span></a>
+            <a href="/mortgage-payment-calculator/"><span class="t">Mortgage payment</span><span class="d">Your payment and closing costs.</span></a>
+            <a href="/how-much-mortgage-can-i-afford/"><span class="t">How much can I afford?</span><span class="d">The price lenders will approve.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>What this page counts</h2>
+      <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
+      <h2>About the figures</h2>
+      <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {mk ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`}</p>
+      <h2>Nearby</h2>
+      {near.length ? <p>{near.map((n, i) => <><a href={`/cost-of-living/${n.slug}/`}>{n.name}</a>{i < near.length - 1 ? ", " : ""}</>)}</p> : <p>See the <a href="/cost-of-living/">cost of living by city</a> list.</p>}
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </article>
+  </main>
+  <script id="colData" type="application/json" set:html={JSON.stringify(data)} />
+</Base>
+
+<style is:global>
+  .col-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--surface-2); gap: 2px; }
+  .col-bar > span { display: block; min-width: 2px; transition: flex-basis .2s ease; }
+  .col-legend { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; font-size: var(--t-sm); }
+  .col-legend li { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+  .col-legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .col-legend b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .col-lines { display: grid; }
+  .col-group { font-family: var(--font-display); font-size: var(--t-sm); font-weight: 700; color: var(--ink-2); padding: 14px 0 6px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .col-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 4px 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: center; }
+  .col-row .nm { font-weight: 600; font-size: var(--t-md); }
+  .col-row .src { grid-column: 1; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.4; }
+  .col-row .src .tag { display: inline-block; font-weight: 700; padding: 0 6px; border-radius: 4px; margin-right: 6px; background: var(--surface-2); color: var(--ink-2); }
+  .col-row .src .tag.published, .col-row .src .tag.data { background: var(--keep-soft); color: var(--keep); }
+  .col-row .src .tag.estimate { background: #fbf0d9; color: var(--warn); }
+  .col-row .om-money { grid-column: 2; grid-row: 1 / span 2; }
+  .col-row details { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--ink-2); }
+  .col-row details summary { cursor: pointer; color: var(--brand); }
+  @media (max-width: 520px) { .col-row { grid-template-columns: minmax(0, 1fr) 120px; } }
+</style>
+
+<script>
+  import { initColPage } from "../../../scripts/col-page";
+  initColPage();
+</script>

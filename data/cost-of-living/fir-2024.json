@@ -1,0 +1,7910 @@
+{
+ "year": 2024,
+ "source": "Ontario Ministry of Municipal Affairs and Housing, Financial Information Return (FIR) Schedule 26A, residential class. Open Government Licence – Ontario.",
+ "url": "https://efis.fma.csc.gov.on.ca/fir/MultiYearReport/MYCIndex.html",
+ "note": "rate = residential taxes levied (municipal + upper tier + education) / residential taxable assessment. Assessments are 2016 MPAC values, frozen.",
+ "built": "2026-12-16",
+ "count": 395,
+ "municipalities": [
+  {
+   "id": "11033",
+   "name": "Addington Highlands",
+   "kind": "Township",
+   "slug": "addington-highlands",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lennox and Addington",
+   "population": 1758,
+   "households": 2681,
+   "assessment": 504855515,
+   "taxes": 7257101,
+   "rate": 0.014375,
+   "split": {
+    "municipal": 0.00732,
+    "upper": 0.005524,
+    "education": 0.00153
+   },
+   "updated": "20250819"
+  },
+  {
+   "id": "39010",
+   "name": "Adelaide-Metcalfe",
+   "kind": "Township",
+   "slug": "adelaide-metcalfe",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Middlesex",
+   "population": 2890,
+   "households": 1015,
+   "assessment": 313581100,
+   "taxes": 4193598,
+   "rate": 0.013373,
+   "split": {
+    "municipal": 0.007405,
+    "upper": 0.004439,
+    "education": 0.00153
+   },
+   "updated": "20250620"
+  },
+  {
+   "id": "43002",
+   "name": "Adjala-Tosorontio",
+   "kind": "Township",
+   "slug": "adjala-tosorontio",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 10989,
+   "households": 4139,
+   "assessment": 2118984132,
+   "taxes": 17878865,
+   "rate": 0.008437,
+   "split": {
+    "municipal": 0.003912,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "47041",
+   "name": "Admaston-Bromley",
+   "kind": "Township",
+   "slug": "admaston-bromley",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 2995,
+   "households": 1441,
+   "assessment": 282660700,
+   "taxes": 4170761,
+   "rate": 0.014755,
+   "split": {
+    "municipal": 0.009102,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250530"
+  },
+  {
+   "id": "18005",
+   "name": "Ajax",
+   "kind": "Town",
+   "slug": "ajax",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 126666,
+   "households": 41207,
+   "assessment": 18241302981,
+   "taxes": 230171863,
+   "rate": 0.012618,
+   "split": {
+    "municipal": 0.004139,
+    "upper": 0.006949,
+    "education": 0.00153
+   },
+   "updated": "20251202"
+  },
+  {
+   "id": "59011",
+   "name": "Alberton",
+   "kind": "Township",
+   "slug": "alberton",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 954,
+   "households": 355,
+   "assessment": 90018500,
+   "taxes": 991435,
+   "rate": 0.011014,
+   "split": {
+    "municipal": 0.009484,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250715"
+  },
+  {
+   "id": "2030",
+   "name": "Alfred and Plantagenet",
+   "kind": "Township",
+   "slug": "alfred-and-plantagenet",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 9949,
+   "households": 4658,
+   "assessment": 974889595,
+   "taxes": 13320444,
+   "rate": 0.013664,
+   "split": {
+    "municipal": 0.007507,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20260506"
+  },
+  {
+   "id": "46020",
+   "name": "Algonquin Highlands",
+   "kind": "Township",
+   "slug": "algonquin-highlands",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Haliburton",
+   "population": 2588,
+   "households": 4640,
+   "assessment": 1756883468,
+   "taxes": 13716148,
+   "rate": 0.007807,
+   "split": {
+    "municipal": 0.00375,
+    "upper": 0.002527,
+    "education": 0.00153
+   },
+   "updated": "20250821"
+  },
+  {
+   "id": "14015",
+   "name": "Alnwick-Haldimand",
+   "kind": "Township",
+   "slug": "alnwick-haldimand",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Northumberland",
+   "population": 7473,
+   "households": 2823,
+   "assessment": 1165254734,
+   "taxes": 15600174,
+   "rate": 0.013388,
+   "split": {
+    "municipal": 0.006246,
+    "upper": 0.005612,
+    "education": 0.00153
+   },
+   "updated": "20251001"
+  },
+  {
+   "id": "22008",
+   "name": "Amaranth",
+   "kind": "Township",
+   "slug": "amaranth",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 4740,
+   "households": 1428,
+   "assessment": 692461800,
+   "taxes": 8203401,
+   "rate": 0.011847,
+   "split": {
+    "municipal": 0.006316,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20261015"
+  },
+  {
+   "id": "37025",
+   "name": "Amherstburg",
+   "kind": "Town",
+   "slug": "amherstburg",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Essex",
+   "population": 20994,
+   "households": 10074,
+   "assessment": 2384467504,
+   "taxes": 42329877,
+   "rate": 0.017752,
+   "split": {
+    "municipal": 0.010817,
+    "upper": 0.005405,
+    "education": 0.00153
+   },
+   "updated": "20250916"
+  },
+  {
+   "id": "49019",
+   "name": "Armour",
+   "kind": "Township",
+   "slug": "armour",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1459,
+   "households": 1087,
+   "assessment": 371219918,
+   "taxes": 3584440,
+   "rate": 0.009656,
+   "split": {
+    "municipal": 0.008126,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250910"
+  },
+  {
+   "id": "54036",
+   "name": "Armstrong",
+   "kind": "Township",
+   "slug": "armstrong",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1199,
+   "households": 523,
+   "assessment": 83270839,
+   "taxes": 1019645,
+   "rate": 0.012245,
+   "split": {
+    "municipal": 0.010715,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250818"
+  },
+  {
+   "id": "47002",
+   "name": "Arnprior",
+   "kind": "Town",
+   "slug": "arnprior",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 9629,
+   "households": 4846,
+   "assessment": 1008219720,
+   "taxes": 15137824,
+   "rate": 0.015014,
+   "split": {
+    "municipal": 0.009361,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20251024"
+  },
+  {
+   "id": "41037",
+   "name": "Arran-Elderslie",
+   "kind": "Municipality",
+   "slug": "arran-elderslie",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 6913,
+   "households": 3089,
+   "assessment": 555568241,
+   "taxes": 8619102,
+   "rate": 0.015514,
+   "split": {
+    "municipal": 0.008971,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20260225"
+  },
+  {
+   "id": "40030",
+   "name": "Ashfield-Colborne-Wawanosh",
+   "kind": "Township",
+   "slug": "ashfield-colborne-wawanosh",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 5884,
+   "households": 3215,
+   "assessment": 959317075,
+   "taxes": 11368770,
+   "rate": 0.011851,
+   "split": {
+    "municipal": 0.005085,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20260127"
+  },
+  {
+   "id": "15002",
+   "name": "Asphodel-Norwood",
+   "kind": "Township",
+   "slug": "asphodel-norwood",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Peterborough",
+   "population": 4658,
+   "households": 1821,
+   "assessment": 500545394,
+   "taxes": 6574764,
+   "rate": 0.013135,
+   "split": {
+    "municipal": 0.007558,
+    "upper": 0.004048,
+    "education": 0.00153
+   },
+   "updated": "20251209"
+  },
+  {
+   "id": "51011",
+   "name": "Assiginack",
+   "kind": "Township",
+   "slug": "assiginack",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1008,
+   "households": 447,
+   "assessment": 178752600,
+   "taxes": 3038327,
+   "rate": 0.016997,
+   "split": {
+    "municipal": 0.015467,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250918"
+  },
+  {
+   "id": "7040",
+   "name": "Athens",
+   "kind": "Township",
+   "slug": "athens",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 3053,
+   "households": 1325,
+   "assessment": 309943159,
+   "taxes": 3358622,
+   "rate": 0.010836,
+   "split": {
+    "municipal": 0.005015,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20251211"
+  },
+  {
+   "id": "59001",
+   "name": "Atikokan",
+   "kind": "Township",
+   "slug": "atikokan",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 2642,
+   "households": 1531,
+   "assessment": 108739300,
+   "taxes": 4166443,
+   "rate": 0.038316,
+   "split": {
+    "municipal": 0.036786,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260728"
+  },
+  {
+   "id": "7006",
+   "name": "Augusta",
+   "kind": "Township",
+   "slug": "augusta",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 7386,
+   "households": 3152,
+   "assessment": 745904200,
+   "taxes": 9639634,
+   "rate": 0.012923,
+   "split": {
+    "municipal": 0.007102,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20251007"
+  },
+  {
+   "id": "19046",
+   "name": "Aurora",
+   "kind": "Town",
+   "slug": "aurora",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 66970,
+   "households": 22307,
+   "assessment": 16501815103,
+   "taxes": 136537338,
+   "rate": 0.008274,
+   "split": {
+    "municipal": 0.003126,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20260107"
+  },
+  {
+   "id": "34011",
+   "name": "Aylmer",
+   "kind": "Town",
+   "slug": "aylmer",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Elgin",
+   "population": 7699,
+   "households": 3227,
+   "assessment": 527320803,
+   "taxes": 9408722,
+   "rate": 0.017843,
+   "split": {
+    "municipal": 0.009469,
+    "upper": 0.006843,
+    "education": 0.00153
+   },
+   "updated": "20260828"
+  },
+  {
+   "id": "52028",
+   "name": "Baldwin",
+   "kind": "Township",
+   "slug": "baldwin",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 579,
+   "households": 240,
+   "assessment": 56032800,
+   "taxes": 746594,
+   "rate": 0.013324,
+   "split": {
+    "municipal": 0.011794,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250919"
+  },
+  {
+   "id": "12061",
+   "name": "Bancroft",
+   "kind": "Town",
+   "slug": "bancroft",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 4065,
+   "households": 1800,
+   "assessment": 324950566,
+   "taxes": 6568239,
+   "rate": 0.020213,
+   "split": {
+    "municipal": 0.015317,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20251106"
+  },
+  {
+   "id": "43042",
+   "name": "Barrie",
+   "kind": "City",
+   "slug": "barrie",
+   "tier": "ST",
+   "region": "Central",
+   "upperTier": null,
+   "population": 164202,
+   "households": 60529,
+   "assessment": 18122370711,
+   "taxes": 245263647,
+   "rate": 0.013534,
+   "split": {
+    "municipal": 0.012004,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251205"
+  },
+  {
+   "id": "34003",
+   "name": "Bayham",
+   "kind": "Municipality",
+   "slug": "bayham",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Elgin",
+   "population": 7396,
+   "households": 2557,
+   "assessment": 588811800,
+   "taxes": 9579691,
+   "rate": 0.01627,
+   "split": {
+    "municipal": 0.007896,
+    "upper": 0.006843,
+    "education": 0.00153
+   },
+   "updated": "20250709"
+  },
+  {
+   "id": "9024",
+   "name": "Beckwith",
+   "kind": "Township",
+   "slug": "beckwith",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 9021,
+   "households": 3712,
+   "assessment": 1416200913,
+   "taxes": 12282016,
+   "rate": 0.008673,
+   "split": {
+    "municipal": 0.003159,
+    "upper": 0.003984,
+    "education": 0.00153
+   },
+   "updated": "20260106"
+  },
+  {
+   "id": "12005",
+   "name": "Belleville",
+   "kind": "City",
+   "slug": "belleville",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 55071,
+   "households": 23535,
+   "assessment": 4474731350,
+   "taxes": 77539597,
+   "rate": 0.017328,
+   "split": {
+    "municipal": 0.015798,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251027"
+  },
+  {
+   "id": "51021",
+   "name": "Billings",
+   "kind": "Township",
+   "slug": "billings",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 753,
+   "households": 775,
+   "assessment": 174899100,
+   "taxes": 2351699,
+   "rate": 0.013446,
+   "split": {
+    "municipal": 0.011916,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251009"
+  },
+  {
+   "id": "56014",
+   "name": "Black River - Matheson",
+   "kind": "Township",
+   "slug": "black-river-matheson",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2201,
+   "households": 1471,
+   "assessment": 186737800,
+   "taxes": 3555040,
+   "rate": 0.019038,
+   "split": {
+    "municipal": 0.017508,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260120"
+  },
+  {
+   "id": "32045",
+   "name": "Blandford - Blenheim",
+   "kind": "Township",
+   "slug": "blandford-blenheim",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 7565,
+   "households": 2857,
+   "assessment": 919073413,
+   "taxes": 10557083,
+   "rate": 0.011487,
+   "split": {
+    "municipal": 0.005057,
+    "upper": 0.0049,
+    "education": 0.00153
+   },
+   "updated": "20261015"
+  },
+  {
+   "id": "57038",
+   "name": "Blind River",
+   "kind": "Town",
+   "slug": "blind-river",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 3422,
+   "households": 2397,
+   "assessment": 290362394,
+   "taxes": 6622202,
+   "rate": 0.022807,
+   "split": {
+    "municipal": 0.021277,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251006"
+  },
+  {
+   "id": "40010",
+   "name": "Bluewater",
+   "kind": "Municipality",
+   "slug": "bluewater",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 7540,
+   "households": 4882,
+   "assessment": 1510778288,
+   "taxes": 18215901,
+   "rate": 0.012057,
+   "split": {
+    "municipal": 0.005291,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20260911"
+  },
+  {
+   "id": "48026",
+   "name": "Bonfield",
+   "kind": "Township",
+   "slug": "bonfield",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2146,
+   "households": 1080,
+   "assessment": 259474110,
+   "taxes": 3768749,
+   "rate": 0.014525,
+   "split": {
+    "municipal": 0.012995,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250715"
+  },
+  {
+   "id": "47015",
+   "name": "Bonnechere Valley",
+   "kind": "Township",
+   "slug": "bonnechere-valley",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 3900,
+   "households": 2322,
+   "assessment": 496348955,
+   "taxes": 6435763,
+   "rate": 0.012966,
+   "split": {
+    "municipal": 0.007313,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250729"
+  },
+  {
+   "id": "44018",
+   "name": "Bracebridge",
+   "kind": "Town",
+   "slug": "bracebridge",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Muskoka",
+   "population": 17305,
+   "households": 9329,
+   "assessment": 3189468506,
+   "taxes": 38157494,
+   "rate": 0.011964,
+   "split": {
+    "municipal": 0.005388,
+    "upper": 0.005046,
+    "education": 0.00153
+   },
+   "updated": "20260917"
+  },
+  {
+   "id": "43013",
+   "name": "Bradford West Gwillimbury",
+   "kind": "Town",
+   "slug": "bradford-west-gwillimbury",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 44839,
+   "households": 14800,
+   "assessment": 7313283949,
+   "taxes": 76083822,
+   "rate": 0.010404,
+   "split": {
+    "municipal": 0.005879,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20260917"
+  },
+  {
+   "id": "21010",
+   "name": "Brampton",
+   "kind": "City",
+   "slug": "brampton",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Peel",
+   "population": 708210,
+   "households": 192771,
+   "assessment": 90634257550,
+   "taxes": 1003186185,
+   "rate": 0.011069,
+   "split": {
+    "municipal": 0.004899,
+    "upper": 0.004639,
+    "education": 0.00153
+   },
+   "updated": "20251127"
+  },
+  {
+   "id": "29002",
+   "name": "Brant",
+   "kind": "County",
+   "slug": "brant",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 39474,
+   "households": 15884,
+   "assessment": 5701252792,
+   "taxes": 64797019,
+   "rate": 0.011365,
+   "split": {
+    "municipal": 0.009835,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251128"
+  },
+  {
+   "id": "29006",
+   "name": "Brantford",
+   "kind": "City",
+   "slug": "brantford",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 104688,
+   "households": 45863,
+   "assessment": 9713836903,
+   "taxes": 141407269,
+   "rate": 0.014557,
+   "split": {
+    "municipal": 0.013027,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250807"
+  },
+  {
+   "id": "54032",
+   "name": "Brethour",
+   "kind": "Township",
+   "slug": "brethour",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 105,
+   "households": 48,
+   "assessment": 8095400,
+   "taxes": 84923,
+   "rate": 0.01049,
+   "split": {
+    "municipal": 0.00896,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250929"
+  },
+  {
+   "id": "14005",
+   "name": "Brighton",
+   "kind": "Municipality",
+   "slug": "brighton",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Northumberland",
+   "population": 12108,
+   "households": 5015,
+   "assessment": 1470391604,
+   "taxes": 21364613,
+   "rate": 0.01453,
+   "split": {
+    "municipal": 0.007388,
+    "upper": 0.005612,
+    "education": 0.00153
+   },
+   "updated": "20260612"
+  },
+  {
+   "id": "18039",
+   "name": "Brock",
+   "kind": "Township",
+   "slug": "brock",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 12567,
+   "households": 5711,
+   "assessment": 1816737649,
+   "taxes": 24508717,
+   "rate": 0.013491,
+   "split": {
+    "municipal": 0.005011,
+    "upper": 0.006949,
+    "education": 0.00153
+   },
+   "updated": "20250811"
+  },
+  {
+   "id": "41030",
+   "name": "Brockton",
+   "kind": "Municipality",
+   "slug": "brockton",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 9785,
+   "households": 4468,
+   "assessment": 903182852,
+   "taxes": 15128259,
+   "rate": 0.01675,
+   "split": {
+    "municipal": 0.010207,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20260622"
+  },
+  {
+   "id": "38011",
+   "name": "Brooke-Alvinston",
+   "kind": "Municipality",
+   "slug": "brooke-alvinston",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 2359,
+   "households": 1060,
+   "assessment": 165810456,
+   "taxes": 2556273,
+   "rate": 0.015417,
+   "split": {
+    "municipal": 0.008876,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20250501"
+  },
+  {
+   "id": "57021",
+   "name": "Bruce Mines",
+   "kind": "Town",
+   "slug": "bruce-mines",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 616,
+   "households": 357,
+   "assessment": 37719200,
+   "taxes": 733438,
+   "rate": 0.019445,
+   "split": {
+    "municipal": 0.017915,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251205"
+  },
+  {
+   "id": "47018",
+   "name": "Brudenell, Lyndoch and Raglan",
+   "kind": "Township",
+   "slug": "brudenell-lyndoch-and-raglan",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 1343,
+   "households": 1204,
+   "assessment": 226824600,
+   "taxes": 2666673,
+   "rate": 0.011757,
+   "split": {
+    "municipal": 0.006103,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250508"
+  },
+  {
+   "id": "49022",
+   "name": "Burk's Falls",
+   "kind": "Village",
+   "slug": "burks-falls",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 957,
+   "households": 523,
+   "assessment": 63152700,
+   "taxes": 1206536,
+   "rate": 0.019105,
+   "split": {
+    "municipal": 0.017575,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251219"
+  },
+  {
+   "id": "24002",
+   "name": "Burlington",
+   "kind": "City",
+   "slug": "burlington",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Halton",
+   "population": 199484,
+   "households": 77030,
+   "assessment": 37969605369,
+   "taxes": 347589777,
+   "rate": 0.009154,
+   "split": {
+    "municipal": 0.004617,
+    "upper": 0.003008,
+    "education": 0.00153
+   },
+   "updated": "20260402"
+  },
+  {
+   "id": "51028",
+   "name": "Burpee and Mills",
+   "kind": "Township",
+   "slug": "burpee-and-mills",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 382,
+   "households": 167,
+   "assessment": 68019800,
+   "taxes": 875502,
+   "rate": 0.012871,
+   "split": {
+    "municipal": 0.011341,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "21024",
+   "name": "Caledon",
+   "kind": "Town",
+   "slug": "caledon",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Peel",
+   "population": 65247,
+   "households": 26492,
+   "assessment": 17342535531,
+   "taxes": 154701313,
+   "rate": 0.00892,
+   "split": {
+    "municipal": 0.004277,
+    "upper": 0.003114,
+    "education": 0.00153
+   },
+   "updated": "20251120"
+  },
+  {
+   "id": "49066",
+   "name": "Callander",
+   "kind": "Municipality",
+   "slug": "callander",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 3964,
+   "households": 1842,
+   "assessment": 542751300,
+   "taxes": 7340239,
+   "rate": 0.013524,
+   "split": {
+    "municipal": 0.011994,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251006"
+  },
+  {
+   "id": "48022",
+   "name": "Calvin",
+   "kind": "Township",
+   "slug": "calvin",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 557,
+   "households": 299,
+   "assessment": 58793900,
+   "taxes": 854432,
+   "rate": 0.014533,
+   "split": {
+    "municipal": 0.013003,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251126"
+  },
+  {
+   "id": "30006",
+   "name": "Cambridge",
+   "kind": "City",
+   "slug": "cambridge",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Waterloo",
+   "population": 153290,
+   "households": 54870,
+   "assessment": 14750209208,
+   "taxes": 204636142,
+   "rate": 0.013873,
+   "split": {
+    "municipal": 0.005018,
+    "upper": 0.007325,
+    "education": 0.00153
+   },
+   "updated": "20250718"
+  },
+  {
+   "id": "9028",
+   "name": "Carleton Place",
+   "kind": "Town",
+   "slug": "carleton-place",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 12500,
+   "households": 5784,
+   "assessment": 1529770718,
+   "taxes": 19926930,
+   "rate": 0.013026,
+   "split": {
+    "municipal": 0.007512,
+    "upper": 0.003984,
+    "education": 0.00153
+   },
+   "updated": "20250717"
+  },
+  {
+   "id": "49036",
+   "name": "Carling",
+   "kind": "Township",
+   "slug": "carling",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1491,
+   "households": 1852,
+   "assessment": 1038381754,
+   "taxes": 7605046,
+   "rate": 0.007324,
+   "split": {
+    "municipal": 0.005794,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260122"
+  },
+  {
+   "id": "12067",
+   "name": "Carlow-Mayo",
+   "kind": "Township",
+   "slug": "carlow-mayo",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 953,
+   "households": 730,
+   "assessment": 151439300,
+   "taxes": 2224371,
+   "rate": 0.014688,
+   "split": {
+    "municipal": 0.009792,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "54029",
+   "name": "Casey",
+   "kind": "Township",
+   "slug": "casey",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 341,
+   "households": 140,
+   "assessment": 34186600,
+   "taxes": 475099,
+   "rate": 0.013897,
+   "split": {
+    "municipal": 0.012367,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251001"
+  },
+  {
+   "id": "2044",
+   "name": "Casselman",
+   "kind": "Municipality",
+   "slug": "casselman",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 3970,
+   "households": 2014,
+   "assessment": 454363300,
+   "taxes": 5896577,
+   "rate": 0.012978,
+   "split": {
+    "municipal": 0.006821,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20250806"
+  },
+  {
+   "id": "15012",
+   "name": "Cavan Monaghan",
+   "kind": "Township",
+   "slug": "cavan-monaghan",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Peterborough",
+   "population": 10016,
+   "households": 3555,
+   "assessment": 1330150900,
+   "taxes": 17775153,
+   "rate": 0.013363,
+   "split": {
+    "municipal": 0.007786,
+    "upper": 0.004048,
+    "education": 0.00153
+   },
+   "updated": "20260408"
+  },
+  {
+   "id": "34015",
+   "name": "Central Elgin",
+   "kind": "Municipality",
+   "slug": "central-elgin",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Elgin",
+   "population": 13746,
+   "households": 5845,
+   "assessment": 1760701997,
+   "taxes": 29462108,
+   "rate": 0.016733,
+   "split": {
+    "municipal": 0.00836,
+    "upper": 0.006843,
+    "education": 0.00153
+   },
+   "updated": "20251027"
+  },
+  {
+   "id": "10025",
+   "name": "Central Frontenac",
+   "kind": "Township",
+   "slug": "central-frontenac",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Frontenac",
+   "population": 3761,
+   "households": 4294,
+   "assessment": 972970768,
+   "taxes": 13503872,
+   "rate": 0.013879,
+   "split": {
+    "municipal": 0.010229,
+    "upper": 0.00212,
+    "education": 0.00153
+   },
+   "updated": "20260227"
+  },
+  {
+   "id": "40025",
+   "name": "Central Huron",
+   "kind": "Municipality",
+   "slug": "central-huron",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 8628,
+   "households": 4388,
+   "assessment": 866718500,
+   "taxes": 12555286,
+   "rate": 0.014486,
+   "split": {
+    "municipal": 0.00772,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20251029"
+  },
+  {
+   "id": "12023",
+   "name": "Centre Hastings",
+   "kind": "Municipality",
+   "slug": "centre-hastings",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 4801,
+   "households": 2180,
+   "assessment": 478067033,
+   "taxes": 8012743,
+   "rate": 0.016761,
+   "split": {
+    "municipal": 0.011864,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20250922"
+  },
+  {
+   "id": "23010",
+   "name": "Centre Wellington",
+   "kind": "Township",
+   "slug": "centre-wellington",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Wellington",
+   "population": 35080,
+   "households": 13260,
+   "assessment": 4461705806,
+   "taxes": 54322346,
+   "rate": 0.012175,
+   "split": {
+    "municipal": 0.003752,
+    "upper": 0.006893,
+    "education": 0.00153
+   },
+   "updated": "20250707"
+  },
+  {
+   "id": "54054",
+   "name": "Chamberlain",
+   "kind": "Township",
+   "slug": "chamberlain",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 311,
+   "households": 145,
+   "assessment": 26510000,
+   "taxes": 360472,
+   "rate": 0.013598,
+   "split": {
+    "municipal": 0.012068,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251006"
+  },
+  {
+   "id": "2005",
+   "name": "Champlain",
+   "kind": "Township",
+   "slug": "champlain",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 8665,
+   "households": 4183,
+   "assessment": 916560615,
+   "taxes": 12118123,
+   "rate": 0.013221,
+   "split": {
+    "municipal": 0.007065,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20250926"
+  },
+  {
+   "id": "52092",
+   "name": "Chapleau",
+   "kind": "Township",
+   "slug": "chapleau",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1942,
+   "households": 1161,
+   "assessment": 72499900,
+   "taxes": 2453895,
+   "rate": 0.033847,
+   "split": {
+    "municipal": 0.032317,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251030"
+  },
+  {
+   "id": "59024",
+   "name": "Chapple",
+   "kind": "Township",
+   "slug": "chapple",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 763,
+   "households": 379,
+   "assessment": 56039538,
+   "taxes": 841647,
+   "rate": 0.015019,
+   "split": {
+    "municipal": 0.013489,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251128"
+  },
+  {
+   "id": "54047",
+   "name": "Charlton-Dack",
+   "kind": "Municipality",
+   "slug": "charlton-dack",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 686,
+   "households": 280,
+   "assessment": 46852800,
+   "taxes": 678443,
+   "rate": 0.01448,
+   "split": {
+    "municipal": 0.01295,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251017"
+  },
+  {
+   "id": "36003",
+   "name": "Chatham-Kent",
+   "kind": "Municipality",
+   "slug": "chatham-kent",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 111705,
+   "households": 49661,
+   "assessment": 7285544994,
+   "taxes": 142076807,
+   "rate": 0.019501,
+   "split": {
+    "municipal": 0.017971,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "42031",
+   "name": "Chatsworth",
+   "kind": "Township",
+   "slug": "chatsworth",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 7080,
+   "households": 2695,
+   "assessment": 785154233,
+   "taxes": 10726125,
+   "rate": 0.013661,
+   "split": {
+    "municipal": 0.008089,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20260317"
+  },
+  {
+   "id": "48031",
+   "name": "Chisholm",
+   "kind": "Township",
+   "slug": "chisholm",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1312,
+   "households": 694,
+   "assessment": 145654400,
+   "taxes": 2072200,
+   "rate": 0.014227,
+   "split": {
+    "municipal": 0.012697,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260227"
+  },
+  {
+   "id": "2036",
+   "name": "Clarence-Rockland",
+   "kind": "City",
+   "slug": "clarence-rockland",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 26505,
+   "households": 11378,
+   "assessment": 3083097580,
+   "taxes": 43067049,
+   "rate": 0.013969,
+   "split": {
+    "municipal": 0.007812,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20250522"
+  },
+  {
+   "id": "18017",
+   "name": "Clarington",
+   "kind": "Municipality",
+   "slug": "clarington",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 111851,
+   "households": 40125,
+   "assessment": 14484720925,
+   "taxes": 187024254,
+   "rate": 0.012912,
+   "split": {
+    "municipal": 0.004433,
+    "upper": 0.006949,
+    "education": 0.00153
+   },
+   "updated": "20260226"
+  },
+  {
+   "id": "43030",
+   "name": "Clearview",
+   "kind": "Township",
+   "slug": "clearview",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 14815,
+   "households": 6296,
+   "assessment": 2398854681,
+   "taxes": 29713053,
+   "rate": 0.012386,
+   "split": {
+    "municipal": 0.007861,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20261023"
+  },
+  {
+   "id": "54008",
+   "name": "Cobalt",
+   "kind": "Town",
+   "slug": "cobalt",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 989,
+   "households": 542,
+   "assessment": 38403257,
+   "taxes": 739381,
+   "rate": 0.019253,
+   "split": {
+    "municipal": 0.017723,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250805"
+  },
+  {
+   "id": "14021",
+   "name": "Cobourg",
+   "kind": "Town",
+   "slug": "cobourg",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Northumberland",
+   "population": 19830,
+   "households": 9213,
+   "assessment": 2327020282,
+   "taxes": 39594040,
+   "rate": 0.017015,
+   "split": {
+    "municipal": 0.009873,
+    "upper": 0.005612,
+    "education": 0.00153
+   },
+   "updated": "20261207"
+  },
+  {
+   "id": "56037",
+   "name": "Cochrane",
+   "kind": "Town",
+   "slug": "cochrane",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 3953,
+   "households": 2674,
+   "assessment": 351879632,
+   "taxes": 6693282,
+   "rate": 0.019022,
+   "split": {
+    "municipal": 0.017492,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260603"
+  },
+  {
+   "id": "51034",
+   "name": "Cockburn Island",
+   "kind": "Township",
+   "slug": "cockburn-island",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2,
+   "households": 1,
+   "assessment": 10704200,
+   "taxes": 139430,
+   "rate": 0.013026,
+   "split": {
+    "municipal": 0.011496,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260420"
+  },
+  {
+   "id": "54001",
+   "name": "Coleman",
+   "kind": "Township",
+   "slug": "coleman",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 533,
+   "households": 299,
+   "assessment": 88491900,
+   "taxes": 952263,
+   "rate": 0.010761,
+   "split": {
+    "municipal": 0.009231,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250805"
+  },
+  {
+   "id": "43031",
+   "name": "Collingwood",
+   "kind": "Town",
+   "slug": "collingwood",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 24811,
+   "households": 13798,
+   "assessment": 4465296060,
+   "taxes": 53966229,
+   "rate": 0.012086,
+   "split": {
+    "municipal": 0.007561,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20250922"
+  },
+  {
+   "id": "58019",
+   "name": "Conmee",
+   "kind": "Township",
+   "slug": "conmee",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 798,
+   "households": 326,
+   "assessment": 71053300,
+   "taxes": 1134548,
+   "rate": 0.015968,
+   "split": {
+    "municipal": 0.014438,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251210"
+  },
+  {
+   "id": "1012",
+   "name": "Cornwall",
+   "kind": "City",
+   "slug": "cornwall",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 47845,
+   "households": 22969,
+   "assessment": 2891000509,
+   "taxes": 53251790,
+   "rate": 0.01842,
+   "split": {
+    "municipal": 0.01689,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260929"
+  },
+  {
+   "id": "59040",
+   "name": "Dawson",
+   "kind": "Township",
+   "slug": "dawson",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 359,
+   "households": 312,
+   "assessment": 47149100,
+   "taxes": 549323,
+   "rate": 0.011651,
+   "split": {
+    "municipal": 0.010121,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250529"
+  },
+  {
+   "id": "47096",
+   "name": "Deep River",
+   "kind": "Town",
+   "slug": "deep-river",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 4175,
+   "households": 1866,
+   "assessment": 382331467,
+   "taxes": 6517734,
+   "rate": 0.017047,
+   "split": {
+    "municipal": 0.011394,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20251120"
+  },
+  {
+   "id": "12002",
+   "name": "Deseronto",
+   "kind": "Town",
+   "slug": "deseronto",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 1598,
+   "households": 860,
+   "assessment": 103203900,
+   "taxes": 1921955,
+   "rate": 0.018623,
+   "split": {
+    "municipal": 0.013727,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20251031"
+  },
+  {
+   "id": "58034",
+   "name": "Dorion",
+   "kind": "Township",
+   "slug": "dorion",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 375,
+   "households": 177,
+   "assessment": 27886900,
+   "taxes": 466886,
+   "rate": 0.016742,
+   "split": {
+    "municipal": 0.015212,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251230"
+  },
+  {
+   "id": "15021",
+   "name": "Douro-Dummer",
+   "kind": "Township",
+   "slug": "douro-dummer",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Peterborough",
+   "population": 7632,
+   "households": 3601,
+   "assessment": 1528539060,
+   "taxes": 15113721,
+   "rate": 0.009888,
+   "split": {
+    "municipal": 0.00431,
+    "upper": 0.004048,
+    "education": 0.00153
+   },
+   "updated": "20260902"
+  },
+  {
+   "id": "9007",
+   "name": "Drummond-North Elmsley",
+   "kind": "Township",
+   "slug": "drummond-north-elmsley",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 8183,
+   "households": 3897,
+   "assessment": 1127964071,
+   "taxes": 11014641,
+   "rate": 0.009765,
+   "split": {
+    "municipal": 0.004253,
+    "upper": 0.003982,
+    "education": 0.00153
+   },
+   "updated": "20251106"
+  },
+  {
+   "id": "60025",
+   "name": "Dryden",
+   "kind": "City",
+   "slug": "dryden",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 7388,
+   "households": 3574,
+   "assessment": 488873888,
+   "taxes": 9404350,
+   "rate": 0.019237,
+   "split": {
+    "municipal": 0.017707,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260414"
+  },
+  {
+   "id": "57079",
+   "name": "Dubreuilville",
+   "kind": "Township",
+   "slug": "dubreuilville",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 576,
+   "households": 284,
+   "assessment": 31329500,
+   "taxes": 1089522,
+   "rate": 0.034776,
+   "split": {
+    "municipal": 0.033246,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250923"
+  },
+  {
+   "id": "34028",
+   "name": "Dutton-Dunwich",
+   "kind": "Municipality",
+   "slug": "dutton-dunwich",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Elgin",
+   "population": 4152,
+   "households": 1677,
+   "assessment": 390276824,
+   "taxes": 7092755,
+   "rate": 0.018174,
+   "split": {
+    "municipal": 0.0098,
+    "upper": 0.006843,
+    "education": 0.00153
+   },
+   "updated": "20251216"
+  },
+  {
+   "id": "46024",
+   "name": "Dysart et al",
+   "kind": "Township",
+   "slug": "dysart-et-al",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Haliburton",
+   "population": 7182,
+   "households": 8087,
+   "assessment": 3365021328,
+   "taxes": 24978856,
+   "rate": 0.007423,
+   "split": {
+    "municipal": 0.003366,
+    "upper": 0.002527,
+    "education": 0.00153
+   },
+   "updated": "20260106"
+  },
+  {
+   "id": "60042",
+   "name": "Ear Falls",
+   "kind": "Township",
+   "slug": "ear-falls",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 924,
+   "households": 565,
+   "assessment": 55756100,
+   "taxes": 1363584,
+   "rate": 0.024456,
+   "split": {
+    "municipal": 0.022926,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260619"
+  },
+  {
+   "id": "48034",
+   "name": "East Ferris",
+   "kind": "Municipality",
+   "slug": "east-ferris",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 4946,
+   "households": 2278,
+   "assessment": 682821511,
+   "taxes": 7718061,
+   "rate": 0.011303,
+   "split": {
+    "municipal": 0.009773,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250723"
+  },
+  {
+   "id": "22001",
+   "name": "East Garafraxa",
+   "kind": "Township",
+   "slug": "east-garafraxa",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 2825,
+   "households": 1005,
+   "assessment": 559850600,
+   "taxes": 6387510,
+   "rate": 0.011409,
+   "split": {
+    "municipal": 0.005879,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20250708"
+  },
+  {
+   "id": "19054",
+   "name": "East Gwillimbury",
+   "kind": "Town",
+   "slug": "east-gwillimbury",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 41647,
+   "households": 13525,
+   "assessment": 8635952810,
+   "taxes": 73799813,
+   "rate": 0.008546,
+   "split": {
+    "municipal": 0.003397,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20250717"
+  },
+  {
+   "id": "2001",
+   "name": "East Hawkesbury",
+   "kind": "Township",
+   "slug": "east-hawkesbury",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 3070,
+   "households": 1564,
+   "assessment": 378434000,
+   "taxes": 4352029,
+   "rate": 0.0115,
+   "split": {
+    "municipal": 0.005344,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20251216"
+  },
+  {
+   "id": "32038",
+   "name": "East Zorra - Tavistock",
+   "kind": "Township",
+   "slug": "east-zorra-tavistock",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 7841,
+   "households": 3278,
+   "assessment": 931987350,
+   "taxes": 11127137,
+   "rate": 0.011939,
+   "split": {
+    "municipal": 0.005509,
+    "upper": 0.0049,
+    "education": 0.00153
+   },
+   "updated": "20251211"
+  },
+  {
+   "id": "7003",
+   "name": "Edwardsburgh-Cardinal",
+   "kind": "Township",
+   "slug": "edwardsburgh-cardinal",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 7505,
+   "households": 3614,
+   "assessment": 698107875,
+   "taxes": 9172203,
+   "rate": 0.013139,
+   "split": {
+    "municipal": 0.007317,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20260428"
+  },
+  {
+   "id": "7011",
+   "name": "Elizabethtown-Kitley",
+   "kind": "Township",
+   "slug": "elizabethtown-kitley",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 9545,
+   "households": 4128,
+   "assessment": 1022474600,
+   "taxes": 12692223,
+   "rate": 0.012413,
+   "split": {
+    "municipal": 0.006592,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20250710"
+  },
+  {
+   "id": "57041",
+   "name": "Elliot Lake",
+   "kind": "City",
+   "slug": "elliot-lake",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 11225,
+   "households": 5762,
+   "assessment": 460823741,
+   "taxes": 11490443,
+   "rate": 0.024935,
+   "split": {
+    "municipal": 0.023405,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260508"
+  },
+  {
+   "id": "59019",
+   "name": "Emo",
+   "kind": "Township",
+   "slug": "emo",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 1204,
+   "households": 584,
+   "assessment": 100885500,
+   "taxes": 1749677,
+   "rate": 0.017343,
+   "split": {
+    "municipal": 0.015813,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260415"
+  },
+  {
+   "id": "54052",
+   "name": "Englehart",
+   "kind": "Town",
+   "slug": "englehart",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1442,
+   "households": 720,
+   "assessment": 85096900,
+   "taxes": 1563823,
+   "rate": 0.018377,
+   "split": {
+    "municipal": 0.016847,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250923"
+  },
+  {
+   "id": "38016",
+   "name": "Enniskillen",
+   "kind": "Township",
+   "slug": "enniskillen",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 2619,
+   "households": 1145,
+   "assessment": 243337152,
+   "taxes": 3448339,
+   "rate": 0.014171,
+   "split": {
+    "municipal": 0.007631,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20250707"
+  },
+  {
+   "id": "23015",
+   "name": "Erin",
+   "kind": "Town",
+   "slug": "erin",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Wellington",
+   "population": 12650,
+   "households": 4320,
+   "assessment": 2239817149,
+   "taxes": 26019642,
+   "rate": 0.011617,
+   "split": {
+    "municipal": 0.003194,
+    "upper": 0.006893,
+    "education": 0.00153
+   },
+   "updated": "20251222"
+  },
+  {
+   "id": "52026",
+   "name": "Espanola",
+   "kind": "Town",
+   "slug": "espanola",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 5185,
+   "households": 2304,
+   "assessment": 342988400,
+   "taxes": 6217443,
+   "rate": 0.018127,
+   "split": {
+    "municipal": 0.016597,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251127"
+  },
+  {
+   "id": "43021",
+   "name": "Essa",
+   "kind": "Township",
+   "slug": "essa",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 22970,
+   "households": 7260,
+   "assessment": 2911399600,
+   "taxes": 22905524,
+   "rate": 0.007868,
+   "split": {
+    "municipal": 0.003343,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20251125"
+  },
+  {
+   "id": "37020",
+   "name": "Essex",
+   "kind": "Town",
+   "slug": "essex",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Essex",
+   "population": 21216,
+   "households": 8390,
+   "assessment": 1769788286,
+   "taxes": 28474266,
+   "rate": 0.016089,
+   "split": {
+    "municipal": 0.009154,
+    "upper": 0.005405,
+    "education": 0.00153
+   },
+   "updated": "20260318"
+  },
+  {
+   "id": "54049",
+   "name": "Evanturel",
+   "kind": "Township",
+   "slug": "evanturel",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 502,
+   "households": 203,
+   "assessment": 34997800,
+   "taxes": 501436,
+   "rate": 0.014328,
+   "split": {
+    "municipal": 0.012798,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250716"
+  },
+  {
+   "id": "12058",
+   "name": "Faraday",
+   "kind": "Township",
+   "slug": "faraday",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 1615,
+   "households": 1290,
+   "assessment": 343519918,
+   "taxes": 4473072,
+   "rate": 0.013021,
+   "split": {
+    "municipal": 0.008125,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20250805"
+  },
+  {
+   "id": "56052",
+   "name": "Fauquier-Strickland",
+   "kind": "Township",
+   "slug": "fauquier-strickland",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 536,
+   "households": 387,
+   "assessment": 25383400,
+   "taxes": 615310,
+   "rate": 0.024241,
+   "split": {
+    "municipal": 0.022711,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260112"
+  },
+  {
+   "id": "26003",
+   "name": "Fort Erie",
+   "kind": "Town",
+   "slug": "fort-erie",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 32901,
+   "households": 16690,
+   "assessment": 3870279233,
+   "taxes": 65853421,
+   "rate": 0.017015,
+   "split": {
+    "municipal": 0.007395,
+    "upper": 0.00809,
+    "education": 0.00153
+   },
+   "updated": "20260309"
+  },
+  {
+   "id": "59012",
+   "name": "Fort Frances",
+   "kind": "Town",
+   "slug": "fort-frances",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 7466,
+   "households": 3841,
+   "assessment": 442344826,
+   "taxes": 9802999,
+   "rate": 0.022161,
+   "split": {
+    "municipal": 0.020631,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250729"
+  },
+  {
+   "id": "52001",
+   "name": "French River",
+   "kind": "Municipality",
+   "slug": "french-river",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2828,
+   "households": 2667,
+   "assessment": 575057045,
+   "taxes": 6285184,
+   "rate": 0.01093,
+   "split": {
+    "municipal": 0.0094,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "7017",
+   "name": "Front of Yonge",
+   "kind": "Township",
+   "slug": "front-of-yonge",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 2595,
+   "households": 1285,
+   "assessment": 317989100,
+   "taxes": 3694157,
+   "rate": 0.011617,
+   "split": {
+    "municipal": 0.005796,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20250813"
+  },
+  {
+   "id": "10002",
+   "name": "Frontenac Islands",
+   "kind": "Township",
+   "slug": "frontenac-islands",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Frontenac",
+   "population": 1930,
+   "households": 1435,
+   "assessment": 527432623,
+   "taxes": 5034055,
+   "rate": 0.009544,
+   "split": {
+    "municipal": 0.005894,
+    "upper": 0.00212,
+    "education": 0.00153
+   },
+   "updated": "20260626"
+  },
+  {
+   "id": "7024",
+   "name": "Gananoque",
+   "kind": "Separated town",
+   "slug": "gananoque",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 5383,
+   "households": 2758,
+   "assessment": 506121085,
+   "taxes": 8325433,
+   "rate": 0.016449,
+   "split": {
+    "municipal": 0.014919,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260108"
+  },
+  {
+   "id": "54066",
+   "name": "Gauthier",
+   "kind": "Township",
+   "slug": "gauthier",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 138,
+   "households": 70,
+   "assessment": 12134600,
+   "taxes": 266709,
+   "rate": 0.021979,
+   "split": {
+    "municipal": 0.020449,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250825"
+  },
+  {
+   "id": "44065",
+   "name": "Georgian Bay",
+   "kind": "Township",
+   "slug": "georgian-bay",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Muskoka",
+   "population": 3441,
+   "households": 5928,
+   "assessment": 2837086796,
+   "taxes": 23806249,
+   "rate": 0.008391,
+   "split": {
+    "municipal": 0.002728,
+    "upper": 0.004133,
+    "education": 0.00153
+   },
+   "updated": "20250618"
+  },
+  {
+   "id": "42055",
+   "name": "Georgian Bluffs",
+   "kind": "Township",
+   "slug": "georgian-bluffs",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 11100,
+   "households": 5476,
+   "assessment": 1677282335,
+   "taxes": 20742666,
+   "rate": 0.012367,
+   "split": {
+    "municipal": 0.006795,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20251208"
+  },
+  {
+   "id": "19070",
+   "name": "Georgina",
+   "kind": "Town",
+   "slug": "georgina",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 52468,
+   "households": 18890,
+   "assessment": 8458456260,
+   "taxes": 94197176,
+   "rate": 0.011136,
+   "split": {
+    "municipal": 0.005988,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20250722"
+  },
+  {
+   "id": "58012",
+   "name": "Gillies",
+   "kind": "Township",
+   "slug": "gillies",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 441,
+   "households": 208,
+   "assessment": 39732200,
+   "taxes": 724218,
+   "rate": 0.018227,
+   "split": {
+    "municipal": 0.016697,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260318"
+  },
+  {
+   "id": "40028",
+   "name": "Goderich",
+   "kind": "Town",
+   "slug": "goderich",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 7728,
+   "households": 3850,
+   "assessment": 771197009,
+   "taxes": 13232183,
+   "rate": 0.017158,
+   "split": {
+    "municipal": 0.010392,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20251105"
+  },
+  {
+   "id": "51025",
+   "name": "Gordon-Barrie Island",
+   "kind": "Municipality",
+   "slug": "gordon-barrie-island",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 613,
+   "households": 294,
+   "assessment": 131459300,
+   "taxes": 1399148,
+   "rate": 0.010643,
+   "split": {
+    "municipal": 0.009113,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251021"
+  },
+  {
+   "id": "51026",
+   "name": "Gore Bay",
+   "kind": "Town",
+   "slug": "gore-bay",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 891,
+   "households": 385,
+   "assessment": 61562100,
+   "taxes": 1267059,
+   "rate": 0.020582,
+   "split": {
+    "municipal": 0.019052,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251020"
+  },
+  {
+   "id": "22005",
+   "name": "Grand Valley",
+   "kind": "Town",
+   "slug": "grand-valley",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 3127,
+   "households": 1953,
+   "assessment": 535061882,
+   "taxes": 7177079,
+   "rate": 0.013414,
+   "split": {
+    "municipal": 0.007883,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20250930"
+  },
+  {
+   "id": "44002",
+   "name": "Gravenhurst",
+   "kind": "Town",
+   "slug": "gravenhurst",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Muskoka",
+   "population": 13157,
+   "households": 8949,
+   "assessment": 3523241224,
+   "taxes": 39182564,
+   "rate": 0.011121,
+   "split": {
+    "municipal": 0.004995,
+    "upper": 0.004596,
+    "education": 0.00153
+   },
+   "updated": "20260709"
+  },
+  {
+   "id": "47007",
+   "name": "Greater Madawaska",
+   "kind": "Township",
+   "slug": "greater-madawaska",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 2864,
+   "households": 2944,
+   "assessment": 848668500,
+   "taxes": 8893791,
+   "rate": 0.01048,
+   "split": {
+    "municipal": 0.004826,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250707"
+  },
+  {
+   "id": "11010",
+   "name": "Greater Napanee",
+   "kind": "Town",
+   "slug": "greater-napanee",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lennox and Addington",
+   "population": 16879,
+   "households": 7612,
+   "assessment": 1621713509,
+   "taxes": 21960698,
+   "rate": 0.013542,
+   "split": {
+    "municipal": 0.006216,
+    "upper": 0.005796,
+    "education": 0.00153
+   },
+   "updated": "20260407"
+  },
+  {
+   "id": "53005",
+   "name": "Greater Sudbury",
+   "kind": "City",
+   "slug": "greater-sudbury",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 166004,
+   "households": 76960,
+   "assessment": 15149456844,
+   "taxes": 254791823,
+   "rate": 0.016819,
+   "split": {
+    "municipal": 0.015289,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251002"
+  },
+  {
+   "id": "58058",
+   "name": "Greenstone",
+   "kind": "Municipality",
+   "slug": "greenstone",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 4309,
+   "households": 2903,
+   "assessment": 196062146,
+   "taxes": 5224540,
+   "rate": 0.026647,
+   "split": {
+    "municipal": 0.025117,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260313"
+  },
+  {
+   "id": "42013",
+   "name": "Grey Highlands",
+   "kind": "Municipality",
+   "slug": "grey-highlands",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 10424,
+   "households": 4090,
+   "assessment": 1715540536,
+   "taxes": 22199695,
+   "rate": 0.01294,
+   "split": {
+    "municipal": 0.007368,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20251020"
+  },
+  {
+   "id": "26065",
+   "name": "Grimsby",
+   "kind": "Town",
+   "slug": "grimsby",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 28883,
+   "households": 11626,
+   "assessment": 4629231679,
+   "taxes": 59544067,
+   "rate": 0.012863,
+   "split": {
+    "municipal": 0.003859,
+    "upper": 0.007474,
+    "education": 0.00153
+   },
+   "updated": "20250821"
+  },
+  {
+   "id": "23008",
+   "name": "Guelph",
+   "kind": "City",
+   "slug": "guelph",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 143740,
+   "households": 60492,
+   "assessment": 18544900584,
+   "taxes": 244726112,
+   "rate": 0.013196,
+   "split": {
+    "municipal": 0.011666,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250916"
+  },
+  {
+   "id": "23005",
+   "name": "Guelph-Eramosa",
+   "kind": "Township",
+   "slug": "guelph-eramosa",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Wellington",
+   "population": 14530,
+   "households": 4920,
+   "assessment": 2424862218,
+   "taxes": 27724368,
+   "rate": 0.011433,
+   "split": {
+    "municipal": 0.00301,
+    "upper": 0.006893,
+    "education": 0.00153
+   },
+   "updated": "20250612"
+  },
+  {
+   "id": "28005",
+   "name": "Haldimand",
+   "kind": "County",
+   "slug": "haldimand",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 49206,
+   "households": 20710,
+   "assessment": 5895004360,
+   "taxes": 77042048,
+   "rate": 0.013069,
+   "split": {
+    "municipal": 0.011539,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261001"
+  },
+  {
+   "id": "24015",
+   "name": "Halton Hills",
+   "kind": "Town",
+   "slug": "halton-hills",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Halton",
+   "population": 62951,
+   "households": 22699,
+   "assessment": 12343362143,
+   "taxes": 110634887,
+   "rate": 0.008963,
+   "split": {
+    "municipal": 0.004422,
+    "upper": 0.003011,
+    "education": 0.00153
+   },
+   "updated": "20260302"
+  },
+  {
+   "id": "14019",
+   "name": "Hamilton",
+   "kind": "Township",
+   "slug": "hamilton",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Northumberland",
+   "population": 11059,
+   "households": 4685,
+   "assessment": 1574681105,
+   "taxes": 20296553,
+   "rate": 0.012889,
+   "split": {
+    "municipal": 0.005747,
+    "upper": 0.005612,
+    "education": 0.00153
+   },
+   "updated": "20250721"
+  },
+  {
+   "id": "42029",
+   "name": "Hanover",
+   "kind": "Town",
+   "slug": "hanover",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 7967,
+   "households": 3854,
+   "assessment": 628777892,
+   "taxes": 10078549,
+   "rate": 0.016029,
+   "split": {
+    "municipal": 0.010457,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "54026",
+   "name": "Harley",
+   "kind": "Township",
+   "slug": "harley",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 524,
+   "households": 200,
+   "assessment": 50305800,
+   "taxes": 641991,
+   "rate": 0.012762,
+   "split": {
+    "municipal": 0.011232,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250929"
+  },
+  {
+   "id": "54014",
+   "name": "Harris",
+   "kind": "Township",
+   "slug": "harris",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 530,
+   "households": 217,
+   "assessment": 86880700,
+   "taxes": 637355,
+   "rate": 0.007336,
+   "split": {
+    "municipal": 0.005806,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250929"
+  },
+  {
+   "id": "12073",
+   "name": "Hastings Highlands",
+   "kind": "Municipality",
+   "slug": "hastings-highlands",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 4385,
+   "households": 2005,
+   "assessment": 994320200,
+   "taxes": 13493780,
+   "rate": 0.013571,
+   "split": {
+    "municipal": 0.008675,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20251117"
+  },
+  {
+   "id": "15030",
+   "name": "Havelock-Belmont-Methuen",
+   "kind": "Township",
+   "slug": "havelock-belmont-methuen",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Peterborough",
+   "population": 5083,
+   "households": 3856,
+   "assessment": 1329996942,
+   "taxes": 14524894,
+   "rate": 0.010921,
+   "split": {
+    "municipal": 0.005343,
+    "upper": 0.004048,
+    "education": 0.00153
+   },
+   "updated": "20260313"
+  },
+  {
+   "id": "2008",
+   "name": "Hawkesbury",
+   "kind": "Town",
+   "slug": "hawkesbury",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 10194,
+   "households": 5080,
+   "assessment": 625983991,
+   "taxes": 11603209,
+   "rate": 0.018536,
+   "split": {
+    "municipal": 0.01238,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20260604"
+  },
+  {
+   "id": "56076",
+   "name": "Hearst",
+   "kind": "Town",
+   "slug": "hearst",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 4794,
+   "households": 2499,
+   "assessment": 256728589,
+   "taxes": 5500056,
+   "rate": 0.021424,
+   "split": {
+    "municipal": 0.019894,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251023"
+  },
+  {
+   "id": "46002",
+   "name": "Highlands East",
+   "kind": "Municipality",
+   "slug": "highlands-east",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Haliburton",
+   "population": 3830,
+   "households": 4430,
+   "assessment": 1311111503,
+   "taxes": 12667134,
+   "rate": 0.009661,
+   "split": {
+    "municipal": 0.005604,
+    "upper": 0.002527,
+    "education": 0.00153
+   },
+   "updated": "20260825"
+  },
+  {
+   "id": "54034",
+   "name": "Hilliard",
+   "kind": "Township",
+   "slug": "hilliard",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 215,
+   "households": 93,
+   "assessment": 17325700,
+   "taxes": 241315,
+   "rate": 0.013928,
+   "split": {
+    "municipal": 0.012398,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250806"
+  },
+  {
+   "id": "57004",
+   "name": "Hilton",
+   "kind": "Township",
+   "slug": "hilton",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 289,
+   "households": 389,
+   "assessment": 89099700,
+   "taxes": 922953,
+   "rate": 0.010359,
+   "split": {
+    "municipal": 0.008829,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251024"
+  },
+  {
+   "id": "57006",
+   "name": "Hilton Beach",
+   "kind": "Village",
+   "slug": "hilton-beach",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 204,
+   "households": 154,
+   "assessment": 21323400,
+   "taxes": 426533,
+   "rate": 0.020003,
+   "split": {
+    "municipal": 0.018473,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251103"
+  },
+  {
+   "id": "57096",
+   "name": "Hornepayne",
+   "kind": "Township",
+   "slug": "hornepayne",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1050,
+   "households": 513,
+   "assessment": 35433900,
+   "taxes": 1877195,
+   "rate": 0.052977,
+   "split": {
+    "municipal": 0.051447,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251024"
+  },
+  {
+   "id": "47046",
+   "name": "Horton",
+   "kind": "Township",
+   "slug": "horton",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 2655,
+   "households": 1557,
+   "assessment": 394895400,
+   "taxes": 4614329,
+   "rate": 0.011685,
+   "split": {
+    "municipal": 0.006031,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250729"
+  },
+  {
+   "id": "40046",
+   "name": "Howick",
+   "kind": "Township",
+   "slug": "howick",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 4045,
+   "households": 1531,
+   "assessment": 318140650,
+   "taxes": 5035670,
+   "rate": 0.015828,
+   "split": {
+    "municipal": 0.009063,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20250813"
+  },
+  {
+   "id": "54021",
+   "name": "Hudson",
+   "kind": "Township",
+   "slug": "hudson",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 530,
+   "households": 325,
+   "assessment": 92996400,
+   "taxes": 900899,
+   "rate": 0.009687,
+   "split": {
+    "municipal": 0.008157,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251002"
+  },
+  {
+   "id": "44042",
+   "name": "Huntsville",
+   "kind": "Town",
+   "slug": "huntsville",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Muskoka",
+   "population": 21147,
+   "households": 11808,
+   "assessment": 4001913835,
+   "taxes": 44564385,
+   "rate": 0.011136,
+   "split": {
+    "municipal": 0.004735,
+    "upper": 0.004871,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "40015",
+   "name": "Huron East",
+   "kind": "Municipality",
+   "slug": "huron-east",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 8026,
+   "households": 4100,
+   "assessment": 811495561,
+   "taxes": 11617167,
+   "rate": 0.014316,
+   "split": {
+    "municipal": 0.00755,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20251205"
+  },
+  {
+   "id": "57023",
+   "name": "Huron Shores",
+   "kind": "Municipality",
+   "slug": "huron-shores",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1860,
+   "households": 1171,
+   "assessment": 226069980,
+   "taxes": 4313320,
+   "rate": 0.01908,
+   "split": {
+    "municipal": 0.01755,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251006"
+  },
+  {
+   "id": "41010",
+   "name": "Huron-Kinloss",
+   "kind": "Township",
+   "slug": "huron-kinloss",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 7723,
+   "households": 4107,
+   "assessment": 1232317882,
+   "taxes": 16980502,
+   "rate": 0.013779,
+   "split": {
+    "municipal": 0.007236,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20251219"
+  },
+  {
+   "id": "32018",
+   "name": "Ingersoll",
+   "kind": "Town",
+   "slug": "ingersoll",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 13693,
+   "households": 5904,
+   "assessment": 1163039268,
+   "taxes": 18512049,
+   "rate": 0.015917,
+   "split": {
+    "municipal": 0.009494,
+    "upper": 0.004893,
+    "education": 0.00153
+   },
+   "updated": "20251118"
+  },
+  {
+   "id": "43017",
+   "name": "Innisfil",
+   "kind": "Town",
+   "slug": "innisfil",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 46374,
+   "households": 18041,
+   "assessment": 8484736094,
+   "taxes": 95697556,
+   "rate": 0.011279,
+   "split": {
+    "municipal": 0.006754,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20260611"
+  },
+  {
+   "id": "56031",
+   "name": "Iroquois Falls",
+   "kind": "Town",
+   "slug": "iroquois-falls",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 4535,
+   "households": 2153,
+   "assessment": 238764472,
+   "taxes": 5956434,
+   "rate": 0.024947,
+   "split": {
+    "municipal": 0.023417,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251023"
+  },
+  {
+   "id": "54042",
+   "name": "James",
+   "kind": "Township",
+   "slug": "james",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 460,
+   "households": 264,
+   "assessment": 39132300,
+   "taxes": 490837,
+   "rate": 0.012543,
+   "split": {
+    "municipal": 0.011013,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250826"
+  },
+  {
+   "id": "57016",
+   "name": "Johnson",
+   "kind": "Township",
+   "slug": "johnson",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 751,
+   "households": 281,
+   "assessment": 92292100,
+   "taxes": 1771963,
+   "rate": 0.0192,
+   "split": {
+    "municipal": 0.01767,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251230"
+  },
+  {
+   "id": "49051",
+   "name": "Joly",
+   "kind": "Township",
+   "slug": "joly",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 293,
+   "households": 155,
+   "assessment": 61770800,
+   "taxes": 952053,
+   "rate": 0.015413,
+   "split": {
+    "municipal": 0.013883,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260128"
+  },
+  {
+   "id": "56066",
+   "name": "Kapuskasing",
+   "kind": "Town",
+   "slug": "kapuskasing",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 7092,
+   "households": 4114,
+   "assessment": 323338707,
+   "taxes": 8678799,
+   "rate": 0.026841,
+   "split": {
+    "municipal": 0.025311,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260122"
+  },
+  {
+   "id": "16002",
+   "name": "Kawartha Lakes",
+   "kind": "City",
+   "slug": "kawartha-lakes",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 79247,
+   "households": 41382,
+   "assessment": 12109881370,
+   "taxes": 141796680,
+   "rate": 0.011709,
+   "split": {
+    "municipal": 0.010179,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260901"
+  },
+  {
+   "id": "49018",
+   "name": "Kearney",
+   "kind": "Town",
+   "slug": "kearney",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 974,
+   "households": 1195,
+   "assessment": 386164409,
+   "taxes": 4486547,
+   "rate": 0.011618,
+   "split": {
+    "municipal": 0.010088,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250724"
+  },
+  {
+   "id": "60011",
+   "name": "Kenora",
+   "kind": "City",
+   "slug": "kenora",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 14967,
+   "households": 7586,
+   "assessment": 1633301919,
+   "taxes": 24590259,
+   "rate": 0.015056,
+   "split": {
+    "municipal": 0.013526,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260318"
+  },
+  {
+   "id": "54024",
+   "name": "Kerns",
+   "kind": "Township",
+   "slug": "kerns",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 330,
+   "households": 129,
+   "assessment": 23433800,
+   "taxes": 321989,
+   "rate": 0.01374,
+   "split": {
+    "municipal": 0.01221,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250929"
+  },
+  {
+   "id": "47030",
+   "name": "Killaloe, Hagarty and Richards",
+   "kind": "Township",
+   "slug": "killaloe-hagarty-and-richards",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 2257,
+   "households": 1710,
+   "assessment": 366453854,
+   "taxes": 5312616,
+   "rate": 0.014497,
+   "split": {
+    "municipal": 0.008844,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250320"
+  },
+  {
+   "id": "52003",
+   "name": "Killarney",
+   "kind": "Municipality",
+   "slug": "killarney",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 331,
+   "households": 944,
+   "assessment": 197712384,
+   "taxes": 2067421,
+   "rate": 0.010457,
+   "split": {
+    "municipal": 0.008927,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260108"
+  },
+  {
+   "id": "41020",
+   "name": "Kincardine",
+   "kind": "Municipality",
+   "slug": "kincardine",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 12268,
+   "households": 6435,
+   "assessment": 1664873661,
+   "taxes": 25496242,
+   "rate": 0.015314,
+   "split": {
+    "municipal": 0.008771,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20250725"
+  },
+  {
+   "id": "19049",
+   "name": "King",
+   "kind": "Township",
+   "slug": "king",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 29467,
+   "households": 10769,
+   "assessment": 9606825837,
+   "taxes": 82720439,
+   "rate": 0.008611,
+   "split": {
+    "municipal": 0.003462,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20250618"
+  },
+  {
+   "id": "10005",
+   "name": "Kingston",
+   "kind": "City",
+   "slug": "kingston",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 157759,
+   "households": 63031,
+   "assessment": 14354975648,
+   "taxes": 204126382,
+   "rate": 0.01422,
+   "split": {
+    "municipal": 0.01269,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251105"
+  },
+  {
+   "id": "37008",
+   "name": "Kingsville",
+   "kind": "Town",
+   "slug": "kingsville",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Essex",
+   "population": 22119,
+   "households": 9424,
+   "assessment": 2306901017,
+   "taxes": 35042794,
+   "rate": 0.01519,
+   "split": {
+    "municipal": 0.008255,
+    "upper": 0.005405,
+    "education": 0.00153
+   },
+   "updated": "20250918"
+  },
+  {
+   "id": "54068",
+   "name": "Kirkland Lake",
+   "kind": "Town",
+   "slug": "kirkland-lake",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 7750,
+   "households": 3770,
+   "assessment": 387328204,
+   "taxes": 8286148,
+   "rate": 0.021393,
+   "split": {
+    "municipal": 0.019863,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260126"
+  },
+  {
+   "id": "30012",
+   "name": "Kitchener",
+   "kind": "City",
+   "slug": "kitchener",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Waterloo",
+   "population": 293470,
+   "households": 109670,
+   "assessment": 27522321951,
+   "taxes": 350311820,
+   "rate": 0.012728,
+   "split": {
+    "municipal": 0.003873,
+    "upper": 0.007325,
+    "education": 0.00153
+   },
+   "updated": "20260507"
+  },
+  {
+   "id": "59016",
+   "name": "La Vallee",
+   "kind": "Township",
+   "slug": "la-vallee",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 784,
+   "households": 407,
+   "assessment": 65246100,
+   "taxes": 1033625,
+   "rate": 0.015842,
+   "split": {
+    "municipal": 0.014312,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260324"
+  },
+  {
+   "id": "57011",
+   "name": "Laird",
+   "kind": "Township",
+   "slug": "laird",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1110,
+   "households": 550,
+   "assessment": 133198600,
+   "taxes": 1975164,
+   "rate": 0.014829,
+   "split": {
+    "municipal": 0.013299,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251205"
+  },
+  {
+   "id": "44027",
+   "name": "Lake of Bays",
+   "kind": "Township",
+   "slug": "lake-of-bays",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Muskoka",
+   "population": 3759,
+   "households": 5126,
+   "assessment": 3265603852,
+   "taxes": 23669170,
+   "rate": 0.007248,
+   "split": {
+    "municipal": 0.002131,
+    "upper": 0.003587,
+    "education": 0.00153
+   },
+   "updated": "20260401"
+  },
+  {
+   "id": "59045",
+   "name": "Lake of The Woods",
+   "kind": "Township",
+   "slug": "lake-of-the-woods",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 222,
+   "households": 679,
+   "assessment": 111366463,
+   "taxes": 765088,
+   "rate": 0.00687,
+   "split": {
+    "municipal": 0.00534,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250528"
+  },
+  {
+   "id": "37049",
+   "name": "Lakeshore",
+   "kind": "Municipality",
+   "slug": "lakeshore",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Essex",
+   "population": 40410,
+   "households": 14954,
+   "assessment": 4897936019,
+   "taxes": 67419256,
+   "rate": 0.013765,
+   "split": {
+    "municipal": 0.00683,
+    "upper": 0.005405,
+    "education": 0.00153
+   },
+   "updated": "20260826"
+  },
+  {
+   "id": "38037",
+   "name": "Lambton Shores",
+   "kind": "Municipality",
+   "slug": "lambton-shores",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 11876,
+   "households": 8093,
+   "assessment": 2309376181,
+   "taxes": 27501921,
+   "rate": 0.011909,
+   "split": {
+    "municipal": 0.005368,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20251024"
+  },
+  {
+   "id": "9033",
+   "name": "Lanark Highlands",
+   "kind": "Township",
+   "slug": "lanark-highlands",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 5737,
+   "households": 3936,
+   "assessment": 871616214,
+   "taxes": 10381401,
+   "rate": 0.011911,
+   "split": {
+    "municipal": 0.006397,
+    "upper": 0.003984,
+    "education": 0.00153
+   },
+   "updated": "20251203"
+  },
+  {
+   "id": "54062",
+   "name": "Larder Lake",
+   "kind": "Township",
+   "slug": "larder-lake",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 745,
+   "households": 440,
+   "assessment": 58359600,
+   "taxes": 1385129,
+   "rate": 0.023734,
+   "split": {
+    "municipal": 0.022204,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251023"
+  },
+  {
+   "id": "37034",
+   "name": "LaSalle",
+   "kind": "Town",
+   "slug": "lasalle",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Essex",
+   "population": 32721,
+   "households": 11645,
+   "assessment": 3901209818,
+   "taxes": 70244911,
+   "rate": 0.018006,
+   "split": {
+    "municipal": 0.011071,
+    "upper": 0.005405,
+    "education": 0.00153
+   },
+   "updated": "20250728"
+  },
+  {
+   "id": "54006",
+   "name": "Latchford",
+   "kind": "Town",
+   "slug": "latchford",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 355,
+   "households": 206,
+   "assessment": 33192600,
+   "taxes": 418408,
+   "rate": 0.012605,
+   "split": {
+    "municipal": 0.011075,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251029"
+  },
+  {
+   "id": "47091",
+   "name": "Laurentian Hills",
+   "kind": "Town",
+   "slug": "laurentian-hills",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 2961,
+   "households": 1530,
+   "assessment": 327977939,
+   "taxes": 4287937,
+   "rate": 0.013074,
+   "split": {
+    "municipal": 0.00742,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250619"
+  },
+  {
+   "id": "47063",
+   "name": "Laurentian Valley",
+   "kind": "Township",
+   "slug": "laurentian-valley",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 7989,
+   "households": 4083,
+   "assessment": 1038167722,
+   "taxes": 11041609,
+   "rate": 0.010636,
+   "split": {
+    "municipal": 0.004982,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20250925"
+  },
+  {
+   "id": "37003",
+   "name": "Leamington",
+   "kind": "Municipality",
+   "slug": "leamington",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Essex",
+   "population": 29680,
+   "households": 11437,
+   "assessment": 2156313489,
+   "taxes": 42044435,
+   "rate": 0.019498,
+   "split": {
+    "municipal": 0.012563,
+    "upper": 0.005405,
+    "education": 0.00153
+   },
+   "updated": "20260401"
+  },
+  {
+   "id": "7019",
+   "name": "Leeds and the Thousand Islands",
+   "kind": "Township",
+   "slug": "leeds-and-the-thousand-islands",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 9804,
+   "households": 6092,
+   "assessment": 2061311609,
+   "taxes": 22403883,
+   "rate": 0.010869,
+   "split": {
+    "municipal": 0.005048,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20250924"
+  },
+  {
+   "id": "12051",
+   "name": "Limerick",
+   "kind": "Township",
+   "slug": "limerick",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 436,
+   "households": 533,
+   "assessment": 136892000,
+   "taxes": 1982920,
+   "rate": 0.014485,
+   "split": {
+    "municipal": 0.009589,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20250915"
+  },
+  {
+   "id": "26057",
+   "name": "Lincoln",
+   "kind": "Town",
+   "slug": "lincoln",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 25719,
+   "households": 10638,
+   "assessment": 3559530667,
+   "taxes": 51302056,
+   "rate": 0.014413,
+   "split": {
+    "municipal": 0.005377,
+    "upper": 0.007505,
+    "education": 0.00153
+   },
+   "updated": "20251028"
+  },
+  {
+   "id": "39036",
+   "name": "London",
+   "kind": "City",
+   "slug": "london",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 463900,
+   "households": 190172,
+   "assessment": 40364036648,
+   "taxes": 634977155,
+   "rate": 0.015731,
+   "split": {
+    "municipal": 0.014201,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250926"
+  },
+  {
+   "id": "11002",
+   "name": "Loyalist",
+   "kind": "Township",
+   "slug": "loyalist",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lennox and Addington",
+   "population": 17943,
+   "households": 7862,
+   "assessment": 2003963100,
+   "taxes": 32471072,
+   "rate": 0.016203,
+   "split": {
+    "municipal": 0.008878,
+    "upper": 0.005796,
+    "education": 0.00153
+   },
+   "updated": "20251202"
+  },
+  {
+   "id": "39057",
+   "name": "Lucan Biddulph",
+   "kind": "Township",
+   "slug": "lucan-biddulph",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Middlesex",
+   "population": 5680,
+   "households": 2372,
+   "assessment": 610478900,
+   "taxes": 7792098,
+   "rate": 0.012764,
+   "split": {
+    "municipal": 0.006795,
+    "upper": 0.004439,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "57051",
+   "name": "Macdonald Meredith et al",
+   "kind": "Township",
+   "slug": "macdonald-meredith-et-al",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1513,
+   "households": 837,
+   "assessment": 150785900,
+   "taxes": 2478956,
+   "rate": 0.01644,
+   "split": {
+    "municipal": 0.01491,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251216"
+  },
+  {
+   "id": "49054",
+   "name": "Machar",
+   "kind": "Township",
+   "slug": "machar",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 791,
+   "households": 947,
+   "assessment": 258071800,
+   "taxes": 2803703,
+   "rate": 0.010864,
+   "split": {
+    "municipal": 0.009334,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251114"
+  },
+  {
+   "id": "60021",
+   "name": "Machin",
+   "kind": "Township",
+   "slug": "machin",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 1006,
+   "households": 676,
+   "assessment": 109917700,
+   "taxes": 1416397,
+   "rate": 0.012886,
+   "split": {
+    "municipal": 0.011356,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260918"
+  },
+  {
+   "id": "47023",
+   "name": "Madawaska Valley",
+   "kind": "Township",
+   "slug": "madawaska-valley",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 3927,
+   "households": 3305,
+   "assessment": 760534827,
+   "taxes": 8598584,
+   "rate": 0.011306,
+   "split": {
+    "municipal": 0.005652,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20251112"
+  },
+  {
+   "id": "49041",
+   "name": "Magnetawan",
+   "kind": "Municipality",
+   "slug": "magnetawan",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1753,
+   "households": 1717,
+   "assessment": 716053018,
+   "taxes": 6899364,
+   "rate": 0.009635,
+   "split": {
+    "municipal": 0.008105,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250922"
+  },
+  {
+   "id": "34007",
+   "name": "Malahide",
+   "kind": "Township",
+   "slug": "malahide",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Elgin",
+   "population": 9308,
+   "households": 3178,
+   "assessment": 822174895,
+   "taxes": 13192701,
+   "rate": 0.016046,
+   "split": {
+    "municipal": 0.007673,
+    "upper": 0.006843,
+    "education": 0.00153
+   },
+   "updated": "20251007"
+  },
+  {
+   "id": "58066",
+   "name": "Manitouwadge",
+   "kind": "Township",
+   "slug": "manitouwadge",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 1974,
+   "households": 1082,
+   "assessment": 40341300,
+   "taxes": 2847094,
+   "rate": 0.070575,
+   "split": {
+    "municipal": 0.069045,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261106"
+  },
+  {
+   "id": "23023",
+   "name": "Mapleton",
+   "kind": "Township",
+   "slug": "mapleton",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Wellington",
+   "population": 11500,
+   "households": 3340,
+   "assessment": 1180471907,
+   "taxes": 15955624,
+   "rate": 0.013516,
+   "split": {
+    "municipal": 0.005093,
+    "upper": 0.006893,
+    "education": 0.00153
+   },
+   "updated": "20250717"
+  },
+  {
+   "id": "58059",
+   "name": "Marathon",
+   "kind": "Town",
+   "slug": "marathon",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 3138,
+   "households": 1673,
+   "assessment": 118447556,
+   "taxes": 3641405,
+   "rate": 0.030743,
+   "split": {
+    "municipal": 0.029213,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251023"
+  },
+  {
+   "id": "19036",
+   "name": "Markham",
+   "kind": "City",
+   "slug": "markham",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 365051,
+   "households": 107719,
+   "assessment": 92934249800,
+   "taxes": 632382434,
+   "rate": 0.006805,
+   "split": {
+    "municipal": 0.001656,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20251126"
+  },
+  {
+   "id": "52007",
+   "name": "Markstay-Warren",
+   "kind": "Municipality",
+   "slug": "markstay-warren",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2708,
+   "households": 1375,
+   "assessment": 238750400,
+   "taxes": 3823654,
+   "rate": 0.016015,
+   "split": {
+    "municipal": 0.014485,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261126"
+  },
+  {
+   "id": "12039",
+   "name": "Marmora and Lake",
+   "kind": "Municipality",
+   "slug": "marmora-and-lake",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 4267,
+   "households": 2821,
+   "assessment": 606631763,
+   "taxes": 8774243,
+   "rate": 0.014464,
+   "split": {
+    "municipal": 0.009568,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20260106"
+  },
+  {
+   "id": "54056",
+   "name": "Matachewan",
+   "kind": "Township",
+   "slug": "matachewan",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 268,
+   "households": 161,
+   "assessment": 25242400,
+   "taxes": 458946,
+   "rate": 0.018182,
+   "split": {
+    "municipal": 0.016652,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251223"
+  },
+  {
+   "id": "48021",
+   "name": "Mattawa",
+   "kind": "Town",
+   "slug": "mattawa",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1881,
+   "households": 860,
+   "assessment": 90594800,
+   "taxes": 1942187,
+   "rate": 0.021438,
+   "split": {
+    "municipal": 0.019908,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250715"
+  },
+  {
+   "id": "48019",
+   "name": "Mattawan",
+   "kind": "Municipality",
+   "slug": "mattawan",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 153,
+   "households": 75,
+   "assessment": 27230500,
+   "taxes": 468372,
+   "rate": 0.0172,
+   "split": {
+    "municipal": 0.01567,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250618"
+  },
+  {
+   "id": "56077",
+   "name": "Mattice - Val Cote",
+   "kind": "Township",
+   "slug": "mattice-val-cote",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 591,
+   "households": 376,
+   "assessment": 26000500,
+   "taxes": 483612,
+   "rate": 0.0186,
+   "split": {
+    "municipal": 0.01707,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250527"
+  },
+  {
+   "id": "49031",
+   "name": "McDougall",
+   "kind": "Township",
+   "slug": "mcdougall",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2744,
+   "households": 1959,
+   "assessment": 797766500,
+   "taxes": 6392783,
+   "rate": 0.008013,
+   "split": {
+    "municipal": 0.006483,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251208"
+  },
+  {
+   "id": "54058",
+   "name": "McGarry",
+   "kind": "Township",
+   "slug": "mcgarry",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 579,
+   "households": 290,
+   "assessment": 33532100,
+   "taxes": 956942,
+   "rate": 0.028538,
+   "split": {
+    "municipal": 0.027008,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251003"
+  },
+  {
+   "id": "49028",
+   "name": "McKellar",
+   "kind": "Township",
+   "slug": "mckellar",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1419,
+   "households": 1515,
+   "assessment": 696318909,
+   "taxes": 5201377,
+   "rate": 0.00747,
+   "split": {
+    "municipal": 0.00594,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251001"
+  },
+  {
+   "id": "49012",
+   "name": "McMurrich-Monteith",
+   "kind": "Township",
+   "slug": "mcmurrich-monteith",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 907,
+   "households": 735,
+   "assessment": 237494200,
+   "taxes": 2471272,
+   "rate": 0.010406,
+   "split": {
+    "municipal": 0.008876,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251002"
+  },
+  {
+   "id": "47003",
+   "name": "McNab-Braeside",
+   "kind": "Township",
+   "slug": "mcnab-braeside",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 7591,
+   "households": 3465,
+   "assessment": 957548244,
+   "taxes": 12093155,
+   "rate": 0.012629,
+   "split": {
+    "municipal": 0.006976,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20260323"
+  },
+  {
+   "id": "42047",
+   "name": "Meaford",
+   "kind": "Municipality",
+   "slug": "meaford",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 11485,
+   "households": 6072,
+   "assessment": 1665244883,
+   "taxes": 24732317,
+   "rate": 0.014852,
+   "split": {
+    "municipal": 0.00928,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20260320"
+  },
+  {
+   "id": "22019",
+   "name": "Melancthon",
+   "kind": "Township",
+   "slug": "melancthon",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 3132,
+   "households": 1104,
+   "assessment": 446488800,
+   "taxes": 4847868,
+   "rate": 0.010858,
+   "split": {
+    "municipal": 0.005328,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20250915"
+  },
+  {
+   "id": "7050",
+   "name": "Merrickville-Wolford",
+   "kind": "Village",
+   "slug": "merrickville-wolford",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 3135,
+   "households": 1290,
+   "assessment": 371358015,
+   "taxes": 5460073,
+   "rate": 0.014703,
+   "split": {
+    "municipal": 0.008882,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20251103"
+  },
+  {
+   "id": "39020",
+   "name": "Middlesex Centre",
+   "kind": "Municipality",
+   "slug": "middlesex-centre",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Middlesex",
+   "population": 18928,
+   "households": 7695,
+   "assessment": 2852808202,
+   "taxes": 36049848,
+   "rate": 0.012637,
+   "split": {
+    "municipal": 0.006668,
+    "upper": 0.004439,
+    "education": 0.00153
+   },
+   "updated": "20250819"
+  },
+  {
+   "id": "24009",
+   "name": "Milton",
+   "kind": "Town",
+   "slug": "milton",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Halton",
+   "population": 142811,
+   "households": 43091,
+   "assessment": 23470032941,
+   "taxes": 181970006,
+   "rate": 0.007753,
+   "split": {
+    "municipal": 0.003227,
+    "upper": 0.002996,
+    "education": 0.00153
+   },
+   "updated": "20250710"
+  },
+  {
+   "id": "46011",
+   "name": "Minden Hills",
+   "kind": "Township",
+   "slug": "minden-hills",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Haliburton",
+   "population": 6971,
+   "households": 3229,
+   "assessment": 2379511366,
+   "taxes": 20232200,
+   "rate": 0.008503,
+   "split": {
+    "municipal": 0.004445,
+    "upper": 0.002527,
+    "education": 0.00153
+   },
+   "updated": "20260924"
+  },
+  {
+   "id": "23040",
+   "name": "Minto",
+   "kind": "Town",
+   "slug": "minto",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Wellington",
+   "population": 9770,
+   "households": 3590,
+   "assessment": 798773038,
+   "taxes": 11225594,
+   "rate": 0.014054,
+   "split": {
+    "municipal": 0.00563,
+    "upper": 0.006893,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "21005",
+   "name": "Mississauga",
+   "kind": "City",
+   "slug": "mississauga",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Peel",
+   "population": 796000,
+   "households": 294900,
+   "assessment": 128178992436,
+   "taxes": 1213405188,
+   "rate": 0.009466,
+   "split": {
+    "municipal": 0.003489,
+    "upper": 0.004447,
+    "education": 0.00153
+   },
+   "updated": "20260506"
+  },
+  {
+   "id": "9030",
+   "name": "Mississippi Mills",
+   "kind": "Municipality",
+   "slug": "mississippi-mills",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 14740,
+   "households": 6606,
+   "assessment": 2029323436,
+   "taxes": 22969771,
+   "rate": 0.011319,
+   "split": {
+    "municipal": 0.005805,
+    "upper": 0.003984,
+    "education": 0.00153
+   },
+   "updated": "20251218"
+  },
+  {
+   "id": "22012",
+   "name": "Mono",
+   "kind": "Town",
+   "slug": "mono",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 9857,
+   "households": 3582,
+   "assessment": 2088589160,
+   "taxes": 20070778,
+   "rate": 0.00961,
+   "split": {
+    "municipal": 0.004079,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20250828"
+  },
+  {
+   "id": "9001",
+   "name": "Montague",
+   "kind": "Township",
+   "slug": "montague",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 3914,
+   "households": 1684,
+   "assessment": 422829346,
+   "taxes": 5655968,
+   "rate": 0.013376,
+   "split": {
+    "municipal": 0.007863,
+    "upper": 0.003984,
+    "education": 0.00153
+   },
+   "updated": "20250729"
+  },
+  {
+   "id": "56056",
+   "name": "Moonbeam",
+   "kind": "Township",
+   "slug": "moonbeam",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1231,
+   "households": 768,
+   "assessment": 113061760,
+   "taxes": 2248282,
+   "rate": 0.019885,
+   "split": {
+    "municipal": 0.018355,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251113"
+  },
+  {
+   "id": "56065",
+   "name": "Moosonee",
+   "kind": "Town",
+   "slug": "moosonee",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 3000,
+   "households": 686,
+   "assessment": 69585800,
+   "taxes": 1621954,
+   "rate": 0.023309,
+   "split": {
+    "municipal": 0.021779,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260929"
+  },
+  {
+   "id": "59031",
+   "name": "Morley",
+   "kind": "Township",
+   "slug": "morley",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 493,
+   "households": 235,
+   "assessment": 36300200,
+   "taxes": 498836,
+   "rate": 0.013742,
+   "split": {
+    "municipal": 0.012212,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260324"
+  },
+  {
+   "id": "40048",
+   "name": "Morris-Turnberry",
+   "kind": "Municipality",
+   "slug": "morris-turnberry",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 3590,
+   "households": 1337,
+   "assessment": 289152062,
+   "taxes": 4605780,
+   "rate": 0.015929,
+   "split": {
+    "municipal": 0.009163,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20250730"
+  },
+  {
+   "id": "22016",
+   "name": "Mulmur",
+   "kind": "Township",
+   "slug": "mulmur",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 3555,
+   "households": 1780,
+   "assessment": 826681300,
+   "taxes": 8922289,
+   "rate": 0.010793,
+   "split": {
+    "municipal": 0.005263,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20250715"
+  },
+  {
+   "id": "44053",
+   "name": "Muskoka Lakes",
+   "kind": "Township",
+   "slug": "muskoka-lakes",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Muskoka",
+   "population": 7652,
+   "households": 9443,
+   "assessment": 10345968349,
+   "taxes": 68518150,
+   "rate": 0.006623,
+   "split": {
+    "municipal": 0.001487,
+    "upper": 0.003605,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "52031",
+   "name": "Nairn and Hyman",
+   "kind": "Township",
+   "slug": "nairn-and-hyman",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 347,
+   "households": 290,
+   "assessment": 44732900,
+   "taxes": 709003,
+   "rate": 0.01585,
+   "split": {
+    "municipal": 0.01432,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251223"
+  },
+  {
+   "id": "58001",
+   "name": "Neebing",
+   "kind": "Municipality",
+   "slug": "neebing",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 2241,
+   "households": 1205,
+   "assessment": 342868861,
+   "taxes": 3464593,
+   "rate": 0.010105,
+   "split": {
+    "municipal": 0.008575,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260115"
+  },
+  {
+   "id": "43025",
+   "name": "New Tecumseth",
+   "kind": "Town",
+   "slug": "new-tecumseth",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 44591,
+   "households": 16576,
+   "assessment": 6623440721,
+   "taxes": 69308744,
+   "rate": 0.010464,
+   "split": {
+    "municipal": 0.005939,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20250923"
+  },
+  {
+   "id": "19048",
+   "name": "Newmarket",
+   "kind": "Town",
+   "slug": "newmarket",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 94060,
+   "households": 31483,
+   "assessment": 17657822323,
+   "taxes": 153226636,
+   "rate": 0.008678,
+   "split": {
+    "municipal": 0.003529,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20251212"
+  },
+  {
+   "id": "26043",
+   "name": "Niagara Falls",
+   "kind": "City",
+   "slug": "niagara-falls",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 94415,
+   "households": 40379,
+   "assessment": 9456818226,
+   "taxes": 143098792,
+   "rate": 0.015132,
+   "split": {
+    "municipal": 0.005911,
+    "upper": 0.007691,
+    "education": 0.00153
+   },
+   "updated": "20260402"
+  },
+  {
+   "id": "26047",
+   "name": "Niagara-on-the-Lake",
+   "kind": "Town",
+   "slug": "niagara-on-the-lake",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 19088,
+   "households": 8386,
+   "assessment": 4443315978,
+   "taxes": 50799384,
+   "rate": 0.011433,
+   "split": {
+    "municipal": 0.002787,
+    "upper": 0.007116,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "49071",
+   "name": "Nipissing",
+   "kind": "Township",
+   "slug": "nipissing",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1769,
+   "households": 1353,
+   "assessment": 394726660,
+   "taxes": 3953807,
+   "rate": 0.010017,
+   "split": {
+    "municipal": 0.008487,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250616"
+  },
+  {
+   "id": "28030",
+   "name": "Norfolk",
+   "kind": "County",
+   "slug": "norfolk",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 67490,
+   "households": 31398,
+   "assessment": 7585741429,
+   "taxes": 114454881,
+   "rate": 0.015088,
+   "split": {
+    "municipal": 0.013558,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250923"
+  },
+  {
+   "id": "47068",
+   "name": "North Algona-Wilberforce",
+   "kind": "Township",
+   "slug": "north-algona-wilberforce",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 2558,
+   "households": 1921,
+   "assessment": 459553601,
+   "taxes": 5935980,
+   "rate": 0.012917,
+   "split": {
+    "municipal": 0.007263,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20260918"
+  },
+  {
+   "id": "48044",
+   "name": "North Bay",
+   "kind": "City",
+   "slug": "north-bay",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 52662,
+   "households": 23467,
+   "assessment": 4436222935,
+   "taxes": 75666036,
+   "rate": 0.017056,
+   "split": {
+    "municipal": 0.015526,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250916"
+  },
+  {
+   "id": "30001",
+   "name": "North Dumfries",
+   "kind": "Township",
+   "slug": "north-dumfries",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Waterloo",
+   "population": 10619,
+   "households": 3768,
+   "assessment": 1815031052,
+   "taxes": 19161031,
+   "rate": 0.010557,
+   "split": {
+    "municipal": 0.002869,
+    "upper": 0.006157,
+    "education": 0.00153
+   },
+   "updated": "20260313"
+  },
+  {
+   "id": "1026",
+   "name": "North Dundas",
+   "kind": "Township",
+   "slug": "north-dundas",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Stormont, Dundas and Glengarry",
+   "population": 13085,
+   "households": 5157,
+   "assessment": 1202452878,
+   "taxes": 15625112,
+   "rate": 0.012994,
+   "split": {
+    "municipal": 0.005091,
+    "upper": 0.006374,
+    "education": 0.00153
+   },
+   "updated": "20260519"
+  },
+  {
+   "id": "10041",
+   "name": "North Frontenac",
+   "kind": "Township",
+   "slug": "north-frontenac",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Frontenac",
+   "population": 2285,
+   "households": 3649,
+   "assessment": 938434052,
+   "taxes": 10545924,
+   "rate": 0.011238,
+   "split": {
+    "municipal": 0.007587,
+    "upper": 0.00212,
+    "education": 0.00153
+   },
+   "updated": "20260108"
+  },
+  {
+   "id": "1047",
+   "name": "North Glengarry",
+   "kind": "Township",
+   "slug": "north-glengarry",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Stormont, Dundas and Glengarry",
+   "population": 10909,
+   "households": 4968,
+   "assessment": 868775526,
+   "taxes": 11770683,
+   "rate": 0.013549,
+   "split": {
+    "municipal": 0.005644,
+    "upper": 0.006374,
+    "education": 0.00153
+   },
+   "updated": "20251202"
+  },
+  {
+   "id": "7055",
+   "name": "North Grenville",
+   "kind": "Municipality",
+   "slug": "north-grenville",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 17964,
+   "households": 7690,
+   "assessment": 2566331395,
+   "taxes": 31693372,
+   "rate": 0.01235,
+   "split": {
+    "municipal": 0.006528,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20260925"
+  },
+  {
+   "id": "39041",
+   "name": "North Middlesex",
+   "kind": "Municipality",
+   "slug": "north-middlesex",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Middlesex",
+   "population": 6307,
+   "households": 2390,
+   "assessment": 586391358,
+   "taxes": 8481090,
+   "rate": 0.014463,
+   "split": {
+    "municipal": 0.008495,
+    "upper": 0.004439,
+    "education": 0.00153
+   },
+   "updated": "20261023"
+  },
+  {
+   "id": "31035",
+   "name": "North Perth",
+   "kind": "Municipality",
+   "slug": "north-perth",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Perth",
+   "population": 15538,
+   "households": 5960,
+   "assessment": 1523479031,
+   "taxes": 20104972,
+   "rate": 0.013197,
+   "split": {
+    "municipal": 0.008437,
+    "upper": 0.00323,
+    "education": 0.00153
+   },
+   "updated": "20260225"
+  },
+  {
+   "id": "1037",
+   "name": "North Stormont",
+   "kind": "Township",
+   "slug": "north-stormont",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Stormont, Dundas and Glengarry",
+   "population": 7400,
+   "households": 2855,
+   "assessment": 662225212,
+   "taxes": 7771032,
+   "rate": 0.011735,
+   "split": {
+    "municipal": 0.003832,
+    "upper": 0.006373,
+    "education": 0.00153
+   },
+   "updated": "20260120"
+  },
+  {
+   "id": "51015",
+   "name": "Northeastern Manitoulin & The Isl",
+   "kind": "Town",
+   "slug": "northeastern-manitoulin-and-the-isl",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2640,
+   "households": 2246,
+   "assessment": 474956300,
+   "taxes": 5779897,
+   "rate": 0.012169,
+   "split": {
+    "municipal": 0.010639,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260508"
+  },
+  {
+   "id": "41061",
+   "name": "Northern Bruce Peninsula",
+   "kind": "Municipality",
+   "slug": "northern-bruce-peninsula",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 4404,
+   "households": 5101,
+   "assessment": 1582390179,
+   "taxes": 18355599,
+   "rate": 0.0116,
+   "split": {
+    "municipal": 0.005057,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20260320"
+  },
+  {
+   "id": "32002",
+   "name": "Norwich",
+   "kind": "Township",
+   "slug": "norwich",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 11151,
+   "households": 4263,
+   "assessment": 1195212774,
+   "taxes": 15363277,
+   "rate": 0.012854,
+   "split": {
+    "municipal": 0.006424,
+    "upper": 0.0049,
+    "education": 0.00153
+   },
+   "updated": "20251008"
+  },
+  {
+   "id": "58016",
+   "name": "O'Connor",
+   "kind": "Township",
+   "slug": "oconnor",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 689,
+   "households": 283,
+   "assessment": 76927677,
+   "taxes": 1143313,
+   "rate": 0.014862,
+   "split": {
+    "municipal": 0.013332,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251106"
+  },
+  {
+   "id": "24001",
+   "name": "Oakville",
+   "kind": "Town",
+   "slug": "oakville",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Halton",
+   "population": 240000,
+   "households": 79203,
+   "assessment": 60685459612,
+   "taxes": 482946418,
+   "rate": 0.007958,
+   "split": {
+    "municipal": 0.003426,
+    "upper": 0.003002,
+    "education": 0.00153
+   },
+   "updated": "20260309"
+  },
+  {
+   "id": "38018",
+   "name": "Oil Springs",
+   "kind": "Village",
+   "slug": "oil-springs",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 616,
+   "households": 318,
+   "assessment": 43561300,
+   "taxes": 729291,
+   "rate": 0.016742,
+   "split": {
+    "municipal": 0.010201,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20251014"
+  },
+  {
+   "id": "58007",
+   "name": "Oliver Paipoonge",
+   "kind": "Municipality",
+   "slug": "oliver-paipoonge",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 6035,
+   "households": 2390,
+   "assessment": 742421495,
+   "taxes": 8850281,
+   "rate": 0.011921,
+   "split": {
+    "municipal": 0.010391,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260227"
+  },
+  {
+   "id": "56073",
+   "name": "Opasatika",
+   "kind": "Township",
+   "slug": "opasatika",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 225,
+   "households": 132,
+   "assessment": 7224000,
+   "taxes": 146437,
+   "rate": 0.020271,
+   "split": {
+    "municipal": 0.018741,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251104"
+  },
+  {
+   "id": "22014",
+   "name": "Orangeville",
+   "kind": "Town",
+   "slug": "orangeville",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 32416,
+   "households": 11387,
+   "assessment": 3724505618,
+   "taxes": 53840485,
+   "rate": 0.014456,
+   "split": {
+    "municipal": 0.008926,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20260120"
+  },
+  {
+   "id": "43052",
+   "name": "Orillia",
+   "kind": "City",
+   "slug": "orillia",
+   "tier": "ST",
+   "region": "Central",
+   "upperTier": null,
+   "population": 34980,
+   "households": 15642,
+   "assessment": 3582754743,
+   "taxes": 52976469,
+   "rate": 0.014787,
+   "split": {
+    "municipal": 0.013257,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261015"
+  },
+  {
+   "id": "43047",
+   "name": "Oro-Medonte",
+   "kind": "Township",
+   "slug": "oro-medonte",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 23017,
+   "households": 8636,
+   "assessment": 4867311998,
+   "taxes": 47843194,
+   "rate": 0.009829,
+   "split": {
+    "municipal": 0.005304,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20260319"
+  },
+  {
+   "id": "18013",
+   "name": "Oshawa",
+   "kind": "City",
+   "slug": "oshawa",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 187240,
+   "households": 70526,
+   "assessment": 20120305666,
+   "taxes": 287970243,
+   "rate": 0.014312,
+   "split": {
+    "municipal": 0.006025,
+    "upper": 0.006758,
+    "education": 0.00153
+   },
+   "updated": "20250818"
+  },
+  {
+   "id": "15005",
+   "name": "Otonabee-South Monaghan",
+   "kind": "Township",
+   "slug": "otonabee-south-monaghan",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Peterborough",
+   "population": 7087,
+   "households": 3393,
+   "assessment": 996631904,
+   "taxes": 11839777,
+   "rate": 0.01188,
+   "split": {
+    "municipal": 0.006302,
+    "upper": 0.004048,
+    "education": 0.00153
+   },
+   "updated": "20260311"
+  },
+  {
+   "id": "6005",
+   "name": "Ottawa",
+   "kind": "City",
+   "slug": "ottawa",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 1097760,
+   "households": 473580,
+   "assessment": 140197878070,
+   "taxes": 1641917503,
+   "rate": 0.011711,
+   "split": {
+    "municipal": 0.010181,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251030"
+  },
+  {
+   "id": "42059",
+   "name": "Owen Sound",
+   "kind": "City",
+   "slug": "owen-sound",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 21612,
+   "households": 10673,
+   "assessment": 1593499340,
+   "taxes": 30438690,
+   "rate": 0.019102,
+   "split": {
+    "municipal": 0.013821,
+    "upper": 0.003751,
+    "education": 0.00153
+   },
+   "updated": "20251223"
+  },
+  {
+   "id": "48017",
+   "name": "Papineau-Cameron",
+   "kind": "Township",
+   "slug": "papineau-cameron",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1016,
+   "households": 570,
+   "assessment": 103853200,
+   "taxes": 1350590,
+   "rate": 0.013005,
+   "split": {
+    "municipal": 0.011475,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250916"
+  },
+  {
+   "id": "49032",
+   "name": "Parry Sound",
+   "kind": "Town",
+   "slug": "parry-sound",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 6879,
+   "households": 3200,
+   "assessment": 585053700,
+   "taxes": 10087753,
+   "rate": 0.017242,
+   "split": {
+    "municipal": 0.015712,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260515"
+  },
+  {
+   "id": "37001",
+   "name": "Pelee",
+   "kind": "Township",
+   "slug": "pelee",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 230,
+   "households": 424,
+   "assessment": 109803900,
+   "taxes": 2020072,
+   "rate": 0.018397,
+   "split": {
+    "municipal": 0.016867,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260625"
+  },
+  {
+   "id": "26028",
+   "name": "Pelham",
+   "kind": "Town",
+   "slug": "pelham",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 18192,
+   "households": 7910,
+   "assessment": 2803859339,
+   "taxes": 42321481,
+   "rate": 0.015094,
+   "split": {
+    "municipal": 0.006094,
+    "upper": 0.00747,
+    "education": 0.00153
+   },
+   "updated": "20251204"
+  },
+  {
+   "id": "47064",
+   "name": "Pembroke",
+   "kind": "City",
+   "slug": "pembroke",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 14364,
+   "households": 6755,
+   "assessment": 975767184,
+   "taxes": 17849495,
+   "rate": 0.018293,
+   "split": {
+    "municipal": 0.016763,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260108"
+  },
+  {
+   "id": "43072",
+   "name": "Penetanguishene",
+   "kind": "Town",
+   "slug": "penetanguishene",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 10077,
+   "households": 4357,
+   "assessment": 1064488030,
+   "taxes": 16734763,
+   "rate": 0.015721,
+   "split": {
+    "municipal": 0.011196,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20260603"
+  },
+  {
+   "id": "49014",
+   "name": "Perry",
+   "kind": "Township",
+   "slug": "perry",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2454,
+   "households": 1800,
+   "assessment": 475502396,
+   "taxes": 4424631,
+   "rate": 0.009305,
+   "split": {
+    "municipal": 0.007775,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250728"
+  },
+  {
+   "id": "9021",
+   "name": "Perth",
+   "kind": "Town",
+   "slug": "perth",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 6469,
+   "households": 3408,
+   "assessment": 594060600,
+   "taxes": 8863236,
+   "rate": 0.01492,
+   "split": {
+    "municipal": 0.009406,
+    "upper": 0.003984,
+    "education": 0.00153
+   },
+   "updated": "20251023"
+  },
+  {
+   "id": "31002",
+   "name": "Perth East",
+   "kind": "Township",
+   "slug": "perth-east",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Perth",
+   "population": 12595,
+   "households": 4412,
+   "assessment": 1197975256,
+   "taxes": 11889064,
+   "rate": 0.009924,
+   "split": {
+    "municipal": 0.005227,
+    "upper": 0.003188,
+    "education": 0.00151
+   },
+   "updated": "20250807"
+  },
+  {
+   "id": "31008",
+   "name": "Perth South",
+   "kind": "Township",
+   "slug": "perth-south",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Perth",
+   "population": 3027,
+   "households": 1598,
+   "assessment": 457602114,
+   "taxes": 4404809,
+   "rate": 0.009626,
+   "split": {
+    "municipal": 0.004866,
+    "upper": 0.00323,
+    "education": 0.00153
+   },
+   "updated": "20251119"
+  },
+  {
+   "id": "47077",
+   "name": "Petawawa",
+   "kind": "Town",
+   "slug": "petawawa",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 18160,
+   "households": 7434,
+   "assessment": 1431934534,
+   "taxes": 15102356,
+   "rate": 0.010547,
+   "split": {
+    "municipal": 0.004893,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20260814"
+  },
+  {
+   "id": "15014",
+   "name": "Peterborough",
+   "kind": "City",
+   "slug": "peterborough",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 83651,
+   "households": 38006,
+   "assessment": 7856374128,
+   "taxes": 129799975,
+   "rate": 0.016522,
+   "split": {
+    "municipal": 0.014992,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251209"
+  },
+  {
+   "id": "38019",
+   "name": "Petrolia",
+   "kind": "Town",
+   "slug": "petrolia",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 6013,
+   "households": 2628,
+   "assessment": 471566520,
+   "taxes": 7780898,
+   "rate": 0.0165,
+   "split": {
+    "municipal": 0.00996,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20251113"
+  },
+  {
+   "id": "18001",
+   "name": "Pickering",
+   "kind": "City",
+   "slug": "pickering",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 107765,
+   "households": 35820,
+   "assessment": 18951039550,
+   "taxes": 231942342,
+   "rate": 0.012239,
+   "split": {
+    "municipal": 0.00376,
+    "upper": 0.006949,
+    "education": 0.00153
+   },
+   "updated": "20251121"
+  },
+  {
+   "id": "60049",
+   "name": "Pickle Lake",
+   "kind": "Township",
+   "slug": "pickle-lake",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 398,
+   "households": 221,
+   "assessment": 13934669,
+   "taxes": 491938,
+   "rate": 0.035303,
+   "split": {
+    "municipal": 0.033773,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261011"
+  },
+  {
+   "id": "57019",
+   "name": "Plummer Additional",
+   "kind": "Township",
+   "slug": "plummer-additional",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 757,
+   "households": 555,
+   "assessment": 89952700,
+   "taxes": 1564591,
+   "rate": 0.017393,
+   "split": {
+    "municipal": 0.015863,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251128"
+  },
+  {
+   "id": "38033",
+   "name": "Plympton-Wyoming",
+   "kind": "Town",
+   "slug": "plympton-wyoming",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 9377,
+   "households": 3172,
+   "assessment": 1177633192,
+   "taxes": 16145751,
+   "rate": 0.01371,
+   "split": {
+    "municipal": 0.00717,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20250930"
+  },
+  {
+   "id": "38031",
+   "name": "Point Edward",
+   "kind": "Village",
+   "slug": "point-edward",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 1663,
+   "households": 984,
+   "assessment": 220682700,
+   "taxes": 3081678,
+   "rate": 0.013964,
+   "split": {
+    "municipal": 0.007424,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20251001"
+  },
+  {
+   "id": "26011",
+   "name": "Port Colborne",
+   "kind": "City",
+   "slug": "port-colborne",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 20033,
+   "households": 10489,
+   "assessment": 1700681615,
+   "taxes": 34664421,
+   "rate": 0.020383,
+   "split": {
+    "municipal": 0.010793,
+    "upper": 0.00806,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "14022",
+   "name": "Port Hope",
+   "kind": "Municipality",
+   "slug": "port-hope",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Northumberland",
+   "population": 17294,
+   "households": 7813,
+   "assessment": 1945619087,
+   "taxes": 34666651,
+   "rate": 0.017818,
+   "split": {
+    "municipal": 0.010676,
+    "upper": 0.005612,
+    "education": 0.00153
+   },
+   "updated": "20260806"
+  },
+  {
+   "id": "49058",
+   "name": "Powassan",
+   "kind": "Municipality",
+   "slug": "powassan",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 3346,
+   "households": 1315,
+   "assessment": 293771909,
+   "taxes": 4109041,
+   "rate": 0.013987,
+   "split": {
+    "municipal": 0.012457,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "7008",
+   "name": "Prescott",
+   "kind": "Separated town",
+   "slug": "prescott",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 4078,
+   "households": 2246,
+   "assessment": 267432300,
+   "taxes": 4527578,
+   "rate": 0.01693,
+   "split": {
+    "municipal": 0.0154,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260417"
+  },
+  {
+   "id": "57066",
+   "name": "Prince",
+   "kind": "Township",
+   "slug": "prince",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 975,
+   "households": 462,
+   "assessment": 153161500,
+   "taxes": 1728401,
+   "rate": 0.011285,
+   "split": {
+    "municipal": 0.009755,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251218"
+  },
+  {
+   "id": "13002",
+   "name": "Prince Edward County",
+   "kind": "City",
+   "slug": "prince-edward-county",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 25704,
+   "households": 15237,
+   "assessment": 4287132423,
+   "taxes": 51904612,
+   "rate": 0.012107,
+   "split": {
+    "municipal": 0.010577,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260629"
+  },
+  {
+   "id": "23001",
+   "name": "Puslinch",
+   "kind": "Township",
+   "slug": "puslinch",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Wellington",
+   "population": 8530,
+   "households": 2980,
+   "assessment": 2083444930,
+   "taxes": 21613486,
+   "rate": 0.010374,
+   "split": {
+    "municipal": 0.001951,
+    "upper": 0.006893,
+    "education": 0.00153
+   },
+   "updated": "20251105"
+  },
+  {
+   "id": "12010",
+   "name": "Quinte West",
+   "kind": "City",
+   "slug": "quinte-west",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 46560,
+   "households": 19888,
+   "assessment": 3981392534,
+   "taxes": 59094071,
+   "rate": 0.014843,
+   "split": {
+    "municipal": 0.013313,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251030"
+  },
+  {
+   "id": "59042",
+   "name": "Rainy River",
+   "kind": "Town",
+   "slug": "rainy-river",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 584,
+   "households": 456,
+   "assessment": 25326800,
+   "taxes": 767583,
+   "rate": 0.030307,
+   "split": {
+    "municipal": 0.028777,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260324"
+  },
+  {
+   "id": "43050",
+   "name": "Ramara",
+   "kind": "Township",
+   "slug": "ramara",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 10377,
+   "households": 6519,
+   "assessment": 2413468309,
+   "taxes": 25305722,
+   "rate": 0.010485,
+   "split": {
+    "municipal": 0.00596,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20251125"
+  },
+  {
+   "id": "60040",
+   "name": "Red Lake",
+   "kind": "Municipality",
+   "slug": "red-lake",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 4094,
+   "households": 1899,
+   "assessment": 400092363,
+   "taxes": 6718831,
+   "rate": 0.016793,
+   "split": {
+    "municipal": 0.015263,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251028"
+  },
+  {
+   "id": "58041",
+   "name": "Red Rock",
+   "kind": "Township",
+   "slug": "red-rock",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 895,
+   "households": 455,
+   "assessment": 30721100,
+   "taxes": 1304515,
+   "rate": 0.042463,
+   "split": {
+    "municipal": 0.040933,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260302"
+  },
+  {
+   "id": "47048",
+   "name": "Renfrew",
+   "kind": "Town",
+   "slug": "renfrew",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 8190,
+   "households": 4093,
+   "assessment": 602146200,
+   "taxes": 10815166,
+   "rate": 0.017961,
+   "split": {
+    "municipal": 0.012307,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20260408"
+  },
+  {
+   "id": "19038",
+   "name": "Richmond Hill",
+   "kind": "City",
+   "slug": "richmond-hill",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 220365,
+   "households": 73155,
+   "assessment": 64011293160,
+   "taxes": 457833094,
+   "rate": 0.007152,
+   "split": {
+    "municipal": 0.002004,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20250811"
+  },
+  {
+   "id": "7030",
+   "name": "Rideau Lakes",
+   "kind": "Township",
+   "slug": "rideau-lakes",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 10883,
+   "households": 7993,
+   "assessment": 2341547433,
+   "taxes": 26054187,
+   "rate": 0.011127,
+   "split": {
+    "municipal": 0.005306,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20251202"
+  },
+  {
+   "id": "2048",
+   "name": "Russell",
+   "kind": "Township",
+   "slug": "russell",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 22630,
+   "households": 8133,
+   "assessment": 2604211653,
+   "taxes": 30985067,
+   "rate": 0.011898,
+   "split": {
+    "municipal": 0.005742,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20251016"
+  },
+  {
+   "id": "49024",
+   "name": "Ryerson",
+   "kind": "Township",
+   "slug": "ryerson",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 745,
+   "households": 555,
+   "assessment": 190441400,
+   "taxes": 2741788,
+   "rate": 0.014397,
+   "split": {
+    "municipal": 0.012867,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251124"
+  },
+  {
+   "id": "52019",
+   "name": "Sables-Spanish Rivers",
+   "kind": "Township",
+   "slug": "sables-spanish-rivers",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 3237,
+   "households": 1907,
+   "assessment": 312108086,
+   "taxes": 5035892,
+   "rate": 0.016135,
+   "split": {
+    "municipal": 0.014605,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260120"
+  },
+  {
+   "id": "38030",
+   "name": "Sarnia",
+   "kind": "City",
+   "slug": "sarnia",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 72047,
+   "households": 34182,
+   "assessment": 6195788791,
+   "taxes": 103019130,
+   "rate": 0.016627,
+   "split": {
+    "municipal": 0.010087,
+    "upper": 0.00501,
+    "education": 0.00153
+   },
+   "updated": "20250917"
+  },
+  {
+   "id": "41043",
+   "name": "Saugeen Shores",
+   "kind": "Town",
+   "slug": "saugeen-shores",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 15908,
+   "households": 9018,
+   "assessment": 2785167502,
+   "taxes": 39035988,
+   "rate": 0.014016,
+   "split": {
+    "municipal": 0.007473,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20260313"
+  },
+  {
+   "id": "57061",
+   "name": "Sault Ste Marie",
+   "kind": "City",
+   "slug": "sault-ste-marie",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 80740,
+   "households": 33117,
+   "assessment": 5664776856,
+   "taxes": 100681486,
+   "rate": 0.017773,
+   "split": {
+    "municipal": 0.016243,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250801"
+  },
+  {
+   "id": "58051",
+   "name": "Schreiber",
+   "kind": "Township",
+   "slug": "schreiber",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 1039,
+   "households": 644,
+   "assessment": 33911800,
+   "taxes": 1777355,
+   "rate": 0.052411,
+   "split": {
+    "municipal": 0.050881,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261211"
+  },
+  {
+   "id": "18020",
+   "name": "Scugog",
+   "kind": "Township",
+   "slug": "scugog",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 22940,
+   "households": 9227,
+   "assessment": 3920489975,
+   "taxes": 49288126,
+   "rate": 0.012572,
+   "split": {
+    "municipal": 0.004093,
+    "upper": 0.006949,
+    "education": 0.00153
+   },
+   "updated": "20251106"
+  },
+  {
+   "id": "49003",
+   "name": "Seguin",
+   "kind": "Township",
+   "slug": "seguin",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 5280,
+   "households": 5146,
+   "assessment": 3606795727,
+   "taxes": 20378216,
+   "rate": 0.00565,
+   "split": {
+    "municipal": 0.00412,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251106"
+  },
+  {
+   "id": "15017",
+   "name": "Selwyn",
+   "kind": "Township",
+   "slug": "selwyn",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Peterborough",
+   "population": 18653,
+   "households": 8868,
+   "assessment": 3310721951,
+   "taxes": 29730197,
+   "rate": 0.00898,
+   "split": {
+    "municipal": 0.003402,
+    "upper": 0.004048,
+    "education": 0.00153
+   },
+   "updated": "20260707"
+  },
+  {
+   "id": "43080",
+   "name": "Severn",
+   "kind": "Township",
+   "slug": "severn",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 12340,
+   "households": 7896,
+   "assessment": 2916966886,
+   "taxes": 27195466,
+   "rate": 0.009323,
+   "split": {
+    "municipal": 0.004798,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "22021",
+   "name": "Shelburne",
+   "kind": "Town",
+   "slug": "shelburne",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Dufferin",
+   "population": 8989,
+   "households": 3270,
+   "assessment": 976285809,
+   "taxes": 13462327,
+   "rate": 0.013789,
+   "split": {
+    "municipal": 0.008259,
+    "upper": 0.004,
+    "education": 0.00153
+   },
+   "updated": "20250707"
+  },
+  {
+   "id": "58028",
+   "name": "Shuniah",
+   "kind": "Municipality",
+   "slug": "shuniah",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 3245,
+   "households": 2661,
+   "assessment": 772618100,
+   "taxes": 6425386,
+   "rate": 0.008316,
+   "split": {
+    "municipal": 0.006786,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250709"
+  },
+  {
+   "id": "60034",
+   "name": "Sioux Lookout",
+   "kind": "Municipality",
+   "slug": "sioux-lookout",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 5839,
+   "households": 2698,
+   "assessment": 458287240,
+   "taxes": 10192844,
+   "rate": 0.022241,
+   "split": {
+    "municipal": 0.020711,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261019"
+  },
+  {
+   "id": "60008",
+   "name": "Sioux Narrows-Nestor Falls",
+   "kind": "Township",
+   "slug": "sioux-narrows-nestor-falls",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 730,
+   "households": 1618,
+   "assessment": 387385247,
+   "taxes": 3482856,
+   "rate": 0.008991,
+   "split": {
+    "municipal": 0.007461,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260123"
+  },
+  {
+   "id": "9004",
+   "name": "Smiths Falls",
+   "kind": "Separated town",
+   "slug": "smiths-falls",
+   "tier": "ST",
+   "region": "Eastern",
+   "upperTier": null,
+   "population": 9254,
+   "households": 4501,
+   "assessment": 579823909,
+   "taxes": 11302392,
+   "rate": 0.019493,
+   "split": {
+    "municipal": 0.017963,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251119"
+  },
+  {
+   "id": "56048",
+   "name": "Smooth Rock Falls",
+   "kind": "Town",
+   "slug": "smooth-rock-falls",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1200,
+   "households": 693,
+   "assessment": 44956700,
+   "taxes": 1112976,
+   "rate": 0.024757,
+   "split": {
+    "municipal": 0.023227,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251121"
+  },
+  {
+   "id": "48001",
+   "name": "South Algonquin",
+   "kind": "Township",
+   "slug": "south-algonquin",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1055,
+   "households": 1256,
+   "assessment": 251087300,
+   "taxes": 2796398,
+   "rate": 0.011137,
+   "split": {
+    "municipal": 0.009607,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250716"
+  },
+  {
+   "id": "41004",
+   "name": "South Bruce",
+   "kind": "Municipality",
+   "slug": "south-bruce",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 5880,
+   "households": 2555,
+   "assessment": 483831645,
+   "taxes": 7666840,
+   "rate": 0.015846,
+   "split": {
+    "municipal": 0.009303,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20260807"
+  },
+  {
+   "id": "1016",
+   "name": "South Dundas",
+   "kind": "Township",
+   "slug": "south-dundas",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Stormont, Dundas and Glengarry",
+   "population": 11044,
+   "households": 4651,
+   "assessment": 1008168064,
+   "taxes": 14002398,
+   "rate": 0.013889,
+   "split": {
+    "municipal": 0.005985,
+    "upper": 0.006374,
+    "education": 0.00153
+   },
+   "updated": "20251104"
+  },
+  {
+   "id": "10013",
+   "name": "South Frontenac",
+   "kind": "Township",
+   "slug": "south-frontenac",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Frontenac",
+   "population": 20188,
+   "households": 10792,
+   "assessment": 3464962329,
+   "taxes": 34630289,
+   "rate": 0.009994,
+   "split": {
+    "municipal": 0.006344,
+    "upper": 0.00212,
+    "education": 0.00153
+   },
+   "updated": "20260305"
+  },
+  {
+   "id": "1002",
+   "name": "South Glengarry",
+   "kind": "Township",
+   "slug": "south-glengarry",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Stormont, Dundas and Glengarry",
+   "population": 10889,
+   "households": 6072,
+   "assessment": 1543364498,
+   "taxes": 20744121,
+   "rate": 0.013441,
+   "split": {
+    "municipal": 0.005537,
+    "upper": 0.006374,
+    "education": 0.00153
+   },
+   "updated": "20260511"
+  },
+  {
+   "id": "40003",
+   "name": "South Huron",
+   "kind": "Municipality",
+   "slug": "south-huron",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Huron",
+   "population": 10063,
+   "households": 4874,
+   "assessment": 1067991266,
+   "taxes": 14542671,
+   "rate": 0.013617,
+   "split": {
+    "municipal": 0.006851,
+    "upper": 0.005236,
+    "education": 0.00153
+   },
+   "updated": "20250916"
+  },
+  {
+   "id": "49056",
+   "name": "South River",
+   "kind": "Village",
+   "slug": "south-river",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1101,
+   "households": 510,
+   "assessment": 63046519,
+   "taxes": 1299776,
+   "rate": 0.020616,
+   "split": {
+    "municipal": 0.019086,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251117"
+  },
+  {
+   "id": "1009",
+   "name": "South Stormont",
+   "kind": "Township",
+   "slug": "south-stormont",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Stormont, Dundas and Glengarry",
+   "population": 13570,
+   "households": 5412,
+   "assessment": 1361756313,
+   "taxes": 18396430,
+   "rate": 0.013509,
+   "split": {
+    "municipal": 0.005605,
+    "upper": 0.006374,
+    "education": 0.00153
+   },
+   "updated": "20251007"
+  },
+  {
+   "id": "32011",
+   "name": "South-West Oxford",
+   "kind": "Township",
+   "slug": "south-west-oxford",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 7583,
+   "households": 3101,
+   "assessment": 769007600,
+   "taxes": 9239335,
+   "rate": 0.012015,
+   "split": {
+    "municipal": 0.005585,
+    "upper": 0.0049,
+    "education": 0.00153
+   },
+   "updated": "20250922"
+  },
+  {
+   "id": "42005",
+   "name": "Southgate",
+   "kind": "Township",
+   "slug": "southgate",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 8716,
+   "households": 3710,
+   "assessment": 927907837,
+   "taxes": 14252488,
+   "rate": 0.01536,
+   "split": {
+    "municipal": 0.009788,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20260826"
+  },
+  {
+   "id": "39003",
+   "name": "Southwest Middlesex",
+   "kind": "Municipality",
+   "slug": "southwest-middlesex",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Middlesex",
+   "population": 5893,
+   "households": 2405,
+   "assessment": 473279700,
+   "taxes": 7515389,
+   "rate": 0.015879,
+   "split": {
+    "municipal": 0.009911,
+    "upper": 0.004439,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "34024",
+   "name": "Southwold",
+   "kind": "Township",
+   "slug": "southwold",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Elgin",
+   "population": 4851,
+   "households": 1760,
+   "assessment": 617057400,
+   "taxes": 8642765,
+   "rate": 0.014006,
+   "split": {
+    "municipal": 0.005633,
+    "upper": 0.006843,
+    "education": 0.00153
+   },
+   "updated": "20251028"
+  },
+  {
+   "id": "57039",
+   "name": "Spanish",
+   "kind": "Town",
+   "slug": "spanish",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 670,
+   "households": 392,
+   "assessment": 44008900,
+   "taxes": 766777,
+   "rate": 0.017423,
+   "split": {
+    "municipal": 0.015893,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251208"
+  },
+  {
+   "id": "43040",
+   "name": "Springwater",
+   "kind": "Township",
+   "slug": "springwater",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 23636,
+   "households": 8879,
+   "assessment": 4003790549,
+   "taxes": 35616360,
+   "rate": 0.008896,
+   "split": {
+    "municipal": 0.004371,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20261015"
+  },
+  {
+   "id": "26053",
+   "name": "St Catharines",
+   "kind": "City",
+   "slug": "st-catharines",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 136803,
+   "households": 58905,
+   "assessment": 12574119833,
+   "taxes": 187660017,
+   "rate": 0.014924,
+   "split": {
+    "municipal": 0.006734,
+    "upper": 0.00666,
+    "education": 0.00153
+   },
+   "updated": "20260325"
+  },
+  {
+   "id": "38002",
+   "name": "St Clair",
+   "kind": "Township",
+   "slug": "st-clair",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 14659,
+   "households": 6243,
+   "assessment": 1551852431,
+   "taxes": 20252747,
+   "rate": 0.013051,
+   "split": {
+    "municipal": 0.00651,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20250922"
+  },
+  {
+   "id": "57008",
+   "name": "St Joseph",
+   "kind": "Township",
+   "slug": "st-joseph",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1426,
+   "households": 979,
+   "assessment": 216397800,
+   "taxes": 2636013,
+   "rate": 0.012181,
+   "split": {
+    "municipal": 0.010651,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250929"
+  },
+  {
+   "id": "34021",
+   "name": "St Thomas",
+   "kind": "City",
+   "slug": "st-thomas",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 42840,
+   "households": 19180,
+   "assessment": 3273529219,
+   "taxes": 54464585,
+   "rate": 0.016638,
+   "split": {
+    "municipal": 0.015108,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251212"
+  },
+  {
+   "id": "52004",
+   "name": "St-Charles",
+   "kind": "Municipality",
+   "slug": "st-charles",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1229,
+   "households": 996,
+   "assessment": 181151513,
+   "taxes": 2867904,
+   "rate": 0.015832,
+   "split": {
+    "municipal": 0.014302,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260506"
+  },
+  {
+   "id": "12017",
+   "name": "Stirling-Rawdon",
+   "kind": "Township",
+   "slug": "stirling-rawdon",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 5015,
+   "households": 2074,
+   "assessment": 442721802,
+   "taxes": 7986059,
+   "rate": 0.018039,
+   "split": {
+    "municipal": 0.013142,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20260724"
+  },
+  {
+   "id": "11023",
+   "name": "Stone Mills",
+   "kind": "Township",
+   "slug": "stone-mills",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lennox and Addington",
+   "population": 7826,
+   "households": 3775,
+   "assessment": 903994561,
+   "taxes": 12690475,
+   "rate": 0.014038,
+   "split": {
+    "municipal": 0.006712,
+    "upper": 0.005796,
+    "education": 0.00153
+   },
+   "updated": "20251024"
+  },
+  {
+   "id": "31011",
+   "name": "Stratford",
+   "kind": "City",
+   "slug": "stratford",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 33232,
+   "households": 16049,
+   "assessment": 3571673927,
+   "taxes": 57806521,
+   "rate": 0.016185,
+   "split": {
+    "municipal": 0.014655,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261106"
+  },
+  {
+   "id": "39013",
+   "name": "Strathroy-Caradoc",
+   "kind": "Municipality",
+   "slug": "strathroy-caradoc",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Middlesex",
+   "population": 19759,
+   "households": 10046,
+   "assessment": 2285166424,
+   "taxes": 31210551,
+   "rate": 0.013658,
+   "split": {
+    "municipal": 0.007689,
+    "upper": 0.004439,
+    "education": 0.00153
+   },
+   "updated": "20251006"
+  },
+  {
+   "id": "49046",
+   "name": "Strong",
+   "kind": "Township",
+   "slug": "strong",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1566,
+   "households": 953,
+   "assessment": 265782500,
+   "taxes": 3063279,
+   "rate": 0.011526,
+   "split": {
+    "municipal": 0.009996,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260225"
+  },
+  {
+   "id": "49048",
+   "name": "Sundridge",
+   "kind": "Village",
+   "slug": "sundridge",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 938,
+   "households": 458,
+   "assessment": 89566000,
+   "taxes": 1787318,
+   "rate": 0.019955,
+   "split": {
+    "municipal": 0.018425,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251027"
+  },
+  {
+   "id": "57014",
+   "name": "Tarbutt",
+   "kind": "Township",
+   "slug": "tarbutt",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 570,
+   "households": 240,
+   "assessment": 99202800,
+   "taxes": 1255250,
+   "rate": 0.012653,
+   "split": {
+    "municipal": 0.011123,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250911"
+  },
+  {
+   "id": "9010",
+   "name": "Tay Valley",
+   "kind": "Township",
+   "slug": "tay-valley",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Lanark",
+   "population": 5925,
+   "households": 4081,
+   "assessment": 1198871718,
+   "taxes": 12812450,
+   "rate": 0.010687,
+   "split": {
+    "municipal": 0.005173,
+    "upper": 0.003984,
+    "education": 0.00153
+   },
+   "updated": "20261014"
+  },
+  {
+   "id": "37043",
+   "name": "Tecumseh",
+   "kind": "Town",
+   "slug": "tecumseh",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Essex",
+   "population": 23300,
+   "households": 9111,
+   "assessment": 2566582933,
+   "taxes": 39378210,
+   "rate": 0.015343,
+   "split": {
+    "municipal": 0.008408,
+    "upper": 0.005405,
+    "education": 0.00153
+   },
+   "updated": "20261014"
+  },
+  {
+   "id": "48069",
+   "name": "Temagami",
+   "kind": "Municipality",
+   "slug": "temagami",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 867,
+   "households": 1348,
+   "assessment": 348738200,
+   "taxes": 3798429,
+   "rate": 0.010892,
+   "split": {
+    "municipal": 0.009362,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251205"
+  },
+  {
+   "id": "54010",
+   "name": "Temiskaming Shores",
+   "kind": "City",
+   "slug": "temiskaming-shores",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 9634,
+   "households": 4539,
+   "assessment": 848514989,
+   "taxes": 11776115,
+   "rate": 0.013878,
+   "split": {
+    "municipal": 0.012348,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251211"
+  },
+  {
+   "id": "58054",
+   "name": "Terrace Bay",
+   "kind": "Township",
+   "slug": "terrace-bay",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 1528,
+   "households": 789,
+   "assessment": 61126100,
+   "taxes": 1980107,
+   "rate": 0.032394,
+   "split": {
+    "municipal": 0.030864,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250929"
+  },
+  {
+   "id": "49005",
+   "name": "The Archipelago",
+   "kind": "Township",
+   "slug": "the-archipelago",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 592,
+   "households": 3340,
+   "assessment": 2068324709,
+   "taxes": 12007483,
+   "rate": 0.005805,
+   "split": {
+    "municipal": 0.004275,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260508"
+  },
+  {
+   "id": "42041",
+   "name": "The Blue Mountains",
+   "kind": "Town",
+   "slug": "the-blue-mountains",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 8587,
+   "households": 9599,
+   "assessment": 4629189305,
+   "taxes": 44290418,
+   "rate": 0.009568,
+   "split": {
+    "municipal": 0.003995,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20250911"
+  },
+  {
+   "id": "2011",
+   "name": "The Nation",
+   "kind": "Municipality",
+   "slug": "the-nation",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Prescott and Russell",
+   "population": 16445,
+   "households": 5481,
+   "assessment": 1382562400,
+   "taxes": 19278615,
+   "rate": 0.013944,
+   "split": {
+    "municipal": 0.007788,
+    "upper": 0.004626,
+    "education": 0.00153
+   },
+   "updated": "20250721"
+  },
+  {
+   "id": "57040",
+   "name": "The North Shore",
+   "kind": "Township",
+   "slug": "the-north-shore",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 440,
+   "households": 392,
+   "assessment": 66947800,
+   "taxes": 1119838,
+   "rate": 0.016727,
+   "split": {
+    "municipal": 0.015197,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260826"
+  },
+  {
+   "id": "41053",
+   "name": "The South Bruce Peninsula",
+   "kind": "Town",
+   "slug": "the-south-bruce-peninsula",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Bruce",
+   "population": 9137,
+   "households": 7578,
+   "assessment": 1837732081,
+   "taxes": 23297812,
+   "rate": 0.012677,
+   "split": {
+    "municipal": 0.006134,
+    "upper": 0.005013,
+    "education": 0.00153
+   },
+   "updated": "20260227"
+  },
+  {
+   "id": "57028",
+   "name": "Thessalon",
+   "kind": "Town",
+   "slug": "thessalon",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1270,
+   "households": 623,
+   "assessment": 70233400,
+   "taxes": 1338655,
+   "rate": 0.01906,
+   "split": {
+    "municipal": 0.01753,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250922"
+  },
+  {
+   "id": "54038",
+   "name": "Thornloe",
+   "kind": "Village",
+   "slug": "thornloe",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 115,
+   "households": 53,
+   "assessment": 4906514,
+   "taxes": 90304,
+   "rate": 0.018405,
+   "split": {
+    "municipal": 0.016875,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250908"
+  },
+  {
+   "id": "26037",
+   "name": "Thorold",
+   "kind": "City",
+   "slug": "thorold",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 29343,
+   "households": 11356,
+   "assessment": 2641227960,
+   "taxes": 43317739,
+   "rate": 0.016401,
+   "split": {
+    "municipal": 0.006982,
+    "upper": 0.007888,
+    "education": 0.00153
+   },
+   "updated": "20260309"
+  },
+  {
+   "id": "58004",
+   "name": "Thunder Bay",
+   "kind": "City",
+   "slug": "thunder-bay",
+   "tier": "ST",
+   "region": "Northwestern",
+   "upperTier": null,
+   "population": 108843,
+   "households": 50995,
+   "assessment": 9281985847,
+   "taxes": 164669889,
+   "rate": 0.017741,
+   "split": {
+    "municipal": 0.016211,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260402"
+  },
+  {
+   "id": "32004",
+   "name": "Tillsonburg",
+   "kind": "Town",
+   "slug": "tillsonburg",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 19557,
+   "households": 8725,
+   "assessment": 1736582666,
+   "taxes": 25474559,
+   "rate": 0.014669,
+   "split": {
+    "municipal": 0.008688,
+    "upper": 0.004451,
+    "education": 0.00153
+   },
+   "updated": "20260225"
+  },
+  {
+   "id": "56027",
+   "name": "Timmins",
+   "kind": "City",
+   "slug": "timmins",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 41145,
+   "households": 19390,
+   "assessment": 2939145074,
+   "taxes": 58443401,
+   "rate": 0.019884,
+   "split": {
+    "municipal": 0.018354,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260427"
+  },
+  {
+   "id": "43068",
+   "name": "Tiny",
+   "kind": "Township",
+   "slug": "tiny",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 12966,
+   "households": 9699,
+   "assessment": 4194106276,
+   "taxes": 35521396,
+   "rate": 0.008469,
+   "split": {
+    "municipal": 0.003944,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20251217"
+  },
+  {
+   "id": "20002",
+   "name": "Toronto",
+   "kind": "City",
+   "slug": "toronto",
+   "tier": "ST",
+   "region": "Central",
+   "upperTier": null,
+   "population": 3273119,
+   "households": 1359790,
+   "assessment": 589679343723,
+   "taxes": 4217866256,
+   "rate": 0.007153,
+   "split": {
+    "municipal": 0.005623,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20260225"
+  },
+  {
+   "id": "14028",
+   "name": "Trent Hills",
+   "kind": "Municipality",
+   "slug": "trent-hills",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Northumberland",
+   "population": 13861,
+   "households": 7057,
+   "assessment": 1600149669,
+   "taxes": 25492928,
+   "rate": 0.015932,
+   "split": {
+    "municipal": 0.008789,
+    "upper": 0.005612,
+    "education": 0.00153
+   },
+   "updated": "20251106"
+  },
+  {
+   "id": "15041",
+   "name": "Trent Lakes",
+   "kind": "Municipality",
+   "slug": "trent-lakes",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Peterborough",
+   "population": 6439,
+   "households": 5750,
+   "assessment": 2650879008,
+   "taxes": 25524148,
+   "rate": 0.009629,
+   "split": {
+    "municipal": 0.004051,
+    "upper": 0.004048,
+    "education": 0.00153
+   },
+   "updated": "20250814"
+  },
+  {
+   "id": "12048",
+   "name": "Tudor and Cashel",
+   "kind": "Township",
+   "slug": "tudor-and-cashel",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 740,
+   "households": 758,
+   "assessment": 181947300,
+   "taxes": 2417222,
+   "rate": 0.013285,
+   "split": {
+    "municipal": 0.008389,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20250729"
+  },
+  {
+   "id": "12027",
+   "name": "Tweed",
+   "kind": "Municipality",
+   "slug": "tweed",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 6067,
+   "households": 3042,
+   "assessment": 578907948,
+   "taxes": 7721312,
+   "rate": 0.013338,
+   "split": {
+    "municipal": 0.008441,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20260130"
+  },
+  {
+   "id": "12001",
+   "name": "Tyendinaga",
+   "kind": "Township",
+   "slug": "tyendinaga",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 4538,
+   "households": 1763,
+   "assessment": 421233720,
+   "taxes": 5678022,
+   "rate": 0.01348,
+   "split": {
+    "municipal": 0.008583,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "18029",
+   "name": "Uxbridge",
+   "kind": "Township",
+   "slug": "uxbridge",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 21410,
+   "households": 8388,
+   "assessment": 4436814679,
+   "taxes": 52223528,
+   "rate": 0.011771,
+   "split": {
+    "municipal": 0.003291,
+    "upper": 0.006949,
+    "education": 0.00153
+   },
+   "updated": "20260324"
+  },
+  {
+   "id": "56070",
+   "name": "Val Rita-Harty",
+   "kind": "Township",
+   "slug": "val-rita-harty",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 757,
+   "households": 326,
+   "assessment": 27316253,
+   "taxes": 743112,
+   "rate": 0.027204,
+   "split": {
+    "municipal": 0.025674,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20250917"
+  },
+  {
+   "id": "19028",
+   "name": "Vaughan",
+   "kind": "City",
+   "slug": "vaughan",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 353071,
+   "households": 115301,
+   "assessment": 90457428118,
+   "taxes": 645689644,
+   "rate": 0.007138,
+   "split": {
+    "municipal": 0.00199,
+    "upper": 0.003619,
+    "education": 0.00153
+   },
+   "updated": "20250925"
+  },
+  {
+   "id": "26014",
+   "name": "Wainfleet",
+   "kind": "Township",
+   "slug": "wainfleet",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 6887,
+   "households": 3289,
+   "assessment": 961108525,
+   "taxes": 16660749,
+   "rate": 0.017335,
+   "split": {
+    "municipal": 0.008295,
+    "upper": 0.00751,
+    "education": 0.00153
+   },
+   "updated": "20251127"
+  },
+  {
+   "id": "38040",
+   "name": "Warwick",
+   "kind": "Township",
+   "slug": "warwick",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Lambton",
+   "population": 3778,
+   "households": 1477,
+   "assessment": 279715730,
+   "taxes": 3217478,
+   "rate": 0.011503,
+   "split": {
+    "municipal": 0.004962,
+    "upper": 0.005011,
+    "education": 0.00153
+   },
+   "updated": "20251224"
+  },
+  {
+   "id": "43064",
+   "name": "Wasaga Beach",
+   "kind": "Town",
+   "slug": "wasaga-beach",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Simcoe",
+   "population": 24860,
+   "households": 14816,
+   "assessment": 4647969836,
+   "taxes": 53388115,
+   "rate": 0.011486,
+   "split": {
+    "municipal": 0.006961,
+    "upper": 0.002995,
+    "education": 0.00153
+   },
+   "updated": "20250722"
+  },
+  {
+   "id": "30016",
+   "name": "Waterloo",
+   "kind": "City",
+   "slug": "waterloo",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Waterloo",
+   "population": 155550,
+   "households": 52770,
+   "assessment": 16235895846,
+   "taxes": 206575885,
+   "rate": 0.012723,
+   "split": {
+    "municipal": 0.003869,
+    "upper": 0.007324,
+    "education": 0.00153
+   },
+   "updated": "20250723"
+  },
+  {
+   "id": "57076",
+   "name": "Wawa",
+   "kind": "Municipality",
+   "slug": "wawa",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 2705,
+   "households": 1620,
+   "assessment": 120016845,
+   "taxes": 3513905,
+   "rate": 0.029278,
+   "split": {
+    "municipal": 0.027748,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251007"
+  },
+  {
+   "id": "26032",
+   "name": "Welland",
+   "kind": "City",
+   "slug": "welland",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 55750,
+   "households": 23660,
+   "assessment": 4705861491,
+   "taxes": 84796935,
+   "rate": 0.018019,
+   "split": {
+    "municipal": 0.008003,
+    "upper": 0.008486,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "30024",
+   "name": "Wellesley",
+   "kind": "Township",
+   "slug": "wellesley",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Waterloo",
+   "population": 11318,
+   "households": 3431,
+   "assessment": 1346462937,
+   "taxes": 14779976,
+   "rate": 0.010977,
+   "split": {
+    "municipal": 0.003652,
+    "upper": 0.005795,
+    "education": 0.00153
+   },
+   "updated": "20250925"
+  },
+  {
+   "id": "23020",
+   "name": "Wellington North",
+   "kind": "Township",
+   "slug": "wellington-north",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Wellington",
+   "population": 12431,
+   "households": 4793,
+   "assessment": 1171794098,
+   "taxes": 16318296,
+   "rate": 0.013926,
+   "split": {
+    "municipal": 0.005503,
+    "upper": 0.006893,
+    "education": 0.00153
+   },
+   "updated": "20251216"
+  },
+  {
+   "id": "34035",
+   "name": "West Elgin",
+   "kind": "Municipality",
+   "slug": "west-elgin",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Elgin",
+   "population": 5060,
+   "households": 2221,
+   "assessment": 424899700,
+   "taxes": 6411384,
+   "rate": 0.015089,
+   "split": {
+    "municipal": 0.006716,
+    "upper": 0.006843,
+    "education": 0.00153
+   },
+   "updated": "20251230"
+  },
+  {
+   "id": "42004",
+   "name": "West Grey",
+   "kind": "Municipality",
+   "slug": "west-grey",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Grey",
+   "population": 13131,
+   "households": 6167,
+   "assessment": 1440061548,
+   "taxes": 19847691,
+   "rate": 0.013783,
+   "split": {
+    "municipal": 0.00821,
+    "upper": 0.004042,
+    "education": 0.00153
+   },
+   "updated": "20260508"
+  },
+  {
+   "id": "26021",
+   "name": "West Lincoln",
+   "kind": "Township",
+   "slug": "west-lincoln",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Niagara",
+   "population": 15454,
+   "households": 5704,
+   "assessment": 1848638609,
+   "taxes": 24700288,
+   "rate": 0.013361,
+   "split": {
+    "municipal": 0.004431,
+    "upper": 0.007401,
+    "education": 0.00153
+   },
+   "updated": "20260226"
+  },
+  {
+   "id": "48050",
+   "name": "West Nipissing",
+   "kind": "Municipality",
+   "slug": "west-nipissing",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 12964,
+   "households": 8188,
+   "assessment": 1467542967,
+   "taxes": 19855123,
+   "rate": 0.01353,
+   "split": {
+    "municipal": 0.012,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251223"
+  },
+  {
+   "id": "31017",
+   "name": "West Perth",
+   "kind": "Municipality",
+   "slug": "west-perth",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Perth",
+   "population": 9038,
+   "households": 3741,
+   "assessment": 899853146,
+   "taxes": 10681029,
+   "rate": 0.01187,
+   "split": {
+    "municipal": 0.00711,
+    "upper": 0.00323,
+    "education": 0.00153
+   },
+   "updated": "20251008"
+  },
+  {
+   "id": "7033",
+   "name": "Westport",
+   "kind": "Village",
+   "slug": "westport",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Leeds and Grenville",
+   "population": 634,
+   "households": 413,
+   "assessment": 91544552,
+   "taxes": 1507965,
+   "rate": 0.016472,
+   "split": {
+    "municipal": 0.010651,
+    "upper": 0.004291,
+    "education": 0.00153
+   },
+   "updated": "20260424"
+  },
+  {
+   "id": "18009",
+   "name": "Whitby",
+   "kind": "Town",
+   "slug": "whitby",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "Durham",
+   "population": 157450,
+   "households": 50958,
+   "assessment": 23679308200,
+   "taxes": 299036038,
+   "rate": 0.012629,
+   "split": {
+    "municipal": 0.004352,
+    "upper": 0.006746,
+    "education": 0.00153
+   },
+   "updated": "20260310"
+  },
+  {
+   "id": "19044",
+   "name": "Whitchurch - Stouffville",
+   "kind": "Town",
+   "slug": "whitchurch-stouffville",
+   "tier": "LT",
+   "region": "Central",
+   "upperTier": "York",
+   "population": 37730,
+   "households": 18626,
+   "assessment": 13807480353,
+   "taxes": 110690380,
+   "rate": 0.008017,
+   "split": {
+    "municipal": 0.002869,
+    "upper": 0.003617,
+    "education": 0.00153
+   },
+   "updated": "20250527"
+  },
+  {
+   "id": "57091",
+   "name": "White River",
+   "kind": "Township",
+   "slug": "white-river",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 557,
+   "households": 333,
+   "assessment": 24106800,
+   "taxes": 914162,
+   "rate": 0.037921,
+   "split": {
+    "municipal": 0.036391,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20261008"
+  },
+  {
+   "id": "49039",
+   "name": "Whitestone",
+   "kind": "Municipality",
+   "slug": "whitestone",
+   "tier": "ST",
+   "region": "Northeastern",
+   "upperTier": null,
+   "population": 1075,
+   "households": 2002,
+   "assessment": 631454410,
+   "taxes": 4564335,
+   "rate": 0.007228,
+   "split": {
+    "municipal": 0.005698,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251229"
+  },
+  {
+   "id": "47050",
+   "name": "Whitewater Region",
+   "kind": "Township",
+   "slug": "whitewater-region",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Renfrew",
+   "population": 5897,
+   "households": 3753,
+   "assessment": 814469022,
+   "taxes": 10573414,
+   "rate": 0.012982,
+   "split": {
+    "municipal": 0.007328,
+    "upper": 0.004124,
+    "education": 0.00153
+   },
+   "updated": "20260507"
+  },
+  {
+   "id": "37039",
+   "name": "Windsor",
+   "kind": "City",
+   "slug": "windsor",
+   "tier": "ST",
+   "region": "Western",
+   "upperTier": null,
+   "population": 236561,
+   "households": 102010,
+   "assessment": 13865582139,
+   "taxes": 281860247,
+   "rate": 0.020328,
+   "split": {
+    "municipal": 0.018798,
+    "upper": 0,
+    "education": 0.00153
+   },
+   "updated": "20251024"
+  },
+  {
+   "id": "12054",
+   "name": "Wollaston",
+   "kind": "Township",
+   "slug": "wollaston",
+   "tier": "LT",
+   "region": "Eastern",
+   "upperTier": "Hastings",
+   "population": 721,
+   "households": 352,
+   "assessment": 174973700,
+   "taxes": 2694410,
+   "rate": 0.015399,
+   "split": {
+    "municipal": 0.010503,
+    "upper": 0.003366,
+    "education": 0.00153
+   },
+   "updated": "20251006"
+  },
+  {
+   "id": "32042",
+   "name": "Woodstock",
+   "kind": "City",
+   "slug": "woodstock",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 46705,
+   "households": 20034,
+   "assessment": 4171816772,
+   "taxes": 71778694,
+   "rate": 0.017206,
+   "split": {
+    "municipal": 0.011225,
+    "upper": 0.004451,
+    "education": 0.00153
+   },
+   "updated": "20250728"
+  },
+  {
+   "id": "30029",
+   "name": "Woolwich",
+   "kind": "Township",
+   "slug": "woolwich",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Waterloo",
+   "population": 26999,
+   "households": 10196,
+   "assessment": 3971289008,
+   "taxes": 42226359,
+   "rate": 0.010633,
+   "split": {
+    "municipal": 0.002774,
+    "upper": 0.006329,
+    "education": 0.00153
+   },
+   "updated": "20250916"
+  },
+  {
+   "id": "32027",
+   "name": "Zorra",
+   "kind": "Township",
+   "slug": "zorra",
+   "tier": "LT",
+   "region": "Western",
+   "upperTier": "Oxford",
+   "population": 8628,
+   "households": 3791,
+   "assessment": 1084458718,
+   "taxes": 13381721,
+   "rate": 0.01234,
+   "split": {
+    "municipal": 0.006359,
+    "upper": 0.004451,
+    "education": 0.00153
+   },
+   "updated": "20251021"
+  }
+ ]
+}

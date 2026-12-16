@@ -1,0 +1,82 @@
+---
+import Base from "../../layouts/Base.astro";
+import { latestMunis, rankingYear, firYears, isLive, pctText } from "../../lib/cost-of-living";
+import { formatDate, money } from "../../lib/site";
+import defaults from "../../../data/cost-of-living/defaults.json";
+
+const all = latestMunis();
+const rank = rankingYear();
+const ranked = (firYears.find((f) => f.year === rank.year)!.municipalities).filter((m) => m.households && m.households >= 1000);
+const byRate = [...ranked].sort((a, b) => a.rate - b.rate);
+const lowest = byRate.slice(0, 8), highest = byRate.slice(-8).reverse();
+const med = (() => { const r = byRate.map((m) => m.rate); const h = r.length >> 1; return r.length % 2 ? r[h] : (r[h - 1] + r[h]) / 2; })();
+const link = (slug: string, name: string) => (isLive(slug) ? `<a href="/cost-of-living/${slug}/">${name}</a>` : name);
+const checked = formatDate(defaults.asOf);
+const list = all.map((m) => ({ n: m.name, s: m.slug, live: isLive(m.slug), k: m.kind, u: m.upperTier }));
+const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "Cost of living in Ontario, by city", url: "https://ontariomoney.ca/cost-of-living/",
+  description: "What it costs to live in Ontario cities and towns, itemized: housing, property tax, utilities, food and getting around." }];
+---
+<Base
+  title="Cost of Living in Ontario by City, Itemized (2026)"
+  description={`What it costs to live in Ontario, city by city: rent or mortgage, property tax, utilities, food and transport. Median property tax rate ${pctText(med, 2)}. Checked ${checked}.`}
+  current="col"
+  jsonLd={jsonLd}
+  source={`Property tax from the Ontario Financial Information Return (Open Government Licence – Ontario). Checked ${checked}.`}
+>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Cost of living · Ontario</span>
+      <h1>Cost of living in Ontario, city by city</h1>
+      <p class="lede">What does it cost to live in your city, all in? Pick one and see the whole month itemized, with every number editable and its source beside it.</p>
+    </section>
+
+    <section class="om-card" aria-labelledby="pickH" style="margin-bottom:var(--sp-5)">
+      <div class="om-card-head"><h2 id="pickH">Find your city or town</h2><span class="om-help">{all.length} municipalities</span></div>
+      <div class="om-field"><label for="q">Search</label><input class="om-input" id="q" type="search" placeholder="Kitchener, Sudbury, Barrie…" autocomplete="off" /></div>
+      <ul id="results" class="col-pick"></ul>
+      <p class="om-help" id="pickNote">Pages are opening city by city. Names in grey aren't open yet.</p>
+    </section>
+
+    <div class="om-tool" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <section class="om-card" aria-labelledby="loH">
+        <div class="om-card-head"><h2 id="loH">Lowest property tax rates</h2><span class="om-help">FIR {rank.year}</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Municipality</th><th class="r">Rate</th></tr></thead><tbody>
+          {lowest.map((m) => <tr><td set:html={link(m.slug, m.name)} /><td class="r">{pctText(m.rate)}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section class="om-card" aria-labelledby="hiH">
+        <div class="om-card-head"><h2 id="hiH">Highest property tax rates</h2><span class="om-help">FIR {rank.year}</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Municipality</th><th class="r">Rate</th></tr></thead><tbody>
+          {highest.map((m) => <tr><td set:html={link(m.slug, m.name)} /><td class="r">{pctText(m.rate)}</td></tr>)}
+        </tbody></table></div>
+      </section>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How to read these rates</h2>
+      <p>The rate is what a homeowner pays each year per dollar of assessed value, with the municipal, county or regional and education parts added together. The median across Ontario is {pctText(med)}. A low rate isn't always a low bill: Ontario assessments are still frozen at January 1, 2016 values, so the bill is the rate times that old value, and places where homes have risen most are not where taxes are lowest.</p>
+      <p>Rankings use {rank.year}, the newest year where nearly every municipality has filed ({Math.round(rank.share * 100)}% on file). Cities that have already filed 2025 show their 2025 rate on their own page. Small places with fewer than 1,000 households are left out of these two lists.</p>
+      <h2>What each city page adds up</h2>
+      <p>Housing (rent, or mortgage with property tax, insurance and upkeep), electricity, heating, water, internet and phone, groceries, getting around by car or transit, and child care for families. Each line shows where its number comes from. <a href="/cost-of-living/methodology/">Read the methodology</a>.</p>
+    </article>
+  </main>
+  <script id="listData" type="application/json" set:html={JSON.stringify(list)} />
+</Base>
+
+<style is:global>
+  .col-pick { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; max-height: 320px; overflow: auto; }
+  .col-pick li { padding: 4px 0; font-size: var(--t-sm); }
+  .col-pick li.off { color: var(--ink-3); }
+  .col-pick small { color: var(--ink-3); }
+</style>
+<script>
+  const data: { n: string; s: string; live: boolean; k: string; u: string | null }[] = JSON.parse(document.getElementById("listData")!.textContent!);
+  const q = document.getElementById("q") as HTMLInputElement, out = document.getElementById("results")!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+  function draw() {
+    const t = q.value.trim().toLowerCase();
+    const rows = data.filter((d) => !t || d.n.toLowerCase().includes(t)).sort((a, b) => Number(b.live) - Number(a.live) || a.n.localeCompare(b.n)).slice(0, t ? 60 : 24);
+    out.innerHTML = rows.map((d) => d.live ? `<li><a href="/cost-of-living/${d.s}/">${esc(d.n)}</a> <small>${esc(d.k)}</small></li>` : `<li class="off">${esc(d.n)} <small>soon</small></li>`).join("") || "<li>No match. Try the start of the name.</li>";
+  }
+  q.addEventListener("input", draw); draw();
+</script>

@@ -1,0 +1,55 @@
+{
+  "asOf": "2026-12-16",
+  "note": "Every default carries its source, date and kind: published (a figure someone published), data (worked out from open data), or estimate (our typical figure, shown as an estimate on the page).",
+  "assessmentBase": "2016 MPAC",
+  "standardAssessedValue": 750000,
+  "households": {
+    "single": { "label": "Single", "adults": 1, "kids": 0, "vehicles": 1 },
+    "couple": { "label": "Couple", "adults": 2, "kids": 0, "vehicles": 2 },
+    "family": { "label": "Family (2 adults, 2 kids)", "adults": 2, "kids": 2, "vehicles": 2 }
+  },
+  "food": {
+    "perMonth": { "single": 482, "couple": 722, "family": 1012 },
+    "kind": "estimate",
+    "source": "Statistics Canada Survey of Household Spending 2023: $8,659 a year on food from stores for the average Canadian household ($722 a month). Scaled to household size with the OECD-modified equivalence scale (1, 1.5, 2.1). Restaurants not included.",
+    "asOf": "2023"
+  },
+  "electricity": {
+    "perMonth": { "single": 110, "couple": 140, "family": 190 },
+    "kind": "estimate",
+    "source": "OEB tiered price 11.2 c/kWh (Nov 1, 2026) plus typical delivery and regulatory charges and HST. Delivery varies by distributor.",
+    "asOf": "Nov 2026"
+  },
+  "heat": {
+    "perMonth": { "single": 85, "couple": 100, "family": 120 },
+    "range": [70, 140],
+    "kind": "estimate",
+    "source": "Typical natural gas bill, averaged over the year. Rates vary by home size and age.",
+    "asOf": "2026"
+  },
+  "water": {
+    "perMonth": { "single": 60, "couple": 85, "family": 115 },
+    "range": [45, 160],
+    "kind": "estimate",
+    "source": "Typical municipal water and wastewater bill. Set by each municipality.",
+    "asOf": "2026"
+  },
+  "internet": {
+    "perMonth": { "single": 115, "couple": 165, "family": 190 },
+    "kind": "estimate",
+    "source": "Home internet plus a phone plan per adult.",
+    "asOf": "2026"
+  },
+  "homeInsurance": { "perYear": 2235, "range": [1709, 3322], "kind": "published", "source": "Rates.ca Home Insuramap, Ontario average", "asOf": "Jun 2026" },
+  "autoInsurance": { "perYear": 2550, "range": [1816, 3700], "kind": "published", "source": "Rates.ca, Ontario average, per vehicle", "asOf": "Nov 2026" },
+  "gas": { "pricePerLitre": 1.4, "litresPerVehicle": 100, "kind": "estimate", "source": "Ontario typical pump price. Replaced by the Natural Resources Canada weekly city price when that feed is switched on.", "asOf": "2026" },
+  "childcare": { "perDay": 22, "daysPerMonth": 22, "kids": 1, "kind": "published", "source": "Ontario $22-a-day licensed child care cap (CWELCC), in place to Jun 30, 2027. One child in licensed care.", "asOf": "2026" },
+  "tenantInsurance": { "perMonth": 30, "kind": "estimate", "source": "Typical tenant insurance policy", "asOf": "2026" },
+  "maintenancePct": 0.01,
+  "transit": {
+    "kitchener": { "pass": 104, "name": "Grand River Transit", "source": "Grand River Transit monthly pass, effective Jul 1, 2025", "asOf": "Jul 2025", "kind": "published" }
+  },
+  "market": {
+    "kitchener": { "price": 607100, "priceSource": "CREA, Kitchener-Waterloo, Nov 2026", "rent2": 2078, "rent3": 2540, "rentSource": "Rentals.ca National Rent Report, Kitchener-Waterloo average asking rent, 2-bedroom for single and couple, 3-bedroom (estimated from the 2-bedroom average) for family" }
+  }
+}

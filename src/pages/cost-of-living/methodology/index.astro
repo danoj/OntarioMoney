@@ -1,0 +1,46 @@
+---
+import Base from "../../../layouts/Base.astro";
+import defaults from "../../../../data/cost-of-living/defaults.json";
+import rates from "../../../../data/rates-2026.json";
+import { firYears, rankingYear } from "../../../lib/cost-of-living";
+import { formatDate, money } from "../../../lib/site";
+const D = defaults, checked = formatDate(D.asOf), rank = rankingYear();
+const rows = [
+  { n: "Property tax", k: "Data", s: `Ontario Financial Information Return (FIR), Schedule 26A, residential class, ${firYears.map((f) => f.year).join(" and ")}. Rate = residential taxes levied (municipal + upper tier + education) ÷ residential taxable assessment. Ministry of Municipal Affairs and Housing, Open Government Licence – Ontario.`, a: "Updated as returns file, June to December" },
+  { n: "Assessed value, city typical", k: "Data", s: "Total residential taxable assessment ÷ households (FIR Schedule 02). Rough, because apartment buildings are in the total. 2016 MPAC base.", a: "With the FIR" },
+  { n: "Rent", k: "Published", s: D.market.kitchener.rentSource + ". CMHC Rental Market Survey rents by unit size replace this city by city as that feed is switched on.", a: "Oct 2026" },
+  { n: "Mortgage", k: "Data", s: `Our mortgage engine: 20% down, ${(rates.housing.mortgageRate.rate * 100).toFixed(2)}% (${rates.housing.mortgageRate.label}), 25 years, semi-annual compounding.`, a: formatDate(rates.housing.mortgageRate.asOf) },
+  { n: "Home insurance", k: "Published", s: `${money(D.homeInsurance.perYear)} a year, ${D.homeInsurance.source}. City figures range from ${money(D.homeInsurance.range[0])} to ${money(D.homeInsurance.range[1])}. We use the published provincial average and don't copy their city tables.`, a: D.homeInsurance.asOf },
+  { n: "Car insurance", k: "Published", s: `${money(D.autoInsurance.perYear)} a year per vehicle, ${D.autoInsurance.source}. Range ${money(D.autoInsurance.range[0])} to ${money(D.autoInsurance.range[1])}.`, a: D.autoInsurance.asOf },
+  { n: "Gasoline", k: "Estimate", s: D.gas.source, a: D.gas.asOf },
+  { n: "Transit pass", k: "Published", s: `${D.transit.kitchener.source}. Cities without a pass price on file start blank.`, a: D.transit.kitchener.asOf },
+  { n: "Groceries", k: "Estimate", s: D.food.source, a: D.food.asOf },
+  { n: "Electricity", k: "Estimate", s: D.electricity.source, a: D.electricity.asOf },
+  { n: "Natural gas, water, internet and phone", k: "Estimate", s: "Typical amounts. Heating and water vary by home and municipality, so each shows a range hint and is easy to replace with your own bill.", a: "2026" },
+  { n: "Child care", k: "Published", s: D.childcare.source, a: D.childcare.asOf },
+];
+---
+<Base
+  title="Cost of Living Pages: Sources and Method"
+  description={`Where every number on the Ontario Money cost of living pages comes from, its date, and how each is worked out. Checked ${checked}.`}
+  current="col"
+>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow"><a href="/cost-of-living/" style="color:inherit">Cost of living</a> · Methodology</span>
+      <h1>Cost of living: sources and method</h1>
+      <p class="lede">Every line on a city page is one of three kinds. <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical figure, shown as an estimate so you know to replace it.</p>
+    </section>
+    <article class="om-prose">
+      <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Line</th><th>Kind</th><th>Source</th><th>As of</th></tr></thead><tbody>
+        {rows.map((r) => <tr><td><strong>{r.n}</strong></td><td>{r.k}</td><td style="font-family:var(--font-body)">{r.s}</td><td>{r.a}</td></tr>)}
+      </tbody></table></div>
+      <h2>Why property tax looks low for newer homes</h2>
+      <p>Ontario's property assessments are frozen at what a home was worth on January 1, 2016. Tax is the rate times that value, so a home that has doubled in price since still pays on the old number. "City typical" is the average assessed value per household in that city on the 2016 base, which is why we label it that way. Type your own assessed value from your tax bill for a real answer.</p>
+      <h2>How fresh the data is</h2>
+      <p>Municipalities file their Financial Information Return each year and the full set arrives through the following year. Each city page uses the newest year that city has filed. City rankings use {rank.year}, the newest year with {Math.round(rank.share * 100)}% or more of municipalities on file.</p>
+      <h2>What we leave out</h2>
+      <p>Restaurants, entertainment, clothing, car payments and repairs, savings, income tax and anything else that varies too much to guess. This is an estimate, not advice.</p>
+    </article>
+  </main>
+</Base>
