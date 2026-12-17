@@ -75,7 +75,7 @@ describe("cost of living maths (Kitchener)", () => {
   it("owner of an average house: tax = rate × 2016 value × 1.15 ÷ 12", () => {
     const i = inputFor(ctx, sel({ tenure: "own" }));
     const p = costOfLiving(i).lines.find((l) => l.id === "propertyTax")!;
-    expect(p.month).toBeCloseTo((0.013567 * ctx.assessedPerDwelling * 1.15) / 12, 0);
+    expect(p.month).toBeCloseTo((0.013567 * ctx.assessedPerDwelling * 1.12) / 12, 0);
   });
   it("the standard assessed value is the same for every home", () => {
     const a = inputFor(ctx, sel({ tenure: "own", mode: "standard" }));
@@ -94,10 +94,10 @@ describe("cost of living maths (Kitchener)", () => {
   });
   it("owner mortgage: price × 80%, 4.39%, 25 years", () => {
     const i = inputFor(ctx, sel({ tenure: "own", type: "house", sqft: 1900 }));
-    // $607,100 benchmark × 1.15 house factor, rounded to $1,000
-    expect(i.homePrice).toBe(698000);
+    // Kitchener house average sold price $723,200 (Nov 2026), average size
+    expect(i.homePrice).toBe(723000);
     const m = costOfLiving(i).lines.find((l) => l.id === "mortgage")!;
-    expect(m.month).toBeGreaterThan(3030); expect(m.month).toBeLessThan(3060);
+    expect(m.month).toBeGreaterThan(3130); expect(m.month).toBeLessThan(3170);
   });
   it("renter total adds up line by line and the groups sum to the total", () => {
     const r = costOfLiving(inputFor(ctx, sel()));
@@ -106,13 +106,15 @@ describe("cost of living maths (Kitchener)", () => {
     expect(r.groups.reduce((a, g) => a + g.share, 0)).toBeCloseTo(1, 6);
     expect(r.year).toBeCloseTo(r.month * 12, 6);
   });
-  it("household size scales food, childcare and passes but not housing", () => {
+  it("household size scales food, childcare, passes and the bedrooms you rent", () => {
     const s = costOfLiving(inputFor(ctx, sel({ hh: "single" })));
     const f = costOfLiving(inputFor(ctx, sel({ hh: "family" })));
     expect(f.lines.find((l) => l.id === "food")!.month).toBeGreaterThan(s.lines.find((l) => l.id === "food")!.month);
     expect(f.lines.find((l) => l.id === "childcare")!.month).toBeCloseTo(22 * 22, 6);
     expect(s.lines.find((l) => l.id === "childcare")).toBeUndefined();
-    expect(f.lines.find((l) => l.id === "rent")!.month).toBe(s.lines.find((l) => l.id === "rent")!.month);
+    expect(s.lines.find((l) => l.id === "rent")!.month).toBe(1706);
+    expect(costOfLiving(inputFor(ctx, sel())).lines.find((l) => l.id === "rent")!.month).toBe(2065);
+    expect(f.lines.find((l) => l.id === "rent")!.month).toBe(2526);
     const t = costOfLiving(inputFor(ctx, sel({ getAround: "transit" })));
     expect(t.lines.find((l) => l.id === "transit")!.month).toBe(208);
     expect(t.lines.find((l) => l.id === "gas")).toBeUndefined();

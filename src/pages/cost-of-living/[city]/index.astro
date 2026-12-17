@@ -127,8 +127,10 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
           <p class="om-answer-sentence" id="heroSentence">Living in {place} costs about
             <span class="big"><span id="heroMonth">{money(r.month)}</span> <span class="unit">a month</span></span>
             <span id="heroSub">that's {money(r.year)} a year, for a couple renting a house of about 1,900 sq ft and driving.</span></p>
-          <div class="col-bar" id="bar" role="img" aria-label="Where the money goes"></div>
-          <ul class="col-legend" id="legend"></ul>
+          <div class="col-pie">
+            <svg id="donut" viewBox="0 0 140 140" role="img" aria-label="Where the monthly total goes"></svg>
+            <ul class="col-legend" id="legend"></ul>
+          </div>
           <p class="om-plain" id="takehome" hidden></p>
         </section>
 
@@ -181,12 +183,16 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
 </Base>
 
 <style is:global>
-  .col-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--surface-2); gap: 2px; }
-  .col-bar > span { display: block; min-width: 2px; transition: flex-basis .2s ease; }
-  .col-legend { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; font-size: var(--t-sm); }
-  .col-legend li { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
-  .col-legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-  .col-legend b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .col-pie { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-5); align-items: center; }
+  .col-pie svg { width: 100%; max-width: 220px; height: auto; }
+  .col-pie .d-big { font-family: var(--font-display); font-weight: 800; font-size: 17px; fill: var(--ink); }
+  .col-pie .d-sub { font-size: 8px; fill: var(--ink-3); }
+  .col-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: var(--t-md); }
+  .col-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 44px; align-items: center; gap: 10px; color: var(--ink-2); }
+  .col-legend i { width: 12px; height: 12px; border-radius: 3px; }
+  .col-legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .col-legend em { font-style: normal; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; font-size: var(--t-sm); }
+  @media (max-width: 560px) { .col-pie { grid-template-columns: minmax(0, 1fr); justify-items: center; } .col-pie .col-legend { width: 100%; } }
   .col-lines { display: grid; }
   .col-group { font-family: var(--font-display); font-size: var(--t-sm); font-weight: 700; color: var(--ink-2); padding: 14px 0 6px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
   .col-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 4px 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: center; }

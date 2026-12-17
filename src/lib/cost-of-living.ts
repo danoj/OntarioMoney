@@ -49,7 +49,7 @@ export function ctxFor(m: Muni, c: CityDefaults): Ctx {
     taxRate: m.rate,
     assessedPerDwelling: assessedPerDwelling(m.assessment, m.households),
     standardAssessed,
-    market: mk ? { price: mk.price, rent2: mk.rent2, rent3: mk.rent3 } : null,
+    market: mk ? { pricesByType: mk.pricesByType, rentByBedrooms: mk.rentByBedrooms } : null,
     transitPass: tr ? tr.pass : 0,
     mortgageRate: rates.housing.mortgageRate.rate, amortYears: rates.housing.defaults.amortYears,
   };
@@ -77,7 +77,7 @@ export function lineMeta(m: MuniYear, c: CityDefaults): Record<string, LineMeta>
   const mr = rates.housing.mortgageRate;
   const est = (source: string, asOf = d.dwelling.asOf): LineMeta => ({ kind: "estimate", source, asOf });
   return {
-    rent: mk ? { kind: "published", source: mk.rentSource, asOf: "Oct 2026" } : { kind: "estimate", source: "No rent data for this city yet. Type your own.", asOf: "" },
+    rent: mk ? { kind: "published", source: mk.rentSource, asOf: mk.rentAsOf } : { kind: "estimate", source: "No rent data for this city yet. Type your own.", asOf: "" },
     tenantIns: est(d.tenantInsurance.source, d.tenantInsurance.asOf),
     mortgage: { kind: "data", source: `Price × 80%, ${(mr.rate * 100).toFixed(2)}% (${mr.label}), 25 years`, asOf: mr.asOf },
     propertyTax: { kind: "data", source: `Ontario FIR ${m.year}: ${pctText(m.rate)} × assessed value (2016 base)`, asOf: `FIR ${m.year}` },

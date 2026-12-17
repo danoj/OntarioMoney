@@ -95,7 +95,7 @@ export interface Ctx {
   /** 2016-base assessed value of an average residential dwelling in the city. */
   assessedPerDwelling: number;
   standardAssessed: number;
-  market: { price: number; rent2: number; rent3: number } | null;
+  market: { pricesByType: Record<DwellingType, number>; rentByBedrooms: Record<"1" | "2" | "3", number> } | null;
   transitPass: number;
   mortgageRate: number; amortYears: number;
 }
@@ -112,8 +112,8 @@ export function inputFor(c: Ctx, s: Selection): ColInput {
   return {
     tenure: s.tenure, getAround: s.getAround,
     taxRate: c.taxRate, assessedValue: s.mode === "standard" ? c.standardAssessed : c.assessedPerDwelling * mul,
-    rent: c.market ? (s.type === "house" ? c.market.rent3 : c.market.rent2) : 0,
-    homePrice: c.market ? Math.round((c.market.price * mul) / 1000) * 1000 : 0,
+    rent: c.market ? c.market.rentByBedrooms[s.hh === "single" ? "1" : s.hh === "couple" ? "2" : "3"] : 0,
+    homePrice: c.market ? Math.round((c.market.pricesByType[s.type] * e.sizeFactor) / 1000) * 1000 : 0,
     downPct: 0.2, mortgageRate: c.mortgageRate, amortYears: c.amortYears,
     homeInsuranceYear: defaults.homeInsurance.perYear, maintenancePct: e.maintPct, tenantInsuranceMonth: defaults.tenantInsurance.perMonth,
     condoFee: Math.round(e.condoFee),

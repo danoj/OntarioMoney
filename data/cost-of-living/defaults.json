@@ -96,11 +96,20 @@
   },
   "market": {
     "kitchener": {
-      "price": 607100,
-      "priceSource": "CREA, Kitchener-Waterloo, Nov 2026",
-      "rent2": 2078,
-      "rent3": 2540,
-      "rentSource": "Rentals.ca National Rent Report, Kitchener-Waterloo average asking rent, 2-bedroom for single and couple, 3-bedroom (estimated from the 2-bedroom average) for family"
+      "pricesByType": {
+        "apartment": 362700,
+        "townhouse": 509000,
+        "house": 723200
+      },
+      "priceSource": "Waterloo Region average sold price by type, Nov 2026 (detached $762,490, townhouse $536,549, condo apartment $382,386; WOWA/Cornerstone Association of REALTORS), scaled to Kitchener: its all-types average sold price was $645,414 against $680,471 for the region (HouseSigma). MLS HPI benchmark for Kitchener-Waterloo is $607,100.",
+      "priceAsOf": "Nov 2026",
+      "rentByBedrooms": {
+        "1": 1706,
+        "2": 2065,
+        "3": 2526
+      },
+      "rentSource": "Rentals.ca National Rent Report, Kitchener average asking rent, Nov 2026: 1-bedroom $1,706, 2-bedroom $2,065 (all types $1,936). 3-bedroom is an estimate (2-bedroom \u00d7 1.22, the Ontario ratio). One bedroom for a single, two for a couple, three for a family.",
+      "rentAsOf": "Nov 2026"
     }
   },
   "standardAssessedNote": "A round 2016-base example so two cities can be compared like for like. It is not a statistic.",
@@ -113,7 +122,7 @@
           "average": 750,
           "large": 1000
         },
-        "valueFactor": 0.6,
+        "valueFactor": 0.56,
         "heatFactor": 0.7,
         "elecFactor": 0.8,
         "yardWater": 0,
@@ -127,7 +136,7 @@
           "average": 1500,
           "large": 1900
         },
-        "valueFactor": 0.85,
+        "valueFactor": 0.79,
         "heatFactor": 0.85,
         "elecFactor": 0.9,
         "yardWater": 10,
@@ -141,7 +150,7 @@
           "average": 1900,
           "large": 2600
         },
-        "valueFactor": 1.15,
+        "valueFactor": 1.12,
         "heatFactor": 1.0,
         "elecFactor": 1.0,
         "yardWater": 25,
@@ -165,6 +174,7 @@
     "dwellingShare": 0.75,
     "kind": "estimate",
     "source": "Our typical rules, shown in the working panel. Heating scales with floor area and how much outside wall the home has; electricity has a base per person plus a floor-area part; water has a base per person plus a yard allowance for houses and townhouses; condo fees scale with floor area. Every result is editable.",
-    "asOf": "2026"
+    "asOf": "2026",
+    "valueFactorNote": "How much a home of this kind sells for against the average of all kinds. Worked out from Waterloo Region average sold prices, Nov 2026: detached $762,490, townhouse $536,549, condo $382,386 against $680,471 for all. Used for every city until each has its own data."
   }
 }

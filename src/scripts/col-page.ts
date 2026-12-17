@@ -46,18 +46,21 @@ function lines(): { base: Line[]; shown: Line[]; inp: ColInput } {
   return { base, shown, inp };
 }
 
+function how(inp: ColInput): string {
+  const e = estimates(dtype(), sqft(), persons());
+  return S.as === "typical"
+    ? `${money(D.muni.avgDwelling)} for an average home in ${D.muni.name} × ${(e.valueFactor * e.sizeFactor).toFixed(2)} (${e.work.value}) = ${money(inp.assessedValue)} assessed`
+    : S.as === "standard" ? `A set ${money(D.muni.standard)} assessed value, the same in every city, so cities compare like for like` : `Your own assessed value`;
+}
 const field = (inner: string) => `<div class="om-field" style="margin-top:8px">${inner}</div>`;
 function working(id: string, inp: ColInput): string {
   const e = estimates(dtype(), sqft(), persons());
   const d = (inner: string) => `<details><summary>Show the working</summary>${inner}</details>`;
   switch (id) {
     case "propertyTax": {
-      const how = S.as === "typical"
-        ? `${money(D.muni.avgDwelling)} for an average home in ${D.muni.name} × ${(e.valueFactor * e.sizeFactor).toFixed(2)} (${e.work.value}) = ${money(inp.assessedValue)} assessed`
-        : S.as === "standard" ? `A set ${money(D.muni.standard)} assessed value, the same in every city, so cities compare like for like` : `Your own assessed value`;
-      return d(field(`<label for="w_asmt">Assessed value (2016 base, not today's price)</label><div class="om-money"><input class="om-input" id="w_asmt" inputmode="numeric" autocomplete="off" value="${fmt(inp.assessedValue)}" /></div><span class="om-help">${how}.<br>Tax: ${(D.muni.rate * 100).toFixed(3)}% × ${money(inp.assessedValue)} ÷ 12 = <span id="w_ptax">${money(propertyTaxYear(inp.taxRate, inp.assessedValue) / 12)}</span> a month.</span>`));
+      return d(field(`<label for="w_asmt">Assessed value (2016 base, not today's price)</label><div class="om-money"><input class="om-input" id="w_asmt" inputmode="numeric" autocomplete="off" value="${fmt(inp.assessedValue)}" /></div><span class="om-help"><span id="w_how">${how(inp)}</span>.<br>Tax: ${(D.muni.rate * 100).toFixed(3)}% × ${money(inp.assessedValue)} ÷ 12 = <span id="w_ptax">${money(propertyTaxYear(inp.taxRate, inp.assessedValue) / 12)}</span> a month.</span>`));
     }
-    case "mortgage": return d(field(`<label for="w_price">Home price</label><div class="om-money"><input class="om-input" id="w_price" inputmode="numeric" autocomplete="off" value="${inp.homePrice ? fmt(inp.homePrice) : ""}" /></div><span class="om-help">${D.ctx.market ? `${money(D.ctx.market.price)} area benchmark × ${(e.valueFactor * e.sizeFactor).toFixed(2)} for this home (${e.work.value}). ` : "Enter a price. "}20% down, ${(inp.mortgageRate * 100).toFixed(2)}%, ${inp.amortYears} years. For other terms use the <a href="/mortgage-payment-calculator/">mortgage calculator</a>.</span>`));
+    case "mortgage": return d(field(`<label for="w_price">Home price</label><div class="om-money"><input class="om-input" id="w_price" inputmode="numeric" autocomplete="off" value="${inp.homePrice ? fmt(inp.homePrice) : ""}" /></div><span class="om-help">${D.ctx.market ? `Average sold price for a ${dwellingTypes[dtype()].label.toLowerCase()}: ${money(D.ctx.market.pricesByType[dtype()])} (Nov 2026, see Methodology), × ${e.sizeFactor.toFixed(2)} for ${fmt(sqft())} sq ft against ${fmt(dwellingTypes[dtype()].sqft.average)} typical. ` : "Enter a price. "}20% down, ${(inp.mortgageRate * 100).toFixed(2)}%, ${inp.amortYears} years. For other terms use the <a href="/mortgage-payment-calculator/">mortgage calculator</a>.</span>`));
     case "gas": return d(field(`<label for="w_gp">Price per litre</label><div class="om-money"><input class="om-input" id="w_gp" inputmode="decimal" autocomplete="off" value="${inp.gasPrice.toFixed(2)}" /></div><label for="w_lt" style="margin-top:6px">Litres a month, per car</label><input class="om-input" id="w_lt" inputmode="numeric" autocomplete="off" value="${inp.litres}" /><span class="om-help">${inp.vehicles} car${inp.vehicles > 1 ? "s" : ""} × ${inp.litres} L × $${inp.gasPrice.toFixed(2)} = <span id="w_gas">${money(inp.gasPrice * inp.litres * inp.vehicles)}</span></span>`));
     case "heat": return d(`<p class="om-help" style="margin-top:6px">${e.work.heat}</p>`);
     case "electricity": return d(`<p class="om-help" style="margin-top:6px">${e.work.electricity}</p>`);
@@ -71,7 +74,7 @@ function working(id: string, inp: ColInput): string {
 let built = "";
 function build() {
   const { shown, inp } = lines();
-  const key = shown.map((l) => l.id).join(",") + S.hh + dtype() + sqft() + S.as;
+  const key = shown.map((l) => l.id).join(",") + S.hh + dtype() + sqft();
   if (key === built) return;
   built = key;
   const groups: GroupId[] = ["housing", "utilities", "food", "transport", "childcare"];
@@ -105,8 +108,8 @@ function render() {
   const home = dwellingTypes[dtype()].label.toLowerCase();
   $("heroSub").textContent = `that's ${money(r.year)} a year, for ${who} ${S.ten === "rent" ? "renting" : "owning"} ${/^[aeiou]/.test(home) ? "an" : "a"} ${home} of about ${fmt(sqft())} sq ft${S.ga === "car" ? " and driving" : " and taking transit"}.`;
   $("hhHelp").textContent = HH_HELP[S.hh];
-  $("bar").innerHTML = r.groups.map((g) => `<span title="${g.label} ${money(g.month)}" style="flex:${g.month} 1 0;background:${COLORS[g.id]}"></span>`).join("");
-  $("legend").innerHTML = r.groups.map((g) => `<li><i style="background:${COLORS[g.id]}"></i>${g.label}<b>${money(g.month)}</b></li>`).join("");
+  donut(r.groups, r.month);
+  const wh = document.getElementById("w_how"); if (wh) wh.textContent = how(inp);
   const w1 = document.getElementById("w_ptax"); if (w1) w1.textContent = money(propertyTaxYear(inp.taxRate, inp.assessedValue) / 12);
   const w2 = document.getElementById("w_gas"); if (w2) w2.textContent = money(inp.gasPrice * inp.litres * inp.vehicles);
   $("asmtField").hidden = S.ten !== "own";
@@ -116,6 +119,19 @@ function render() {
   $("ptWork").textContent = `Working: ${(D.muni.rate * 100).toFixed(3)}% × ${money(inp.assessedValue)} = ${money(D.muni.rate * inp.assessedValue)} a year.`;
   takeHome(r.month);
   save();
+}
+
+function donut(groups: { id: GroupId; label: string; month: number; share: number }[], total: number) {
+  const R = 54, C = 2 * Math.PI * R;
+  let off = 0;
+  const arcs = groups.map((g) => {
+    const len = Math.max(0, g.share * C - (groups.length > 1 ? 1.5 : 0));
+    const a = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${COLORS[g.id]}" stroke-width="24" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"><title>${g.label}: ${money(g.month)} a month (${Math.round(g.share * 100)}%)</title></circle>`;
+    off += g.share * C;
+    return a;
+  }).join("");
+  $("donut").innerHTML = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="24"/>${arcs}<text x="70" y="68" text-anchor="middle" class="d-big">${money(total)}</text><text x="70" y="84" text-anchor="middle" class="d-sub">a month</text>`;
+  $("legend").innerHTML = groups.map((g) => `<li><i style="background:${COLORS[g.id]}"></i><span>${g.label}</span><b>${money(g.month)}</b><em>${Math.round(g.share * 100)}%</em></li>`).join("");
 }
 
 function takeHome(monthly: number) {
@@ -186,7 +202,7 @@ export function initColPage() {
   $("lines").addEventListener("input", (ev) => {
     const t = ev.target as HTMLInputElement;
     if (t.dataset.line) { reformat(t); if (t.value.trim() === "") delete S.edits[t.dataset.line]; else S.edits[t.dataset.line] = num(t.value); }
-    else if (t.id === "w_asmt") { reformat(t); S.assessed = num(t.value); S.as = "custom"; radio("asC"); delete S.edits.propertyTax; built = ""; }
+    else if (t.id === "w_asmt") { reformat(t); S.assessed = num(t.value); S.as = "custom"; radio("asC"); delete S.edits.propertyTax; }
     else if (t.id === "w_price") { reformat(t); S.price = num(t.value); delete S.edits.mortgage; delete S.edits.maintenance; }
     else if (t.id === "w_gp") { S.gasPrice = num(t.value); delete S.edits.gas; }
     else if (t.id === "w_lt") { S.litres = num(t.value); delete S.edits.gas; }
