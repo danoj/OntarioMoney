@@ -13,7 +13,19 @@ export type AssessedMode = "typical" | "standard" | "custom";
 export type DwellingType = "apartment" | "townhouse" | "house";
 export type DwellingSize = "small" | "average" | "large";
 
-export interface Household { label: string; adults: number; kids: number; vehicles: number }
+export interface Household { label: string; adults: number; kids: number; others: number }
+/** Who lives in the home. "others" are parents or other relatives. */
+export interface People { adults: number; kids: number; others: number; cars: number; kidsInCare: number }
+export const peopleCount = (p: Pick<People, "adults" | "kids" | "others">) => p.adults + p.kids + p.others;
+/** Cars when the visitor hasn't said: one for one adult, two for two or more. */
+export const defaultCars = (adults: number) => (adults >= 2 ? defaults.carsFor.twoOrMoreAdults : defaults.carsFor.oneAdult);
+/** Children in licensed child care when the visitor hasn't said. */
+export const defaultInCare = (kids: number) => Math.min(kids, 1);
+/** Food: adult equivalents, OECD-modified (first adult 1, each other adult or relative 0.5, each child 0.3). */
+export const foodUnits = (p: Pick<People, "adults" | "kids" | "others">) => {
+  const w = defaults.food.weights;
+  return (p.adults > 0 ? w.firstAdult : 0) + w.otherAdultOrRelative * (Math.max(0, p.adults - 1) + p.others) + w.child * p.kids;
+};
 const DW = defaults.dwelling;
 export const households = defaults.households as Record<HouseholdKind, Household>;
 export const dwellingTypes = DW.types;
@@ -45,14 +57,16 @@ export interface ColInput {
   transitPass: number; adults: number;
   // Childcare
   childcareDay: number; childcareDays: number; childcareKids: number;
+  // Children
+  kids: number; kidsClothing: number; kidsSchoolActivities: number; kidsCare: number;
 }
 
-export type GroupId = "housing" | "utilities" | "food" | "transport" | "childcare";
+export type GroupId = "housing" | "utilities" | "food" | "transport" | "children";
 export interface Line { id: string; label: string; group: GroupId; month: number }
 export interface ColResult { lines: Line[]; groups: { id: GroupId; label: string; month: number; share: number }[]; month: number; year: number }
 
 export const GROUP_LABELS: Record<GroupId, string> = {
-  housing: "Housing", utilities: "Utilities and phone", food: "Food", transport: "Getting around", childcare: "Childcare",
+  housing: "Housing", utilities: "Utilities and phone", food: "Food", transport: "Getting around", children: "Children",
 };
 
 export const propertyTaxYear = (rate: number, assessed: number) => rate * assessed;
@@ -99,29 +113,34 @@ export interface Ctx {
   transitPass: number;
   mortgageRate: number; amortYears: number;
 }
-export interface Selection { hh: HouseholdKind; type: DwellingType; sqft: number; tenure: Tenure; getAround: GetAround; mode: AssessedMode }
+export interface Selection { people: People; type: DwellingType; sqft: number; tenure: Tenure; getAround: GetAround; mode: AssessedMode }
+
+/** Bedrooms to rent: one for one person, two for a couple, three once there are children or relatives. */
+export const bedrooms = (p: Pick<People, "adults" | "kids" | "others">): "1" | "2" | "3" => (peopleCount(p) <= 1 ? "1" : peopleCount(p) === 2 ? "2" : "3");
 
 /** Average residential dwelling's 2016 assessed value: residential assessment ÷ (households × share living in the residential class). */
 export const assessedPerDwelling = (assessment: number, households: number | null) =>
   households ? Math.round(assessment / (households * DW.dwellingShare)) : 0;
 
 export function inputFor(c: Ctx, s: Selection): ColInput {
-  const H = households[s.hh];
-  const e = estimates(s.type, s.sqft, H.adults + H.kids);
+  const P = s.people;
+  const e = estimates(s.type, s.sqft, peopleCount(P));
   const mul = e.valueFactor * e.sizeFactor;
   return {
     tenure: s.tenure, getAround: s.getAround,
     taxRate: c.taxRate, assessedValue: s.mode === "standard" ? c.standardAssessed : c.assessedPerDwelling * mul,
-    rent: c.market ? c.market.rentByBedrooms[s.hh === "single" ? "1" : s.hh === "couple" ? "2" : "3"] : 0,
+    rent: c.market ? c.market.rentByBedrooms[bedrooms(P)] : 0,
     homePrice: c.market ? Math.round((c.market.pricesByType[s.type] * e.sizeFactor) / 1000) * 1000 : 0,
     downPct: 0.2, mortgageRate: c.mortgageRate, amortYears: c.amortYears,
     homeInsuranceYear: defaults.homeInsurance.perYear, maintenancePct: e.maintPct, tenantInsuranceMonth: defaults.tenantInsurance.perMonth,
     condoFee: Math.round(e.condoFee),
     electricity: Math.round(e.electricity), heat: Math.round(e.heat), water: Math.round(e.water),
-    internet: defaults.internet.perMonth[s.hh], food: defaults.food.perMonth[s.hh],
-    gasPrice: defaults.gas.pricePerLitre, litres: defaults.gas.litresPerVehicle, vehicles: H.vehicles, autoInsuranceYear: defaults.autoInsurance.perYear,
-    transitPass: c.transitPass, adults: H.adults,
-    childcareDay: defaults.childcare.perDay, childcareDays: defaults.childcare.daysPerMonth, childcareKids: s.hh === "family" ? defaults.childcare.kids : 0,
+    internet: defaults.internet.homeMonth + defaults.internet.phonePerAdultMonth * (P.adults + P.others),
+    food: Math.round(defaults.food.perUnitMonth * foodUnits(P)),
+    gasPrice: defaults.gas.pricePerLitre, litres: defaults.gas.litresPerVehicle, vehicles: P.cars, autoInsuranceYear: defaults.autoInsurance.perYear,
+    transitPass: c.transitPass, adults: P.adults + P.others,
+    kids: P.kids, kidsClothing: defaults.children.clothingMonth * P.kids, kidsSchoolActivities: defaults.children.schoolActivitiesMonth * P.kids, kidsCare: defaults.children.careHealthMonth * P.kids,
+    childcareDay: defaults.childcare.perDay, childcareDays: defaults.childcare.daysPerMonth, childcareKids: Math.min(P.kidsInCare, P.kids),
   };
 }
 
@@ -153,7 +172,12 @@ export function costOfLiving(i: ColInput): ColResult {
   } else {
     add("transit", "Transit passes", "transport", i.transitPass * i.adults);
   }
-  if (i.childcareKids > 0) add("childcare", "Child care", "childcare", i.childcareDay * i.childcareDays * i.childcareKids);
+  if (i.kids > 0) {
+    add("kidsClothing", "Children's clothing", "children", i.kidsClothing);
+    add("kidsSchool", "School supplies and activities", "children", i.kidsSchoolActivities);
+    add("kidsCare", "Personal care and health", "children", i.kidsCare);
+  }
+  if (i.childcareKids > 0) add("childcare", "Licensed child care", "children", i.childcareDay * i.childcareDays * i.childcareKids);
   return summarize(lines);
 }
 

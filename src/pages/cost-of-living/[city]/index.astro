@@ -2,7 +2,7 @@
 import Base from "../../../layouts/Base.astro";
 import rates from "../../../../data/rates-2026.json";
 import defaults from "../../../../data/cost-of-living/defaults.json";
-import { costOfLiving, inputFor, estimates, sqftFor, dwellingTypes, dwellingSizes, households, GROUP_LABELS, type Ctx } from "../../../lib/calc/cost-of-living";
+import { costOfLiving, inputFor, sqftFor, dwellingTypes, dwellingSizes, households, GROUP_LABELS, defaultCars, type Ctx } from "../../../lib/calc/cost-of-living";
 import { latestMunis, rankingYear, ctxFor, lineMeta, standardAssessed, dwellingShare, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
 import { formatDate, money } from "../../../lib/site";
 
@@ -16,7 +16,7 @@ const mk = CD.marketKey ? defaults.market[CD.marketKey] : null;
 const tr = CD.transitKey ? defaults.transit[CD.transitKey] : null;
 const place = m.kind === "City" || m.kind === "Town" || m.kind === "Village" ? m.name : `${m.name}`;
 const ctx: Ctx = ctxFor(m, CD);
-const r = costOfLiving(inputFor(ctx, { hh: "couple", type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical" }));
+const r = costOfLiving(inputFor(ctx, { people: { adults: 2, kids: 0, others: 0, cars: defaultCars(2), kidsInCare: 0 }, type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical" }));
 const checked = formatDate(defaults.asOf);
 const typical = Math.round(ctx.assessedPerDwelling);
 const houseAssessed = Math.round(typical * dwellingTypes.house.valueFactor);
@@ -30,6 +30,8 @@ const data = {
   CD, hasPrice: !!mk, hasTransit: !!tr,
   meta: lineMeta(m, CD),
   labels: GROUP_LABELS, types: dwellingTypes, sizes: dwellingSizes, households,
+  food: { perUnit: defaults.food.perUnitMonth }, net: { home: defaults.internet.homeMonth, phone: defaults.internet.phonePerAdultMonth },
+  kidCost: { clothing: defaults.children.clothingMonth, school: defaults.children.schoolActivitiesMonth, care: defaults.children.careHealthMonth },
 };
 const faqs = [
   { q: `How much does it cost to live in ${place}, Ontario?`,
@@ -47,7 +49,6 @@ const jsonLd = [
     description: `An itemized monthly cost of living for ${place}, Ontario: housing, property tax, utilities, food and getting around, with every line editable.` },
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
 ];
-const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", childcare: "var(--s5)" };
 ---
 <Base
   title={`Cost of Living in ${place}: ~${money(perMonth)}/month, itemized`}
@@ -72,9 +73,14 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
           <div class="om-seg" role="radiogroup" aria-labelledby="hhLbl">
             <input type="radio" name="hh" id="hhS" value="single" /><label for="hhS">Single</label>
             <input type="radio" name="hh" id="hhC" value="couple" checked /><label for="hhC">Couple</label>
-            <input type="radio" name="hh" id="hhF" value="family" /><label for="hhF">Family</label>
+            <input type="radio" name="hh" id="hhF" value="family" /><label for="hhF">Family of 4</label>
           </div>
-          <span class="om-help" id="hhHelp">Two adults. Family means two adults and two kids.</span>
+          <div class="col-counts">
+            <label for="nAd">Adults</label><input class="om-input" id="nAd" type="number" inputmode="numeric" min="1" max="6" value="2" />
+            <label for="nKid">Children</label><input class="om-input" id="nKid" type="number" inputmode="numeric" min="0" max="8" value="0" />
+            <label for="nOth">Parents or other relatives</label><input class="om-input" id="nOth" type="number" inputmode="numeric" min="0" max="6" value="0" />
+          </div>
+          <span class="om-help" id="hhHelp">Everyone adds to food, electricity, water and phone. Each child also adds clothing, school and activity costs.</span>
         </div>
         <div class="om-field">
           <span class="om-label" id="dtLbl">What kind of home?</span>
@@ -108,6 +114,11 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
             <input type="radio" name="ga" id="gCar" value="car" checked /><label for="gCar">Car</label>
             <input type="radio" name="ga" id="gTr" value="transit" /><label for="gTr">Transit</label>
           </div>
+          <div class="col-counts" id="carsBox"><label for="nCar">Cars in the household</label><input class="om-input" id="nCar" type="number" inputmode="numeric" min="1" max="6" value="2" /></div>
+          <span class="om-help" id="carHelp">Each car adds its own fuel and insurance.</span>
+        </div>
+        <div class="om-field" id="careField" hidden>
+          <div class="col-counts"><label for="nCare">Children in licensed child care (under 6)</label><input class="om-input" id="nCare" type="number" inputmode="numeric" min="0" max="8" value="0" /></div>
         </div>
         <div class="om-field" id="asmtField" hidden>
           <span class="om-label" id="asLbl">Assessed value for property tax</span>
@@ -170,7 +181,7 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
 
     <article class="om-prose" style="margin-top:var(--sp-7)">
       <h2>What this page counts</h2>
-      <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. Heating, electricity, water and condo fees scale with the kind of home and its size. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
+      <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. Heating, electricity, water and condo fees scale with the kind of home and its size, and food, electricity, water and phone with how many people live there. Children add their own clothing, school and activity costs. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
       <h2>About the figures</h2>
       <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {mk ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`}</p>
       <h2>Nearby</h2>
@@ -193,6 +204,9 @@ const groupColor: Record<string, string> = { housing: "var(--s2)", utilities: "v
   .col-legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .col-legend em { font-style: normal; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; font-size: var(--t-sm); }
   @media (max-width: 560px) { .col-pie { grid-template-columns: minmax(0, 1fr); justify-items: center; } .col-pie .col-legend { width: 100%; } }
+  .col-counts { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px 12px; align-items: center; font-size: var(--t-sm); color: var(--ink-2); }
+  .col-counts .om-input { padding: 6px 8px; text-align: center; }
+  .col-counts[hidden], .om-field[hidden] { display: none; }
   .col-lines { display: grid; }
   .col-group { font-family: var(--font-display); font-size: var(--t-sm); font-weight: 700; color: var(--ink-2); padding: 14px 0 6px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
   .col-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 4px 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: center; }

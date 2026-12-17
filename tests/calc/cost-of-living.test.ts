@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { costOfLiving, inputFor, estimates, sqftFor, assessedPerDwelling, type Selection } from "../../src/lib/calc/cost-of-living";
+import { costOfLiving, inputFor, estimates, sqftFor, assessedPerDwelling, foodUnits, defaultCars, type Selection, type People } from "../../src/lib/calc/cost-of-living";
 import { latestMunis, firYears, rankingYear, ctxFor } from "../../src/lib/cost-of-living";
 
 const fir25 = firYears.find((f) => f.year === 2025)!;
@@ -66,7 +66,8 @@ describe("dwelling estimates scale with size and type", () => {
 describe("cost of living maths (Kitchener)", () => {
   const k = by("Kitchener");
   const ctx = ctxFor(k, { marketKey: "kitchener", transitKey: "kitchener" });
-  const sel = (o: Partial<Selection> = {}): Selection => ({ hh: "couple", type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical", ...o });
+  const P = (adults: number, kids = 0, others = 0, cars?: number, kidsInCare = Math.min(kids, 1)): People => ({ adults, kids, others, cars: cars ?? defaultCars(adults), kidsInCare });
+  const sel = (o: Partial<Selection> = {}): Selection => ({ people: P(2), type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical", ...o });
 
   it("average home's 2016 assessed value is assessment ÷ (households × 75%)", () => {
     expect(ctx.assessedPerDwelling).toBe(assessedPerDwelling(27949399087, 112670));
@@ -107,8 +108,8 @@ describe("cost of living maths (Kitchener)", () => {
     expect(r.year).toBeCloseTo(r.month * 12, 6);
   });
   it("household size scales food, childcare, passes and the bedrooms you rent", () => {
-    const s = costOfLiving(inputFor(ctx, sel({ hh: "single" })));
-    const f = costOfLiving(inputFor(ctx, sel({ hh: "family" })));
+    const s = costOfLiving(inputFor(ctx, sel({ people: P(1) })));
+    const f = costOfLiving(inputFor(ctx, sel({ people: P(2, 2) })));
     expect(f.lines.find((l) => l.id === "food")!.month).toBeGreaterThan(s.lines.find((l) => l.id === "food")!.month);
     expect(f.lines.find((l) => l.id === "childcare")!.month).toBeCloseTo(22 * 22, 6);
     expect(s.lines.find((l) => l.id === "childcare")).toBeUndefined();
@@ -117,6 +118,48 @@ describe("cost of living maths (Kitchener)", () => {
     expect(f.lines.find((l) => l.id === "rent")!.month).toBe(2526);
     const t = costOfLiving(inputFor(ctx, sel({ getAround: "transit" })));
     expect(t.lines.find((l) => l.id === "transit")!.month).toBe(208);
+    const tk = costOfLiving(inputFor(ctx, sel({ getAround: "transit", people: P(2, 2, 1) })));
+    expect(tk.lines.find((l) => l.id === "transit")!.month).toBe(312); // 2 adults + 1 relative, kids ride free
     expect(t.lines.find((l) => l.id === "gas")).toBeUndefined();
+  });
+});
+
+describe("people: children, relatives and cars", () => {
+  const k = by("Kitchener");
+  const ctx = ctxFor(k, { marketKey: "kitchener", transitKey: "kitchener" });
+  const P = (adults: number, kids = 0, others = 0, cars?: number, kidsInCare = Math.min(kids, 1)): People => ({ adults, kids, others, cars: cars ?? defaultCars(adults), kidsInCare });
+  const run = (people: People, o: Partial<Selection> = {}) => costOfLiving(inputFor(ctx, { people, type: "house", sqft: 1900, tenure: "rent", getAround: "car", mode: "typical", ...o }));
+  const L = (r: ReturnType<typeof run>, id: string) => r.lines.find((l) => l.id === id)?.month ?? 0;
+
+  it("food uses adult equivalents: single 1, couple 1.5, family of four 2.1, relatives count 0.5", () => {
+    expect(foodUnits({ adults: 1, kids: 0, others: 0 })).toBeCloseTo(1, 6);
+    expect(foodUnits({ adults: 2, kids: 0, others: 0 })).toBeCloseTo(1.5, 6);
+    expect(foodUnits({ adults: 2, kids: 2, others: 0 })).toBeCloseTo(2.1, 6);
+    expect(foodUnits({ adults: 2, kids: 2, others: 2 })).toBeCloseTo(3.1, 6);
+    expect(L(run(P(2, 2)), "food")).toBe(1012);
+  });
+  it("each child adds clothing, school/activities and personal care, per child", () => {
+    const none = run(P(2)), two = run(P(2, 2)), three = run(P(2, 3));
+    expect(L(none, "kidsClothing")).toBe(0);
+    expect(L(two, "kidsClothing")).toBe(186); expect(L(two, "kidsSchool")).toBe(220); expect(L(two, "kidsCare")).toBe(108);
+    expect(L(three, "kidsClothing")).toBe(279);
+  });
+  it("children and relatives raise food, electricity, water and phone", () => {
+    const base = run(P(2)), more = run(P(2, 1, 1));
+    for (const id of ["food", "electricity", "water", "internet"]) expect(L(more, id)).toBeGreaterThan(L(base, id));
+  });
+  it("cars multiply fuel and insurance: two cars cost double one", () => {
+    const one = run(P(2, 0, 0, 1)), two = run(P(2, 0, 0, 2)), zero = run(P(2, 0, 0, 0));
+    expect(L(two, "gas")).toBeCloseTo(L(one, "gas") * 2, 6);
+    expect(L(two, "autoIns")).toBeCloseTo(L(one, "autoIns") * 2, 6);
+    expect(L(zero, "gas")).toBe(0);
+  });
+  it("cars default to one for one adult and two for two or more", () => {
+    expect(defaultCars(1)).toBe(1); expect(defaultCars(2)).toBe(2); expect(defaultCars(3)).toBe(2);
+  });
+  it("licensed child care: $22 × 22 days per child in care, capped at the number of children", () => {
+    expect(L(run(P(2, 2, 0, 2, 2)), "childcare")).toBeCloseTo(2 * 22 * 22, 6);
+    expect(L(run(P(2, 1, 0, 2, 5)), "childcare")).toBeCloseTo(22 * 22, 6);
+    expect(L(run(P(2, 2, 0, 2, 0)), "childcare")).toBe(0);
   });
 });

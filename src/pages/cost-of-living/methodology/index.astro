@@ -15,10 +15,12 @@ const rows = [
   { n: "Car insurance", k: "Published", s: `${money(D.autoInsurance.perYear)} a year per vehicle, ${D.autoInsurance.source}. Range ${money(D.autoInsurance.range[0])} to ${money(D.autoInsurance.range[1])}.`, a: D.autoInsurance.asOf },
   { n: "Gasoline", k: "Estimate", s: D.gas.source, a: D.gas.asOf },
   { n: "Transit pass", k: "Published", s: `${D.transit.kitchener.source}. Cities without a pass price on file start blank.`, a: D.transit.kitchener.asOf },
-  { n: "Groceries", k: "Estimate", s: D.food.source, a: D.food.asOf },
   { n: "Electricity, heating, water", k: "Estimate", s: D.dwelling.source + " Rules: heat = floor area × $" + D.dwelling.heatPerSqftMonth + " × a factor for the kind of home (apartment 0.7, townhouse 0.85, house 1.0); electricity = $" + D.dwelling.elecBaseMonth + " + $" + D.dwelling.elecPerPersonMonth + " per person + floor area × $" + D.dwelling.elecPerSqftMonth + "; water = $" + D.dwelling.waterBaseMonth + " + $" + D.dwelling.waterPerPersonMonth + " per person + a yard allowance (house $25, townhouse $10, apartment none). The OEB tiered electricity price is 11.2 c/kWh from Nov 1, 2026.", a: D.dwelling.asOf },
   { n: "Internet and phone", k: "Estimate", s: D.internet.source, a: D.internet.asOf },
   { n: "Condo fees and upkeep", k: "Estimate", s: "Condo fees: floor area × $" + D.dwelling.condoFeePerSqftMonth + " a month for apartments and condos. Upkeep as a share of the price a year: house 1%, townhouse 0.8%, condo 0.3%.", a: D.dwelling.asOf },
+  { n: "Children: clothing, school supplies and activities, personal care", k: "Published", s: D.children.source, a: D.children.asOf },
+  { n: "Groceries by household", k: "Estimate", s: D.food.source, a: D.food.asOf },
+  { n: "Cars", k: "Estimate", s: "Each car adds its own fuel (100 L a month) and insurance. We start with one car for one adult and two for two or more adults, and you can change the number.", a: "2026" },
   { n: "Child care", k: "Published", s: D.childcare.source, a: D.childcare.asOf },
 ];
 ---

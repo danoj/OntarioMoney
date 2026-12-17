@@ -1,6 +1,7 @@
 import {
   costOfLiving, summarize, inputFor, estimates, defaultType, sqftFor, households, dwellingTypes, GROUP_LABELS, propertyTaxYear,
-  type ColInput, type HouseholdKind, type Line, type GroupId, type Ctx, type DwellingType, type DwellingSize,
+  defaultCars, defaultInCare, peopleCount, foodUnits, bedrooms,
+  type ColInput, type HouseholdKind, type Line, type GroupId, type Ctx, type DwellingType, type DwellingSize, type People,
 } from "../lib/calc/cost-of-living";
 import { salaryAfterTax, type RatesYear } from "../lib/calc/salary";
 import rates from "../../data/rates-2026.json";
@@ -8,31 +9,32 @@ import { money } from "../lib/site";
 import { reformat } from "./money-input";
 
 const PROFILE_KEY = "ontario-money-profile-v1";
-const COLORS: Record<GroupId, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", childcare: "var(--s5)" };
+const COLORS: Record<GroupId, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)" };
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const num = (v: string | null | undefined) => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; };
 const fmt = (n: number) => Math.round(n).toLocaleString("en-CA");
 const radio = (id: string, on = true) => { ($(id) as HTMLInputElement).checked = on; };
 
 interface Meta { kind: string; source: string; asOf: string }
-interface Data { muni: { name: string; rate: number; year: number; avgDwelling: number; standard: number }; ctx: Ctx; meta: Record<string, Meta> }
+interface Data { food: { perUnit: number }; net: { home: number; phone: number }; kidCost: { clothing: number; school: number; care: number }; muni: { name: string; rate: number; year: number; avgDwelling: number; standard: number }; ctx: Ctx; meta: Record<string, Meta> }
 const D: Data = JSON.parse($("colData").textContent!);
 
 interface State {
-  hh: HouseholdKind; ten: "rent" | "own"; ga: "car" | "transit"; as: "typical" | "standard" | "custom"; assessed: number;
+  adults: number; kids: number; others: number; cars: number | null; care: number | null; ten: "rent" | "own"; ga: "car" | "transit"; as: "typical" | "standard" | "custom"; assessed: number;
   type: DwellingType | null; size: DwellingSize; sqft: number | null;
   price: number | null; gasPrice: number | null; litres: number | null; edits: Record<string, number>;
 }
-const fresh = (): State => ({ hh: "couple", ten: "rent", ga: "car", as: "typical", assessed: 0, type: null, size: "average", sqft: null, price: null, gasPrice: null, litres: null, edits: {} });
+const fresh = (): State => ({ adults: 2, kids: 0, others: 0, cars: null, care: null, ten: "rent", ga: "car", as: "typical", assessed: 0, type: null, size: "average", sqft: null, price: null, gasPrice: null, litres: null, edits: {} });
 let S = fresh();
-const HH_HELP: Record<HouseholdKind, string> = { single: "One adult, one car.", couple: "Two adults, two cars.", family: "Two adults and two kids, two cars, one child in licensed child care." };
+const people = (): People => ({ adults: S.adults, kids: S.kids, others: S.others, cars: S.cars ?? defaultCars(S.adults), kidsInCare: Math.min(S.care ?? defaultInCare(S.kids), S.kids) });
+const preset = (): HouseholdKind | null => (["single", "couple", "family"] as HouseholdKind[]).find((k) => { const h = households[k]; return h.adults === S.adults && h.kids === S.kids && h.others === S.others; }) ?? null;
 
-const dtype = (): DwellingType => S.type ?? defaultType(S.hh);
+const dtype = (): DwellingType => S.type ?? defaultType(S.adults + S.others + S.kids > 1 ? "couple" : "single");
 const sqft = (): number => S.sqft ?? sqftFor(dtype(), S.size);
-const persons = () => households[S.hh].adults + households[S.hh].kids;
+const persons = () => peopleCount({ adults: S.adults, kids: S.kids, others: S.others });
 
 function input(): ColInput {
-  const i = inputFor(D.ctx, { hh: S.hh, type: dtype(), sqft: sqft(), tenure: S.ten, getAround: S.ga, mode: S.as === "standard" ? "standard" : "typical" });
+  const i = inputFor(D.ctx, { people: people(), type: dtype(), sqft: sqft(), tenure: S.ten, getAround: S.ga, mode: S.as === "standard" ? "standard" : "typical" });
   if (S.as === "custom") i.assessedValue = S.assessed;
   if (S.price != null) i.homePrice = S.price;
   if (S.gasPrice != null) i.gasPrice = S.gasPrice;
@@ -62,6 +64,13 @@ function working(id: string, inp: ColInput): string {
     }
     case "mortgage": return d(field(`<label for="w_price">Home price</label><div class="om-money"><input class="om-input" id="w_price" inputmode="numeric" autocomplete="off" value="${inp.homePrice ? fmt(inp.homePrice) : ""}" /></div><span class="om-help">${D.ctx.market ? `Average sold price for a ${dwellingTypes[dtype()].label.toLowerCase()}: ${money(D.ctx.market.pricesByType[dtype()])} (Nov 2026, see Methodology), × ${e.sizeFactor.toFixed(2)} for ${fmt(sqft())} sq ft against ${fmt(dwellingTypes[dtype()].sqft.average)} typical. ` : "Enter a price. "}20% down, ${(inp.mortgageRate * 100).toFixed(2)}%, ${inp.amortYears} years. For other terms use the <a href="/mortgage-payment-calculator/">mortgage calculator</a>.</span>`));
     case "gas": return d(field(`<label for="w_gp">Price per litre</label><div class="om-money"><input class="om-input" id="w_gp" inputmode="decimal" autocomplete="off" value="${inp.gasPrice.toFixed(2)}" /></div><label for="w_lt" style="margin-top:6px">Litres a month, per car</label><input class="om-input" id="w_lt" inputmode="numeric" autocomplete="off" value="${inp.litres}" /><span class="om-help">${inp.vehicles} car${inp.vehicles > 1 ? "s" : ""} × ${inp.litres} L × $${inp.gasPrice.toFixed(2)} = <span id="w_gas">${money(inp.gasPrice * inp.litres * inp.vehicles)}</span></span>`));
+    case "food": { const u = foodUnits(people()); return d(`<p class="om-help" style="margin-top:6px">$${D.food.perUnit} × ${u.toFixed(2)} adult equivalents (first adult 1, ${S.adults > 1 || S.others ? `${S.adults - 1 + S.others} more adult${S.adults - 1 + S.others === 1 ? "" : "s"} or relative${S.adults - 1 + S.others === 1 ? "" : "s"} at 0.5, ` : ""}${S.kids ? `${S.kids} child${S.kids === 1 ? "" : "ren"} at 0.3` : "no children"}) = ${money(inp.food)} a month.</p>`); }
+    case "internet": return d(`<p class="om-help" style="margin-top:6px">$${D.net.home} home internet + $${D.net.phone} × ${S.adults + S.others} adult${S.adults + S.others === 1 ? "" : "s"} or relative${S.adults + S.others === 1 ? "" : "s"} for a phone = ${money(D.net.home + D.net.phone * (S.adults + S.others))} a month.</p>`);
+    case "kidsClothing": case "kidsSchool": case "kidsCare": { const per = id === "kidsClothing" ? D.kidCost.clothing : id === "kidsSchool" ? D.kidCost.school : D.kidCost.care; return d(`<p class="om-help" style="margin-top:6px">${S.kids} child${S.kids === 1 ? "" : "ren"} × ${money(per)} a month = ${money(per * S.kids)}. Typical middle-income family, 2023 dollars, averaged over ages 0 to 17. Your children's ages and activities will move it.</p>`); }
+    case "childcare": return d(`<p class="om-help" style="margin-top:6px">${people().kidsInCare} child${people().kidsInCare === 1 ? "" : "ren"} × $${inp.childcareDay} a day × ${inp.childcareDays} days = ${money(inp.childcareDay * inp.childcareDays * people().kidsInCare)} a month. The $22 a day cap applies to licensed care for children under 6. Older children in before and after school care pay more.</p>`);
+    case "autoIns": return d(`<p class="om-help" style="margin-top:6px">${inp.vehicles} car${inp.vehicles === 1 ? "" : "s"} × ${money(inp.autoInsuranceYear)} a year ÷ 12 = ${money((inp.autoInsuranceYear * inp.vehicles) / 12)} a month.</p>`);
+    case "transit": return d(`<p class="om-help" style="margin-top:6px">${inp.adults} pass${inp.adults === 1 ? "" : "es"} (adults and relatives) × ${money(inp.transitPass)}. Children's fares are left out.</p>`);
+    case "rent": return d(`<p class="om-help" style="margin-top:6px">${bedrooms({ adults: S.adults, kids: S.kids, others: S.others })} bedroom${bedrooms({ adults: S.adults, kids: S.kids, others: S.others }) === "1" ? "" : "s"} for ${persons()} ${persons() === 1 ? "person" : "people"}. Change the amount if you rent a bigger or smaller place.</p>`);
     case "heat": return d(`<p class="om-help" style="margin-top:6px">${e.work.heat}</p>`);
     case "electricity": return d(`<p class="om-help" style="margin-top:6px">${e.work.electricity}</p>`);
     case "water": return d(`<p class="om-help" style="margin-top:6px">${e.work.water}</p>`);
@@ -74,10 +83,10 @@ function working(id: string, inp: ColInput): string {
 let built = "";
 function build() {
   const { shown, inp } = lines();
-  const key = shown.map((l) => l.id).join(",") + S.hh + dtype() + sqft();
+  const key = shown.map((l) => l.id).join(",") + S.adults + S.kids + S.others + dtype() + sqft() + (S.cars ?? "") + (S.care ?? "");
   if (key === built) return;
   built = key;
-  const groups: GroupId[] = ["housing", "utilities", "food", "transport", "childcare"];
+  const groups: GroupId[] = ["housing", "utilities", "food", "transport", "children"];
   $("lines").innerHTML = groups.map((g) => {
     const rows = shown.filter((l) => l.group === g);
     if (!rows.length) return "";
@@ -104,15 +113,20 @@ function render() {
   document.querySelectorAll<HTMLElement>("[data-gt]").forEach((el) => { const g = r.groups.find((x) => x.id === el.dataset.gt); el.textContent = g ? money(g.month) : ""; });
   $("heroMonth").textContent = money(r.month);
   $("pinVal").textContent = money(r.month);
-  const who = S.hh === "single" ? "a single person" : S.hh === "couple" ? "a couple" : "a family of four";
+  const pe = people();
+  const bits = [`${S.adults} adult${S.adults === 1 ? "" : "s"}`];
+  if (S.kids) bits.push(`${S.kids} child${S.kids === 1 ? "" : "ren"}`);
+  if (S.others) bits.push(`${S.others} other relative${S.others === 1 ? "" : "s"}`);
+  const who = preset() === "single" ? "a single person" : preset() === "couple" ? "a couple" : bits.length > 1 ? bits.slice(0, -1).join(", ") + " and " + bits[bits.length - 1] : bits[0];
   const home = dwellingTypes[dtype()].label.toLowerCase();
-  $("heroSub").textContent = `that's ${money(r.year)} a year, for ${who} ${S.ten === "rent" ? "renting" : "owning"} ${/^[aeiou]/.test(home) ? "an" : "a"} ${home} of about ${fmt(sqft())} sq ft${S.ga === "car" ? " and driving" : " and taking transit"}.`;
-  $("hhHelp").textContent = HH_HELP[S.hh];
+  $("heroSub").textContent = `that's ${money(r.year)} a year, for ${who} ${S.ten === "rent" ? "renting" : "owning"} ${/^[aeiou]/.test(home) ? "an" : "a"} ${home} of about ${fmt(sqft())} sq ft${S.ga === "car" ? ` and driving ${pe.cars} car${pe.cars === 1 ? "" : "s"}` : " and taking transit"}.`;
   donut(r.groups, r.month);
   const wh = document.getElementById("w_how"); if (wh) wh.textContent = how(inp);
   const w1 = document.getElementById("w_ptax"); if (w1) w1.textContent = money(propertyTaxYear(inp.taxRate, inp.assessedValue) / 12);
   const w2 = document.getElementById("w_gas"); if (w2) w2.textContent = money(inp.gasPrice * inp.litres * inp.vehicles);
   $("asmtField").hidden = S.ten !== "own";
+  $("carsBox").hidden = S.ga !== "car"; $("carHelp").hidden = S.ga !== "car";
+  $("careField").hidden = S.kids === 0;
   $("asHelp").textContent = S.as === "typical"
     ? `Worked out for this home from ${D.muni.name}'s own filing: ${money(inp.assessedValue)}, on the 2016 base. Not today's price.`
     : S.as === "standard" ? `A set ${money(D.muni.standard)} on the 2016 base, the same in every city, for comparing.` : "Type the assessed value from your tax bill, under Property tax.";
@@ -150,7 +164,9 @@ function takeHome(monthly: number) {
 
 function save() {
   try {
-    const q = new URLSearchParams({ hh: S.hh, ten: S.ten, ga: S.ga, dt: dtype(), sq: String(Math.round(sqft())) });
+    const q = new URLSearchParams({ ad: String(S.adults), ch: String(S.kids), ot: String(S.others), ten: S.ten, ga: S.ga, dt: dtype(), sq: String(Math.round(sqft())) });
+    if (S.cars != null) q.set("cr", String(S.cars));
+    if (S.care != null) q.set("cc", String(S.care));
     if (S.ten === "own") q.set("as", S.as);
     if (S.as === "custom") q.set("av", String(Math.round(S.assessed)));
     for (const [k, v] of Object.entries(S.edits)) q.set("e_" + k, String(Math.round(v)));
@@ -158,7 +174,11 @@ function save() {
   } catch { /* ignore */ }
 }
 function syncControls() {
-  radio({ single: "hhS", couple: "hhC", family: "hhF" }[S.hh]);
+  const pr = preset();
+  (["hhS", "hhC", "hhF"] as const).forEach((id) => radio(id, false));
+  if (pr) radio({ single: "hhS", couple: "hhC", family: "hhF" }[pr]);
+  const setNum = (id: string, v: number) => { const el = $(id) as HTMLInputElement; if (document.activeElement !== el) el.value = String(v); };
+  setNum("nAd", S.adults); setNum("nKid", S.kids); setNum("nOth", S.others); setNum("nCar", people().cars); setNum("nCare", people().kidsInCare);
   radio(S.ten === "rent" ? "tRent" : "tOwn"); radio(S.ga === "car" ? "gCar" : "gTr");
   radio({ typical: "asT", standard: "asS", custom: "asC" }[S.as]);
   radio({ apartment: "dtA", townhouse: "dtT", house: "dtH" }[dtype()]);
@@ -170,7 +190,9 @@ function syncControls() {
 }
 function fromUrl() {
   const q = new URLSearchParams(location.search);
-  const hh = q.get("hh"); if (hh === "single" || hh === "couple" || hh === "family") S.hh = hh;
+  const n = (k: string, lo: number, hi: number) => (q.has(k) ? Math.max(lo, Math.min(hi, Math.round(num(q.get(k))))) : null);
+  const ad = n("ad", 1, 6), ch = n("ch", 0, 8), ot = n("ot", 0, 6), cr = n("cr", 0, 6), cc = n("cc", 0, 8);
+  if (ad != null) S.adults = ad; if (ch != null) S.kids = ch; if (ot != null) S.others = ot; if (cr != null) S.cars = cr; if (cc != null) S.care = cc;
   const ten = q.get("ten"); if (ten === "rent" || ten === "own") S.ten = ten;
   const ga = q.get("ga"); if (ga === "car" || ga === "transit") S.ga = ga;
   const dt = q.get("dt"); if (dt === "apartment" || dt === "townhouse" || dt === "house") S.type = dt;
@@ -184,10 +206,25 @@ export function initColPage() {
   fromUrl();
   const reset = () => { S.edits = {}; };
   document.querySelectorAll<HTMLInputElement>('input[name="hh"]').forEach((e) => e.addEventListener("change", () => {
-    S.hh = e.value as HouseholdKind; reset();
+    const h = households[e.value as HouseholdKind];
+    S.adults = h.adults; S.kids = h.kids; S.others = h.others; S.cars = null; S.care = null; reset();
     if (S.type == null) S.sqft = null;
     syncControls(); render();
   }));
+  const counts: [string, (v: number) => void, number, number][] = [
+    ["nAd", (v) => { S.adults = v; }, 1, 6], ["nKid", (v) => { S.kids = v; if (S.care != null && S.care > v) S.care = v; }, 0, 8], ["nOth", (v) => { S.others = v; }, 0, 6],
+    ["nCar", (v) => { S.cars = v; delete S.edits.gas; delete S.edits.autoIns; }, 0, 6], ["nCare", (v) => { S.care = v; delete S.edits.childcare; }, 0, 8],
+  ];
+  for (const [id, set, lo, hi] of counts) {
+    $(id).addEventListener("input", () => {
+      const raw = ($(id) as HTMLInputElement).value; if (raw.trim() === "") return;
+      set(Math.max(lo, Math.min(hi, Math.round(num(raw)))));
+      // People changes re-scale everything that depends on them, so earlier typed amounts on those lines are dropped.
+      if (id !== "nCar" && id !== "nCare") S.edits = {};
+      if (S.type == null) S.sqft = null;
+      syncControls(); render();
+    });
+  }
   document.querySelectorAll<HTMLInputElement>('input[name="dt"]').forEach((e) => e.addEventListener("change", () => { S.type = e.value as DwellingType; S.sqft = null; reset(); syncControls(); render(); }));
   document.querySelectorAll<HTMLInputElement>('input[name="ds"]').forEach((e) => e.addEventListener("change", () => { S.size = e.value as DwellingSize; S.sqft = null; reset(); syncControls(); render(); }));
   $("sqft").addEventListener("input", () => { const el = $("sqft") as HTMLInputElement; reformat(el); const v = num(el.value); if (v > 0) { S.sqft = v; reset(); syncControls(); render(); } });

@@ -8,39 +8,37 @@
       "label": "Single",
       "adults": 1,
       "kids": 0,
-      "vehicles": 1
+      "others": 0
     },
     "couple": {
       "label": "Couple",
       "adults": 2,
       "kids": 0,
-      "vehicles": 2
+      "others": 0
     },
     "family": {
-      "label": "Family (2 adults, 2 kids)",
+      "label": "Family of four",
       "adults": 2,
       "kids": 2,
-      "vehicles": 2
+      "others": 0
     }
   },
   "food": {
-    "perMonth": {
-      "single": 482,
-      "couple": 722,
-      "family": 1012
+    "perUnitMonth": 482,
+    "weights": {
+      "firstAdult": 1.0,
+      "otherAdultOrRelative": 0.5,
+      "child": 0.3
     },
     "kind": "estimate",
-    "source": "Statistics Canada Survey of Household Spending 2023: $8,659 a year on food from stores for the average Canadian household ($722 a month). Scaled to household size with the OECD-modified equivalence scale (1, 1.5, 2.1). Restaurants not included.",
+    "source": "Statistics Canada Survey of Household Spending 2023: $8,659 a year on food from stores for the average Canadian household ($722 a month, about 1.5 adult equivalents). Scaled with the OECD-modified equivalence scale: first adult 1, each other adult or relative 0.5, each child 0.3. Restaurants not included.",
     "asOf": "2023"
   },
   "internet": {
-    "perMonth": {
-      "single": 115,
-      "couple": 165,
-      "family": 190
-    },
+    "homeMonth": 70,
+    "phonePerAdultMonth": 45,
     "kind": "estimate",
-    "source": "Home internet plus a phone plan per adult.",
+    "source": "Home internet $70 plus a phone plan at $45 for each adult or relative.",
     "asOf": "2026"
   },
   "homeInsurance": {
@@ -68,7 +66,8 @@
     "litresPerVehicle": 100,
     "kind": "estimate",
     "source": "Ontario typical pump price. Replaced by the Natural Resources Canada weekly city price when that feed is switched on.",
-    "asOf": "2026"
+    "asOf": "2026",
+    "vehiclesNote": "Each car adds its own fuel and insurance."
   },
   "childcare": {
     "perDay": 22,
@@ -176,5 +175,17 @@
     "source": "Our typical rules, shown in the working panel. Heating scales with floor area and how much outside wall the home has; electricity has a base per person plus a floor-area part; water has a base per person plus a yard allowance for houses and townhouses; condo fees scale with floor area. Every result is editable.",
     "asOf": "2026",
     "valueFactorNote": "How much a home of this kind sells for against the average of all kinds. Worked out from Waterloo Region average sold prices, Nov 2026: detached $762,490, townhouse $536,549, condo $382,386 against $680,471 for all. Used for every city until each has its own data."
+  },
+  "carsFor": {
+    "oneAdult": 1,
+    "twoOrMoreAdults": 2
+  },
+  "children": {
+    "clothingMonth": 93,
+    "schoolActivitiesMonth": 110,
+    "careHealthMonth": 54,
+    "kind": "published",
+    "source": "Per child, a year, 2023 dollars (MoneySense 2023, updating its middle-class two-child estimate with inflation): clothing $1,110, recreation and school supplies $1,320, personal care $330 and health care $320. Cross-checks with Statistics Canada's 2023 study of the cost of raising a child (clothing $19,020 over 18 years, in 2017 dollars). Food, housing, transport and child care are counted in their own lines.",
+    "asOf": "2023"
   }
 }
