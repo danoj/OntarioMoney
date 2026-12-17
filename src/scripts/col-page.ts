@@ -301,6 +301,14 @@ export function initColPage() {
   });
   { const sel = $("cmpSel") as HTMLSelectElement; if ([...sel.options].some((o) => o.value === "toronto")) sel.value = "toronto"; }
   $("cmpSel").addEventListener("change", updateCompareLink);
+  // Changing city keeps who lives there and the kind of home, but drops amounts typed for the old city.
+  $("citySel").addEventListener("change", () => {
+    const q = new URLSearchParams(location.search);
+    for (const k of [...q.keys()]) if (k.startsWith("e_") || k === "av") q.delete(k);
+    if (q.get("as") === "custom") q.delete("as");
+    const to = ($("citySel") as HTMLSelectElement).value;
+    location.href = `/cost-of-living/${to}/` + (q.toString() ? "?" + q.toString() : "");
+  });
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("reset").addEventListener("click", () => {
     S = fresh(); built = ""; OPEN.clear(); note("");

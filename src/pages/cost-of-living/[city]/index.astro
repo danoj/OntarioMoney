@@ -75,6 +75,11 @@ const jsonLd = [
     <div class="om-tool">
       <form class="om-inputs" id="inputs" aria-label="Your household">
         <div class="om-field">
+          <label for="citySel">City or town</label>
+          <select class="om-input" id="citySel">{all.filter((x) => isLive(x.slug)).map((x) => <option value={x.slug} selected={x.slug === m.slug}>{x.name}</option>)}</select>
+          <span class="om-help">Switch cities and keep your household and home settings.</span>
+        </div>
+        <div class="om-field">
           <span class="om-label" id="hhLbl">Who's in your household?</span>
           <div class="om-seg" role="radiogroup" aria-labelledby="hhLbl">
             <input type="radio" name="hh" id="hhS" value="single" /><label for="hhS">Single</label>
