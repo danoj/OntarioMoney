@@ -63,7 +63,7 @@ export interface ColInput {
 
 export type GroupId = "housing" | "utilities" | "food" | "transport" | "children";
 export interface Line { id: string; label: string; group: GroupId; month: number }
-export interface ColResult { lines: Line[]; groups: { id: GroupId; label: string; month: number; share: number }[]; month: number; year: number }
+export interface ColResult { lines: Line[]; groups: { id: GroupId; label: string; month: number; share: number; pct: number }[]; month: number; year: number }
 
 export const GROUP_LABELS: Record<GroupId, string> = {
   housing: "Housing", utilities: "Utilities and phone", food: "Food", transport: "Getting around", children: "Children",
@@ -152,7 +152,7 @@ export function inputFor(c: Ctx, s: Selection): ColInput {
 
 export function costOfLiving(i: ColInput): ColResult {
   const lines: Line[] = [];
-  const add = (id: string, label: string, group: GroupId, month: number) => lines.push({ id, label, group, month: Math.max(0, month) });
+  const add = (id: string, label: string, group: GroupId, month: number) => lines.push({ id, label, group, month: Math.round(Math.max(0, month)) });
 
   if (i.tenure === "rent") {
     add("rent", "Rent", "housing", i.rent);
@@ -187,11 +187,17 @@ export function costOfLiving(i: ColInput): ColResult {
 
 /** Totals and the share of each group for a set of lines (the page uses this after you edit a line). */
 export function summarize(lines: Line[]): ColResult {
+  // Every line is a whole dollar amount, so groups add up to the total and the year is exactly 12 months.
   const month = lines.reduce((a, l) => a + l.month, 0);
-  const groups = (Object.keys(GROUP_LABELS) as GroupId[])
-    .map((id) => { const m = lines.filter((l) => l.group === id).reduce((a, l) => a + l.month, 0); return { id, label: GROUP_LABELS[id], month: m, share: month > 0 ? m / month : 0 }; })
+  const raw = (Object.keys(GROUP_LABELS) as GroupId[])
+    .map((id) => { const m = lines.filter((l) => l.group === id).reduce((a, l) => a + l.month, 0); return { id, label: GROUP_LABELS[id], month: m, share: month > 0 ? m / month : 0, pct: 0 }; })
     .filter((g) => g.month > 0);
-  return { lines, groups, month, year: month * 12 };
+  // Whole-number percentages that always add to 100 (largest remainder).
+  const floors = raw.map((g) => Math.floor(g.share * 100));
+  let left = month > 0 ? 100 - floors.reduce((a, b) => a + b, 0) : 0;
+  raw.map((g, i) => ({ i, f: g.share * 100 - floors[i] })).sort((a, b) => b.f - a.f).forEach(({ i }) => { if (left > 0) { floors[i]++; left--; } });
+  raw.forEach((g, i) => { g.pct = floors[i]; });
+  return { lines, groups: raw, month, year: month * 12 };
 }
 
 // ---------- Comparing two cities ----------

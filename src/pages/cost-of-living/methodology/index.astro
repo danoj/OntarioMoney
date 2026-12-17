@@ -36,7 +36,16 @@ const rows = [
       <h1>Cost of living: sources and method</h1>
       <p class="lede">Every line on a city page is one of three kinds. <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical figure, shown as an estimate so you know to replace it.</p>
     </section>
-    <article class="om-prose">
+    <style is:global>
+      .col-meth { max-width: none; }
+      .col-meth .om-sheet { width: 100%; table-layout: auto; }
+      .col-meth .om-sheet th:nth-child(1), .col-meth .om-sheet td:nth-child(1) { white-space: nowrap; }
+      .col-meth .om-sheet th:nth-child(2), .col-meth .om-sheet td:nth-child(2) { white-space: nowrap; }
+      .col-meth .om-sheet th:nth-child(4), .col-meth .om-sheet td:nth-child(4) { white-space: nowrap; }
+      .col-meth .om-sheet td:nth-child(3) { min-width: 28ch; color: var(--ink); font-size: var(--t-sm, .95rem); line-height: 1.5; }
+      .col-meth > h2, .col-meth > p { max-width: 70ch; }
+    </style>
+    <article class="om-prose col-meth">
       <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Line</th><th>Kind</th><th>Source</th><th>As of</th></tr></thead><tbody>
         {rows.map((r) => <tr><td><strong>{r.n}</strong></td><td>{r.k}</td><td style="font-family:var(--font-body)">{r.s}</td><td>{r.a}</td></tr>)}
       </tbody></table></div>
@@ -44,8 +53,12 @@ const rows = [
       <p>Ontario's property assessments are frozen at what a home was worth on January 1, 2016. Tax is the rate times that value, so a home that has doubled in price since still pays on the old number. That is why the assessed values on these pages are lower than today's prices. Type your own assessed value from your tax bill or assessment notice for a real answer.</p>
       <h2>How fresh the data is</h2>
       <p>Municipalities file their Financial Information Return each year and the full set arrives through the following year. Each city page uses the newest year that city has filed. City rankings use {rank.year}, the newest year with {Math.round(rank.share * 100)}% or more of municipalities on file.</p>
+      <h2>The average home and the starting household</h2>
+      <p>The page starts with a couple renting a house of about 1,900 sq ft with two cars, and the headline number is for that household until you change something. Typical floor areas are about 750 sq ft for an apartment, 1,500 for a townhouse and 1,900 for a house; they are our round figures for a typical Ontario home, not a published average. Floor area scales heating, electricity, water, condo fees, home price and assessed value. It does not change rent, which depends on bedrooms. Rents are asking rents from listings, not what sitting tenants pay.</p>
+      <h2>What the Published, Data and Estimate labels are</h2>
+      <p>Figures such as children's costs (MoneySense, 2023 dollars), groceries (Statistics Canada, 2023 and 2024 base) and the Grand River Transit pass (July 2025 fare) are the newest we have and may be out of date. Home and car insurance are Ontario-wide averages applied to every city. Utilities use one Ontario-wide estimate scaled to your home. Percentages are rounded so they add up to 100, and each dollar line is rounded to the nearest dollar, so a year is exactly twelve months of the monthly figure. Property tax rates are shown to three decimals, so adding the displayed municipal, county and education parts can differ from the total by a thousandth of a percent.</p>
       <h2>What we leave out</h2>
-      <p>Restaurants, entertainment, clothing, car payments and repairs, savings, income tax and anything else that varies too much to guess. This is an estimate, not advice.</p>
+      <p>Restaurants, entertainment, adults' clothing, car payments, repairs and parking, health costs beyond a child's basics, debt payments, travel, pets, savings, income tax and anything else that varies too much to guess. Children's clothing, school and activities are included. The calculator has no add-a-line control yet, so to include something extra, type it into a line you don't need. This is an estimate, not advice.</p>
     </article>
   </main>
 </Base>

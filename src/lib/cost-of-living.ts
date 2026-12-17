@@ -96,9 +96,10 @@ export function lineMeta(m: MuniYear, c: CityDefaults): Record<string, LineMeta>
   const mr = rates.housing.mortgageRate;
   const est = (source: string, asOf = d.dwelling.asOf): LineMeta => ({ kind: "estimate", source, asOf });
   return {
-    rent: mk ? { kind: "published", source: mk.rentSource, asOf: mk.rentAsOf } : { kind: "estimate", source: "No rent data for this city yet. Type your own.", asOf: "" },
+    rent3: mk ? { kind: "estimate", source: "Three-bedroom rent is our estimate: the 2-bedroom asking rent × 1.22 (the Ontario ratio). Asking rent, not rent paid.", asOf: mk.rentAsOf } : { kind: "estimate", source: "No rent data for this city yet. Type your own.", asOf: "" },
+    rent: mk ? { kind: "published", source: mk.rentSource + " Asking rents, not rents paid.", asOf: mk.rentAsOf } : { kind: "estimate", source: "No rent data for this city yet. Type your own.", asOf: "" },
     tenantIns: est(d.tenantInsurance.source, d.tenantInsurance.asOf),
-    mortgage: { kind: "data", source: `Price × 80%, ${(mr.rate * 100).toFixed(2)}% (${mr.label}), 25 years`, asOf: mr.asOf },
+    mortgage: { kind: "data", source: `Price × 80% (20% down), 25 years, at ${(mr.rate * 100).toFixed(2)}%, the lowest advertised 5-year fixed rate (an insured-mortgage rate; with 20% down, lenders may quote a different one)`, asOf: mr.asOf },
     propertyTax: { kind: "data", source: `Ontario FIR ${m.year}: ${pctText(m.rate)} × assessed value (2016 base)`, asOf: `FIR ${m.year}` },
     homeIns: { kind: "published", source: `${d.homeInsurance.source}, $${d.homeInsurance.perYear.toLocaleString("en-CA")} a year`, asOf: d.homeInsurance.asOf },
     condo: est("Floor area × typical fee per square foot"),
@@ -196,5 +197,5 @@ export function gasFor(m: { slug: string; region: string }): GasPrice {
 
 function gasMeta(m: MuniYear): LineMeta {
   const g = gasFor(m);
-  return { kind: "published", source: `Regular gasoline $${(g.cents / 100).toFixed(3)} a litre (${g.label}), average of the last four weekly surveys. Government of Ontario Fuels Price Survey. 100 litres a car a month.`, asOf: `week of ${gas.asOf}` };
+  return { kind: "data", source: `Price: regular gasoline $${(g.cents / 100).toFixed(3)} a litre (${g.label}), average of the last four weekly surveys, Government of Ontario Fuels Price Survey. Litres: our assumption of 100 a car a month.`, asOf: `week of ${gas.asOf}` };
 }

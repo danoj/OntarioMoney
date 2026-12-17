@@ -120,7 +120,7 @@ const jsonLd = [
             <input type="radio" name="ga" id="gCar" value="car" checked /><label for="gCar">Car</label>
             <input type="radio" name="ga" id="gTr" value="transit" /><label for="gTr">Transit</label>
           </div>
-          <div class="col-counts" id="carsBox"><label for="nCar">Cars in the household</label><input class="om-input" id="nCar" type="number" inputmode="numeric" min="1" max="6" value="2" /></div>
+          <div class="col-counts" id="carsBox"><label for="nCar">Cars in the household</label><input class="om-input" id="nCar" type="number" inputmode="numeric" min="0" max="6" value="2" /></div>
           <span class="om-help" id="carHelp">Each car adds its own fuel and insurance.</span>
         </div>
         <div class="om-field" id="careField" hidden>
@@ -135,7 +135,8 @@ const jsonLd = [
           </div>
           <span class="om-help" id="asHelp"></span>
         </div>
-        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="reset">Reset to defaults</button></span></p>
+        <p class="om-help" id="valMsg" role="status" aria-live="polite" hidden></p>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser and are never sent to us. The Copy link button puts them in the link, so anyone you share it with sees them. <button type="button" id="reset">Reset to defaults</button></span></p>
       </form>
 
       <div class="om-results">
@@ -184,7 +185,7 @@ const jsonLd = [
         </div>
 
         <section aria-labelledby="nxH" style="display:grid;gap:12px">
-          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers</h2>
+          <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
           <div class="om-next">
             <a href="/salary-after-tax-ontario/"><span class="t">Salary after tax</span><span class="d">What a paycheque has to be to cover this.</span></a>
             <a href="/rent-vs-buy/"><span class="t">Rent vs buy</span><span class="d">Whether owning in {place} beats renting over time.</span></a>
@@ -243,6 +244,7 @@ const jsonLd = [
   .col-row .src { grid-column: 1; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.4; }
   .col-row .src .tag { display: inline-block; font-weight: 700; padding: 0 6px; border-radius: 4px; margin-right: 6px; background: var(--surface-2); color: var(--ink-2); }
   .col-row .src .tag.published, .col-row .src .tag.data { background: var(--keep-soft); color: var(--keep); }
+  .col-row .src .tag.yours { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
   .col-row .src .tag.estimate { background: #fbf0d9; color: var(--warn); }
   .col-row .om-money { grid-column: 2; grid-row: 1 / span 2; }
   .col-row details { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--ink-2); }

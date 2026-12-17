@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { costOfLiving, inputFor, compareCosts, incomeToMatch, estimates, sqftFor, assessedPerDwelling, foodUnits, defaultCars, type Selection, type People } from "../../src/lib/calc/cost-of-living";
-import { latestMunis, firYears, rankingYear, ctxFor, compareCities } from "../../src/lib/cost-of-living";
+import { latestMunis, firYears, rankingYear, ctxFor, compareCities, cityDataFor } from "../../src/lib/cost-of-living";
 
 const fir25 = firYears.find((f) => f.year === 2025)!;
 const by = (name: string) => fir25.municipalities.find((m) => m.name === name)!;
@@ -115,7 +115,7 @@ describe("cost of living maths (Kitchener)", () => {
     expect(s.lines.find((l) => l.id === "childcare")).toBeUndefined();
     expect(s.lines.find((l) => l.id === "rent")!.month).toBe(1706);
     expect(costOfLiving(inputFor(ctx, sel())).lines.find((l) => l.id === "rent")!.month).toBe(2065);
-    expect(f.lines.find((l) => l.id === "rent")!.month).toBe(2526);
+    expect(f.lines.find((l) => l.id === "rent")!.month).toBe(2519);
     const t = costOfLiving(inputFor(ctx, sel({ getAround: "transit" })));
     expect(t.lines.find((l) => l.id === "transit")!.month).toBe(208);
     const tk = costOfLiving(inputFor(ctx, sel({ getAround: "transit", people: P(2, 2, 1) })));
@@ -150,8 +150,8 @@ describe("people: children, relatives and cars", () => {
   });
   it("cars multiply fuel and insurance: two cars cost double one", () => {
     const one = run(P(2, 0, 0, 1)), two = run(P(2, 0, 0, 2)), zero = run(P(2, 0, 0, 0));
-    expect(L(two, "gas")).toBeCloseTo(L(one, "gas") * 2, 6);
-    expect(L(two, "autoIns")).toBeCloseTo(L(one, "autoIns") * 2, 6);
+    expect(L(two, "gas")).toBeCloseTo(L(one, "gas") * 2, -1);
+    expect(L(two, "autoIns")).toBeCloseTo(L(one, "autoIns") * 2, -1);
     expect(L(zero, "gas")).toBe(0);
   });
   it("cars default to one for one adult and two for two or more", () => {
@@ -190,7 +190,7 @@ describe("comparing two cities", () => {
   it("same property value in both cities leaves only the rate to differ", () => {
     const a = run("kitchener", { tenure: "own", mode: "standard" }).lines.find((l) => l.id === "propertyTax")!.month;
     const b = run("toronto", { tenure: "own", mode: "standard" }).lines.find((l) => l.id === "propertyTax")!.month;
-    expect(a / b).toBeCloseTo(get("kitchener").rate / get("toronto").rate, 3);
+    expect(a / b).toBeCloseTo(get("kitchener").rate / get("toronto").rate, 2);
   });
   it("income to match: the same take-home difference, on a simple 30% tax", () => {
     const th = (g: number) => g * 0.7;
@@ -226,6 +226,18 @@ describe("gasoline by city", () => {
   it("gas line = price × litres × cars", () => {
     const k = cities.find((c) => c.slug === "kitchener")!;
     const r = costOfLiving(inputFor(k.ctx, { people: { adults: 2, kids: 0, others: 0, cars: 2, kidsInCare: 0 }, type: "house", sqft: 1900, tenure: "rent", getAround: "car", mode: "typical" }));
-    expect(r.lines.find((l) => l.id === "gas")!.month).toBeCloseTo(k.ctx.gasPrice * 100 * 2, 6);
+    expect(r.lines.find((l) => l.id === "gas")!.month).toBeCloseTo(k.ctx.gasPrice * 100 * 2, 0);
+  });
+});
+
+describe("totals reconcile", () => {
+  it("year is exactly 12 months, groups sum to the total and percentages sum to 100", () => {
+    const ctx = ctxFor(latestMunis().find((m) => m.slug === "kitchener")!, cityDataFor("kitchener"));
+    for (const [type, tenure, cars] of [["house", "rent", 2], ["townhouse", "rent", 2], ["apartment", "own", 3], ["house", "own", 2]] as const) {
+      const r = costOfLiving(inputFor(ctx, { people: { adults: 2, kids: 2, others: 0, cars, kidsInCare: 1 }, type, sqft: sqftFor(type, "average"), tenure, getAround: "car", mode: "typical" }));
+      expect(r.year).toBe(r.month * 12);
+      expect(r.groups.reduce((a, g) => a + g.month, 0)).toBe(r.month);
+      expect(r.groups.reduce((a, g) => a + g.pct, 0)).toBe(100);
+    }
   });
 });
