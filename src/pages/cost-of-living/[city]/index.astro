@@ -37,6 +37,8 @@ const data = {
   food: { perUnit: defaults.food.perUnitMonth }, net: { home: defaults.internet.homeMonth, phone: defaults.internet.phonePerAdultMonth },
   kidCost: { clothing: defaults.children.clothingMonth, school: defaults.children.schoolActivitiesMonth, care: defaults.children.careHealthMonth },
 };
+const longT = hasMarket ? `Cost of Living in ${place}: ~${money(perMonth)}/month, itemized` : `Cost of Living in ${place}, Ontario: Itemized`;
+const pageTitle = [longT, `Cost of Living in ${place}: Itemized`, `${place} Cost of Living`].find((t) => t.length <= 60) ?? `${place} Cost of Living`;
 const faqs = [
   { q: `How much does it cost to live in ${place}, Ontario?`,
     a: hasMarket ? `For a couple renting in ${place}, about ${money(r.month)} a month (${money(r.year)} a year) once rent, utilities, groceries and getting around are added up. A single person comes in lower and a family with two kids higher. Change any line on this page to match your own life.` : `Without rent, utilities, groceries and getting around for a couple in ${place} come to about ${money(r.month)} a month. We don't have local rents or home prices for ${place} yet, so type your own rent or price to get the full figure. Change any line on this page to match your own life.` },
@@ -55,7 +57,7 @@ const jsonLd = [
 ];
 ---
 <Base
-  title={hasMarket ? `Cost of Living in ${place}: ~${money(perMonth)}/month, itemized` : `Cost of Living in ${place}, Ontario: Itemized`}
+  title={pageTitle}
   description={`What it costs to live in ${place}, Ontario, line by line: rent or mortgage, property tax (${pctText(m.rate, 2)}), utilities, food and getting around. Edit any number.`}
   current="col"
   jsonLd={jsonLd}
@@ -65,7 +67,7 @@ const jsonLd = [
 
   <main id="main" class="om-wrap">
     <section class="om-toolhead">
-      <span class="om-eyebrow"><a href="/cost-of-living/" style="color:inherit">Cost of living</a> · {m.region} Ontario{m.upperTier ? ` · ${m.upperTier} Region` : ""}</span>
+      <span class="om-eyebrow"><a href="/cost-of-living/" style="color:inherit">Cost of living</a> · {m.region} Ontario{m.upperTier ? ` · ${m.upperTier} Region` : ""} <span class="om-badge" style="margin-left:.5rem;padding:.1rem .5rem;border:1px solid currentColor;border-radius:99px;font-size:.75em">Beta</span></span>
       <h1>Cost of living in {place}, Ontario</h1>
       <p class="lede">What it costs to live in {place} a month, line by line. Every number is filled in from a published source where there is one. Change any of them and the total updates.</p>
     </section>
