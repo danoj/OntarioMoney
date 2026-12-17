@@ -189,3 +189,37 @@ export function summarize(lines: Line[]): ColResult {
     .filter((g) => g.month > 0);
   return { lines, groups, month, year: month * 12 };
 }
+
+// ---------- Comparing two cities ----------
+
+export interface CmpLine { id: string; label: string; group: GroupId; a: number; b: number }
+export interface CmpGroup { id: GroupId; label: string; a: number; b: number; lines: CmpLine[] }
+export interface Comparison { a: number; b: number; diff: number; pct: number | null; groups: CmpGroup[] }
+
+/** Two cities' results, side by side: each category with its lines, and the difference (b minus a). */
+export function compareCosts(ra: ColResult, rb: ColResult): Comparison {
+  const ids: string[] = [];
+  for (const l of [...ra.lines, ...rb.lines]) if (!ids.includes(l.id)) ids.push(l.id);
+  const find = (r: ColResult, id: string) => r.lines.find((l) => l.id === id);
+  const lines: CmpLine[] = ids.map((id) => {
+    const la = find(ra, id), lb = find(rb, id), any = (la ?? lb)!;
+    return { id, label: any.label, group: any.group, a: la?.month ?? 0, b: lb?.month ?? 0 };
+  });
+  const groups = (Object.keys(GROUP_LABELS) as GroupId[])
+    .map((id) => { const ls = lines.filter((l) => l.group === id); return { id, label: GROUP_LABELS[id], a: ls.reduce((t, l) => t + l.a, 0), b: ls.reduce((t, l) => t + l.b, 0), lines: ls }; })
+    .filter((g) => g.a > 0 || g.b > 0);
+  return { a: ra.month, b: rb.month, diff: rb.month - ra.month, pct: ra.month > 0 ? (rb.month - ra.month) / ra.month : null, groups };
+}
+
+/**
+ * The pre-tax income that leaves the same money after tax and living costs in city b as in city a.
+ * takeHomeAt works out take-home pay for a gross income. Returns null if no income can do it.
+ */
+export function incomeToMatch(gross: number, costA: number, costB: number, takeHomeAt: (gross: number) => number): number | null {
+  const target = takeHomeAt(gross) + 12 * (costB - costA);
+  if (target <= 0) return null;
+  let lo = 0, hi = 3_000_000;
+  if (takeHomeAt(hi) < target) return null;
+  for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (takeHomeAt(mid) < target) lo = mid; else hi = mid; }
+  return Math.round(hi / 100) * 100;
+}

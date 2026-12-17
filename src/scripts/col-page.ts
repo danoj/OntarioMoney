@@ -16,7 +16,7 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-CA");
 const radio = (id: string, on = true) => { ($(id) as HTMLInputElement).checked = on; };
 
 interface Meta { kind: string; source: string; asOf: string }
-interface Data { food: { perUnit: number }; net: { home: number; phone: number }; kidCost: { clothing: number; school: number; care: number }; muni: { name: string; rate: number; year: number; avgDwelling: number; standard: number }; ctx: Ctx; meta: Record<string, Meta> }
+interface Data { cmpCities: { slug: string; name: string }[]; food: { perUnit: number }; net: { home: number; phone: number }; kidCost: { clothing: number; school: number; care: number }; muni: { name: string; slug: string; rate: number; year: number; avgDwelling: number; standard: number }; ctx: Ctx; meta: Record<string, Meta> }
 const D: Data = JSON.parse($("colData").textContent!);
 
 interface State {
@@ -81,6 +81,7 @@ function working(id: string, inp: ColInput): string {
 }
 
 let built = "";
+const OPEN = new Set<string>();
 function build() {
   const { shown, inp } = lines();
   const key = shown.map((l) => l.id).join(",") + S.adults + S.kids + S.others + dtype() + sqft() + (S.cars ?? "") + (S.care ?? "");
@@ -90,12 +91,12 @@ function build() {
   $("lines").innerHTML = groups.map((g) => {
     const rows = shown.filter((l) => l.group === g);
     if (!rows.length) return "";
-    return `<div class="col-group"><span>${GROUP_LABELS[g]}</span><span data-gt="${g}"></span></div>` + rows.map((l) => {
+    return `<details class="col-cat" data-g="${g}"${OPEN.has(g) ? " open" : ""}><summary><span class="cat-nm"><i style="background:${COLORS[g]}"></i>${GROUP_LABELS[g]}</span><span class="cat-amt" data-gt="${g}"></span><span class="cat-pc" data-gp="${g}"></span></summary>` + rows.map((l) => {
       const m = D.meta[l.id] ?? { kind: "estimate", source: "", asOf: "" };
       const tag = m.kind === "published" ? "Published" : m.kind === "data" ? "Data" : "Estimate";
       const blank = (l.id === "rent" && !inp.rent) || (l.id === "mortgage" && !inp.homePrice);
       return `<div class="col-row" data-id="${l.id}"><label class="nm" for="a_${l.id}">${l.label}</label><div class="om-money"><input class="om-input" id="a_${l.id}" data-line="${l.id}" inputmode="numeric" autocomplete="off" value="${blank ? "" : fmt(l.month)}" placeholder="${blank ? "enter" : ""}" /></div><div class="src"><span class="tag ${m.kind}">${tag}</span>${m.source}${m.asOf ? ` (${m.asOf})` : ""}</div>${working(l.id, inp)}</div>`;
-    }).join("");
+    }).join("") + "</details>";
   }).join("");
 }
 
@@ -111,6 +112,10 @@ function render() {
   const w = document.getElementById("w_asmt") as HTMLInputElement | null; if (w && active !== w) w.value = fmt(inp.assessedValue);
   const wp = document.getElementById("w_price") as HTMLInputElement | null; if (wp && active !== wp) wp.value = inp.homePrice ? fmt(inp.homePrice) : "";
   document.querySelectorAll<HTMLElement>("[data-gt]").forEach((el) => { const g = r.groups.find((x) => x.id === el.dataset.gt); el.textContent = g ? money(g.month) : ""; });
+  document.querySelectorAll<HTMLElement>("[data-gp]").forEach((el) => { const g = r.groups.find((x) => x.id === el.dataset.gp); el.textContent = g ? Math.round(g.share * 100) + "%" : ""; });
+  const cats = [...document.querySelectorAll<HTMLDetailsElement>("details.col-cat")];
+  $("expAll").textContent = cats.length && cats.every((c) => c.open) ? "Collapse all" : "Expand all";
+  updateCompareLink();
   $("heroMonth").textContent = money(r.month);
   $("pinVal").textContent = money(r.month);
   const pe = people();
@@ -146,6 +151,16 @@ function donut(groups: { id: GroupId; label: string; month: number; share: numbe
   }).join("");
   $("donut").innerHTML = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="24"/>${arcs}<text x="70" y="68" text-anchor="middle" class="d-big">${money(total)}</text><text x="70" y="84" text-anchor="middle" class="d-sub">a month</text>`;
   $("legend").innerHTML = groups.map((g) => `<li><i style="background:${COLORS[g.id]}"></i><span>${g.label}</span><b>${money(g.month)}</b><em>${Math.round(g.share * 100)}%</em></li>`).join("");
+}
+
+function qs(): string {
+  return location.search ? location.search.slice(1) : "";
+}
+function updateCompareLink() {
+  const sel = $("cmpSel") as HTMLSelectElement, go = $("cmpGo") as HTMLAnchorElement;
+  const q = new URLSearchParams(location.search);
+  q.set("a", D.muni.slug); q.set("b", sel.value);
+  go.href = "/cost-of-living/compare/?" + q.toString();
 }
 
 function takeHome(monthly: number) {
@@ -245,6 +260,21 @@ export function initColPage() {
     else if (t.id === "w_lt") { S.litres = num(t.value); delete S.edits.gas; }
     render();
   });
+  $("lines").addEventListener("toggle", (ev) => {
+    const t = ev.target as HTMLElement;
+    if (!t.classList.contains("col-cat")) return;
+    const g = t.dataset.g!; if ((t as HTMLDetailsElement).open) OPEN.add(g); else OPEN.delete(g);
+    const cats = [...document.querySelectorAll<HTMLDetailsElement>("details.col-cat")];
+    $("expAll").textContent = cats.every((c) => c.open) ? "Collapse all" : "Expand all";
+  }, true);
+  $("expAll").addEventListener("click", () => {
+    const cats = [...document.querySelectorAll<HTMLDetailsElement>("details.col-cat")];
+    const open = !cats.every((c) => c.open);
+    cats.forEach((c) => { c.open = open; if (open) OPEN.add(c.dataset.g!); else OPEN.delete(c.dataset.g!); });
+    $("expAll").textContent = open ? "Collapse all" : "Expand all";
+  });
+  { const sel = $("cmpSel") as HTMLSelectElement; if ([...sel.options].some((o) => o.value === "toronto")) sel.value = "toronto"; }
+  $("cmpSel").addEventListener("change", updateCompareLink);
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("reset").addEventListener("click", () => { S = fresh(); built = ""; syncControls(); render(); });
   $("share").addEventListener("click", async () => {

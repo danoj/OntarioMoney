@@ -3,7 +3,7 @@ import Base from "../../../layouts/Base.astro";
 import rates from "../../../../data/rates-2026.json";
 import defaults from "../../../../data/cost-of-living/defaults.json";
 import { costOfLiving, inputFor, sqftFor, dwellingTypes, dwellingSizes, households, GROUP_LABELS, defaultCars, type Ctx } from "../../../lib/calc/cost-of-living";
-import { latestMunis, rankingYear, ctxFor, lineMeta, standardAssessed, dwellingShare, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
+import { latestMunis, rankingYear, ctxFor, compareCities, lineMeta, standardAssessed, dwellingShare, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
 import { formatDate, money } from "../../../lib/site";
 
 export function getStaticPaths() {
@@ -24,7 +24,9 @@ const near = all.filter((x) => x.id !== m.id && m.upperTier && x.upperTier === m
 const rank = rankingYear();
 const perMonth = Math.round(r.month / 10) * 10;
 
+const cmpCities = compareCities().filter((c) => c.slug !== m.slug).map((c) => ({ slug: c.slug, name: c.name }));
 const data = {
+  cmpCities,
   muni: { name: m.name, slug: m.slug, rate: m.rate, year: m.year, avgDwelling: typical, standard: standardAssessed, share: dwellingShare, households: m.households, assessment: m.assessment },
   ctx,
   CD, hasPrice: !!mk, hasTransit: !!tr,
@@ -146,8 +148,17 @@ const jsonLd = [
         </section>
 
         <section class="om-card" aria-labelledby="elH">
-          <div class="om-card-head"><h2 id="elH">Line by line</h2><span class="om-help">Type over any amount. Dollars a month.</span></div>
+          <div class="om-card-head"><h2 id="elH">Where it goes</h2><span class="om-help">Open a category to see and edit its lines. Dollars a month.</span><button type="button" class="om-btn ghost" id="expAll" style="padding:4px 12px">Expand all</button></div>
           <div id="lines" class="col-lines"></div>
+        </section>
+
+        <section class="om-card col-cmp" aria-labelledby="cmH">
+          <div class="om-card-head"><h2 id="cmH">Thinking of moving?</h2><span class="om-help">Same household and home, two cities side by side</span></div>
+          <div class="col-cmp-row">
+            <span>Compare {place} with</span>
+            <select class="om-input" id="cmpSel" aria-label="City to compare with">{cmpCities.map((c) => <option value={c.slug}>{c.name}</option>)}</select>
+            <a class="om-btn" id="cmpGo" href="/cost-of-living/compare/">Compare</a>
+          </div>
         </section>
 
         <section class="om-card" aria-labelledby="ptH">
@@ -208,7 +219,20 @@ const jsonLd = [
   .col-counts .om-input { padding: 6px 8px; text-align: center; }
   .col-counts[hidden], .om-field[hidden] { display: none; }
   .col-lines { display: grid; }
-  .col-group { font-family: var(--font-display); font-size: var(--t-sm); font-weight: 700; color: var(--ink-2); padding: 14px 0 6px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .col-cat { border-bottom: 1px solid var(--line); }
+  .col-cat > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; padding: 14px 0; }
+  .col-cat > summary::-webkit-details-marker { display: none; }
+  .col-cat > summary::before { content: "▸"; color: var(--ink-3); transition: transform .15s; grid-column: 1; grid-row: 1; }
+  .col-cat[open] > summary::before { transform: rotate(90deg); }
+  .col-cat > summary:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
+  .cat-nm { grid-column: 2; display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: var(--t-md); }
+  .cat-nm i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .cat-amt { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cat-pc { color: var(--ink-3); text-align: right; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+  .col-cat > .col-row { margin-left: 26px; }
+  .col-cat > .col-row:last-child { border-bottom: 0; }
+  .col-cmp-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+  @media (max-width: 560px) { .col-cmp-row { grid-template-columns: minmax(0, 1fr); } }
   .col-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 4px 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: center; }
   .col-row .nm { font-weight: 600; font-size: var(--t-md); }
   .col-row .src { grid-column: 1; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.4; }

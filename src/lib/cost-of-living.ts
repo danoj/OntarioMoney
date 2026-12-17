@@ -98,3 +98,43 @@ export function lineMeta(m: MuniYear, c: CityDefaults): Record<string, LineMeta>
     childcare: { kind: "published", source: d.childcare.source, asOf: d.childcare.asOf },
   };
 }
+
+
+// ---------- Cities that can be compared ----------
+
+/** Rates and prices the site already tracks for 19 Ontario markets (data/rates-2026.json), matched to FIR municipalities. */
+const MARKET_TO_FIR: Record<string, string> = {
+  toronto: "toronto", ottawa: "ottawa", hamilton: "hamilton", london: "london", barrie: "barrie", brampton: "brampton", brantford: "brantford",
+  burlington: "burlington", guelph: "guelph", kingston: "kingston", mississauga: "mississauga", oakville: "oakville", oshawa: "oshawa",
+  stcatharines: "st-catharines", sudbury: "greater-sudbury", vaughan: "vaughan", waterloo: "waterloo", windsor: "windsor",
+};
+// Waterloo Region ratios, used to turn one benchmark price and a 2-bedroom rent into prices by home type and rent by bedrooms.
+const kw = defaults.market.kitchener;
+const PRICE_RATIO = { apartment: kw.pricesByType.apartment / 607100, townhouse: kw.pricesByType.townhouse / 607100, house: kw.pricesByType.house / 607100 };
+const RENT_1BED = kw.rentByBedrooms["1"] / kw.rentByBedrooms["2"];
+
+export interface CompareCity { slug: string; name: string; ctx: Ctx; hasTransit: boolean; live: boolean; basis: "detailed" | "benchmark"; year: number; rate: number; marketNote: string }
+
+/** Every city the compare page offers: Kitchener (full data) plus the benchmark markets. Grows as the data feeds do. */
+export function compareCities(): CompareCity[] {
+  const munis = latestMunis();
+  const out: CompareCity[] = [];
+  const k = munis.find((m) => m.slug === "kitchener")!;
+  out.push({ slug: "kitchener", name: "Kitchener", ctx: ctxFor(k, cityDataFor("kitchener")), hasTransit: true, live: isLive("kitchener"), basis: "detailed", year: k.year, rate: k.rate,
+    marketNote: "Kitchener: home prices by type and rents by bedrooms from Nov 2026 data, Grand River Transit pass." });
+  for (const c of rates.housing.cities) {
+    const slug = MARKET_TO_FIR[c.id]; if (!slug) continue;
+    const m = munis.find((x) => x.slug === slug); if (!m) continue;
+    const ctx: Ctx = {
+      ...ctxFor(m, { marketKey: null, transitKey: null }),
+      market: {
+        pricesByType: { apartment: Math.round(c.price * PRICE_RATIO.apartment), townhouse: Math.round(c.price * PRICE_RATIO.townhouse), house: Math.round(c.price * PRICE_RATIO.house) },
+        rentByBedrooms: { "1": Math.round((c.rent2 ?? c.rent) * RENT_1BED), "2": c.rent2 ?? c.rent, "3": c.rent },
+      },
+      transitPass: 0,
+    };
+    out.push({ slug, name: m.name, ctx, hasTransit: false, live: isLive(slug), basis: "benchmark", year: m.year, rate: m.rate,
+      marketNote: `${m.name}: ${c.priceAsOf} benchmark home price and ${c.rentAsOf} rent, split by home type and bedrooms with Waterloo Region ratios. No transit pass price on file yet.` });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}

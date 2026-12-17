@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { costOfLiving, inputFor, estimates, sqftFor, assessedPerDwelling, foodUnits, defaultCars, type Selection, type People } from "../../src/lib/calc/cost-of-living";
-import { latestMunis, firYears, rankingYear, ctxFor } from "../../src/lib/cost-of-living";
+import { costOfLiving, inputFor, compareCosts, incomeToMatch, estimates, sqftFor, assessedPerDwelling, foodUnits, defaultCars, type Selection, type People } from "../../src/lib/calc/cost-of-living";
+import { latestMunis, firYears, rankingYear, ctxFor, compareCities } from "../../src/lib/cost-of-living";
 
 const fir25 = firYears.find((f) => f.year === 2025)!;
 const by = (name: string) => fir25.municipalities.find((m) => m.name === name)!;
@@ -161,5 +161,43 @@ describe("people: children, relatives and cars", () => {
     expect(L(run(P(2, 2, 0, 2, 2)), "childcare")).toBeCloseTo(2 * 22 * 22, 6);
     expect(L(run(P(2, 1, 0, 2, 5)), "childcare")).toBeCloseTo(22 * 22, 6);
     expect(L(run(P(2, 2, 0, 2, 0)), "childcare")).toBe(0);
+  });
+});
+
+describe("comparing two cities", () => {
+  const cities = compareCities();
+  const get = (slug: string) => cities.find((c) => c.slug === slug)!;
+  const run = (slug: string, o: Partial<Selection> = {}) => costOfLiving(inputFor(get(slug).ctx, { people: { adults: 2, kids: 0, others: 0, cars: 2, kidsInCare: 0 }, type: "house", sqft: 1900, tenure: "rent", getAround: "car", mode: "typical", ...o }));
+  it("offers Kitchener plus the benchmark markets, with unique slugs", () => {
+    expect(cities.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(cities.map((c) => c.slug)).size).toBe(cities.length);
+    expect(get("kitchener").basis).toBe("detailed");
+    expect(get("toronto").basis).toBe("benchmark");
+  });
+  it("Toronto rent for a couple is its 2-bedroom average, and a renter's total is higher than Kitchener's", () => {
+    expect(run("toronto").lines.find((l) => l.id === "rent")!.month).toBe(2965);
+    expect(run("toronto").month).toBeGreaterThan(run("kitchener").month);
+  });
+  it("difference = b minus a, per category and in total, and the categories add up", () => {
+    const c = compareCosts(run("kitchener"), run("toronto"));
+    expect(c.diff).toBeCloseTo(c.b - c.a, 6);
+    expect(c.groups.reduce((t, g) => t + g.a, 0)).toBeCloseTo(c.a, 6);
+    expect(c.groups.reduce((t, g) => t + g.b, 0)).toBeCloseTo(c.b, 6);
+    for (const g of c.groups) expect(g.lines.reduce((t, l) => t + l.b - l.a, 0)).toBeCloseTo(g.b - g.a, 6);
+    expect(c.groups.find((g) => g.id === "housing")!.b - c.groups.find((g) => g.id === "housing")!.a).toBeGreaterThan(0);
+    expect(c.groups.find((g) => g.id === "food")!.b).toBeCloseTo(c.groups.find((g) => g.id === "food")!.a, 6);
+  });
+  it("same property value in both cities leaves only the rate to differ", () => {
+    const a = run("kitchener", { tenure: "own", mode: "standard" }).lines.find((l) => l.id === "propertyTax")!.month;
+    const b = run("toronto", { tenure: "own", mode: "standard" }).lines.find((l) => l.id === "propertyTax")!.month;
+    expect(a / b).toBeCloseTo(get("kitchener").rate / get("toronto").rate, 3);
+  });
+  it("income to match: the same take-home difference, on a simple 30% tax", () => {
+    const th = (g: number) => g * 0.7;
+    // $500 a month dearer = $6,000 a year more take-home = $8,571 more gross
+    const need = incomeToMatch(90000, 4000, 4500, th)!;
+    expect(need).toBeGreaterThan(98500); expect(need).toBeLessThan(98700);
+    expect(incomeToMatch(90000, 4000, 3500, th)!).toBeLessThan(90000);
+    expect(incomeToMatch(10000, 5000, 1000, th)).toBeNull();
   });
 });
