@@ -37,11 +37,11 @@ const data = {
   food: { perUnit: defaults.food.perUnitMonth }, net: { home: defaults.internet.homeMonth, phone: defaults.internet.phonePerAdultMonth },
   kidCost: { clothing: defaults.children.clothingMonth, school: defaults.children.schoolActivitiesMonth, care: defaults.children.careHealthMonth },
 };
-const longT = hasMarket ? `Cost of Living in ${place}: ~${money(perMonth)}/month, itemized` : `Cost of Living in ${place}, Ontario: Itemized`;
+const longT = hasMarket ? `Cost of Living in ${place}: ${money(r.month)}/month, itemized` : `Cost of Living in ${place}, Ontario: Itemized`;
 const pageTitle = [longT, `Cost of Living in ${place}: Itemized`, `${place} Cost of Living`].find((t) => t.length <= 60) ?? `${place} Cost of Living`;
 const faqs = [
   { q: `How much does it cost to live in ${place}, Ontario?`,
-    a: hasMarket ? `For a couple renting in ${place}, about ${money(r.month)} a month (${money(r.year)} a year) once rent, utilities, groceries and getting around are added up. A single person comes in lower and a family with two kids higher. Change any line on this page to match your own life.` : `Without rent, utilities, groceries and getting around for a couple in ${place} come to about ${money(r.month)} a month. We don't have local rents or home prices for ${place} yet, so type your own rent or price to get the full figure. Change any line on this page to match your own life.` },
+    a: hasMarket ? `For a couple renting a house of about 1,900 sq ft and running two cars in ${place}, about ${money(r.month)} a month (${money(r.year)} a year) once rent, utilities, groceries and getting around are added up. That is the starting figure: a single person comes in lower and a family with two kids higher, and the page recalculates when you change the household, the home, the cars or any line. Change any line on this page to match your own life.` : `Without rent, utilities, groceries and getting around for a couple with a house of about 1,900 sq ft and two cars in ${place} come to about ${money(r.month)} a month. We don't have local rents or home prices for ${place} yet, so type your own rent or price to get the full figure. Change any line on this page to match your own life.` },
   { q: `What is the property tax rate in ${place}?`,
     a: `${m.name}'s residential rate was ${pctText(m.rate)} in ${m.year}, all levies included: ${pctText(m.split.municipal)} municipal${m.upperTier ? `, ${pctText(m.split.upper)} for ${m.upperTier}` : ""} and ${pctText(m.split.education)} education. It applies to the assessed value of the home, not to what it would sell for today.` },
   { q: "What does 'assessed value' mean?",
@@ -161,6 +161,14 @@ const jsonLd = [
         <section class="om-card" aria-labelledby="elH">
           <div class="om-card-head"><h2 id="elH">Where it goes</h2><span class="om-help">Open a category to see and edit its lines. Dollars a month.</span><button type="button" class="om-btn ghost" id="expAll" style="padding:4px 12px">Expand all</button></div>
           <div id="lines" class="col-lines"></div>
+          <div class="col-add" role="group" aria-label="Add a cost of your own">
+            <label for="addName">Add a cost of your own</label>
+            <div class="col-add-row">
+              <input class="om-input" id="addName" type="text" maxlength="40" placeholder="Pets, parking, gym…" autocomplete="off" />
+              <div class="om-money"><input class="om-input" id="addAmt" inputmode="numeric" placeholder="a month" autocomplete="off" /></div>
+              <button type="button" class="om-btn ghost" id="addBtn">Add</button>
+            </div>
+          </div>
         </section>
 
         <section class="om-card col-cmp" aria-labelledby="cmH">
@@ -180,7 +188,8 @@ const jsonLd = [
             <div><span class="k">{m.upperTier ? `${m.upperTier} Region` : "Upper tier"}</span><span class="v">{m.upperTier ? pctText(m.split.upper) : "none"}</span></div>
             <div><span class="k">Education</span><span class="v">{pctText(m.split.education)}</span></div>
           </div>
-          <p class="om-help" id="ptWork">Working: {pctText(m.rate)} × {money(houseAssessed)} = {money(m.rate * houseAssessed)} a year for a house of average size.</p>
+          <p class="om-help" id="ptWork">Working: {pctText(m.rate, 4)} × {money(houseAssessed)} = {money(m.rate * houseAssessed)} a year for a house of average size.</p>
+          <p class="om-help">Rates are shown to three decimals (four in the working lines), so the parts can differ from the total by 0.001%, and a dollar figure can differ by a dollar from multiplying the rounded rate.</p>
           <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span><strong>"Assessed value" is not what the home is worth today.</strong> Ontario taxes homes on the value the provincial assessor (MPAC) gave them for January 1, 2016, and it hasn't changed since. Your bill is the rate above times that 2016 number. For an average home in {place} we work it out from the city's own filing: all the residential assessment ({money(m.assessment, 0)}) divided by about {Math.round((m.households ?? 0) * dwellingShare).toLocaleString("en-CA")} homes ({Math.round(dwellingShare * 100)}% of its {(m.households ?? 0).toLocaleString("en-CA")} households, the rest live in apartment buildings taxed separately) is {money(typical)}. A house is then scaled up, an apartment down, by size. Your own bill has the real number: type it in under Property tax.</span></div>
         </section>
 
@@ -192,10 +201,10 @@ const jsonLd = [
         <section aria-labelledby="nxH" style="display:grid;gap:12px">
           <h2 id="nxH" style="font-size:var(--t-lg)">Keep going</h2>
           <div class="om-next">
-            <a href="/salary-after-tax-ontario/"><span class="t">Salary after tax</span><span class="d">What a paycheque has to be to cover this.</span></a>
-            <a href="/rent-vs-buy/"><span class="t">Rent vs buy</span><span class="d">Whether owning in {place} beats renting over time.</span></a>
-            <a href="/mortgage-payment-calculator/"><span class="t">Mortgage payment</span><span class="d">Your payment and closing costs.</span></a>
-            <a href="/how-much-mortgage-can-i-afford/"><span class="t">How much can I afford?</span><span class="d">The price lenders will approve.</span></a>
+            <a id="nxSalary" href="https://ontariomoney.ca/salary-after-tax-ontario/"><span class="t">Salary after tax</span><span class="d">Opens with the salary that covers this month, before tax.</span></a>
+            <a id="nxRent" href="https://ontariomoney.ca/rent-vs-buy/"><span class="t">Rent vs buy</span><span class="d">Opens with this home price and rent, to see whether owning beats renting over time.</span></a>
+            <a id="nxMort" href="https://ontariomoney.ca/mortgage-payment-calculator/"><span class="t">Mortgage payment</span><span class="d">Opens with this home price: your payment and closing costs.</span></a>
+            <a id="nxAfford" href="https://ontariomoney.ca/how-much-mortgage-can-i-afford/"><span class="t">How much can I afford?</span><span class="d">Opens with the salary that covers this month: the price lenders would approve.</span></a>
           </div>
         </section>
       </div>
@@ -205,7 +214,7 @@ const jsonLd = [
       <h2>What this page counts</h2>
       <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. Heating, electricity, water and condo fees scale with the kind of home and its size, and food, electricity, water and phone with how many people live there. Children add their own clothing, school and activity costs. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
       <h2>About the figures</h2>
-      <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {hasMarket ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`}</p>
+      <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {hasMarket ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`} <strong>How current:</strong> property tax is {m.year} filings, gasoline is the latest four weekly surveys, rents and home prices are Nov 2026, the mortgage rate is Dec 2026. Children's costs are in 2023 dollars, groceries use a 2023 and 2024 base, the transit fare is July 2025, and insurance is an Ontario-wide average, so treat those lines as the oldest. Full list on the <a href="/cost-of-living/methodology/">methodology page</a>.</p>
       <h2>Nearby</h2>
       {near.length ? <p>{near.map((n, i) => <><a href={`/cost-of-living/${n.slug}/`}>{n.name}</a>{i < near.length - 1 ? ", " : ""}</>)}</p> : <p>See the <a href="/cost-of-living/">cost of living by city</a> list.</p>}
       <h2>Questions people ask</h2>
@@ -249,9 +258,12 @@ const jsonLd = [
   .col-row .src { grid-column: 1; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.4; }
   .col-row .src .tag { display: inline-block; font-weight: 700; padding: 0 6px; border-radius: 4px; margin-right: 6px; background: var(--surface-2); color: var(--ink-2); }
   .col-row .src .tag.published, .col-row .src .tag.data { background: var(--keep-soft); color: var(--keep); }
+  .col-add { margin-top: var(--sp-4); display: grid; gap: 6px; }
+  .col-add-row { display: grid; grid-template-columns: minmax(0, 1fr) 9rem auto; gap: 8px; align-items: center; }
+  .col-rm { background: none; border: 0; color: var(--ink-3); text-decoration: underline; cursor: pointer; font-size: var(--t-xs); padding: 0 4px; }
   .col-row .src .tag.yours { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
   .col-row .src .tag.estimate { background: #fbf0d9; color: var(--warn); }
-  .col-row .om-money { grid-column: 2; grid-row: 1 / span 2; }
+  .col-row > .om-money { grid-column: 2; grid-row: 1 / span 2; }
   .col-row details { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--ink-2); }
   .col-row details summary { cursor: pointer; color: var(--brand); }
   @media (max-width: 520px) { .col-row { grid-template-columns: minmax(0, 1fr) 120px; } }

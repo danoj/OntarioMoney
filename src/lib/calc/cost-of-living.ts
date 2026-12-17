@@ -61,12 +61,12 @@ export interface ColInput {
   kids: number; kidsClothing: number; kidsSchoolActivities: number; kidsCare: number;
 }
 
-export type GroupId = "housing" | "utilities" | "food" | "transport" | "children";
+export type GroupId = "housing" | "utilities" | "food" | "transport" | "children" | "other";
 export interface Line { id: string; label: string; group: GroupId; month: number }
 export interface ColResult { lines: Line[]; groups: { id: GroupId; label: string; month: number; share: number; pct: number }[]; month: number; year: number }
 
 export const GROUP_LABELS: Record<GroupId, string> = {
-  housing: "Housing", utilities: "Utilities and phone", food: "Food", transport: "Getting around", children: "Children",
+  housing: "Housing", utilities: "Utilities and phone", food: "Food", transport: "Getting around", children: "Children", other: "Your additions",
 };
 
 export const propertyTaxYear = (rate: number, assessed: number) => rate * assessed;

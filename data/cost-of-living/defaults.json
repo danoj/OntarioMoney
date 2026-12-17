@@ -181,9 +181,9 @@
     "twoOrMoreAdults": 2
   },
   "children": {
-    "clothingMonth": 93,
+    "clothingMonth": 92.5,
     "schoolActivitiesMonth": 110,
-    "careHealthMonth": 54,
+    "careHealthMonth": 54.1667,
     "kind": "published",
     "source": "Per child, a year, 2023 dollars (MoneySense 2023, updating its middle-class two-child estimate with inflation): clothing $1,110, recreation and school supplies $1,320, personal care $330 and health care $320. Cross-checks with Statistics Canada's 2023 study of the cost of raising a child (clothing $19,020 over 18 years, in 2017 dollars). Food, housing, transport and child care are counted in their own lines.",
     "asOf": "2023"

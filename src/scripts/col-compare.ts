@@ -9,7 +9,7 @@ import { money } from "../lib/site";
 import { reformat } from "./money-input";
 
 const PROFILE_KEY = "ontario-money-profile-v1";
-const COLORS: Record<GroupId, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)" };
+const COLORS: Record<GroupId, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)", other: "var(--ink-3)" };
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const num = (v: string | null | undefined) => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; };
 const fmt = (n: number) => Math.round(n).toLocaleString("en-CA");

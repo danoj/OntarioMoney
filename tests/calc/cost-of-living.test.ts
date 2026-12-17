@@ -141,8 +141,8 @@ describe("people: children, relatives and cars", () => {
   it("each child adds clothing, school/activities and personal care, per child", () => {
     const none = run(P(2)), two = run(P(2, 2)), three = run(P(2, 3));
     expect(L(none, "kidsClothing")).toBe(0);
-    expect(L(two, "kidsClothing")).toBe(186); expect(L(two, "kidsSchool")).toBe(220); expect(L(two, "kidsCare")).toBe(108);
-    expect(L(three, "kidsClothing")).toBe(279);
+    expect(L(two, "kidsClothing")).toBe(185); expect(L(two, "kidsSchool")).toBe(220); expect(L(two, "kidsCare")).toBe(108);
+    expect(L(three, "kidsClothing")).toBe(278);
   });
   it("children and relatives raise food, electricity, water and phone", () => {
     const base = run(P(2)), more = run(P(2, 1, 1));

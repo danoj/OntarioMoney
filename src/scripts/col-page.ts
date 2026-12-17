@@ -9,7 +9,7 @@ import { money } from "../lib/site";
 import { reformat } from "./money-input";
 
 const PROFILE_KEY = "ontario-money-profile-v1";
-const COLORS: Record<GroupId, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)" };
+const COLORS: Record<GroupId, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)", other: "var(--ink-3)" };
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const num = (v: string | null | undefined) => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; };
 const fmt = (n: number) => Math.round(n).toLocaleString("en-CA");
@@ -20,11 +20,12 @@ interface Data { cmpCities: { slug: string; name: string }[]; food: { perUnit: n
 const D: Data = JSON.parse($("colData").textContent!);
 
 interface State {
+  extra: { n: string; v: number }[];
   adults: number; kids: number; others: number; cars: number | null; care: number | null; ten: "rent" | "own"; ga: "car" | "transit"; as: "typical" | "standard" | "custom"; assessed: number;
   type: DwellingType | null; size: DwellingSize; sqft: number | null;
   price: number | null; gasPrice: number | null; litres: number | null; edits: Record<string, number>;
 }
-const fresh = (): State => ({ adults: 2, kids: 0, others: 0, cars: null, care: null, ten: "rent", ga: "car", as: "typical", assessed: 0, type: null, size: "average", sqft: null, price: null, gasPrice: null, litres: null, edits: {} });
+const fresh = (): State => ({ adults: 2, kids: 0, others: 0, cars: null, care: null, ten: "rent", ga: "car", as: "typical", assessed: 0, type: null, size: "average", sqft: null, price: null, gasPrice: null, litres: null, edits: {}, extra: [] });
 let S = fresh();
 const people = (): People => ({ adults: S.adults, kids: S.kids, others: S.others, cars: S.cars ?? defaultCars(S.adults), kidsInCare: Math.min(S.care ?? defaultInCare(S.kids), S.kids) });
 const preset = (): HouseholdKind | null => (["single", "couple", "family"] as HouseholdKind[]).find((k) => { const h = households[k]; return h.adults === S.adults && h.kids === S.kids && h.others === S.others; }) ?? null;
@@ -43,7 +44,7 @@ function input(): ColInput {
 }
 function lines(): { base: Line[]; shown: Line[]; inp: ColInput } {
   const inp = input();
-  const base = costOfLiving(inp).lines;
+  const base = [...costOfLiving(inp).lines, ...S.extra.map((x, i): Line => ({ id: "x" + i, label: x.n, group: "other", month: Math.round(x.v) }))];
   const shown = base.map((l) => (S.edits[l.id] != null ? { ...l, month: S.edits[l.id] } : l));
   return { base, shown, inp };
 }
@@ -54,15 +55,16 @@ function how(inp: ColInput): string {
     ? `${money(D.muni.avgDwelling)} for an average home in ${D.muni.name} × ${(e.valueFactor * e.sizeFactor).toFixed(2)} (${e.work.value}) = ${money(inp.assessedValue)} assessed`
     : S.as === "standard" ? `A set ${money(D.muni.standard)} assessed value, the same in every city, so cities compare like for like` : `Your own assessed value`;
 }
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 const field = (inner: string) => `<div class="om-field" style="margin-top:8px">${inner}</div>`;
 function working(id: string, inp: ColInput): string {
   const e = estimates(dtype(), sqft(), persons());
   const d = (inner: string) => `<details><summary>Show the working</summary>${inner}</details>`;
   switch (id) {
     case "propertyTax": {
-      return d(field(`<label for="w_asmt">Assessed value (2016 base, not today's price)</label><div class="om-money"><input class="om-input" id="w_asmt" inputmode="numeric" autocomplete="off" value="${fmt(inp.assessedValue)}" /></div><span class="om-help"><span id="w_how">${how(inp)}</span>.<br>Tax: ${(D.muni.rate * 100).toFixed(3)}% × ${money(inp.assessedValue)} ÷ 12 = <span id="w_ptax">${money(propertyTaxYear(inp.taxRate, inp.assessedValue) / 12)}</span> a month.</span>`));
+      return d(field(`<label for="w_asmt">Assessed value (2016 base, not today's price)</label><div class="om-money"><input class="om-input" id="w_asmt" inputmode="numeric" autocomplete="off" value="${fmt(inp.assessedValue)}" /></div><span class="om-help"><span id="w_how">${how(inp)}</span>.<br>Tax: ${(D.muni.rate * 100).toFixed(4)}% × <span id="w_ptaxA">${money(inp.assessedValue)}</span> ÷ 12 = <span id="w_ptax">${money(propertyTaxYear(inp.taxRate, inp.assessedValue) / 12)}</span> a month.</span>`));
     }
-    case "mortgage": return d(field(`<label for="w_price">Home price</label><div class="om-money"><input class="om-input" id="w_price" inputmode="numeric" autocomplete="off" value="${inp.homePrice ? fmt(inp.homePrice) : ""}" /></div><span class="om-help">${D.ctx.market ? `Average sold price for a ${dwellingTypes[dtype()].label.toLowerCase()}: ${money(D.ctx.market.pricesByType[dtype()])} (Nov 2026, see Methodology), × ${e.sizeFactor.toFixed(2)} for ${fmt(sqft())} sq ft against ${fmt(dwellingTypes[dtype()].sqft.average)} typical. ` : "Enter a price. "}20% down, ${(inp.mortgageRate * 100).toFixed(2)}%, ${inp.amortYears} years. For other terms use the <a href="/mortgage-payment-calculator/">mortgage calculator</a>.</span>`));
+    case "mortgage": return d(field(`<label for="w_price">Home price</label><div class="om-money"><input class="om-input" id="w_price" inputmode="numeric" autocomplete="off" value="${inp.homePrice ? fmt(inp.homePrice) : ""}" /></div><span class="om-help">${D.ctx.market ? `Average sold price for a ${dwellingTypes[dtype()].label.toLowerCase()}: ${money(D.ctx.market.pricesByType[dtype()])} (Nov 2026, see Methodology), × ${e.sizeFactor.toFixed(2)} for ${fmt(sqft())} sq ft against ${fmt(dwellingTypes[dtype()].sqft.average)} typical, rounded to the nearest $1,000. ` : "Enter a price. "}20% down, ${(inp.mortgageRate * 100).toFixed(2)}%, ${inp.amortYears} years. For other terms use the <a href="/mortgage-payment-calculator/">mortgage calculator</a>.</span>`));
     case "gas": return d(field(`<label for="w_gp">Price per litre</label><div class="om-money"><input class="om-input" id="w_gp" inputmode="decimal" autocomplete="off" value="${inp.gasPrice.toFixed(2)}" /></div><label for="w_lt" style="margin-top:6px">Litres a month, per car</label><input class="om-input" id="w_lt" inputmode="numeric" autocomplete="off" value="${inp.litres}" /><span class="om-help">${inp.vehicles} car${inp.vehicles > 1 ? "s" : ""} × ${inp.litres} L × $${inp.gasPrice.toFixed(2)} = <span id="w_gas">${money(inp.gasPrice * inp.litres * inp.vehicles)}</span></span>`));
     case "food": { const u = foodUnits(people()); return d(`<p class="om-help" style="margin-top:6px">$${D.food.perUnit} × ${u.toFixed(2)} adult equivalents (first adult 1, ${S.adults > 1 || S.others ? `${S.adults - 1 + S.others} more adult${S.adults - 1 + S.others === 1 ? "" : "s"} or relative${S.adults - 1 + S.others === 1 ? "" : "s"} at 0.5, ` : ""}${S.kids ? `${S.kids} child${S.kids === 1 ? "" : "ren"} at 0.3` : "no children"}) = ${money(inp.food)} a month.</p>`); }
     case "internet": return d(`<p class="om-help" style="margin-top:6px">$${D.net.home} home internet + $${D.net.phone} × ${S.adults + S.others} adult${S.adults + S.others === 1 ? "" : "s"} or relative${S.adults + S.others === 1 ? "" : "s"} for a phone = ${money(D.net.home + D.net.phone * (S.adults + S.others))} a month.</p>`);
@@ -82,20 +84,21 @@ function working(id: string, inp: ColInput): string {
 
 let built = "";
 const OPEN = new Set<string>();
+let EXPAND_ALL = false;
 function build() {
   const { shown, inp } = lines();
-  const key = shown.map((l) => l.id).join(",") + S.adults + S.kids + S.others + dtype() + sqft() + (S.cars ?? "") + (S.care ?? "");
+  const key = shown.map((l) => l.id).join(",") + S.adults + S.kids + S.others + dtype() + sqft() + (S.cars ?? "") + (S.care ?? "") + S.extra.map((x) => x.n).join("|");
   if (key === built) return;
   built = key;
-  const groups: GroupId[] = ["housing", "utilities", "food", "transport", "children"];
+  const groups: GroupId[] = ["housing", "utilities", "food", "transport", "children", "other"];
   $("lines").innerHTML = groups.map((g) => {
     const rows = shown.filter((l) => l.group === g);
     if (!rows.length) return "";
-    return `<details class="col-cat" data-g="${g}"${OPEN.has(g) ? " open" : ""}><summary><span class="cat-nm"><i style="background:${COLORS[g]}"></i>${GROUP_LABELS[g]}</span><span class="cat-amt" data-gt="${g}"></span><span class="cat-pc" data-gp="${g}"></span></summary>` + rows.map((l) => {
-      const m = (l.id === "rent" && bedrooms(people()) === "3" && D.meta.rent3) || D.meta[l.id] || { kind: "estimate", source: "", asOf: "" };
-      const tag = m.kind === "published" ? "Published" : m.kind === "data" ? "Data" : "Estimate";
+    return `<details class="col-cat" data-g="${g}"${OPEN.has(g) || EXPAND_ALL ? " open" : ""}><summary><span class="cat-nm"><i style="background:${COLORS[g]}"></i>${GROUP_LABELS[g]}</span><span class="cat-amt" data-gt="${g}"></span><span class="cat-pc" data-gp="${g}"></span></summary>` + rows.map((l) => {
+      const m = l.id.startsWith("x") ? { kind: "yours", source: "You added this line.", asOf: "" } : (l.id === "rent" && bedrooms(people()) === "3" && D.meta.rent3) || D.meta[l.id] || { kind: "estimate", source: "", asOf: "" };
+      const tag = m.kind === "yours" ? "Your number" : m.kind === "published" ? "Published" : m.kind === "data" ? "Data" : "Estimate";
       const blank = (l.id === "rent" && !inp.rent) || (l.id === "mortgage" && !inp.homePrice);
-      return `<div class="col-row" data-id="${l.id}"><label class="nm" for="a_${l.id}">${l.label}</label><div class="om-money"><input class="om-input" id="a_${l.id}" data-line="${l.id}" inputmode="numeric" autocomplete="off" value="${blank ? "" : fmt(l.month)}" placeholder="${blank ? "enter" : ""}" /></div><div class="src" data-kind="${m.kind}" data-tag="${tag}"><span class="tag ${m.kind}">${tag}</span><span class="srctxt">${m.source}${m.asOf ? ` (${m.asOf})` : ""}</span></div>${working(l.id, inp)}</div>`;
+      return `<div class="col-row" data-id="${l.id}"><label class="nm" for="a_${l.id}">${esc(l.label)}${l.id.startsWith("x") ? ` <button type="button" class="col-rm" data-rm="${l.id.slice(1)}" aria-label="Remove ${esc(l.label)}">Remove</button>` : ""}</label><div class="om-money"><input class="om-input" id="a_${l.id}" data-line="${l.id}" inputmode="numeric" autocomplete="off" value="${blank ? "" : fmt(l.month)}" placeholder="${blank ? "enter" : ""}" /></div><div class="src" data-kind="${m.kind}" data-tag="${tag}"><span class="tag ${m.kind}">${tag}</span><span class="srctxt">${m.source}${m.asOf ? ` (${m.asOf})` : ""}</span></div>${working(l.id, inp)}</div>`;
     }).join("") + "</details>";
   }).join("");
 }
@@ -126,6 +129,7 @@ function render() {
   $("heroSub").textContent = `that's ${money(r.year)} a year, for ${who} ${S.ten === "rent" ? "renting" : "owning"} ${/^[aeiou]/.test(home) ? "an" : "a"} ${home} of about ${fmt(sqft())} sq ft${S.ga === "car" ? ` and driving ${pe.cars} car${pe.cars === 1 ? "" : "s"}` : " and taking transit"}.`;
   donut(r.groups, r.month);
   const wh = document.getElementById("w_how"); if (wh) wh.textContent = how(inp);
+  const wa = document.getElementById("w_ptaxA"); if (wa) wa.textContent = money(inp.assessedValue);
   const w1 = document.getElementById("w_ptax"); if (w1) w1.textContent = money(propertyTaxYear(inp.taxRate, inp.assessedValue) / 12);
   const w2 = document.getElementById("w_gas"); if (w2) w2.textContent = money(inp.gasPrice * inp.litres * inp.vehicles);
   $("asmtField").hidden = S.ten !== "own";
@@ -133,12 +137,13 @@ function render() {
   $("careField").hidden = S.kids === 0;
   $("asHelp").textContent = S.as === "typical"
     ? `Worked out for this home from ${D.muni.name}'s own filing: ${money(inp.assessedValue)}, on the 2016 base. Not today's price.`
-    : S.as === "standard" ? `A set ${money(D.muni.standard)} on the 2016 base, the same in every city, for comparing.` : "Type the assessed value from your tax bill, under Property tax.";
-  $("ptWork").textContent = `Working: ${(D.muni.rate * 100).toFixed(3)}% × ${money(inp.assessedValue)} = ${money(D.muni.rate * inp.assessedValue)} a year.`;
+    : S.as === "standard" ? `A set ${money(D.muni.standard)} on the 2016 base, the same in every city, for comparing.` : "Type the assessed value from your tax bill: open Housing, then Property tax, then Show the working.";
+  $("ptWork").textContent = `Working: ${(D.muni.rate * 100).toFixed(4)}% × ${money(inp.assessedValue)} = ${money(D.muni.rate * inp.assessedValue)} a year.`;
   takeHome(r.month);
   relabel();
   save();
   updateCompareLink();
+  nextLinks(r.month, inp);
 }
 
 function donut(groups: { id: GroupId; label: string; month: number; share: number; pct: number }[], total: number) {
@@ -157,12 +162,36 @@ function donut(groups: { id: GroupId; label: string; month: number; share: numbe
 function qs(): string {
   return location.search ? location.search.slice(1) : "";
 }
+/** The take-home pay a month needs a salary of about this much (same engine as the salary page). */
+function grossFor(monthly: number): number {
+  const take = (g: number) => salaryAfterTax({ salary: g }, rates as unknown as RatesYear).takeHome / 12;
+  let lo = 0, hi = 1_000_000;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (take(mid) < monthly) lo = mid; else hi = mid; }
+  return Math.round(hi / 100) * 100;
+}
+/** "Keep going" links carry this page's numbers into the other tools. */
+function nextLinks(monthly: number, inp: ColInput) {
+  const base = "https://ontariomoney.ca";
+  const set = (id: string, path: string, q: Record<string, number | string>) => {
+    const a = document.getElementById(id) as HTMLAnchorElement | null; if (!a) return;
+    const p = new URLSearchParams(); for (const [k, v] of Object.entries(q)) if (v !== 0 && v !== "") p.set(k, String(v));
+    a.href = base + path + (p.toString() ? "?" + p.toString() : "");
+  };
+  const gross = monthly > 0 ? grossFor(monthly) : 0;
+  const price = S.ten === "own" || inp.homePrice > 0 ? Math.round(inp.homePrice) : 0;
+  set("nxSalary", "/salary-after-tax-ontario/", { salary: gross });
+  set("nxRent", "/rent-vs-buy/", { price, rent: Math.round(inp.rent) });
+  set("nxMort", "/mortgage-payment-calculator/", { price });
+  set("nxAfford", "/how-much-mortgage-can-i-afford/", { salary: gross });
+}
+
 /** A line the person has typed over is no longer our figure, so its label says so. */
 function relabel() {
   document.querySelectorAll<HTMLElement>(".col-row[data-id]").forEach((row) => {
     const src = row.querySelector<HTMLElement>(".src"); if (!src) return;
     const tag = src.querySelector<HTMLElement>(".tag"), txt = src.querySelector<HTMLElement>(".srctxt"); if (!tag || !txt) return;
     if (!txt.dataset.orig) txt.dataset.orig = txt.innerHTML;
+    if (src.dataset.kind === "yours") return;
     const mine = S.edits[row.dataset.id!] != null;
     tag.className = "tag " + (mine ? "yours" : src.dataset.kind);
     tag.textContent = mine ? "Your number" : src.dataset.tag!;
@@ -201,6 +230,7 @@ function save() {
     if (S.ten === "own") q.set("as", S.as);
     if (S.as === "custom") q.set("av", String(Math.round(S.assessed)));
     for (const [k, v] of Object.entries(S.edits)) q.set("e_" + k, String(Math.round(v)));
+    if (S.extra.length) q.set("x", S.extra.map((x) => `${x.n.replace(/[~,]/g, " ")}~${Math.round(x.v)}`).join(","));
     history.replaceState(null, "", location.pathname + "?" + q.toString());
   } catch { /* ignore */ }
 }
@@ -231,6 +261,7 @@ function fromUrl() {
   const as = q.get("as"); if (as === "typical" || as === "standard" || as === "custom") S.as = as;
   if (q.has("av")) S.assessed = num(q.get("av"));
   q.forEach((v, k) => { if (k.startsWith("e_")) S.edits[k.slice(2)] = num(v); });
+  if (q.has("x")) S.extra = q.get("x")!.split(",").slice(0, 12).map((p) => { const [n, v] = p.split("~"); return { n: (n || "").slice(0, 40), v: num(v) }; }).filter((x) => x.n);
 }
 
 export function initColPage() {
@@ -263,7 +294,7 @@ export function initColPage() {
   $("sqft").addEventListener("blur", () => { const el = $("sqft") as HTMLInputElement; if (num(el.value) < 200) { note(`Floor area needs to be at least 200 sq ft. We kept ${fmt(sqft())} sq ft.`); el.value = fmt(sqft()); } });
   $("lines").addEventListener("focusout", (ev) => {
     const t = ev.target as HTMLInputElement;
-    if (t.dataset?.line && t.value.trim() === "") { delete S.edits[t.dataset.line]; const rent = t.dataset.line === "rent" || t.dataset.line === "mortgage"; render(); if (!rent) note("That box was empty, so we went back to our figure."); }
+    if (t.dataset?.line && !t.dataset.line.startsWith("x") && t.value.trim() === "") { delete S.edits[t.dataset.line]; const rent = t.dataset.line === "rent" || t.dataset.line === "mortgage"; render(); if (!rent) note("That box was empty, so we went back to our figure."); }
   });
   document.querySelectorAll<HTMLInputElement>('input[name="ten"]').forEach((e) => e.addEventListener("change", () => { S.ten = e.value as "rent" | "own"; render(); }));
   document.querySelectorAll<HTMLInputElement>('input[name="ga"]').forEach((e) => e.addEventListener("change", () => {
@@ -272,14 +303,15 @@ export function initColPage() {
     syncControls(); render();
   }));
   document.querySelectorAll<HTMLInputElement>('input[name="as"]').forEach((e) => e.addEventListener("change", () => {
+    if (e.value === "custom" && !S.assessed) { S.as = "typical"; S.assessed = Math.round(input().assessedValue); }
     S.as = e.value as State["as"];
-    if (S.as === "custom" && !S.assessed) S.assessed = Math.round(input().assessedValue);
     delete S.edits.propertyTax; built = ""; render();
     if (S.as === "custom") document.getElementById("w_asmt")?.closest("details")?.setAttribute("open", "");
   }));
   $("lines").addEventListener("input", (ev) => {
     const t = ev.target as HTMLInputElement;
-    if (t.dataset.line) { reformat(t); if (t.value.trim() === "") delete S.edits[t.dataset.line]; else S.edits[t.dataset.line] = num(t.value); }
+    if (t.dataset.line && t.dataset.line.startsWith("x")) { reformat(t); const i = Number(t.dataset.line.slice(1)); if (S.extra[i]) S.extra[i].v = num(t.value); }
+    else if (t.dataset.line) { reformat(t); if (t.value.trim() === "") delete S.edits[t.dataset.line]; else S.edits[t.dataset.line] = num(t.value); }
     else if (t.id === "w_asmt") { reformat(t); S.assessed = num(t.value); S.as = "custom"; radio("asC"); delete S.edits.propertyTax; }
     else if (t.id === "w_price") { reformat(t); S.price = num(t.value); delete S.edits.mortgage; delete S.edits.maintenance; }
     else if (t.id === "w_gp") { S.gasPrice = num(t.value); delete S.edits.gas; }
@@ -291,16 +323,36 @@ export function initColPage() {
     if (!t.classList.contains("col-cat")) return;
     const g = t.dataset.g!; if ((t as HTMLDetailsElement).open) OPEN.add(g); else OPEN.delete(g);
     const cats = [...document.querySelectorAll<HTMLDetailsElement>("details.col-cat")];
+    EXPAND_ALL = cats.length > 0 && cats.every((c) => c.open);
     $("expAll").textContent = cats.every((c) => c.open) ? "Collapse all" : "Expand all";
   }, true);
   $("expAll").addEventListener("click", () => {
     const cats = [...document.querySelectorAll<HTMLDetailsElement>("details.col-cat")];
     const open = !cats.every((c) => c.open);
+    EXPAND_ALL = open; if (!open) OPEN.clear();
     cats.forEach((c) => { c.open = open; if (open) OPEN.add(c.dataset.g!); else OPEN.delete(c.dataset.g!); });
     $("expAll").textContent = open ? "Collapse all" : "Expand all";
   });
   { const sel = $("cmpSel") as HTMLSelectElement; if ([...sel.options].some((o) => o.value === "toronto")) sel.value = "toronto"; }
   $("cmpSel").addEventListener("change", updateCompareLink);
+  // A count box left empty goes back to its current value instead of staying blank.
+  for (const [id] of counts) $(id).addEventListener("blur", () => { const el = $(id) as HTMLInputElement; if (el.value.trim() === "") { syncControls(); note("That box was empty, so we kept the earlier number."); } });
+  // Add a cost of your own.
+  const addLine = () => {
+    const n = ($("addName") as HTMLInputElement), v = ($("addAmt") as HTMLInputElement);
+    const name = n.value.trim().slice(0, 40), amt = num(v.value);
+    if (!name || !(amt > 0)) { note("Give the cost a name and an amount a month above $0, for example Pets 120."); return; }
+    if (S.extra.length >= 12) { note("That's the most extra lines we keep (12)."); return; }
+    S.extra.push({ n: name, v: amt }); n.value = ""; v.value = ""; note("");
+    OPEN.add("other"); render();
+  };
+  $("addBtn").addEventListener("click", addLine);
+  ["addName", "addAmt"].forEach((id) => $(id).addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter") { e.preventDefault(); addLine(); } }));
+  $("addAmt").addEventListener("input", () => reformat($("addAmt") as HTMLInputElement));
+  $("lines").addEventListener("click", (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>("[data-rm]"); if (!b) return;
+    S.extra.splice(Number(b.dataset.rm), 1); render();
+  });
   // Changing city keeps who lives there and the kind of home, but drops amounts typed for the old city.
   $("citySel").addEventListener("change", () => {
     const q = new URLSearchParams(location.search);
@@ -311,7 +363,7 @@ export function initColPage() {
   });
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("reset").addEventListener("click", () => {
-    S = fresh(); built = ""; OPEN.clear(); note("");
+    S = fresh(); built = ""; OPEN.clear(); EXPAND_ALL = false; note("");
     const sel = $("cmpSel") as HTMLSelectElement; sel.value = [...sel.options].some((o) => o.value === "toronto") ? "toronto" : sel.options[0].value;
     syncControls(); render();
   });
