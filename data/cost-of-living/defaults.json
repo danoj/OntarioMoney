@@ -31,7 +31,7 @@
       "child": 0.3
     },
     "kind": "estimate",
-    "source": "Statistics Canada Survey of Household Spending 2023: $8,659 a year on food from stores for the average Canadian household ($722 a month, about 1.5 adult equivalents). Scaled with the OECD-modified equivalence scale: first adult 1, each other adult or relative 0.5, each child 0.3. Restaurants not included.",
+    "source": "Statistics Canada Survey of Household Spending 2023: $8,659 a year on food from stores for the average Canadian household ($722 a month, about 1.5 adult equivalents). Scaled to household size (first adult 1, each other adult or relative 0.5, each child 0.3) and to the area by the health unit's Nutritious Food Basket cost against the Ontario average. Restaurants not included.",
     "asOf": "2023"
   },
   "internet": {
@@ -187,5 +187,53 @@
     "kind": "published",
     "source": "Per child, a year, 2023 dollars (MoneySense 2023, updating its middle-class two-child estimate with inflation): clothing $1,110, recreation and school supplies $1,320, personal care $330 and health care $320. Cross-checks with Statistics Canada's 2023 study of the cost of raising a child (clothing $19,020 over 18 years, in 2017 dollars). Food, housing, transport and child care are counted in their own lines.",
     "asOf": "2023"
+  },
+  "nfb": {
+    "provincial": 1229,
+    "asOf": "2024",
+    "source": "Public Health Ontario, Food Insecurity and Food Affordability in Ontario (Apr 2025), Appendix C: average monthly Nutritious Food Basket cost for a family of four, by public health unit, 2024. The basket is a basic home-cooked shopping list, so we use each health unit's cost against the Ontario average (1.00) only to adjust food prices by area, not as a spending figure.",
+    "byUnit": {
+      "Region of Waterloo": 1167,
+      "Toronto": 1205,
+      "Ottawa": 1249,
+      "City of Hamilton": 1157,
+      "Middlesex-London": 1198,
+      "Simcoe Muskoka": 1307,
+      "Peel": 1185,
+      "Brant County": 1185,
+      "Halton": 1263,
+      "Wellington-Dufferin-Guelph": 1371,
+      "Kingston, Frontenac, Lennox and Addington": 1276,
+      "Durham": 1236,
+      "Sudbury and Districts": 1269,
+      "York": 1272,
+      "Windsor-Essex": 1192,
+      "Thunder Bay": 1181,
+      "Peterborough": 1289,
+      "Eastern Ontario": 1180
+    },
+    "unitFor": {
+      "kitchener": "Region of Waterloo",
+      "waterloo": "Region of Waterloo",
+      "cambridge": "Region of Waterloo",
+      "toronto": "Toronto",
+      "ottawa": "Ottawa",
+      "hamilton": "City of Hamilton",
+      "london": "Middlesex-London",
+      "barrie": "Simcoe Muskoka",
+      "brampton": "Peel",
+      "mississauga": "Peel",
+      "brantford": "Brant County",
+      "burlington": "Halton",
+      "oakville": "Halton",
+      "guelph": "Wellington-Dufferin-Guelph",
+      "kingston": "Kingston, Frontenac, Lennox and Addington",
+      "oshawa": "Durham",
+      "greater-sudbury": "Sudbury and Districts",
+      "vaughan": "York",
+      "windsor": "Windsor-Essex",
+      "thunder-bay": "Thunder Bay",
+      "peterborough": "Peterborough"
+    }
   }
 }

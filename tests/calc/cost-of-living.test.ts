@@ -136,7 +136,7 @@ describe("people: children, relatives and cars", () => {
     expect(foodUnits({ adults: 2, kids: 0, others: 0 })).toBeCloseTo(1.5, 6);
     expect(foodUnits({ adults: 2, kids: 2, others: 0 })).toBeCloseTo(2.1, 6);
     expect(foodUnits({ adults: 2, kids: 2, others: 2 })).toBeCloseTo(3.1, 6);
-    expect(L(run(P(2, 2)), "food")).toBe(1012);
+    expect(L(run(P(2, 2)), "food")).toBe(Math.round(482 * 2.1 * (1167 / 1229)));
   });
   it("each child adds clothing, school/activities and personal care, per child", () => {
     const none = run(P(2)), two = run(P(2, 2)), three = run(P(2, 3));
@@ -185,7 +185,7 @@ describe("comparing two cities", () => {
     expect(c.groups.reduce((t, g) => t + g.b, 0)).toBeCloseTo(c.b, 6);
     for (const g of c.groups) expect(g.lines.reduce((t, l) => t + l.b - l.a, 0)).toBeCloseTo(g.b - g.a, 6);
     expect(c.groups.find((g) => g.id === "housing")!.b - c.groups.find((g) => g.id === "housing")!.a).toBeGreaterThan(0);
-    expect(c.groups.find((g) => g.id === "food")!.b).toBeCloseTo(c.groups.find((g) => g.id === "food")!.a, 6);
+    expect(c.groups.find((g) => g.id === "food")!.b / c.groups.find((g) => g.id === "food")!.a).toBeCloseTo(1205 / 1167, 2);
   });
   it("same property value in both cities leaves only the rate to differ", () => {
     const a = run("kitchener", { tenure: "own", mode: "standard" }).lines.find((l) => l.id === "propertyTax")!.month;
@@ -199,5 +199,33 @@ describe("comparing two cities", () => {
     expect(need).toBeGreaterThan(98500); expect(need).toBeLessThan(98700);
     expect(incomeToMatch(90000, 4000, 3500, th)!).toBeLessThan(90000);
     expect(incomeToMatch(10000, 5000, 1000, th)).toBeNull();
+  });
+});
+
+describe("area food prices", () => {
+  const cities = compareCities();
+  it("food follows the health unit's Nutritious Food Basket against the Ontario average", () => {
+    const food = (slug: string) => costOfLiving(inputFor(cities.find((c) => c.slug === slug)!.ctx, { people: { adults: 2, kids: 0, others: 0, cars: 2, kidsInCare: 0 }, type: "house", sqft: 1900, tenure: "rent", getAround: "car", mode: "typical" })).lines.find((l) => l.id === "food")!.month;
+    expect(food("toronto")).toBe(Math.round(482 * 1.5 * (1205 / 1229)));
+    expect(food("guelph")).toBeGreaterThan(food("toronto"));
+    expect(food("guelph")).toBeGreaterThan(food("hamilton"));
+  });
+});
+
+describe("gasoline by city", () => {
+  const cities = compareCities();
+  const price = (slug: string) => cities.find((c) => c.slug === slug)!.ctx.gasPrice;
+  it("surveyed cities use their own weekly survey price", () => {
+    expect(price("ottawa")).not.toBe(price("london"));
+    expect(price("toronto")).toBeGreaterThan(1.2); expect(price("toronto")).toBeLessThan(1.9);
+  });
+  it("Mississauga uses Toronto's price, Kitchener the southern Ontario average", () => {
+    expect(price("mississauga")).toBe(price("toronto"));
+    expect(price("kitchener")).not.toBe(price("toronto"));
+  });
+  it("gas line = price × litres × cars", () => {
+    const k = cities.find((c) => c.slug === "kitchener")!;
+    const r = costOfLiving(inputFor(k.ctx, { people: { adults: 2, kids: 0, others: 0, cars: 2, kidsInCare: 0 }, type: "house", sqft: 1900, tenure: "rent", getAround: "car", mode: "typical" }));
+    expect(r.lines.find((l) => l.id === "gas")!.month).toBeCloseTo(k.ctx.gasPrice * 100 * 2, 6);
   });
 });

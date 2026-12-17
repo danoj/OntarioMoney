@@ -82,7 +82,7 @@ function render() {
   $("expAll").textContent = cats.length && cats.every((c) => c.open) ? "Collapse all" : "Expand all";
 
   // Notes and links
-  $("notes").innerHTML = [A, B].map((c) => `<li><span><strong>${esc(c.name)}</strong> property tax rate ${(c.rate * 100).toFixed(3)}% (FIR ${c.year}). ${esc(c.note)}</span></li>`).join("") + `<li><span>Other lines use the same Ontario-wide figures in both cities for now.</span></li>`;
+  $("notes").innerHTML = [A, B].map((c) => `<li><span><strong>${esc(c.name)}</strong> property tax rate ${(c.rate * 100).toFixed(3)}% (FIR ${c.year}). ${esc(c.note)}</span></li>`).join("") + `<li><span>Gasoline: Ontario weekly fuel survey. Food: public health unit food prices. Electricity, heating, water, insurance and internet are the same Ontario-wide figures in both cities for now.</span></li>`;
   const q = qsParams();
   $("goLinks").innerHTML = [A, B].filter((c) => c.live).map((c) => { const p = new URLSearchParams(q); p.delete("a"); p.delete("b"); p.delete("inc"); p.delete("pt"); return `<a href="/cost-of-living/${c.slug}/?${p.toString()}">${esc(c.name)} in full, with every line editable</a>`; }).join(" · ");
   save();

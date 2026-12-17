@@ -5,6 +5,7 @@
 import fir2025 from "../../data/cost-of-living/fir-2025.json";
 import fir2024 from "../../data/cost-of-living/fir-2024.json";
 import defaults from "../../data/cost-of-living/defaults.json";
+import gas from "../../data/cost-of-living/gas.json";
 import rates from "../../data/rates-2026.json";
 import { assessedPerDwelling, type Ctx } from "./calc/cost-of-living";
 
@@ -52,7 +53,16 @@ export function ctxFor(m: Muni, c: CityDefaults): Ctx {
     market: mk ? { pricesByType: mk.pricesByType, rentByBedrooms: mk.rentByBedrooms } : null,
     transitPass: tr ? tr.pass : 0,
     mortgageRate: rates.housing.mortgageRate.rate, amortYears: rates.housing.defaults.amortYears,
+    foodFactor: foodFactorFor(m.slug).factor,
+    gasPrice: gasFor(m).cents / 100,
   };
+}
+
+/** Food price index for a municipality: its public health unit's Nutritious Food Basket against the Ontario average. 1 where we have no unit. */
+export function foodFactorFor(slug: string): { factor: number; unit: string | null } {
+  const unit = (defaults.nfb.unitFor as Record<string, string>)[slug] ?? null;
+  const cost = unit ? (defaults.nfb.byUnit as Record<string, number>)[unit] : undefined;
+  return cost ? { factor: cost / defaults.nfb.provincial, unit } : { factor: 1, unit: null };
 }
 
 /**
@@ -88,11 +98,11 @@ export function lineMeta(m: MuniYear, c: CityDefaults): Record<string, LineMeta>
     heat: est(`Scales with floor area and the kind of home.`),
     water: est(`Scales with people, plus a yard allowance for houses and townhouses. Set by each municipality.`),
     internet: est(d.internet.source, d.internet.asOf),
-    food: { kind: "estimate", source: d.food.source, asOf: d.food.asOf },
+    food: foodMeta(m.slug),
     kidsClothing: { kind: "published", source: d.children.source, asOf: d.children.asOf },
     kidsSchool: { kind: "published", source: "Recreation and school supplies combined: $1,320 a year per child (MoneySense 2023). See Methodology.", asOf: d.children.asOf },
     kidsCare: { kind: "published", source: "Personal care $330 and health care $320 a year per child (MoneySense 2023).", asOf: d.children.asOf },
-    gas: { kind: "estimate", source: d.gas.source, asOf: d.gas.asOf },
+    gas: gasMeta(m),
     autoIns: { kind: "published", source: `${d.autoInsurance.source}, $${d.autoInsurance.perYear.toLocaleString("en-CA")} a year per vehicle. Range $${d.autoInsurance.range[0].toLocaleString("en-CA")} to $${d.autoInsurance.range[1].toLocaleString("en-CA")}.`, asOf: d.autoInsurance.asOf },
     transit: tr ? { kind: "published", source: `${tr.name} monthly pass, one per adult`, asOf: tr.asOf } : { kind: "estimate", source: "No transit fare on file for this city. Type your own pass price.", asOf: "" },
     childcare: { kind: "published", source: d.childcare.source, asOf: d.childcare.asOf },
@@ -137,4 +147,45 @@ export function compareCities(): CompareCity[] {
       marketNote: `${m.name}: ${c.priceAsOf} benchmark home price and ${c.rentAsOf} rent, split by home type and bedrooms with Waterloo Region ratios. No transit pass price on file yet.` });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function foodMeta(slug: string): LineMeta {
+  const f = foodFactorFor(slug);
+  return f.unit
+    ? { kind: "data", source: `Statistics Canada average household food spending, scaled to household size and to ${f.unit} public health unit food prices (${Math.round(f.factor * 100)}% of the Ontario average, Public Health Ontario Nutritious Food Basket 2024). Restaurants not included.`, asOf: "2023 and 2024" }
+    : { kind: "estimate", source: defaults.food.source + " No area price data for this municipality yet.", asOf: defaults.food.asOf };
+}
+
+
+// ---------- Gasoline by city ----------
+
+type GasKey = keyof typeof gas.cents;
+/** Ontario's fuel survey covers 13 cities. A city in the list gets its own price. */
+const GAS_DIRECT: Record<string, GasKey> = {
+  ottawa: "ottawa", toronto: "toronto", windsor: "windsor", london: "london", peterborough: "peterborough", "st-catharines": "stcatharines",
+  "greater-sudbury": "sudbury", "sault-ste-marie": "sault", "thunder-bay": "thunderbay", "north-bay": "northbay", timmins: "timmins", kenora: "kenora", "parry-sound": "parrysound",
+};
+/** Cities in the Toronto or Niagara commuter area, close enough to use that city's price (labelled as such). */
+const GAS_NEAREST: Record<string, GasKey> = {
+  mississauga: "toronto", brampton: "toronto", vaughan: "toronto", markham: "toronto", "richmond-hill": "toronto", oakville: "toronto", burlington: "toronto", oshawa: "toronto", pickering: "toronto", ajax: "toronto", whitby: "toronto",
+  hamilton: "stcatharines", "niagara-falls": "stcatharines", welland: "stcatharines",
+};
+const GAS_NAMES: Record<GasKey, string> = { ottawa: "Ottawa", toronto: "Toronto", windsor: "Windsor", london: "London", peterborough: "Peterborough", stcatharines: "St. Catharines", sudbury: "Sudbury", sault: "Sault Ste. Marie",
+  thunderbay: "Thunder Bay", northbay: "North Bay", timmins: "Timmins", kenora: "Kenora", parrysound: "Parry Sound", southern: "Southern Ontario", northern: "Northern Ontario", ontario: "Ontario" };
+
+export interface GasPrice { cents: number; label: string; kind: "direct" | "nearest" | "average" }
+/** Gasoline price for a municipality: its own survey price, the nearest surveyed city's, or the southern or northern Ontario average. */
+export function gasFor(m: { slug: string; region: string }): GasPrice {
+  const c = gas.cents as Record<string, number>;
+  const direct = GAS_DIRECT[m.slug], near = GAS_NEAREST[m.slug];
+  if (direct && c[direct]) return { cents: c[direct], label: `${GAS_NAMES[direct]} price`, kind: "direct" };
+  if (near && c[near]) return { cents: c[near], label: `nearest surveyed city, ${GAS_NAMES[near]}`, kind: "nearest" };
+  const north = m.region === "Northeastern" || m.region === "Northwestern";
+  const key: GasKey = north ? "northern" : "southern";
+  return { cents: c[key], label: `${GAS_NAMES[key]} average, no survey in this city`, kind: "average" };
+}
+
+function gasMeta(m: MuniYear): LineMeta {
+  const g = gasFor(m);
+  return { kind: "published", source: `Regular gasoline $${(g.cents / 100).toFixed(3)} a litre (${g.label}), average of the last four weekly surveys. Government of Ontario Fuels Price Survey. 100 litres a car a month.`, asOf: `week of ${gas.asOf}` };
 }

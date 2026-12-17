@@ -1,0 +1,29 @@
+{
+ "source": "Government of Ontario, Fuels Price Survey: weekly average pump price of regular unleaded gasoline, cents a litre. Open Government Licence – Ontario.",
+ "url": "https://data.ontario.ca/dataset/fuels-price-survey-information",
+ "weeks": [
+  "2026-11-23",
+  "2026-11-30",
+  "2026-12-07",
+  "2026-12-14"
+ ],
+ "asOf": "2026-12-14",
+ "cents": {
+  "ottawa": 140.5,
+  "toronto": 147.3,
+  "windsor": 144.8,
+  "london": 147.3,
+  "peterborough": 132.5,
+  "stcatharines": 142.7,
+  "sudbury": 122,
+  "sault": 142.2,
+  "thunderbay": 141.9,
+  "northbay": 139.5,
+  "timmins": 159.4,
+  "kenora": 147.2,
+  "parrysound": 140.8,
+  "southern": 145.4,
+  "northern": 137.2,
+  "ontario": 144.4
+ }
+}

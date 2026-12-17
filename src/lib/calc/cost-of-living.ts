@@ -112,6 +112,10 @@ export interface Ctx {
   market: { pricesByType: Record<DwellingType, number>; rentByBedrooms: Record<"1" | "2" | "3", number> } | null;
   transitPass: number;
   mortgageRate: number; amortYears: number;
+  /** Area food prices against the Ontario average (1 = average), from the Nutritious Food Basket. */
+  foodFactor: number;
+  /** Regular gasoline, dollars a litre, for the city (or its nearest surveyed area). */
+  gasPrice: number;
 }
 export interface Selection { people: People; type: DwellingType; sqft: number; tenure: Tenure; getAround: GetAround; mode: AssessedMode }
 
@@ -136,8 +140,8 @@ export function inputFor(c: Ctx, s: Selection): ColInput {
     condoFee: Math.round(e.condoFee),
     electricity: Math.round(e.electricity), heat: Math.round(e.heat), water: Math.round(e.water),
     internet: defaults.internet.homeMonth + defaults.internet.phonePerAdultMonth * (P.adults + P.others),
-    food: Math.round(defaults.food.perUnitMonth * foodUnits(P)),
-    gasPrice: defaults.gas.pricePerLitre, litres: defaults.gas.litresPerVehicle, vehicles: P.cars, autoInsuranceYear: defaults.autoInsurance.perYear,
+    food: Math.round(defaults.food.perUnitMonth * foodUnits(P) * c.foodFactor),
+    gasPrice: c.gasPrice, litres: defaults.gas.litresPerVehicle, vehicles: P.cars, autoInsuranceYear: defaults.autoInsurance.perYear,
     transitPass: c.transitPass, adults: P.adults + P.others,
     kids: P.kids, kidsClothing: defaults.children.clothingMonth * P.kids, kidsSchoolActivities: defaults.children.schoolActivitiesMonth * P.kids, kidsCare: defaults.children.careHealthMonth * P.kids,
     childcareDay: defaults.childcare.perDay, childcareDays: defaults.childcare.daysPerMonth, childcareKids: Math.min(P.kidsInCare, P.kids),
