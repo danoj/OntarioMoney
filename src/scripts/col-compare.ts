@@ -1,3 +1,4 @@
+import { pickCity } from "../lib/where";
 import {
   costOfLiving, inputFor, defaultType, defaultCars, defaultInCare, sqftFor, households, dwellingTypes, compareCosts, incomeToMatch, GROUP_LABELS,
   type HouseholdKind, type DwellingType, type People, type Ctx, type GroupId,
@@ -135,6 +136,24 @@ const go = () => { sync(); render(); };
 
 export function initComparePage() {
   fromUrl();
+  // With no cities in the link, start from the nearest city to the visitor (approximate location, nothing stored); the menu still changes it.
+  const q0 = new URLSearchParams(location.search);
+  if (!q0.get("a")) {
+    let touched = false;
+    ($("cA") as HTMLSelectElement).addEventListener("change", () => { touched = true; });
+    (async () => {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);
+        const r = await fetch("/api/where", { cache: "no-store", signal: ctl.signal }); clearTimeout(t);
+        if (!r.ok) return;
+        const slug = pickCity(await r.json(), D.cities.map((c) => ({ slug: c.slug, name: c.name })));
+        if (slug && !touched) {
+          S.a = slug; if (S.b === S.a) S.b = (slug === "toronto" ? "ottawa" : "toronto");
+          go();
+        }
+      } catch { /* Kitchener stays */ }
+    })();
+  }
   $("cA").addEventListener("change", () => { S.a = ($("cA") as HTMLSelectElement).value; go(); });
   $("cB").addEventListener("change", () => { S.b = ($("cB") as HTMLSelectElement).value; go(); });
   $("swap").addEventListener("click", () => { [S.a, S.b] = [S.b, S.a]; go(); });

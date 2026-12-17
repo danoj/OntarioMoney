@@ -120,6 +120,14 @@ export function lineMeta(m: MuniYear, c: CityDefaults): Record<string, LineMeta>
 }
 
 
+/** The context a city page starts with: its own data, plus the benchmark market prices for the larger cities that have no detailed data. */
+export function cityCtxFor(m: Muni): Ctx {
+  const base = ctxFor(m, cityDataFor(m.slug));
+  if (base.market) return base;
+  const bench = compareCities().find((c) => c.slug === m.slug && c.basis === "benchmark");
+  return bench ? { ...base, market: bench.ctx.market } : base;
+}
+
 // ---------- Cities that can be compared ----------
 
 /** Rates and prices the site already tracks for 19 Ontario markets (data/rates-2026.json), matched to FIR municipalities. */

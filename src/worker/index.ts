@@ -237,6 +237,14 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const isAdmin = path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/admin/");
   if (!isApi && !isAdmin) return env.ASSETS ? env.ASSETS.fetch(req) : new Response("Not found", { status: 404 });
 
+  // Approximate location for the cost of living pages: what Cloudflare already knows about the request. Not stored, not cached.
+  if (path === "/api/where" && req.method === "GET") {
+    const cf = ((req as unknown as { cf?: Record<string, unknown> }).cf ?? {}) as Record<string, string | undefined>;
+    const num = (v: string | undefined) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+    return new Response(JSON.stringify({ country: cf.country ?? null, region: cf.region ?? null, city: cf.city ?? null, lat: num(cf.latitude), lon: num(cf.longitude) }),
+      { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  }
+
   if (req.method === "POST" && !sameOrigin(req)) return json({ error: "Wrong origin." }, 403);
 
   try {

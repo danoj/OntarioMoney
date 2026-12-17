@@ -3,7 +3,7 @@ import Base from "../../../layouts/Base.astro";
 import rates from "../../../../data/rates-2026.json";
 import defaults from "../../../../data/cost-of-living/defaults.json";
 import { costOfLiving, inputFor, sqftFor, dwellingTypes, dwellingSizes, households, GROUP_LABELS, defaultCars, type Ctx } from "../../../lib/calc/cost-of-living";
-import { latestMunis, rankingYear, ctxFor, compareCities, lineMeta, standardAssessed, dwellingShare, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
+import { latestMunis, rankingYear, ctxFor, cityCtxFor, compareCities, lineMeta, standardAssessed, dwellingShare, cityDataFor, isLive, pctText } from "../../../lib/cost-of-living";
 import { formatDate, money } from "../../../lib/site";
 
 export function getStaticPaths() {
@@ -16,7 +16,7 @@ const mk = CD.marketKey ? defaults.market[CD.marketKey] : null;
 const tr = CD.transitKey ? defaults.transit[CD.transitKey] : null;
 const place = m.kind === "City" || m.kind === "Town" || m.kind === "Village" ? m.name : `${m.name}`;
 const bench = compareCities().find((c) => c.slug === m.slug && c.basis === "benchmark");
-const ctx: Ctx = bench ? { ...ctxFor(m, CD), market: bench.ctx.market } : ctxFor(m, CD);
+const ctx: Ctx = cityCtxFor(m);
 const hasMarket = !!ctx.market;
 const r = costOfLiving(inputFor(ctx, { people: { adults: 2, kids: 0, others: 0, cars: defaultCars(2), kidsInCare: 0 }, type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical" }));
 const checked = formatDate(defaults.asOf);

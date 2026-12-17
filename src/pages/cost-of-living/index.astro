@@ -1,6 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { latestMunis, rankingYear, firYears, isLive, pctText } from "../../lib/cost-of-living";
+import { latestMunis, rankingYear, firYears, isLive, pctText, cityCtxFor } from "../../lib/cost-of-living";
+import { costOfLiving, inputFor, sqftFor, defaultCars, GROUP_LABELS, type GroupId } from "../../lib/calc/cost-of-living";
+import { CITY_COORDS } from "../../lib/where";
 import { formatDate, money } from "../../lib/site";
 import defaults from "../../../data/cost-of-living/defaults.json";
 
@@ -13,6 +15,19 @@ const med = (() => { const r = byRate.map((m) => m.rate); const h = r.length >> 
 const link = (slug: string, name: string) => (isLive(slug) ? `<a href="/cost-of-living/${slug}/">${name}</a>` : name);
 const checked = formatDate(defaults.asOf);
 const list = all.map((m) => ({ n: m.name, s: m.slug, live: isLive(m.slug), k: m.kind, u: m.upperTier }));
+// A starting picture for every city: a couple renting a house of about 1,900 sq ft with two cars. The page shows Kitchener
+// until the visitor's approximate location (or their own choice) picks another city.
+const GROUPS = Object.keys(GROUP_LABELS) as GroupId[];
+const starts = all.filter((m) => isLive(m.slug)).map((m) => {
+  const ctx = cityCtxFor(m);
+  const r = costOfLiving(inputFor(ctx, { people: { adults: 2, kids: 0, others: 0, cars: defaultCars(2), kidsInCare: 0 }, type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical" }));
+  return { s: m.slug, n: m.name, m: r.month, rent: !!ctx.market, g: Object.fromEntries(GROUPS.map((g) => [g, r.groups.find((x) => x.id === g)?.month ?? 0])), p: Object.fromEntries(GROUPS.map((g) => [g, r.groups.find((x) => x.id === g)?.pct ?? 0])), rate: m.rate };
+});
+const startBy = new Map(starts.map((x) => [x.s, x]));
+const first = startBy.get("kitchener")!;
+// Nearest-city guesses only land on cities with home price and rent data, so the starting number is a full one.
+const coordSlugs = Object.keys(CITY_COORDS).filter((k) => startBy.get(k)?.rent);
+const barColors: Record<string, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)" };
 const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "Cost of living in Ontario, by city", url: "https://ontariomoney.ca/cost-of-living/",
   description: "What it costs to live in Ontario cities and towns, itemized: housing, property tax, utilities, food and getting around." }];
 ---
@@ -30,10 +45,24 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "C
       <p class="lede">What does it cost to live in your city, all in? Pick one and see the whole month itemized, with every number editable and its source beside it.</p>
     </section>
 
-    <section class="om-card" aria-labelledby="cmpH" style="margin-bottom:var(--sp-5)">
-      <div class="om-card-head"><h2 id="cmpH">Thinking of moving?</h2><span class="om-help">Two cities, same household, side by side</span></div>
-      <p class="om-plain">See what the same home and household cost in two cities, category by category, and the income you'd need to keep your lifestyle.</p>
-      <p><a class="om-btn" href="/cost-of-living/compare/">Compare two cities</a></p>
+    <section class="om-card col-start" aria-labelledby="stH" style="margin-bottom:var(--sp-5)">
+      <div class="om-card-head"><h2 id="stH">A month in <span id="stCity">{first.n}</span></h2><span class="om-help" id="stWhere">Starting point: Kitchener</span></div>
+      <div class="col-start-grid">
+        <div>
+          <p class="om-answer-sentence"><span class="big"><span id="stTotal">{money(first.m)}</span> <span class="unit">a month</span></span>
+            <span id="stSub" class="om-help" style="display:block">For a couple renting a house of about 1,900 sq ft with two cars. {first.rent ? "" : "Rent isn't included: we have no rent data for this city yet."}</span></p>
+          <ul class="col-bars" id="stBars">
+            {GROUPS.filter((g) => first.g[g] > 0).map((g) => <li><span class="nm"><i style={`background:${barColors[g]}`}></i>{GROUP_LABELS[g]}</span><span class="bar"><b style={`width:${first.p[g]}%;background:${barColors[g]}`}></b></span><span class="amt">{money(first.g[g])}</span></li>)}
+          </ul>
+        </div>
+        <div class="col-start-act">
+          <label for="stSel">Change city</label>
+          <select class="om-input" id="stSel">{starts.map((x) => <option value={x.s} selected={x.s === "kitchener"}>{x.n}</option>)}</select>
+          <a class="om-btn" id="stOpen" href="/cost-of-living/kitchener/">Open the full calculator</a>
+          <a class="om-btn ghost" id="stCmp" href="/cost-of-living/compare/?a=kitchener&b=toronto">Compare with another city</a>
+          <p class="om-help">Change the household, the home, the cars and every line on the full page. Your starting city is guessed from your internet connection's approximate location, only to pick this default. It isn't stored or kept.</p>
+        </div>
+      </div>
     </section>
 
     <section class="om-card" aria-labelledby="pickH" style="margin-bottom:var(--sp-5)">
@@ -67,9 +96,20 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "C
     </article>
   </main>
   <script id="listData" type="application/json" set:html={JSON.stringify(list)} />
+  <script id="startData" type="application/json" set:html={JSON.stringify({ starts, coordSlugs })} />
 </Base>
 
 <style is:global>
+  .col-start-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+  .col-start-act { display: grid; gap: 8px; }
+  .col-bars { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; gap: 8px; }
+  .col-bars li { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 5rem; gap: 10px; align-items: center; font-size: var(--t-sm); }
+  .col-bars .nm { display: flex; align-items: center; gap: 6px; }
+  .col-bars .nm i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .col-bars .bar { background: var(--surface-2); border-radius: 99px; height: 10px; overflow: hidden; display: block; }
+  .col-bars .bar b { display: block; height: 100%; border-radius: 99px; }
+  .col-bars .amt { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  @media (max-width: 760px) { .col-start-grid { grid-template-columns: minmax(0, 1fr); } .col-bars li { grid-template-columns: 8.5rem minmax(0, 1fr) 4.5rem; } }
   .col-pick { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; max-height: 320px; overflow: auto; }
   .col-pick li { padding: 4px 0; font-size: var(--t-sm); }
   .col-pick li.off { color: var(--ink-3); }
@@ -85,4 +125,42 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "C
     out.innerHTML = rows.map((d) => d.live ? `<li><a href="/cost-of-living/${d.s}/">${esc(d.n)}</a> <small>${esc(d.k)}</small></li>` : `<li class="off">${esc(d.n)} <small>soon</small></li>`).join("") || "<li>No match. Try the start of the name.</li>";
   }
   q.addEventListener("input", draw); draw();
+
+  // The starting picture. It is already filled in for Kitchener in the page itself (so it works cached, without scripts and for anyone
+  // outside Ontario); the visitor's approximate location can swap in a nearer city, and the menu changes it by hand.
+  type Start = { s: string; n: string; m: number; rent: boolean; g: Record<string, number>; p: Record<string, number>; rate: number };
+  const sd: { starts: Start[]; coordSlugs: string[] } = JSON.parse(document.getElementById("startData")!.textContent!);
+  const by = new Map(sd.starts.map((x) => [x.s, x]));
+  const LABEL: Record<string, string> = { housing: "Housing", utilities: "Utilities", food: "Food", transport: "Getting around", children: "Children" };
+  const COLOR: Record<string, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)" };
+  const sel = document.getElementById("stSel") as HTMLSelectElement;
+  const money = (n: number) => "$" + Math.round(n).toLocaleString("en-CA");
+  function show(slug: string, why: string) {
+    const x = by.get(slug); if (!x) return;
+    sel.value = slug;
+    document.getElementById("stCity")!.textContent = x.n;
+    document.getElementById("stTotal")!.textContent = money(x.m);
+    document.getElementById("stSub")!.textContent = "For a couple renting a house of about 1,900 sq ft with two cars." + (x.rent ? "" : " Rent isn't included: we have no rent data for this city yet.");
+    document.getElementById("stWhere")!.textContent = why;
+    document.getElementById("stBars")!.innerHTML = Object.keys(LABEL).filter((g) => x.g[g] > 0).map((g) => `<li><span class="nm"><i style="background:${COLOR[g]}"></i>${LABEL[g]}</span><span class="bar"><b style="width:${x.p[g]}%;background:${COLOR[g]}"></b></span><span class="amt">${money(x.g[g])}</span></li>`).join("");
+    (document.getElementById("stOpen") as HTMLAnchorElement).href = `/cost-of-living/${slug}/`;
+    const other = slug === "toronto" ? "ottawa" : "toronto";
+    (document.getElementById("stCmp") as HTMLAnchorElement).href = `/cost-of-living/compare/?a=${slug}&b=${other}`;
+  }
+  let touched = false;
+  sel.addEventListener("change", () => { touched = true; show(sel.value, "Your choice"); });
+  show("kitchener", "Starting point: Kitchener");
+  (async () => {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch("/api/where", { cache: "no-store", signal: ctl.signal }); clearTimeout(t);
+      if (!r.ok) return;
+      const w = await r.json();
+      const { pickCity } = await import("../../lib/where");
+      const cands = sd.starts.map((x) => ({ slug: x.s, name: x.n })).filter((c) => sd.coordSlugs.includes(c.slug) || norm(c.name) === norm(w.city || ""));
+      const slug = pickCity(w, cands);
+      if (slug && !touched) show(slug, `Near you: ${by.get(slug)!.n} (approximate location)`);
+    } catch { /* no location: Kitchener stays */ }
+  })();
+  function norm(s: string) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 </script>
