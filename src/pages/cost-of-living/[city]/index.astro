@@ -15,7 +15,9 @@ const CD = cityDataFor(m.slug);
 const mk = CD.marketKey ? defaults.market[CD.marketKey] : null;
 const tr = CD.transitKey ? defaults.transit[CD.transitKey] : null;
 const place = m.kind === "City" || m.kind === "Town" || m.kind === "Village" ? m.name : `${m.name}`;
-const ctx: Ctx = ctxFor(m, CD);
+const bench = compareCities().find((c) => c.slug === m.slug && c.basis === "benchmark");
+const ctx: Ctx = bench ? { ...ctxFor(m, CD), market: bench.ctx.market } : ctxFor(m, CD);
+const hasMarket = !!ctx.market;
 const r = costOfLiving(inputFor(ctx, { people: { adults: 2, kids: 0, others: 0, cars: defaultCars(2), kidsInCare: 0 }, type: "house", sqft: sqftFor("house", "average"), tenure: "rent", getAround: "car", mode: "typical" }));
 const checked = formatDate(defaults.asOf);
 const typical = Math.round(ctx.assessedPerDwelling);
@@ -29,15 +31,15 @@ const data = {
   cmpCities,
   muni: { name: m.name, slug: m.slug, rate: m.rate, year: m.year, avgDwelling: typical, standard: standardAssessed, share: dwellingShare, households: m.households, assessment: m.assessment },
   ctx,
-  CD, hasPrice: !!mk, hasTransit: !!tr,
-  meta: lineMeta(m, CD),
+  CD, hasPrice: hasMarket, hasTransit: !!tr,
+  meta: { ...lineMeta(m, CD), ...(bench ? { rent: { kind: "estimate", source: bench.marketNote, asOf: "" } } : {}) },
   labels: GROUP_LABELS, types: dwellingTypes, sizes: dwellingSizes, households,
   food: { perUnit: defaults.food.perUnitMonth }, net: { home: defaults.internet.homeMonth, phone: defaults.internet.phonePerAdultMonth },
   kidCost: { clothing: defaults.children.clothingMonth, school: defaults.children.schoolActivitiesMonth, care: defaults.children.careHealthMonth },
 };
 const faqs = [
   { q: `How much does it cost to live in ${place}, Ontario?`,
-    a: `For a couple renting in ${place}, about ${money(r.month)} a month (${money(r.year)} a year) once rent, utilities, groceries and getting around are added up. A single person comes in lower and a family with two kids higher. Change any line on this page to match your own life.` },
+    a: hasMarket ? `For a couple renting in ${place}, about ${money(r.month)} a month (${money(r.year)} a year) once rent, utilities, groceries and getting around are added up. A single person comes in lower and a family with two kids higher. Change any line on this page to match your own life.` : `Without rent, utilities, groceries and getting around for a couple in ${place} come to about ${money(r.month)} a month. We don't have local rents or home prices for ${place} yet, so type your own rent or price to get the full figure. Change any line on this page to match your own life.` },
   { q: `What is the property tax rate in ${place}?`,
     a: `${m.name}'s residential rate was ${pctText(m.rate)} in ${m.year}, all levies included: ${pctText(m.split.municipal)} municipal${m.upperTier ? `, ${pctText(m.split.upper)} for ${m.upperTier}` : ""} and ${pctText(m.split.education)} education. It applies to the assessed value of the home, not to what it would sell for today.` },
   { q: "What does 'assessed value' mean?",
@@ -53,7 +55,7 @@ const jsonLd = [
 ];
 ---
 <Base
-  title={`Cost of Living in ${place}: ~${money(perMonth)}/month, itemized`}
+  title={hasMarket ? `Cost of Living in ${place}: ~${money(perMonth)}/month, itemized` : `Cost of Living in ${place}, Ontario: Itemized`}
   description={`What it costs to live in ${place}, Ontario, line by line: rent or mortgage, property tax (${pctText(m.rate, 2)}), utilities, food and getting around. Edit any number.`}
   current="col"
   jsonLd={jsonLd}
@@ -140,6 +142,7 @@ const jsonLd = [
           <p class="om-answer-sentence" id="heroSentence">Living in {place} costs about
             <span class="big"><span id="heroMonth">{money(r.month)}</span> <span class="unit">a month</span></span>
             <span id="heroSub">that's {money(r.year)} a year, for a couple renting a house of about 1,900 sq ft and driving.</span></p>
+          {!hasMarket && <p class="om-plain">We don't have home prices or rents for {place} yet, so rent and mortgage start at $0 and this total leaves them out. Type your own rent or price below to complete it.</p>}
           <div class="col-pie">
             <svg id="donut" viewBox="0 0 140 140" role="img" aria-label="Where the monthly total goes"></svg>
             <ul class="col-legend" id="legend"></ul>
@@ -194,7 +197,7 @@ const jsonLd = [
       <h2>What this page counts</h2>
       <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. Heating, electricity, water and condo fees scale with the kind of home and its size, and food, electricity, water and phone with how many people live there. Children add their own clothing, school and activity costs. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
       <h2>About the figures</h2>
-      <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {mk ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`}</p>
+      <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {hasMarket ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`}</p>
       <h2>Nearby</h2>
       {near.length ? <p>{near.map((n, i) => <><a href={`/cost-of-living/${n.slug}/`}>{n.name}</a>{i < near.length - 1 ? ", " : ""}</>)}</p> : <p>See the <a href="/cost-of-living/">cost of living by city</a> list.</p>}
       <h2>Questions people ask</h2>

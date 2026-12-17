@@ -53,24 +53,33 @@ export function ctxFor(m: Muni, c: CityDefaults): Ctx {
     market: mk ? { pricesByType: mk.pricesByType, rentByBedrooms: mk.rentByBedrooms } : null,
     transitPass: tr ? tr.pass : 0,
     mortgageRate: rates.housing.mortgageRate.rate, amortYears: rates.housing.defaults.amortYears,
-    foodFactor: foodFactorFor(m.slug).factor,
+    foodFactor: foodFactorFor(m.slug, m.upperTier).factor,
     gasPrice: gasFor(m).cents / 100,
   };
 }
 
+/** Counties that sit (almost) wholly inside one public health unit, so their towns take that unit's food basket cost. */
+const UPPER_UNIT: Record<string, string> = {
+  Waterloo: "Region of Waterloo", Middlesex: "Middlesex-London", Simcoe: "Simcoe Muskoka", Muskoka: "Simcoe Muskoka", Durham: "Durham",
+  York: "York", Peel: "Peel", Halton: "Halton", Essex: "Windsor-Essex", Dufferin: "Wellington-Dufferin-Guelph", Wellington: "Wellington-Dufferin-Guelph",
+  Peterborough: "Peterborough", Frontenac: "Kingston, Frontenac, Lennox and Addington", "Lennox and Addington": "Kingston, Frontenac, Lennox and Addington",
+  "Prescott and Russell": "Eastern Ontario", "Stormont, Dundas and Glengarry": "Eastern Ontario",
+};
+
 /** Food price index for a municipality: its public health unit's Nutritious Food Basket against the Ontario average. 1 where we have no unit. */
-export function foodFactorFor(slug: string): { factor: number; unit: string | null } {
-  const unit = (defaults.nfb.unitFor as Record<string, string>)[slug] ?? null;
+export function foodFactorFor(slug: string, upperTier: string | null = null): { factor: number; unit: string | null } {
+  const unit = (defaults.nfb.unitFor as Record<string, string>)[slug] ?? (upperTier ? UPPER_UNIT[upperTier] ?? null : null);
   const cost = unit ? (defaults.nfb.byUnit as Record<string, number>)[unit] : undefined;
   return cost ? { factor: cost / defaults.nfb.provincial, unit } : { factor: 1, unit: null };
 }
 
 /**
- * Which city pages are built. The reference build is Kitchener only; "all" turns on every municipality
- * (build order step 3, after Daniel approves the reference page).
+ * Which city pages are built: every municipality with usable data (a filed return, at least 200 households,
+ * a sensible rate). Smaller ones are left out because a handful of homes makes the averages meaningless.
  */
-export const LAUNCH: string[] | "all" = ["kitchener"];
-export const isLive = (slug: string) => LAUNCH === "all" || LAUNCH.includes(slug);
+export const LAUNCH: string[] | "all" = "all";
+const validSlugs = new Set(latestMunis().filter((m) => m.households !== null && m.households >= 200 && m.rate > 0 && m.rate < 0.1 && m.assessment > 0).map((m) => m.slug));
+export const isLive = (slug: string) => (LAUNCH === "all" ? validSlugs.has(slug) : LAUNCH.includes(slug));
 
 /** Which cities have the hand-collected market and transit data (the CMHC and NRCan feeds come later). */
 export const cityData: Record<string, CityDefaults> = {
@@ -98,7 +107,7 @@ export function lineMeta(m: MuniYear, c: CityDefaults): Record<string, LineMeta>
     heat: est(`Scales with floor area and the kind of home.`),
     water: est(`Scales with people, plus a yard allowance for houses and townhouses. Set by each municipality.`),
     internet: est(d.internet.source, d.internet.asOf),
-    food: foodMeta(m.slug),
+    food: foodMeta(m.slug, m.upperTier),
     kidsClothing: { kind: "published", source: d.children.source, asOf: d.children.asOf },
     kidsSchool: { kind: "published", source: "Recreation and school supplies combined: $1,320 a year per child (MoneySense 2023). See Methodology.", asOf: d.children.asOf },
     kidsCare: { kind: "published", source: "Personal care $330 and health care $320 a year per child (MoneySense 2023).", asOf: d.children.asOf },
@@ -149,8 +158,8 @@ export function compareCities(): CompareCity[] {
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function foodMeta(slug: string): LineMeta {
-  const f = foodFactorFor(slug);
+function foodMeta(slug: string, upperTier: string | null): LineMeta {
+  const f = foodFactorFor(slug, upperTier);
   return f.unit
     ? { kind: "data", source: `Statistics Canada average household food spending, scaled to household size and to ${f.unit} public health unit food prices (${Math.round(f.factor * 100)}% of the Ontario average, Public Health Ontario Nutritious Food Basket 2024). Restaurants not included.`, asOf: "2023 and 2024" }
     : { kind: "estimate", source: defaults.food.source + " No area price data for this municipality yet.", asOf: defaults.food.asOf };
