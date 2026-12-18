@@ -1,0 +1,222 @@
+import b from "../../data/benefits-2026.json";
+import { eiLeave, eiWeekly, ccbYear, ocbYear, leavePlanner, childcareCost, parentalLimits, type LeaveMode, type CostRow, rowYear } from "../lib/calc/baby";
+import { money } from "../lib/site";
+import { reformat } from "./money-input";
+
+const E = b.ei, C = b.ccb, O = b.ocb, K = b.childcare;
+const PROFILE_KEY = "ontario-money-profile-v1";
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const inp = (id: string) => $<HTMLInputElement>(id);
+const num = (v: string | null | undefined) => { const n = parseFloat(String(v ?? "").replace(/[^0-9.]/g, "")); return isFinite(n) ? n : 0; };
+const radio = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? "";
+const pct = (v: number, lo: number, hi: number) => `${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+const money0 = (n: number) => money(Math.round(n));
+const comma = (n: number) => (n ? Math.round(n).toLocaleString("en-CA") : "");
+
+/** Read every field with an id inside the form; ranges and money boxes as numbers. */
+function readFields(form: HTMLElement): Record<string, string> {
+  const out: Record<string, string> = {};
+  form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input[id], select[id]").forEach((el) => {
+    out[el.id] = el instanceof HTMLInputElement && el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value;
+  });
+  form.querySelectorAll<HTMLInputElement>("input[type=radio]:checked").forEach((el) => { out[`r:${el.name}`] = el.value; });
+  return out;
+}
+function writeFields(form: HTMLElement, q: URLSearchParams) {
+  q.forEach((v, k) => {
+    if (k.startsWith("r:")) { const r = form.querySelector<HTMLInputElement>(`input[type=radio][name="${k.slice(2)}"][value="${CSS.escape(v)}"]`); if (r) r.checked = true; return; }
+    const el = form.querySelector<HTMLInputElement>(`#${CSS.escape(k)}`);
+    if (!el) return;
+    if (el.type === "checkbox") el.checked = v === "1"; else el.value = v;
+  });
+}
+const syncRanges = (form: HTMLElement) => form.querySelectorAll<HTMLInputElement>("input.om-range").forEach((r) => {
+  r.style.setProperty("--pct", pct(+r.value, +r.min, +r.max));
+  const out = document.getElementById(r.id + "Out"); if (out) out.textContent = (r.dataset.fmt === "money" ? money0(+r.value) : r.value);
+});
+
+/** Common wiring: URL state, saved salary, share button, privacy clear, sticky pin. */
+function wire(render: () => void, opts: { salaryFields?: string[] } = {}) {
+  const form = $("inputs");
+  const q = new URLSearchParams(location.search);
+  const hasUrl = [...q.keys()].some((k) => document.getElementById(k) || k.startsWith("r:"));
+  if (hasUrl) writeFields(form, q);
+  else if (opts.salaryFields) {
+    try { const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}").salary; if (s > 0) { const el = inp(opts.salaryFields[0]); if (el) el.value = comma(s); } } catch { /* storage blocked */ }
+  }
+  form.querySelectorAll<HTMLInputElement>("input.om-input").forEach((el) => { if (el.value) reformat(el); });
+  form.addEventListener("submit", (e) => e.preventDefault());
+  const run = () => {
+    syncRanges(form); render();
+    try { history.replaceState(null, "", location.pathname + "?" + new URLSearchParams(readFields(form)).toString()); } catch { /* ignore */ }
+  };
+  form.addEventListener("input", (e) => { const t = e.target as HTMLInputElement; if (t.classList.contains("om-input")) reformat(t); run(); });
+  form.addEventListener("change", run);
+  $("share")?.addEventListener("click", async () => {
+    const url = location.origin + location.pathname + "?" + new URLSearchParams(readFields(form)).toString(), msg = $("shareMsg");
+    try { await navigator.clipboard.writeText(url); msg.textContent = "Link copied."; } catch { msg.textContent = url; }
+  });
+  $("clear")?.addEventListener("click", () => { location.href = location.pathname; });
+  let ticking = false;
+  const checkPin = () => { ticking = false; $("pin")?.classList.toggle("is-on", $("answer").getBoundingClientRect().bottom < 120); };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(checkPin); } }, { passive: true });
+  run();
+}
+const set = (id: string, html: string) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+const text = (id: string, t: string) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+const rows = (data: [string, string, boolean?][]) => data.map(([k, v, on]) => `<tr${on ? ' class="is-total"' : ""}><th scope="row">${k}</th><td class="r">${v}</td></tr>`).join("");
+
+// ===================== EI =====================
+export function initEi() {
+  const render = () => {
+    const mode = radio("mode") as LeaveMode;
+    const two = inp("two").checked;
+    $("partnerBox").hidden = !two;
+    const sA = num(inp("salaryA").value), sB = two ? num(inp("salaryB").value) : 0;
+    const mat = +inp("mat").value, pA = +inp("parA").value, pB = two ? +inp("parB").value : 0;
+    const plan = { mode, salaryA: sA, salaryB: sB, maternityWeeks: mat, parentalA: pA, parentalB: pB };
+    const r = eiLeave(plan, E);
+    const lim = parentalLimits(mode, two && pA > 0 && pB > 0, E);
+    inp("parA").max = String(lim.perParent); inp("parB").max = String(lim.perParent);
+    text("heroVal", money0(r.total));
+    text("pinVal", money0(r.total));
+    text("heroSub", `over ${r.weeksA + r.weeksB} paid weeks, before tax. About ${money0(r.weeklyA)} a week${two ? ` for you and ${money0(r.weeklyB)} for your partner` : ""}.`);
+    const n = [];
+    if (r.trimmed) n.push(`The rules cap parental weeks at ${lim.together} between you${lim.together === lim.perParent ? "" : " when you share"}, so we trimmed the weeks to fit.`);
+    if (sA > E.maxInsurableEarnings) n.push(`EI only counts the first ${money0(E.maxInsurableEarnings)} of earnings, so the weekly amount stops at ${money0(mode === "standard" ? E.maxWeeklyStandard : E.maxWeeklyExtended)}.`);
+    const note = $("trimNote"); note.hidden = !n.length; note.querySelector("span:last-child")!.textContent = n.join(" ");
+    // compare standard vs extended for the same parents, each taking as many weeks as allowed
+    const cmp = (m: LeaveMode) => {
+      const l = parentalLimits(m, two, E);
+      const a = two ? Math.min(l.perParent, Math.ceil(l.together / 2)) : l.perParent, bW = two ? l.together - a : 0;
+      return eiLeave({ ...plan, mode: m, parentalA: a, parentalB: bW }, E);
+    };
+    const s = cmp("standard"), x = cmp("extended");
+    set("compareBody", `<tr><th scope="row">Standard: 55% of pay</th><td class="r">${s.weeksA + s.weeksB} weeks</td><td class="r">${money0(s.total)}</td><td class="r">${money0(s.weeklyA)}</td></tr>
+      <tr><th scope="row">Extended: 33% of pay</th><td class="r">${x.weeksA + x.weeksB} weeks</td><td class="r">${money0(x.total)}</td><td class="r">${money0(x.weeklyA)}</td></tr>`);
+    text("comparePlain", x.total > s.total
+      ? `Extended pays ${money0(x.total - s.total)} more in total, but about ${money0(s.weeklyA - x.weeklyA)} less a week, stretched over ${x.weeksA + x.weeksB - (s.weeksA + s.weeksB)} more weeks.`
+      : `Standard pays ${money0(s.total - x.total)} more in total, and more each week.`);
+    set("sheetBody", rows([
+      ["Insurable earnings (yours, capped)", money0(Math.min(sA, E.maxInsurableEarnings))],
+      [`Weekly benefit: ${mode === "standard" ? "55%" : "33%"} ÷ 52`, money(r.weeklyA, 2)],
+      [`Maternity: ${Math.min(mat, E.maternityWeeks)} weeks × ${money(eiWeekly(sA, "standard", E), 2)}`, money0(Math.min(mat, E.maternityWeeks) * eiWeekly(sA, "standard", E))],
+      [`Your parental weeks: ${r.weeksA - Math.min(mat, E.maternityWeeks)} × ${money(r.weeklyA, 2)}`, money0(r.totalA - Math.min(mat, E.maternityWeeks) * eiWeekly(sA, "standard", E))],
+      ...(two ? [[`Partner: ${r.weeksB} weeks × ${money(r.weeklyB, 2)}`, money0(r.totalB)] as [string, string]] : []),
+      ["Total EI, before tax", money0(r.total), true],
+    ]));
+  };
+  wire(render, { salaryFields: ["salaryA"] });
+}
+
+// ===================== CCB =====================
+export function initCcb() {
+  const render = () => {
+    const afni = num(inp("afni").value), u = +inp("under6").value, o = +inp("older").value;
+    const c = ccbYear(afni, u, o, C), oc = ocbYear(afni, u + o, O);
+    const month = (c.payment + oc.payment) / 12;
+    text("heroVal", money0(month)); text("pinVal", money0(month));
+    text("heroSub", u + o ? `a month, tax-free. That's ${money0(c.payment / 12)} of Canada Child Benefit and ${money0(oc.payment / 12)} of Ontario Child Benefit.` : "a month. Add a child to see it.");
+    set("periods", `<div><span class="k">CCB a month</span><span class="v">${money0(c.payment / 12)}</span></div>
+      <div><span class="k">OCB a month</span><span class="v">${money0(oc.payment / 12)}</span></div>
+      <div><span class="k">Together a year</span><span class="v">${money0(c.payment + oc.payment)}</span></div>
+      <div class="is-on"><span class="k">Reduced by income</span><span class="v">${money0(c.reduction + oc.reduction)}</span></div>`);
+    const step = (extra: number) => { const a = afni + extra; return ccbYear(a, u, o, C).payment + ocbYear(a, u + o, O).payment; };
+    const base = step(0);
+    set("incomeBody", [10000, 20000, 40000].map((d) => `<tr><th scope="row">If family income were ${money0(afni + d)}</th><td class="r">${money0(step(d) / 12)} a month</td><td class="r">${money0((step(d) - base) / 12)}</td></tr>`).join(""));
+    const lost = (base - step(10000)) / 10000;
+    text("marginal", u + o ? `Each extra $1,000 of income right now lowers your yearly benefit by about ${money0(lost * 1000)}.` : "");
+    set("sheetBody", rows([
+      [`Maximum CCB: ${u} under 6 × ${money0(C.maxUnder6)} + ${o} aged 6 to 17 × ${money0(C.max6to17)}`, money0(c.max)],
+      [`Reduced for income of ${money0(afni)}`, "−" + money0(c.reduction)],
+      ["CCB a year", money0(c.payment), true],
+      [`Maximum OCB: ${u + o} × ${money(O.perChildMonthly, 2)} × 12`, money0(oc.max)],
+      [`Reduced: 8% of income over ${money0(O.threshold)}`, "−" + money0(oc.reduction)],
+      ["OCB a year", money0(oc.payment), true],
+    ]));
+  };
+  wire(render);
+}
+
+// ===================== first-year costs =====================
+const ROWS: CostRow[] = [
+  { id: "gear", label: "Gear: crib, car seat, stroller, bottles", amount: 2500, kind: "once", note: "One time. Buying second-hand can cut this a lot.", estimate: true },
+  { id: "diapers", label: "Diapers and wipes", amount: 80, kind: "month", note: "About 6 to 8 a day at first.", estimate: true },
+  { id: "formula", label: "Formula or feeding supplies", amount: 150, kind: "month", note: "Set to 0 if you breastfeed.", estimate: true },
+  { id: "clothes", label: "Clothes", amount: 50, kind: "month", note: "They outgrow sizes fast.", estimate: true },
+  { id: "health", label: "Health, baby care and other", amount: 40, kind: "month", note: "Over-the-counter, wipes, creams, a few extras.", estimate: true },
+];
+export function initCosts() {
+  const list = $("rows");
+  list.innerHTML = ROWS.map((r) => `<div class="om-field"><label for="c_${r.id}">${r.label} <span class="om-help">${r.kind === "once" ? "total" : "a month"}${r.estimate ? ", estimate" : ""}</span></label>
+      <div class="om-money"><input class="om-input" id="c_${r.id}" inputmode="numeric" value="${r.amount}" autocomplete="off" /></div><span class="om-help">${r.note}</span></div>`).join("");
+  const render = () => {
+    const care = radio("care");
+    const months = +inp("months").value;
+    const out: { label: string; year: number }[] = [];
+    for (const r of ROWS) { const v = num(inp("c_" + r.id).value); out.push({ label: r.label, year: rowYear({ ...r, amount: v }) }); }
+    let careCost = 0, careLabel = "Child care";
+    if (care === "licensed") { careCost = childcareCost(num(inp("daily").value) || K.cwelccDailyCap, months, K.daysPerMonth); careLabel = `Licensed child care, ${months} months at ${money0(num(inp("daily").value) || K.cwelccDailyCap)} a day`; }
+    else if (care === "private") { careCost = num(inp("privateMonth").value) * months; careLabel = `Private child care, ${months} months`; }
+    $("dailyBox").hidden = care !== "licensed"; $("privBox").hidden = care !== "private"; $("monthsBox").hidden = care === "none";
+    if (care !== "none") out.push({ label: careLabel, year: careCost });
+    // income dip while on leave
+    const sal = num(inp("salary").value), wk = +inp("weeks").value;
+    const leave = eiLeave({ mode: "standard", salaryA: sal, salaryB: 0, maternityWeeks: Math.min(E.maternityWeeks, wk), parentalA: Math.max(wk - E.maternityWeeks, 0), parentalB: 0 }, E);
+    const dip = Math.max((sal / 52) * leave.weeksA - leave.total, 0);
+    if (sal > 0 && wk > 0) out.push({ label: `Pay lost while on leave: ${leave.weeksA} weeks, less EI`, year: dip });
+    const total = out.reduce((t, x) => t + x.year, 0);
+    const spend = total - (sal > 0 && wk > 0 ? dip : 0);
+    text("heroVal", money0(total)); text("pinVal", money0(total));
+    text("heroSub", `in the first year, about ${money0(total / 12)} a month. ${sal > 0 && wk > 0 ? `That includes ${money0(dip)} of pay you won't get while on leave.` : "Add your pay and leave weeks to include the income dip."}`);
+    const kids = 1, ccb = ccbYear(num(inp("afni").value), kids, 0, C).payment + ocbYear(num(inp("afni").value), kids, O).payment;
+    set("periods", `<div><span class="k">Baby costs</span><span class="v">${money0(spend)}</span></div>
+      <div><span class="k">Income dip</span><span class="v">${money0(sal > 0 && wk > 0 ? dip : 0)}</span></div>
+      <div><span class="k">CCB + OCB back</span><span class="v">${money0(ccb)}</span></div>
+      <div class="is-on"><span class="k">Net cost</span><span class="v">${money0(total - ccb)}</span></div>`);
+    set("sheetBody", rows([...out.map((x) => [x.label, money0(x.year)] as [string, string]), ["First-year total", money0(total), true]]));
+    const mx = Math.max(...out.map((x) => x.year), 1);
+    set("bars", out.map((x) => `<div class="om-barrow"><span>${x.label}</span><span class="track"><i style="width:${((x.year / mx) * 100).toFixed(1)}%"></i></span><b>${money0(x.year)}</b></div>`).join(""));
+  };
+  wire(render, { salaryFields: ["salary"] });
+}
+
+// ===================== parental-leave planner =====================
+export function initPlanner() {
+  const render = () => {
+    const mode = radio("mode") as LeaveMode;
+    const sA = num(inp("salaryA").value), sB = num(inp("salaryB").value);
+    const afniEl = inp("afni");
+    const afni = afniEl.value.trim() === "" ? sA + sB : num(afniEl.value);
+    afniEl.placeholder = comma(sA + sB);
+    const months = +inp("months").value;
+    const p = leavePlanner({ mode, salaryA: sA, salaryB: sB, maternityWeeks: +inp("mat").value, parentalA: +inp("parA").value, parentalB: +inp("parB").value,
+      afni, under6: 1, age6to17: 0, months, topUpA: num(inp("topUp").value), topUpAWeeks: +inp("topWeeks").value, extraMonthly: num(inp("extra").value) }, E, C, O);
+    const extra = num(inp("extra").value);
+    const low = p.lowest.total - extra;
+    text("heroVal", money0(p.lowest.total)); text("pinVal", money0(p.lowest.total));
+    text("heroSub", `is your household's lowest month (month ${p.lowest.month}), before tax. Normally you bring in ${money0(p.normal)}.`);
+    set("periods", `<div><span class="k">Normal month</span><span class="v">${money0(p.normal)}</span></div>
+      <div><span class="k">Lowest month</span><span class="v">${money0(p.lowest.total)}</span></div>
+      <div><span class="k">Child benefits a month</span><span class="v">${money0(p.kidBenefit)}</span></div>
+      <div class="is-on"><span class="k">After extra costs</span><span class="v">${money0(low)}</span></div>`);
+    text("plain", `Over ${months} months, your pay and benefits come to ${money0(p.sum)}, ${money0(p.gapVsNormal)} less than working all through. Pay and EI are before tax; the child benefits are tax-free.`);
+    const W = 640, H = 240, pad = { l: 8, r: 8, t: 14, b: 26 };
+    const maxV = Math.max(p.normal + p.kidBenefit, ...p.rows.map((r) => r.total)) * 1.08, bw = (W - pad.l - pad.r) / months;
+    const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / maxV);
+    let g = "";
+    p.rows.forEach((r, i) => {
+      const x = pad.l + i * bw + bw * 0.12, w = bw * 0.76; let base = 0;
+      for (const [v, cls] of [[r.incomeA, "a"], [r.incomeB, "b"], [r.benefits, "k"]] as [number, string][]) {
+        g += `<rect class="${cls}" x="${x.toFixed(1)}" y="${y(base + v).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(base) - y(base + v)).toFixed(1)}"></rect>`; base += v;
+      }
+      if (months <= 24 && (i % (months > 14 ? 2 : 1) === 0)) g += `<text class="ax" x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${r.month}</text>`;
+    });
+    g += `<line class="norm" x1="${pad.l}" x2="${W - pad.r}" y1="${y(p.normal + p.kidBenefit).toFixed(1)}" y2="${y(p.normal + p.kidBenefit).toFixed(1)}"></line>`;
+    set("chart", g);
+    set("tableBody", p.rows.map((r) => `<tr><th scope="row">${r.month}</th><td class="r">${money0(r.incomeA)}${r.onLeaveA ? " (leave)" : ""}</td><td class="r">${money0(r.incomeB)}${r.onLeaveB ? " (leave)" : ""}</td><td class="r">${money0(r.benefits)}</td><td class="r"><b>${money0(r.total)}</b></td></tr>`).join(""));
+    const n = $("trimNote"); n.hidden = !p.leave.trimmed; n.querySelector("span:last-child")!.textContent = `The rules limit parental weeks (${p.leave.parentalMax} between you), so we trimmed the weeks to fit.`;
+    text("weeksTxt", `You: ${p.leave.weeksA} paid weeks. Partner: ${p.leave.weeksB} paid weeks.`);
+  };
+  wire(render, { salaryFields: ["salaryA"] });
+}

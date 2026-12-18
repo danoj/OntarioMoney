@@ -1,0 +1,128 @@
+---
+import Base from "../../layouts/Base.astro";
+import BabyNext from "../../components/BabyNext.astro";
+import b from "../../../data/benefits-2026.json";
+import { eiLeave, ccbYear, ocbYear, leavePlanner, childcareCost } from "../../lib/calc/baby";
+import { formatDate, money } from "../../lib/site";
+const E = b.ei, C = b.ccb, O = b.ocb, K = b.childcare;
+const checked = formatDate(b.checked);
+const totalDefault = 2500 + 80 * 12 + 150 * 12 + 50 * 12 + 40 * 12 + childcareCost(K.cwelccDailyCap, 6, K.daysPerMonth);
+const faqs = [
+  { q: "How much does a baby cost in the first year in Ontario?", a: "It depends mostly on child care and how much pay you give up. Gear, diapers, clothes and other costs on this page are editable estimates; the child care fee, EI and the Canada Child Benefit are checked against government sources." },
+  { q: "How much is child care in Ontario?", a: "Most licensed child care is capped at $22 a day, which is about $477 a month for a full-time spot. The average is around $19 a day. Private care costs more." },
+  { q: "Will the $22 a day fee last?", a: "Ontario has committed to hold average fees at $19 a day until June 30, 2027, as part of a four-year extension of the federal child care agreement. What happens after that hasn't been set." },
+  { q: "Is the Canada Child Benefit counted?", a: "We show it separately as money coming back to you, using the family income you enter." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "First-year baby cost calculator", url: "https://ontariomoney.ca/baby-first-year-costs/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Itemized first-year baby cost estimate for Ontario families." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`Baby Costs in Ontario: What the First Year Really Adds Up To`}
+  description={`Estimate the first-year cost of a baby in Ontario: child care at $22 a day, gear, diapers and the pay you give up on leave. Checked ${checked}.`}
+  current="costs"
+  jsonLd={jsonLd}
+  source={`Child care, EI and CCB figures checked ${checked}; other costs are estimates.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">First-year baby cost</span><strong id="pinVal">{money(Math.round(totalDefault))}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Baby · First year</span>
+      <h1>What will a baby cost in the first year?</h1>
+      <p class="lede">Edit each line to match your life. Child care, gear, diapers and the pay you give up on leave add up to one number.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field"><span class="om-label">Baby costs</span><span class="om-help">Licensed care is capped at $22 a day. Government figures are checked. Everything else here is an estimate: change it to your own.</span></div>
+        <div id="rows"></div>
+        <div class="om-field">
+          <span class="om-label" id="careLbl">Child care in the first year</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="careLbl">
+            <input type="radio" name="care" id="care0" value="licensed" checked /><label for="care0">Licensed</label>
+            <input type="radio" name="care" id="care1" value="private" /><label for="care1">Private</label>
+            <input type="radio" name="care" id="care2" value="none" /><label for="care2">At home</label>
+          </div>
+        </div>
+        <div id="dailyBox">
+        <div class="om-field">
+          <label for="daily">Daily fee</label>
+          <div class="om-money"><input class="om-input" id="daily" inputmode="numeric" value="22" autocomplete="off" /></div><span class="om-help">Ontario capped most licensed care at $22 a day. The average is about $19 a day, and Ontario has committed to hold it through June 30, 2027.</span>
+        </div>
+        </div>
+        <div id="privBox" hidden>
+        <div class="om-field">
+          <label for="privateMonth">Private care, a month</label>
+          <div class="om-money"><input class="om-input" id="privateMonth" inputmode="numeric" value="1800" autocomplete="off" /></div><span class="om-help">An estimate. Fees vary a lot by city.</span>
+        </div>
+        </div>
+        <div id="monthsBox">
+        <div class="om-field">
+          <label for="months">Months in care <output id="monthsOut" for="months">6</output></label>
+          <input class="om-range" id="months" type="range" min="1" max="12" step="1" value="6" style="--pct:45.45%" />
+        </div>
+        </div>
+        <div class="om-field">
+          <label for="salary">Your yearly pay before tax (to show the leave dip)</label>
+          <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="65000" autocomplete="off" /></div>
+        </div>
+        <div class="om-field">
+          <label for="weeks">Weeks on leave (maternity + parental) <output id="weeksOut" for="weeks">50</output></label>
+          <input class="om-range" id="weeks" type="range" min="0" max="100" step="1" value="50" style="--pct:50.00%" />
+        </div>
+        <div class="om-field">
+          <label for="afni">Family net income last year (for CCB)</label>
+          <div class="om-money"><input class="om-input" id="afni" inputmode="numeric" value="85000" autocomplete="off" /></div>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Start over</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Checked {checked}</span><a href={b.sources.childcare.url} rel="noopener" target="_blank">Source</a></div>
+          <p class="om-answer-sentence"><span>The first year costs about</span> <span class="big"><span id="heroVal">{money(Math.round(totalDefault))}</span></span> <span id="heroSub">in the first year.</span></p>
+          <div class="om-periods" id="periods"></div>
+        </section>
+        <section class="om-card is-feature" aria-labelledby="barsH">
+          <div class="om-card-head"><h2 id="barsH">Where it goes</h2><span class="om-help">First 12 months</span></div>
+          <div id="bars" class="om-barrows"></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Line</th><th class="r">Amount</th></tr></thead><tbody id="sheetBody"></tbody></table></div>
+            <p class="om-help">Child care is the daily fee times 21.7 days a month times the months in care. Pay lost is your salary for the weeks on leave less EI (standard option, before tax). The CCB and OCB back are for one child under 6 at your income.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <BabyNext skip="/baby-first-year-costs/" />
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>What a new baby costs in the first year</h2>
+      <p>For most families the biggest costs are child care and the pay you give up while you're on leave. Gear and diapers are smaller but add up. Government amounts on this page (EI, CCB, the $22-a-day child care fee) are checked against official sources; everything else is a typical figure you should replace with your own.</p>
+      <p>Ontario's licensed child care fee is capped at {money(K.cwelccDailyCap)} a day, with an average around {money(K.cwelccAvgDaily)} a day, and Ontario has committed to keep fees there until {K.committedUntil}. A spot can have a long wait, so many families start looking during pregnancy.</p>
+      <p class="om-help">Sources: <a href={b.sources.childcare.url} rel="noopener" target="_blank">{b.sources.childcare.name}</a>; <a href={b.sources.ei.url} rel="noopener" target="_blank">{b.sources.ei.name}</a>; <a href={b.sources.ccb.url} rel="noopener" target="_blank">{b.sources.ccb.name}</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initCosts } from "../../scripts/baby-page";
+  initCosts();
+</script>

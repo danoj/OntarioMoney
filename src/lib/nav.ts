@@ -111,8 +111,31 @@ const kids: NavCard = {
   ] },
 };
 
-/** Main menu: the three headings, same groups as the home page. */
-export const mainNav: NavEntry[] = [earn, home, kids];
+const baby: NavCard = {
+  id: "baby",
+  label: "New baby",
+  chip: "4 tools",
+  tagline: "Leave pay, child benefits and first-year costs, with this year's government amounts.",
+  links: [
+    { id: "ei", label: "EI maternity and parental benefits", href: "/ei-parental-benefits/", badge: "New", blurb: "Weekly amount and total, standard 55% against extended 33%, for one parent or two" },
+    { id: "ccb", label: "Canada Child Benefit", href: "/canada-child-benefit/", badge: "New", blurb: "Your monthly CCB plus the Ontario Child Benefit, from your family income" },
+    { id: "costs", label: "First-year baby costs", href: "/baby-first-year-costs/", badge: "New", blurb: "Child care, gear and the pay you give up on leave, line by line" },
+    { id: "planner", label: "Parental leave planner", href: "/parental-leave-planner/", badge: "New", blurb: "Your household's money month by month while each parent is off" },
+  ],
+  spotlight: {
+    eyebrow: "Start here",
+    title: "What will leave pay actually be?",
+    stat: { k: "On a $65,000 salary", v: "$688 a week", s: "55% of pay on standard EI, for up to 50 weeks with maternity" },
+    text: "Try your own pay and weeks, then see the child benefits on top.",
+    cta: { label: "Work out your EI leave", href: "/ei-parental-benefits/" },
+  },
+  foot: { lead: "Saving for school?", links: [
+    { id: "resp", label: "RESP calculator", href: "/kids/resp-calculator/" },
+  ] },
+};
+
+/** Main menu: the headings, same groups as the home page. */
+export const mainNav: NavEntry[] = [earn, home, baby, kids];
 
 /** Kids cluster menu (its own nav and tone, plan v1.7 §14): the grade card plus plain links. */
 const kidsBands: NavCard = {

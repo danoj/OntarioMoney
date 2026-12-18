@@ -1,0 +1,141 @@
+---
+import Base from "../../layouts/Base.astro";
+import BabyNext from "../../components/BabyNext.astro";
+import b from "../../../data/benefits-2026.json";
+import { eiLeave, ccbYear, ocbYear, leavePlanner, childcareCost } from "../../lib/calc/baby";
+import { formatDate, money } from "../../lib/site";
+const E = b.ei, C = b.ccb, O = b.ocb, K = b.childcare;
+const checked = formatDate(b.checked);
+const d0 = leavePlanner({ mode: "standard", salaryA: 65000, salaryB: 80000, maternityWeeks: 15, parentalA: 20, parentalB: 20, afni: 145000, under6: 1, age6to17: 0, months: 18, topUpA: 0, topUpAWeeks: 0, extraMonthly: 600 }, E, C, O);
+const faqs = [
+  { q: "How do I plan my family's money on parental leave?", a: "Pick how many weeks each parent takes, add any employer top-up, and look at the lowest month. If that month is more than you can cover, change the weeks, the top-up or the option." },
+  { q: "Does the leave planner include tax?", a: "No. Pay and EI are shown before tax. EI is taxable and CCB is not. For tax on your pay, use the salary after tax calculator." },
+  { q: "Can both parents take leave at the same time?", a: "Yes, but the combined weeks are still limited. This planner shows leave one after the other, which is the simplest way to see the total." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Parental leave planner", url: "https://ontariomoney.ca/parental-leave-planner/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Month by month household income during EI maternity and parental leave in Ontario." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`Parental Leave Planner: What Your Income Looks Like Month by Month`}
+  description={`Plan your parental leave money: pay, EI, employer top-up and child benefits, month by month, for one or two parents. Checked ${checked}.`}
+  current="planner"
+  jsonLd={jsonLd}
+  source={`EI and child benefit amounts from Service Canada and the CRA, checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Lowest month</span><strong id="pinVal">{money(Math.round(d0.lowest.total))}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Planner · EI · CCB</span>
+      <h1>What will our income be on parental leave?</h1>
+      <p class="lede">See your household's money, month by month, while one parent and then the other is off.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="modeLbl">Parental option</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="modeLbl">
+            <input type="radio" name="mode" id="mode0" value="standard" checked /><label for="mode0">Standard (55%)</label>
+            <input type="radio" name="mode" id="mode1" value="extended" /><label for="mode1">Extended (33%)</label>
+          </div>
+        </div>
+        <div class="om-field">
+          <label for="salaryA">Birth parent's yearly pay before tax</label>
+          <div class="om-money"><input class="om-input" id="salaryA" inputmode="numeric" value="65000" autocomplete="off" /></div>
+        </div>
+        <div class="om-field">
+          <label for="salaryB">Other parent's yearly pay before tax</label>
+          <div class="om-money"><input class="om-input" id="salaryB" inputmode="numeric" value="80000" autocomplete="off" /></div><span class="om-help">Leave blank or 0 if there's no second income.</span>
+        </div>
+        <div class="om-field">
+          <label for="mat">Maternity weeks <output id="matOut" for="mat">15</output></label>
+          <input class="om-range" id="mat" type="range" min="0" max="15" step="1" value="15" style="--pct:100.00%" />
+        </div>
+        <div class="om-field">
+          <label for="parA">Birth parent's parental weeks <output id="parAOut" for="parA">20</output></label>
+          <input class="om-range" id="parA" type="range" min="0" max="61" step="1" value="20" style="--pct:32.79%" />
+        </div>
+        <div class="om-field">
+          <label for="parB">Other parent's parental weeks (after the birth parent) <output id="parBOut" for="parB">20</output></label>
+          <input class="om-range" id="parB" type="range" min="0" max="61" step="1" value="20" style="--pct:32.79%" />
+        </div>
+        <div class="om-field">
+          <label for="topUp">Employer top-up for the birth parent, a week</label>
+          <div class="om-money"><input class="om-input" id="topUp" inputmode="numeric" value="0" autocomplete="off" /></div><span class="om-help">Many employers top EI up toward full pay. Enter what yours pays on top of EI.</span>
+        </div>
+        <div class="om-field">
+          <label for="topWeeks">Top-up lasts (weeks) <output id="topWeeksOut" for="topWeeks">0</output></label>
+          <input class="om-range" id="topWeeks" type="range" min="0" max="52" step="1" value="0" style="--pct:0.00%" />
+        </div>
+        <div class="om-field">
+          <label for="afni">Family net income last year (for CCB)</label>
+          <div class="om-money"><input class="om-input" id="afni" inputmode="numeric" value="" autocomplete="off" /></div><span class="om-help">Leave blank to use both pays added together.</span>
+        </div>
+        <div class="om-field">
+          <label for="extra">Extra baby costs a month</label>
+          <div class="om-money"><input class="om-input" id="extra" inputmode="numeric" value="600" autocomplete="off" /></div><span class="om-help">See the first-year costs page.</span>
+        </div>
+        <div class="om-field">
+          <label for="months">Months to show <output id="monthsOut" for="months">18</output></label>
+          <input class="om-range" id="months" type="range" min="12" max="24" step="1" value="18" style="--pct:50.00%" />
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Start over</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Checked {checked}</span><a href={b.sources.ei.url} rel="noopener" target="_blank">Source</a></div>
+          <p class="om-answer-sentence"><span>Your lowest month brings in</span> <span class="big"><span id="heroVal">{money(Math.round(d0.lowest.total))}</span></span> <span id="heroSub">before tax, after the leave begins.</span></p>
+          <div class="om-periods" id="periods"></div>
+          <p class="om-plain" id="plain"></p>
+          <p class="om-help" id="weeksTxt"></p>
+          <div class="om-note info" id="trimNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+        </section>
+        <section class="om-card is-feature" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">Household money, month by month</h2><span class="om-help">Before tax</span></div>
+          <svg class="om-agebars om-plan" viewBox="0 0 640 240" role="img" aria-label="Monthly household money across leave: birth parent pay and EI, other parent pay and EI, and child benefits, against a normal month."><g id="chart"></g></svg>
+          <div class="om-key"><span><i class="cpp"></i>Birth parent</span><span><i class="oas"></i>Other parent</span><span><i class="gis"></i>Child benefits</span><span>Line: a normal month</span></div>
+          <details class="om-more"><summary>Month by month</summary>
+            <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Month</th><th class="r">Birth parent</th><th class="r">Other parent</th><th class="r">CCB + OCB</th><th class="r">Total</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+          </details>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Step</th><th class="r">Amount</th></tr></thead><tbody id="sheetBody"></tbody></table></div>
+            <p class="om-help">The birth parent is off first (maternity, then parental weeks), then the other parent takes theirs, then both are back at work. A month is 4.33 weeks. Pay, EI and top-ups are before tax; CCB and OCB are tax-free, for one child under 6. Mid-month changes are blended.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <BabyNext skip="/parental-leave-planner/" />
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>Planning parental leave around money</h2>
+      <p>Take the leave you want, then look at the lowest month. That's the one that decides whether the plan works. Splitting the leave between two parents shortens each stretch of reduced pay, but the household's lowest month is often the other parent's, so check both. Employers that top up EI change the picture a lot, so enter yours.</p>
+      <p>The plan assumes you take leave one after the other. You can also take leave at the same time, but together you can still only use the weeks the rules allow.</p>
+      <p class="om-help">Sources: <a href={b.sources.ei.url} rel="noopener" target="_blank">{b.sources.ei.name}</a>; <a href={b.sources.ccb.url} rel="noopener" target="_blank">{b.sources.ccb.name}</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initPlanner } from "../../scripts/baby-page";
+  initPlanner();
+</script>

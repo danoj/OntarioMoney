@@ -1,0 +1,48 @@
+{
+  "_note": "Family benefits for the baby pages. Kept apart from rates-2026.json so the 2027 tax-year switch does not touch it. Checked 2026-12-18. CCB and OCB re-index every July; EI every January.",
+  "checked": "2026-12-18",
+  "ei": {
+    "maxInsurableEarnings": 68900,
+    "standardRate": 0.55,
+    "extendedRate": 0.33,
+    "maxWeeklyStandard": 729,
+    "maxWeeklyExtended": 437,
+    "maternityWeeks": 15,
+    "standardParentalWeeks": 35,
+    "standardParentalWeeksShared": 40,
+    "extendedParentalWeeks": 61,
+    "extendedParentalWeeksShared": 69,
+    "insuredHours": 600,
+    "effective": "claims starting in 2026"
+  },
+  "ccb": {
+    "period": "July 2026 to June 2027",
+    "incomeYear": 2025,
+    "maxUnder6": 8157,
+    "max6to17": 6883,
+    "lowThreshold": 38237,
+    "highThreshold": 82847,
+    "midRate": [0.07, 0.135, 0.19, 0.23],
+    "highBase": [3123, 6022, 8476, 10260],
+    "highRate": [0.032, 0.057, 0.08, 0.095]
+  },
+  "ocb": {
+    "period": "July 2026 to June 2027",
+    "perChildMonthly": 146.66,
+    "threshold": 26865,
+    "reductionRate": 0.08
+  },
+  "childcare": {
+    "cwelccDailyCap": 22,
+    "cwelccAvgDaily": 19,
+    "committedUntil": "June 30, 2027",
+    "daysPerMonth": 21.7
+  },
+  "sources": {
+    "ei": { "name": "Service Canada, EI maternity and parental benefits: how much you could receive", "url": "https://www.canada.ca/en/services/benefits/ei/ei-maternity-parental/benefit-amount.html" },
+    "eiRegular": { "name": "Service Canada, EI benefit amount (maximum weekly benefit, maximum insurable earnings)", "url": "https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/benefit-amount.html" },
+    "ccb": { "name": "CRA, Canada Child Benefit: how much you can get", "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html" },
+    "ocb": { "name": "CRA, Ontario Child Benefit", "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-ontario.html" },
+    "childcare": { "name": "Government of Canada, Canada-Ontario child care agreement extension (Sept 2026)", "url": "https://www.canada.ca/en/employment-social-development/news/2026/09/canada-and-ontario-agree-to-four-year-extension-of-canadaontario-canada-wide-early-learning-and-child-care-agreement.html" }
+  }
+}

@@ -18,6 +18,10 @@ export const boardPages: Record<string, string> = {
   "/cpp-oas-calculator/": "cpp-oas",
   "/mortgage-renewal-calculator/": "renewal",
   "/heloc-calculator/": "heloc",
+  "/ei-parental-benefits/": "ei-parental",
+  "/canada-child-benefit/": "ccb",
+  "/baby-first-year-costs/": "baby-costs",
+  "/parental-leave-planner/": "leave-planner",
 };
 
 /** Friendly names for the admin page. */
@@ -35,6 +39,10 @@ export const boardPageNames: Record<string, string> = {
   "cpp-oas": "CPP and OAS",
   renewal: "Mortgage renewal",
   heloc: "HELOC",
+  "ei-parental": "EI parental benefits",
+  ccb: "Canada Child Benefit",
+  "baby-costs": "First-year baby costs",
+  "leave-planner": "Parental leave planner",
 };
 
 /** The board slug for a page path, or null when the page must not show a board. */

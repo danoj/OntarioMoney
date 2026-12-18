@@ -1,0 +1,102 @@
+---
+import Base from "../../layouts/Base.astro";
+import BabyNext from "../../components/BabyNext.astro";
+import b from "../../../data/benefits-2026.json";
+import { eiLeave, ccbYear, ocbYear, leavePlanner, childcareCost } from "../../lib/calc/baby";
+import { formatDate, money } from "../../lib/site";
+const E = b.ei, C = b.ccb, O = b.ocb, K = b.childcare;
+const checked = formatDate(b.checked);
+const dm = (ccbYear(85000, 1, 0, C).payment + ocbYear(85000, 1, O).payment) / 12;
+const faqs = [
+  { q: "How much is the Canada Child Benefit in 2026?", a: "From July 2026 to June 2027, the most is $8,157 a year ($679.75 a month) for a child under 6 and $6,883 a year ($573.58 a month) for a child 6 to 17, for families with income up to $38,237." },
+  { q: "How is the CCB calculated?", a: "It's based on last year's adjusted family net income, the number of children and their ages. Income over $38,237 reduces the benefit, at a higher rate over $82,847. The amount is recalculated every July." },
+  { q: "Is the Ontario Child Benefit paid separately?", a: "No. If you get the CCB and qualify, the Ontario Child Benefit is paid in the same monthly payment. Your family income must be under about $26,865 for the full amount." },
+  { q: "When does my CCB change?", a: "In July each year, when the CRA recalculates it from your latest tax return and the amounts are adjusted for inflation. It can also change if your family situation changes." },
+  { q: "Is the CCB taxable?", a: "No. The CCB and Ontario Child Benefit are tax-free and don't count as income." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Canada Child Benefit calculator", url: "https://ontariomoney.ca/canada-child-benefit/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Estimate the Canada Child Benefit and Ontario Child Benefit for Ontario families, July 2026 to June 2027." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`Canada Child Benefit Calculator: Monthly CCB + Ontario Child Benefit`}
+  description={`How much Canada Child Benefit and Ontario Child Benefit will you get from July 2026? Enter income and kids' ages. Checked ${checked}. No login.`}
+  current="ccb"
+  jsonLd={jsonLd}
+  source={`CCB and OCB amounts from the CRA, checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">CCB + OCB a month</span><strong id="pinVal">{money(Math.round(dm))}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">CCB · OCB · Tax-free</span>
+      <h1>How much Canada Child Benefit will I get?</h1>
+      <p class="lede">Your monthly CCB and Ontario Child Benefit, worked out from your family income and your children's ages.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="afni">Family net income last year (2025)</label>
+          <div class="om-money"><input class="om-input" id="afni" inputmode="numeric" value="85000" autocomplete="off" /></div><span class="om-help">Line 23600 of your 2025 return, plus your partner's. Benefits from July 2026 use 2025 income.</span>
+        </div>
+        <div class="om-field">
+          <label for="under6">Children under 6 <output id="under6Out" for="under6">1</output></label>
+          <input class="om-range" id="under6" type="range" min="0" max="6" step="1" value="1" style="--pct:16.67%" />
+        </div>
+        <div class="om-field">
+          <label for="older">Children aged 6 to 17 <output id="olderOut" for="older">0</output></label>
+          <input class="om-range" id="older" type="range" min="0" max="6" step="1" value="0" style="--pct:0.00%" />
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Start over</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Checked {checked}</span><a href={b.sources.ccb.url} rel="noopener" target="_blank">Source</a></div>
+          <p class="om-answer-sentence"><span>Your child benefits are</span> <span class="big"><span id="heroVal">{money(Math.round(dm))}</span></span> <span id="heroSub">a month, tax-free.</span></p>
+          <div class="om-periods" id="periods"></div>
+          <p class="om-plain" id="marginal"></p>
+        </section>
+        <section class="om-card" aria-labelledby="inH">
+          <div class="om-card-head"><h2 id="inH">What a raise or a second income does</h2><span class="om-help">Same children, higher family income</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Family income</th><th class="r">Benefit a month</th><th class="r">Change a month</th></tr></thead><tbody id="incomeBody"></tbody></table></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Step</th><th class="r">Amount</th></tr></thead><tbody id="sheetBody"></tbody></table></div>
+            <p class="om-help">CCB and OCB are tax-free. They are recalculated each July from your last tax return, so file your taxes on time and keep your partner's filing up to date. We have not included the child disability benefit.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <BabyNext skip="/canada-child-benefit/" />
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How the Canada Child Benefit works</h2>
+      <p>The <strong>Canada Child Benefit (CCB)</strong> is a tax-free monthly payment for each child under 18. From {C.period}, it's up to {money(C.maxUnder6)} a year for a child under 6 and {money(C.max6to17)} for a child 6 to 17. It starts to shrink when your family's net income passes {money(C.lowThreshold)}, and shrinks faster again past {money(C.highThreshold)}.</p>
+      <p>The <strong>Ontario Child Benefit (OCB)</strong> is paid with the CCB at no extra cost to apply: up to {money(O.perChildMonthly, 2)} a month per child, less 8% of family income over {money(O.threshold)}. Most families with incomes above about $40,000 to $70,000 (depending on children) get little or no OCB.</p>
+      <p class="om-help">Sources: <a href={b.sources.ccb.url} rel="noopener" target="_blank">{b.sources.ccb.name}</a>; <a href={b.sources.ocb.url} rel="noopener" target="_blank">{b.sources.ocb.name}</a>. Checked {checked}. The CCB changes each July.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initCcb } from "../../scripts/baby-page";
+  initCcb();
+</script>
