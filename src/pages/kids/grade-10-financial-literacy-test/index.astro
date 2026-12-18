@@ -1,0 +1,111 @@
+---
+/** Grade 10 financial literacy test guide: answers the questions people search before the practice test, then sends them to it. */
+import Base from "../../../layouts/Base.astro";
+import KidsFaq from "../../../components/kids/KidsFaq.astro";
+import KidsNext from "../../../components/kids/KidsNext.astro";
+import bank from "../../../../data/grade10-practice.json";
+import { kidsLd } from "../../../lib/kids-seo";
+import { tvoTopics } from "../../../lib/kids-curriculum";
+
+const PATH = "/kids/grade-10-financial-literacy-test/";
+const TVO = "https://tvolearn.com/pages/financial_literacy_graduation_requirement";
+const TEST = "/kids/financial-literacy-practice-test/";
+const BANK = bank.questions.length, N = bank.topics.length * 2, PASS = Math.ceil(N * 0.7);
+
+const about: Record<string, string> = {
+  budgeting: "Working out what comes in, what goes out, and what is left. Needs vs wants, and what to do when your income changes.",
+  interest: "What interest costs when you borrow and earns when you save, and why compound interest grows faster than simple interest.",
+  earning: "Where pay comes from, how a paycheque is worked out, and how to save toward a goal.",
+  taxes: "The taxes on a paycheque (income tax, CPP, EI), HST on purchases, and why take-home pay is less than gross pay.",
+  credit: "How credit cards and loans work, what they really cost, and how a credit score builds.",
+  consumer: "Comparing prices and deals, reading the fine print, and spotting costs that are not obvious, like leasing a phone or a car.",
+  fraud: "How scams work, the warning signs, and what to do if you meet one.",
+};
+const topics = tvoTopics.map((t) => ({ ...t, about: about[t.id], n: bank.questions.filter((q) => q.topic === t.id).length }));
+const week = [
+  ["Day 1", "Take the full practice test cold, and note your weakest topic."],
+  ["Day 2", "Redo your weakest topic, one question at a time, and read every working."],
+  ["Day 3", "Budgeting and taxes: try the first paycheque tool and the budget builder."],
+  ["Day 4", "Credit and interest: see what $500 on a credit card costs, and run the interest race."],
+  ["Day 5", "Consumer awareness and fraud: the buy vs lease tool, and the scam checklist."],
+  ["Day 6", "Take a fresh full practice test. Questions you saw before are held back."],
+  ["Day 7", "Review only what you missed. Then rest."],
+];
+
+const faqs = [
+  { q: "Is there a financial literacy test in Ontario high school?", a: "Yes. Students working toward the Ontario Secondary School Diploma have to complete a financial literacy requirement in the Grade 10 Career Studies course (GLC2O). TVO says it began in September 2026. TVO makes the learning modules and the test." },
+  { q: "What is the pass mark?", a: `70%. On our practice test that is ${PASS} out of ${N}.` },
+  { q: "How many times can you take it?", a: "Students get up to two tries at the real test. Our practice test has no limit, and each try picks a new set of questions." },
+  { q: "What is on the test?", a: `TVO lists seven topics: ${topics.map((t) => t.name.toLowerCase()).join(", ")}. Each practice try here has two questions on each topic.` },
+  { q: "Is this the real test?", a: `No. It is ${BANK} original practice questions written by Ontario Money. The real test and the official modules are TVO's, and your school gives the real test.` },
+  { q: "Is it free? Do I need an account?", a: "Free, with no sign-up. Your best score is saved only in your own browser." },
+  { q: "Where can I find the official modules?", a: "On TVO Learn. We link to them below. Our site is a warm-up, not a replacement." },
+];
+const description = `Ontario's Grade 10 financial literacy test: the 7 topics, the 70% pass mark, a one-week study plan and a free ${BANK}-question practice test.`;
+const jsonLd = kidsLd({ name: "Grade 10 financial literacy test (Ontario): what's on it", path: PATH, level: "Grade 10", faqs, description, category: "EducationalApplication" });
+---
+<Base title="Grade 10 Financial Literacy Test Ontario: What's On It" description={description} current="practice-test" section="kids" jsonLd={jsonLd}>
+  <main id="main" class="om-wrap">
+    <section class="om-kidhead">
+      <span class="om-eyebrow">Kids · Grade 10 · Financial literacy graduation requirement</span>
+      <h1>The Grade 10 financial literacy test in Ontario</h1>
+      <p class="lede">What it is, what is on it, what mark you need, and how to get ready this week. Then try the free practice test: {N} questions a try, {BANK} in all.</p>
+      <div class="om-jar-btns"><a class="om-btn" href={TEST}>Try the free practice test</a><a class="om-btn ghost round" href="#topics">What is on the test</a></div>
+    </section>
+
+    <section class="om-answer">
+      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grade 10 Career Studies (GLC2O)</span><span>Began September 2026</span></div>
+      <p class="om-answer-sentence">To graduate, Ontario students need to pass a financial literacy test in Grade 10, with a mark of <span class="big">70% or more</span></p>
+      <p class="om-plain"><span>They get up to two tries. It is part of the Grade 10 Career Studies course, GLC2O. TVO made the learning modules and the test, and schools give it. Official details: <a href={TVO}>TVO Learn</a>.</span></p>
+    </section>
+
+    <p class="om-notice" style="margin-top:var(--sp-4)"><b>Not the official test.</b> Our practice questions are original and written by Ontario Money. They follow the same seven topics TVO lists, but they are not TVO's questions.</p>
+
+    <section class="om-teach-sec" id="topics" aria-labelledby="tpH">
+      <h2 id="tpH">What is on the test: seven topics</h2>
+      <p class="om-help">Each topic below has practice questions ({N} of {BANK} are picked for every try, two per topic) and a free tool you can play with.</p>
+      <div class="om-teach-cards">
+        {topics.map((t) => (
+          <div class="om-teach-card">
+            <span class="gr">{t.n} practice questions</span>
+            <b>{t.name}</b>
+            <span class="d">{t.about}</span>
+            <em>{t.tools.map((x, i) => <>{i > 0 && " · "}<a href={x.href}>{x.name}</a></>)}</em>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="om-teach-sec" id="plan" aria-labelledby="plH">
+      <h2 id="plH">Get ready in a week</h2>
+      <p class="om-help">About 20 to 30 minutes a day. Nothing to sign up for.</p>
+      <ol class="om-points">
+        {week.map(([d, t]) => <li><b>{d}.</b> {t}</li>)}
+      </ol>
+      <div class="om-jar-btns"><a class="om-btn" href={TEST}>Start Day 1: take the practice test</a></div>
+    </section>
+
+    <section class="om-teach-sec" id="grownups" aria-labelledby="gwH">
+      <h2 id="gwH">For parents and teachers</h2>
+      <p>Four printable paper forms of {N} questions, an answer key and a one-page lesson are in the teacher view of the practice test. Teachers can also see the curriculum map and ready-made lessons.</p>
+      <div class="om-jar-btns">
+        <a class="om-btn ghost round" href={`${TEST}?view=grown#paper`}>Printable paper tests</a>
+        <a class="om-btn ghost round" href={`${TEST}?view=grown#answerKey`}>Answer key</a>
+        <a class="om-btn ghost round" href="/kids/teachers/">For teachers</a>
+      </div>
+    </section>
+
+    <KidsNext links={[
+      { href: TEST, t: "Free practice test", d: `${N} questions a try, a score by topic and the working for every answer.` },
+      { href: "/kids/first-paycheque-calculator/", t: "First paycheque", d: "See where CPP, EI and tax go." },
+      { href: "/kids/credit-card-interest-calculator/", t: "What $500 on a credit card costs", d: "A credit and debt topic you can try." },
+      { href: TVO, t: "TVO Learn: the official modules", d: "Ontario's official learning modules for the requirement." },
+    ]} />
+
+    <KidsFaq faqs={faqs}>
+      <h2>About the Grade 10 financial literacy requirement</h2>
+      <p>Ontario now asks students to show they can handle everyday money before they graduate. The requirement sits inside Grade 10 Career Studies (GLC2O) and covers seven topics: budgeting, interest rates, earning and saving, taxes, credit and debt, consumer awareness and financial fraud. TVO built the modules and the test.</p>
+      <p>This page is a plain-language guide from Ontario Money, a free site with no accounts. We check what we can against TVO's own page. If anything here differs from what your school tells you, go with your school and TVO.</p>
+    </KidsFaq>
+  </main>
+</Base>
