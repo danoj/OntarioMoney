@@ -1390,3 +1390,6 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 @media (max-width: 520px) { .om-barrow { grid-template-columns: 1fr auto; } .om-barrow .track { grid-column: 1 / -1; order: 3; } }
 #rows { display: grid; gap: var(--sp-4, 16px); margin-bottom: var(--sp-4, 16px); }
 .om-barrow .track i { background: #7fd3a8; }
+
+/* Home: cluster sections (New baby, Retirement), one tile per tool */
+.om-cluster-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: var(--sp-4); }
