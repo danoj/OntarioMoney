@@ -2,7 +2,7 @@
 export const EDITOR = "William Johnson";
 export const CONTACT_EMAIL = "admin@ontariomoney.ca";
 export const TRUST_UPDATED = "2026-12-18";
-export const REPLY_PROMISE = "We endeavor to reply to messages within 5 days.";
+export const REPLY_PROMISE = "We endeavour to reply to messages within 5 days.";
 
 export const trustLinks = [
   { label: "About", href: "/about/" },
