@@ -1,5 +1,5 @@
 import rates from "../../data/rates-2026.json";
-import { simulatePlan, planAnswer, sensitivities, totalOf, type PlanInput, type PlanResult, type PlanAnswer, type Sensitivity } from "../lib/calc/retirement-plan";
+import { simulatePlan, BANDS, planAnswer, sensitivities, totalOf, type PlanInput, type PlanResult, type PlanAnswer, type Sensitivity } from "../lib/calc/retirement-plan";
 import type { RetirementRules } from "../lib/calc/retirement";
 import type { RatesYear } from "../lib/calc/salary";
 import { money, percent } from "../lib/site";
@@ -20,7 +20,7 @@ interface State {
   rrsp: number; tfsa: number; nonreg: number; gain: number;
   addRrsp: number; addTfsa: number; addNonreg: number;
   spending: number; spendMode: SpendMode; lines: Record<string, number>;
-  cpp65: number; cppStart: number; oasStart: number; pension: number; pCpp65: number; pPension: number; split: boolean;
+  cpp65: number; cppStart: number; oasStart: number; pension: number; pCpp65: number; pPension: number; split: boolean; bands: boolean;
   years: number; growth: number; infl: number; order: "smooth" | "simple";
 }
 const defaultLines = (k: Kind) => Object.fromEntries(LINES.map((l) => [l.id, l[k]])) as Record<string, number>;
@@ -28,7 +28,7 @@ const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a +
 const DEFAULTS: State = {
   couple: false, age: 45, retire: 65, life: P.lifeExpectancy, rrsp: 90000, tfsa: 40000, nonreg: 10000, gain: 0.3,
   addRrsp: 6000, addTfsa: 3000, addNonreg: 0, spending: sum(defaultLines("single")), spendMode: "auto", lines: defaultLines("single"),
-  cpp65: T.cpp.avgNew65, cppStart: 65, oasStart: 65, pension: 0, pCpp65: T.cpp.avgNew65, pPension: 0, split: true,
+  cpp65: T.cpp.avgNew65, cppStart: 65, oasStart: 65, pension: 0, pCpp65: T.cpp.avgNew65, pPension: 0, split: true, bands: false,
   years: 40, growth: P.defaultReturn, infl: T.inflation, order: "smooth",
 };
 
@@ -42,7 +42,7 @@ function read(): State {
     addRrsp: num(inp("addRrsp").value), addTfsa: num(inp("addTfsa").value), addNonreg: num(inp("addNonreg").value),
     spending: num(inp("spending").value), spendMode: mode, lines,
     cpp65: +inp("cpp65").value, cppStart: +inp("cppStart").value, oasStart: +inp("oasStart").value, pension: num(inp("pension").value),
-    pCpp65: +inp("pCpp65").value, pPension: num(inp("pPension").value), split: inp("split").checked,
+    pCpp65: +inp("pCpp65").value, pPension: num(inp("pPension").value), split: inp("split").checked, bands: inp("bands").checked,
     years: +inp("years").value, growth: clamp(num(inp("growthIn").value) / 100, 0, 0.15), infl: clamp(num(inp("inflIn").value) / 100, 0, 0.1),
     order: inp("oSimple").checked ? "simple" : "smooth",
   };
@@ -63,6 +63,7 @@ function write(s: Partial<State>) {
   r("cpp65", s.cpp65, 0, T.cpp.max65); r("cppStart", s.cppStart, 60, 70); r("oasStart", s.oasStart, 65, 70); m("pension", s.pension);
   r("pCpp65", s.pCpp65, 0, T.cpp.max65); m("pPension", s.pPension);
   if (s.split != null) inp("split").checked = s.split;
+  if (s.bands != null) inp("bands").checked = s.bands;
   r("years", s.years, 0, 40);
   if (s.growth != null) inp("growthIn").value = (s.growth * 100).toFixed(1);
   if (s.infl != null) inp("inflIn").value = (s.infl * 100).toFixed(1);
@@ -81,7 +82,7 @@ function fromUrl(): Partial<State> | null {
   if (q.has("gain")) s.gain = clamp(num(q.get("gain")) / 100, 0, 1);
   if (q.has("growth")) s.growth = clamp(num(q.get("growth")) / 100, 0, 0.15);
   if (q.has("infl")) s.infl = clamp(num(q.get("infl")) / 100, 0, 0.1);
-  s.couple = q.get("couple") === "1"; s.split = q.get("split") !== "0";
+  s.couple = q.get("couple") === "1"; s.split = q.get("split") !== "0"; s.bands = q.get("bands") === "1";
   if (q.get("order") === "simple") s.order = "simple";
   if (q.has("spend")) { s.spendMode = "single"; const f = num(q.get("spend")) / sum(defaultLines(s.couple ? "couple" : "single")); s.lines = Object.fromEntries(LINES.map((l) => [l.id, Math.round(l[s.couple ? "couple" : "single"] * f)])); }
   return s;
@@ -92,6 +93,7 @@ function shareQuery(s: State) {
   q.set("gain", String(Math.round(s.gain * 100)));
   if (s.couple) q.set("couple", "1");
   if (s.couple && !s.split) q.set("split", "0");
+  if (s.bands) q.set("bands", "1");
   if (s.growth !== DEFAULTS.growth) q.set("growth", String(+(s.growth * 100).toFixed(2)));
   if (s.infl !== DEFAULTS.infl) q.set("infl", String(+(s.infl * 100).toFixed(2)));
   if (s.order === "simple") q.set("order", "simple");
@@ -122,7 +124,7 @@ function toPlan(s: State): PlanInput {
     rrsp: s.rrsp, tfsa: s.tfsa, nonreg: s.nonreg, gainShare: s.gain,
     addRrsp: s.addRrsp, addTfsa: s.addTfsa, addNonreg: s.addNonreg, spending: s.spending,
     cpp65: s.cpp65, cppStart: s.cppStart, oasStart: s.oasStart, yearsInCanada: s.years, pension: s.pension,
-    couple: s.couple, pCpp65: s.pCpp65, pPension: s.pPension, split: s.split, growth: s.growth, inflation: s.infl, order: s.order,
+    couple: s.couple, pCpp65: s.pCpp65, pPension: s.pPension, split: s.split, growth: s.growth, inflation: s.infl, order: s.order, bands: s.bands,
   };
 }
 
@@ -220,7 +222,7 @@ function render(opts: { save?: boolean; fast?: boolean } = {}) {
   $("cards").innerHTML =
     `<div><span class="k">Saved by ${i.retireAge}</span><span class="v">${money(sim.atRetire)}</span><span class="s">All accounts, today's dollars</span></div>` +
     `<div><span class="k">CPP + OAS${gov.gis > 1 ? " + GIS" : ""} at ${fullAge}</span><span class="v">${money((gov.cpp + gov.oas + gov.gis) / 12)}<small> a month</small></span><span class="s">${gov.gis > 1 ? `Includes ${money(gov.gis / 12)} of tax-free GIS. ` : ""}Before tax${s.couple ? ", both of you" : ""}</span></div>` +
-    `<div><span class="k">You'll spend</span><span class="v">${money(s.spending / 12)}<small> a month</small></span><span class="s">After tax, ${money(s.spending)} a year</span></div>`;
+    `<div><span class="k">You'll spend</span><span class="v">${money(s.spending / 12)}<small> a month</small></span><span class="s">After tax, ${money(s.spending)} a year${s.bands ? `, then ${money(s.spending * BANDS.slow)} from ${BANDS.slowAge} and ${money(s.spending * BANDS.no)} from ${BANDS.noAge}` : ""}</span></div>`;
   const avgTax = first.tax + first.clawback;
   $("plain").innerHTML = `<span>At ${i.retireAge}, ${money(first.cash)} of your ${money(s.spending)} comes from ${[first.cpp + first.oas + first.gis + first.pension > 0 ? "pensions" : "", first.rrif + first.fromNonreg + first.fromTfsa > 0 ? "savings" : ""].filter(Boolean).join(" and ") || "nowhere"}, after ${money(avgTax)} of tax${first.clawback > 0.5 ? " and OAS clawback" : ""}. ${first.fromTfsa + first.fromNonreg + first.rrif > 0 ? `You take ${money(first.rrif + first.fromNonreg + first.fromTfsa)} out of savings that first year.` : ""}</span>`;
 
@@ -298,6 +300,7 @@ export function initPlannerPage() {
   inp("spending").addEventListener("input", () => { reformat(inp("spending")); syncSpend("single"); render(); });
   LINES.forEach((l) => inp("sp_" + l.id).addEventListener("input", () => { reformat(inp("sp_" + l.id)); syncSpend("line"); render(); }));
   inp("split").addEventListener("change", () => render());
+  inp("bands").addEventListener("change", () => render());
   document.querySelectorAll('input[name="hh"]').forEach((el) => el.addEventListener("change", () => { syncSpend("kind"); render(); }));
   document.querySelectorAll('input[name="ord"]').forEach((el) => el.addEventListener("change", () => render()));
   document.querySelectorAll<HTMLButtonElement>("[data-cpp]").forEach((b) => b.addEventListener("click", () => { inp("cpp65").value = b.dataset.cpp!; render(); }));

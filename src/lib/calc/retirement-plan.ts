@@ -165,7 +165,10 @@ export interface PlanInput {
   growth: number;                          // nominal return a year
   inflation?: number;                      // yearly inflation; default from the data file
   order: Order;
+  bands?: boolean;                         // spending steps down with age (go-go, slow-go, no-go)
 }
+export const BANDS = { slowAge: 75, noAge: 85, slow: 0.9, no: 0.8 };
+export const bandFactor = (age: number, on?: boolean) => !on ? 1 : age >= BANDS.noAge ? BANDS.no : age >= BANDS.slowAge ? BANDS.slow : 1;
 export interface PlanRow {
   age: number; retired: boolean;
   rrsp: number; tfsa: number; nonreg: number;                  // balances at the END of the year
@@ -210,7 +213,7 @@ export function simulatePlan(i: PlanInput, R: RatesYear, r: RetirementRules, o: 
     const hh = (gain: number): Household => ({ you: { ...you, other: gain }, couple: i.couple, partner, split: i.split });
     const picAt = (rrif: number, gain: number) => yearAt(hh(gain), age, rrif, R, r, o.splitSteps ?? 12);
     const gainFrac = nr > 0 ? Math.max(0, 1 - cost / nr) : 0;
-    const need = i.spending;
+    const need = i.spending * bandFactor(age, i.bands);
 
     // cash = after-tax income (which already counts the taxable part of the non-registered gain) plus the
     // non-registered and TFSA money actually taken out, less the taxable gain counted twice.

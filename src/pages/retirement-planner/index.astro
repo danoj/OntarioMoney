@@ -91,6 +91,8 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
           <div class="om-field">
             <label for="spending">Spending in retirement <output id="spendKind" for="spending">Starting estimate</output></label>
             <div class="om-money"><input class="om-input" id="spending" inputmode="numeric" value={single.toLocaleString("en-CA")} autocomplete="off" /></div>
+            <label class="om-check-row"><input type="checkbox" id="bands" /> Spend less as I get older</label>
+            <span class="om-help" id="bandsHelp">Off by default. When on, the number above is your spending until 74, then 90% from 75 and 80% from 85, which is how many retirees actually spend.</span>
             <span class="om-help" id="spendMsg" role="alert" hidden style="color:var(--bad);font-weight:600"></span><span class="om-help">Today's dollars. The breakdown below starts from <a href="/cost-of-living/">our cost of living figures</a>. Change either one.</span>
           </div>
           <details class="om-more" id="breakdown">

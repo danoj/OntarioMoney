@@ -122,6 +122,14 @@ describe("The planner", () => {
     expect(s.rows[14].rrsp).toBeCloseTo(0, 1);
     expect(s.rows.filter((x) => x.short > 0.5).length).toBe(90 - 80 + 1);
   });
+  it("spending bands (off by default): $20,000 until 74, then 90% from 75, 80% from 85", () => {
+    const off = simulatePlan(bare, R, r, { noTax: true });
+    expect(off.rows[10].rrif).toBeCloseTo(20000, 1);
+    const on = simulatePlan({ ...bare, bands: true }, R, r, { noTax: true });
+    expect(on.rows[9].rrif).toBeCloseTo(20000, 1);
+    expect(on.rows[10].rrif).toBeCloseTo(18000, 1);
+    expect(on.rows[14].rrsp).toBeCloseTo(300000 - 200000 - 5 * 18000, 1);
+  });
   it("hand case: the same money spread over 25 years ($12,000 a year) lasts to 90", () => {
     const s = simulatePlan({ ...bare, spending: 300000 / 26 }, R, r, { noTax: true });
     expect(s.runOutAge).toBeNull();
