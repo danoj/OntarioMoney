@@ -1,0 +1,18 @@
+---
+interface Props { skip?: string }
+const { skip } = Astro.props;
+const all = [
+  { href: "/ei-parental-benefits/", t: "EI maternity and parental benefits", d: "Weekly amount and total, standard or extended." },
+  { href: "/canada-child-benefit/", t: "Canada Child Benefit", d: "CCB and the Ontario Child Benefit, a month." },
+  { href: "/baby-first-year-costs/", t: "First-year baby costs", d: "Child care, gear and the pay you give up." },
+  { href: "/parental-leave-planner/", t: "Parental leave planner", d: "Month by month: pay, EI and child benefits." },
+  { href: "/kids/resp-calculator/", t: "RESP calculator", d: "The free government grant on your savings for school." },
+  { href: "/cost-of-living/", t: "Cost of living by city", d: "What a month costs where you live." },
+].filter((x) => x.href !== skip);
+---
+<section aria-labelledby="nxH" style="display:grid;gap:12px">
+  <h2 id="nxH" style="font-size:var(--t-lg)">Next, for your new baby</h2>
+  <div class="om-next">
+    {all.map((x) => <a href={x.href}><span class="t">{x.t}</span><span class="d">{x.d}</span></a>)}
+  </div>
+</section>
