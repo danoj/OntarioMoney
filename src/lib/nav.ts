@@ -120,6 +120,7 @@ const kids: NavCard = {
     { id: "interest", label: "Simple vs compound interest", href: "/kids/compound-interest-calculator/", blurb: "Grades 7 to 8: watch interest earn interest, year by year" },
     { id: "paycheque", label: "First paycheque", href: "/kids/first-paycheque-calculator/", blurb: "Grade 9: gross vs net, and where CPP, EI and tax go" },
     { id: "practice-test", label: "Grade 10 practice test", href: "/kids/financial-literacy-practice-test/", blurb: "For the financial literacy graduation requirement" },
+    { id: "grade-10-test", label: "Grade 10 test guide", href: "/kids/grade-10-financial-literacy-test/", blurb: "What is on the test, the 70% pass mark and a one-week plan" },
     { id: "kids", label: "All kids' tools", href: "/kids/", blurb: "The full hub: every tool, tagged to its Ontario curriculum expectation" },
   ],
   spotlight: {
