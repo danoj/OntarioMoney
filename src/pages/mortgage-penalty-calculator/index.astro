@@ -27,7 +27,7 @@ const faqs = [
   { q: "Does the penalty differ for variable-rate mortgages?",
     a: "Usually yes. Most variable-rate mortgages have a penalty of 3 months' interest, with no IRD. Some lenders use the greater of 3 months' interest or an amount that depends on the contract, so read yours." },
   { q: "What does the Interest Act say about prepaying after five years?",
-    a: "Section 10 of the federal Interest Act says that on a mortgage with a term longer than five years, you can pay it off after five years by paying 3 months' interest at most. Most Canadian terms are five years or less, so it matters mostly for 7- and 10-year terms. It doesn't cover every borrower (for example, corporations), so check with your lender or a lawyer." },
+    a: "Section 10 of the federal Interest Act applies only to a mortgage with a term longer than five years (a 7 or 10-year term, for example). Once five years have passed, an individual borrower can pay it off early with a penalty of no more than 3 months' interest. It does not help on a standard 5-year term broken early, and it does not cover corporations. Check with your lender or a lawyer."" },
   { q: "Is it worth breaking my mortgage to get a lower rate?",
     a: `Only if the interest you save over the time left beats the penalty and the fees. In the example above, switching to ${percent(D.newRate, 2)} would save ${money(be.savedOverTerm)} over ${D.monthsLeft} months against a cost of ${money(be.totalCost)}, a net of ${money(be.net)}. The calculator runs the same math with your numbers.` },
   { q: "What fees are there on top of the penalty?",
@@ -112,7 +112,7 @@ const jsonLd = [
 
         <section class="om-card" aria-labelledby="iaH">
           <div class="om-card-head"><h2 id="iaH">Longer than a 5-year term?</h2><span class="om-help">Interest Act, s.10</span></div>
-          <p class="om-plain" id="iaPlain"><span>On a mortgage with a term longer than five years (a 7 or 10-year fixed), federal law lets you pay it off after the fifth anniversary with a penalty of no more than 3 months' interest. It doesn't change a normal 5-year term, and it doesn't apply to everyone. Ask your lender.</span></p>
+          <p class="om-plain" id="iaPlain"><span>This rule applies only if your term is longer than five years (a 7 or 10-year mortgage). After the fifth anniversary, you can pay it off with a penalty of no more than 3 months' interest. It covers individuals, not corporations. It does not help on a standard 5-year term broken early. Ask your lender.</span></p>
         </section>
 
         <details class="om-working" id="working">
