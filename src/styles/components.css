@@ -1377,3 +1377,16 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-yt b { font-weight: 600; font-size: var(--t-sm); }
 .om-yt small { font-size: var(--t-xs, .8125rem); color: #4a5b63; }
 @media print { .om-yt { display: none; } }
+
+/* ---- New-baby pages: cost bars and leave-planner chart ---- */
+.om-barrows { display: grid; gap: 10px; }
+.om-barrow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: var(--t-sm); }
+.om-barrow .track { height: 10px; border-radius: 5px; background: rgba(255,255,255,.14); overflow: hidden; }
+.om-barrow .track i { display: block; height: 100%; background: var(--keep-soft, #7fd3a8); border-radius: 5px; }
+.om-barrow b { font-variant-numeric: lining-nums; text-align: right; }
+.om-plan rect.a { fill: var(--s1); } .om-plan rect.b { fill: var(--s2); } .om-plan rect.k { fill: var(--keep); }
+.om-plan .norm { stroke: #fff; stroke-width: 2; stroke-dasharray: 5 4; }
+.om-plan .ax { fill: rgba(255,255,255,.7); }
+@media (max-width: 520px) { .om-barrow { grid-template-columns: 1fr auto; } .om-barrow .track { grid-column: 1 / -1; order: 3; } }
+#rows { display: grid; gap: var(--sp-4, 16px); margin-bottom: var(--sp-4, 16px); }
+.om-barrow .track i { background: #7fd3a8; }
