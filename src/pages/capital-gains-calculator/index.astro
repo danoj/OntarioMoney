@@ -1,0 +1,158 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import type { RatesYear } from "../../lib/calc/salary";
+import { capitalGains } from "../../lib/calc/capital-gains";
+import { formatDate, money, percent } from "../../lib/site";
+
+const R = rates as unknown as RatesYear;
+const YEAR = R.taxYear;
+const checked = formatDate(R.checked);
+const INCL = rates.housing.capitalGainsInclusion;
+const D = { proceeds: 300000, acb: 200000, costs: 5000, salary: 75000 };
+const d = capitalGains(D, R);
+const sizes = [10000, 25000, 50000, 100000, 250000, 500000];
+const byGain = (salary: number) => sizes.map((g) => ({ g, r: capitalGains({ proceeds: g, acb: 0, costs: 0, salary }, R) }));
+const t75 = byGain(75000), t150 = byGain(150000);
+
+const faqs = [
+  { q: "How much tax do I pay on capital gains in Ontario?",
+    a: `Half of your gain is added to your income and taxed at your regular federal and Ontario rates. Because it is stacked on top of your other income, a big gain can push part of it into higher brackets. On the example above, a ${money(d.gain)} gain on ${money(D.salary)} of income adds ${money(d.taxableGain)} of taxable income and ${money(d.taxOnGain, 2)} of tax, ${percent(d.effectiveOnGain, 1)} of the gain.` },
+  { q: "What is the capital gains inclusion rate?",
+    a: `It's the share of a gain that counts as income. It is ${percent(INCL, 0)}. The federal government proposed raising it to two-thirds (66.67%) on gains above $250,000 for individuals, then cancelled that plan on March 21, 2025, so the one-half rate continues for ${YEAR}.` },
+  { q: "Do I pay capital gains tax when I sell my home?",
+    a: "Not if it was your principal residence for every year you owned it. The sale is tax-free, but since 2016 you must still report it on your return (Schedule 3 and form T2091). If it was a rental, a cottage, or you used part of it for business, part of the gain can be taxable." },
+  { q: "How do I work out my adjusted cost base (ACB)?",
+    a: "It's what you paid for the asset plus what you spent to buy it and improve it: purchase price, legal fees, Ontario land transfer tax, commissions, and capital improvements (not repairs). For shares bought at different times, you use the average cost. Enter the total in the ACB box." },
+  { q: "Can I use capital losses to reduce the tax?",
+    a: "Yes, but only against capital gains. A net capital loss can be carried back three years or forward with no end date. Enter the losses you'll apply this year under 'Capital losses to apply', and the calculator reduces the gain. A loss from selling personal-use property, like a car, doesn't count." },
+  { q: "Is there a way to avoid capital gains tax?",
+    a: "Gains inside a TFSA, RRSP, RESP or FHSA aren't taxed as capital gains. The principal residence exemption covers your home. The lifetime capital gains exemption, $1.25 million since June 25, 2024, covers qualifying small business shares and farm or fishing property. You can also spread the gain by selling over more than one year, or defer it by waiting until January, which changes the year it lands in." },
+  { q: "Why does the tax jump more than 50% of my rate?",
+    a: "Because the taxable half stacks on top of your other income. The calculator shows each slice and the rate it's taxed at. At some incomes the Ontario surtax and Health Premium add short steps where a dollar is taxed more than the bracket rate suggests." },
+  { q: "What about a rental property or a cottage?",
+    a: "Selling a rental or a second property triggers a gain on the difference between the sale price and your ACB. Depreciation you claimed (capital cost allowance) can also create recaptured income that's taxed in full, which this calculator doesn't model. If you're converting part of your home to a rental, see the house hack calculator." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Capital gains tax calculator (Ontario)", url: "https://ontariomoney.ca/capital-gains-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `Capital gains tax in Ontario for ${YEAR}: 50% inclusion stacked on your income through the real federal and Ontario brackets, with effective rate and after-tax proceeds.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`Capital Gains Tax Calculator Ontario ${YEAR}`}
+  description={`Ontario capital gains tax with the real brackets: a ${money(d.gain)} gain on ${money(D.salary)} of income costs ${money(d.taxOnGain)}, ${percent(d.effectiveOnGain, 1)}. 50% inclusion. Checked ${checked}.`}
+  current="cg"
+  jsonLd={jsonLd}
+  source={`${YEAR} federal and Ontario tax rates (CRA T4127); capital gains inclusion rate, one-half, unchanged after the March 2025 cancellation. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Tax on your gain</span><strong id="pinVal">{money(d.taxOnGain)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Capital gains · Ontario · {YEAR}</span>
+      <h1>How much tax will you pay on your capital gain?</h1>
+      <p class="lede">Half of a gain is taxable, and it's stacked on top of your other income. We work it out with the full federal and Ontario tax rules, so you see the real tax, the rate you pay on the gain, and what you keep.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field"><label for="proceeds">Sale price (proceeds)</label><div class="om-money"><input class="om-input" id="proceeds" inputmode="numeric" value="300,000" autocomplete="off" /></div></div>
+        <div class="om-field"><label for="acb">What you paid (adjusted cost base)</label><div class="om-money"><input class="om-input" id="acb" inputmode="numeric" value="200,000" autocomplete="off" /></div><span class="om-help">Include buying costs and improvements.</span></div>
+        <div class="om-field"><label for="costs">Selling costs</label><div class="om-money"><input class="om-input" id="costs" inputmode="numeric" value="5,000" autocomplete="off" /></div><span class="om-help">Commission, legal fees.</span></div>
+        <div class="om-field"><label for="salary">Your employment income this year</label><div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div><span class="om-help">Before tax. The gain is added on top of this.</span></div>
+        <details class="om-more" id="more"><summary>Other income, capital losses</summary><div class="om-more-body">
+          <div class="om-field"><label for="other">Other taxable income <span class="om-help">(interest, rent, side work)</span></label><div class="om-money"><input class="om-input" id="other" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="losses">Capital losses to apply this year</label><div class="om-money"><input class="om-input" id="losses" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">Losses you've realized this year or carried forward. They reduce the gain.</span></div>
+        </div></details>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>Tax year {YEAR}</span></div>
+          <p class="om-answer-sentence"><span id="heroLead">The tax on your gain is</span>
+            <span class="big"><span id="heroVal">{money(d.taxOnGain, 2)}</span></span>
+            <span id="heroSub"></span></p>
+          <div class="om-stackbar" id="splitBar" role="img" aria-label="Gain kept and tax" style="height:30px"></div>
+          <div class="om-key" id="splitKey"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Capital gain</span><span class="v" id="stGain">–</span><span class="p" id="stGainP"></span></div>
+          <div class="om-stat"><span class="k">Taxable part (50%)</span><span class="v" id="stTax">–</span><span class="p" id="stTaxP"></span></div>
+          <div class="om-stat"><span class="k">Tax rate on the gain</span><span class="v" id="stEff">–</span><span class="p" id="stEffP"></span></div>
+        </div>
+        <div class="om-note info" id="note" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+
+        <section class="om-card is-feature" aria-labelledby="slH">
+          <div class="om-card-head"><h2 id="slH">Where the tax comes from</h2><span class="om-help">Your taxable gain, bracket by bracket</span></div>
+          <div class="om-stackbar" id="sliceBar" role="img" aria-label="Taxable gain split by tax rate" style="height:34px"></div>
+          <div class="om-stackrows" id="sliceRows" style="margin-top:var(--sp-3)"></div>
+          <p class="om-plain" id="slicePlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="gsH">
+          <div class="om-card-head"><h2 id="gsH">Tax by size of gain, at your income</h2><span class="om-help">Gain with no cost to subtract</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="bySize"><thead><tr><th>Capital gain</th><th class="r">Taxable (50%)</th><th class="r">Tax</th><th class="r">Rate on gain</th><th class="r">You keep</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Gain = sale price − selling costs − adjusted cost base. Taxable gain = gain (after losses) × {percent(INCL, 0)}. We work out your {YEAR} income tax twice, with and without the taxable gain added to your other income, using the federal and Ontario brackets, the basic personal amounts, CPP and EI credits, the Ontario surtax, tax reduction and Health Premium. The tax on the gain is the difference. CPP and EI are not charged on a capital gain. Not included: Alternative Minimum Tax, which can apply to very large gains; the lifetime capital gains exemption; the Canada Pension or OAS clawback; capital cost allowance recapture; and any foreign tax. All amounts are rounded to the cent. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share"><button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button><span class="om-help" id="shareMsg" role="status"></span></div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/salary-after-tax-ontario/"><span class="t">Your take-home pay</span><span class="d">The same tax engine, for each paycheque.</span></a>
+            <a href="/rrsp-tax-refund-calculator/"><span class="t">RRSP tax refund</span><span class="d">An RRSP deduction can offset a big gain in the same year.</span></a>
+            <a href="/land-transfer-tax-ontario/"><span class="t">Ontario land transfer tax</span><span class="d">Buying costs that add to your cost base.</span></a>
+            <a href="/house-hack-calculator/"><span class="t">House hack calculator</span><span class="d">Renting out part of your home changes the tax on a later sale.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">Tax on a capital gain at {money(75000)} and {money(150000)} of income, Ontario {YEAR}</h2>
+      <p>The same gain costs more at a higher income because it lands in higher brackets. These figures treat the whole amount as gain (nothing to subtract) and add half of it to employment income.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet" id="gTable">
+        <caption class="sr-only">Capital gains tax at two income levels, Ontario {YEAR}</caption>
+        <thead><tr><th>Capital gain</th><th class="r">Tax at {money(75000)}</th><th class="r">Rate</th><th class="r">Tax at {money(150000)}</th><th class="r">Rate</th></tr></thead>
+        <tbody>{sizes.map((g, i) => <tr><td>{money(g)}</td><td class="r">{money(t75[i].r.taxOnGain)}</td><td class="r">{percent(t75[i].r.effectiveOnGain, 1)}</td><td class="r">{money(t150[i].r.taxOnGain)}</td><td class="r">{percent(t150[i].r.effectiveOnGain, 1)}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <h2>How capital gains are taxed in Canada</h2>
+      <p>A capital gain is what you sell something for, minus what it cost you and what it cost to sell. Only <strong>half</strong> of that gain is taxable: this is the {percent(INCL, 0)} inclusion rate. The taxable half is added to your other income for the year and taxed at your usual federal and Ontario rates. There is no separate capital gains rate, and no tax at all on a loss, which you can use against gains in other years.</p>
+      <p>The inclusion rate hasn't changed. In 2024 the federal government proposed raising it to two-thirds on gains above $250,000 for individuals, and then cancelled that on March 21, 2025. The higher limit on the lifetime capital gains exemption for qualifying small business, farm and fishing property, $1.25 million, stayed.</p>
+
+      <h2>Worked example: {money(D.proceeds)} sale, {money(D.acb)} cost, {money(D.costs)} to sell</h2>
+      <p>The gain is {money(D.proceeds)} − {money(D.acb)} − {money(D.costs)} = <strong>{money(d.gain)}</strong>. Half, {money(d.taxableGain)}, is taxable. On top of {money(D.salary)} of income, {YEAR} Ontario income tax goes from {money(d.taxBefore, 2)} to {money(d.taxAfter, 2)}, so the gain costs <strong>{money(d.taxOnGain, 2)}</strong>, which is {percent(d.effectiveOnGain, 1)} of the gain. You keep {money(d.afterTaxGain, 2)}. Your top rate on the next dollar rises from {percent(d.marginalBefore, 2)} to {percent(d.marginalAfter, 2)}, which is why using a single rate underestimates it: {percent(d.marginalBefore, 2)} × {money(d.taxableGain)} would say {money(d.marginalBefore * d.taxableGain)}.</p>
+
+      <h2>Your home, cottage or rental</h2>
+      <p>Selling your principal residence is tax-free if it was your home for every year you owned it, but you still have to report the sale. A cottage, a rental or a second property can have a taxable gain, and if you claimed depreciation on a rental, some of it comes back as fully taxable income. If you're thinking about renting out part of your home, work it through in the <a href="/house-hack-calculator/">house hack calculator</a>. Buying costs, like <a href="/land-transfer-tax-ontario/">Ontario land transfer tax</a>, add to your cost base and shrink the gain later.</p>
+
+      <h2>Ways to reduce the tax</h2>
+      <p>Sell in a year when your other income is lower. Spread a gain over two tax years if it makes sense. Use capital losses. A contribution to your RRSP lowers your taxable income in the year of the sale, and the <a href="/rrsp-tax-refund-calculator/">RRSP refund calculator</a> shows by how much. Keep investments you expect to grow in your TFSA and RRSP, where gains aren't taxed as capital gains, and check your <a href="/tfsa-room/">TFSA room</a>. This is general information, not advice, so talk to an accountant about a large sale.</p>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href="https://www.pm.gc.ca/en/news/news-releases/2025/03/21/prime-minister-mark-carney-cancels-proposed-capital-gains-tax-increase" rel="noopener" target="_blank">Prime Minister of Canada, cancellation of the proposed capital gains tax increase (March 21, 2025)</a>; CRA T4127 payroll formulas for {YEAR} federal and Ontario rates; <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains.html" rel="noopener" target="_blank">CRA, capital gains</a>. Checked {checked}. This page is a general estimate and not tax advice.</p>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initCgPage } from "../../scripts/cg-page";
+  initCgPage();
+</script>
