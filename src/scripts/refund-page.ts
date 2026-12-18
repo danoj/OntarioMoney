@@ -1,7 +1,7 @@
 import rates from "../../data/rates-2026.json";
 import type { RatesYear } from "../lib/calc/salary";
 import { salaryAfterTax } from "../lib/calc/salary";
-import { rrspRefundCalc, contributionForRefund, maxDeduction, carryForward, roomCheck, taxFor } from "../lib/calc/rrsp-refund";
+import { rrspRefundCalc, contributionForRefund, maxDeduction, carryOptions, coverContribution, reinvestOnce, savedBy, roomCheck, taxFor } from "../lib/calc/rrsp-refund";
 import { money, percent } from "../lib/site";
 import { reformat } from "./money-input";
 import { $, inp, num, fmt, loadSlice, saveSlice, clearSlice, wireShare, wirePin, esc } from "./retire-common";
@@ -9,18 +9,19 @@ import { $, inp, num, fmt, loadSlice, saveSlice, clearSlice, wireShare, wirePin,
 const R = rates as unknown as RatesYear;
 const KEY = "rrspRefund";
 const L = rates.registered;
-interface State { salary: number; rrsp: number; mode: "fwd" | "rev"; want: number; other: number; fhsa: number; withheld: number; noa: number }
-const IDS: [keyof State, string][] = [["salary", "salary"], ["rrsp", "rrsp"], ["want", "want"], ["other", "other"], ["fhsa", "fhsaDed"], ["withheld", "withheld"], ["noa", "noa"]];
+interface State { salary: number; rrsp: number; mode: "fwd" | "rev"; want: number; other: number; fhsa: number; withheld: number; noa: number; cfSalary: number; loanRate: number; loanMonths: number }
+const IDS: [keyof State, string][] = [["salary", "salary"], ["rrsp", "rrsp"], ["want", "want"], ["other", "other"], ["fhsa", "fhsaDed"], ["withheld", "withheld"], ["noa", "noa"], ["cfSalary", "cfSalary"], ["loanRate", "loanRate"], ["loanMonths", "loanMonths"]];
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
 
 function read(): State {
   return {
     salary: num(inp("salary").value), rrsp: num(inp("rrsp").value), mode: inp("mRev").checked ? "rev" : "fwd", want: num(inp("want").value),
     other: num(inp("other").value), fhsa: num(inp("fhsaDed").value), withheld: num(inp("withheld").value), noa: num(inp("noa").value),
+    cfSalary: num(inp("cfSalary").value), loanRate: inp("loanRate").value.trim() === "" ? 0 : num(inp("loanRate").value), loanMonths: num(inp("loanMonths").value),
   };
 }
 function write(s: Partial<State>) {
-  for (const [k, id] of IDS) if (s[k] != null && typeof s[k] === "number") inp(id).value = (s[k] as number) ? fmt(s[k] as number) : "";
+  for (const [k, id] of IDS) if (s[k] != null && typeof s[k] === "number") inp(id).value = k === "loanRate" ? String(s[k]) : (s[k] as number) ? fmt(s[k] as number) : "";
   if (s.mode) { inp(s.mode === "rev" ? "mRev" : "mFwd").checked = true; }
 }
 function fromUrl(): Partial<State> | null {
@@ -85,7 +86,7 @@ function render(opts: { save?: boolean } = {}) {
   $("splitKey").innerHTML = contribution > 0 ? `<span><i style="background:var(--keep)"></i>Refund ${dollars2(rrspRefund)}</span><span><i style="background:var(--s2)"></i>Real cost ${dollars2(realCost)}</span>` : "";
   $("duo").innerHTML = `<div class="is-on"><span class="k">The refund</span><span class="v">${dollars2(refundShown)}</span></div><div><span class="k">Real cost after refund</span><span class="v">${dollars2(realCost)}</span></div>`;
   $("plain").innerHTML = contribution > 0
-    ? `<span>You put in ${money(contribution)} and get back ${dollars2(rrspRefund)}, so the contribution really costs ${dollars2(realCost)}. The refund isn't free: the money is taxed again when you take it out.</span>`
+    ? `<span>You put in ${money(contribution)} and get back ${dollars2(rrspRefund)}, so the contribution really costs ${dollars2(realCost)}. The refund is yours to keep and isn't taxed again; it's the money inside the RRSP that's taxed when you take it out.</span>`
     : `<span>The refund is the tax on your income without the deduction, minus the tax with it.</span>`;
 
   // stats
@@ -113,14 +114,34 @@ function render(opts: { save?: boolean } = {}) {
 
   slicesUi(res, Math.min(contribution, cap));
 
-  // carry forward
-  const cf = carryForward({ ...fhsaOnly, fhsa: 0 }, R, contribution);
-  if (cf && contribution > 0) {
-    $("cf").innerHTML = `<div class="is-on"><span class="k">Deduct this year</span><span class="v">${dollars2(rrspRefund)}</span></div><div><span class="k">Carry it to a ${money(cf.income)} year</span><span class="v">${dollars2(cf.saved)}</span></div>`;
-    $("cfPlain").innerHTML = cf.saved > rrspRefund + 1
-      ? `<span>If next year you'll earn about ${money(cf.income)} (the next bracket up), the same deduction saves <strong>${dollars2(cf.saved - rrspRefund)} more</strong>. That's only worth waiting for if you really expect the raise, since you'll wait a year for the refund.</span>`
-      : `<span>Waiting wouldn't help here. In a year when you earn about ${money(cf.income)}, the same deduction saves ${dollars2(cf.saved)}, which is not more than the ${dollars2(rrspRefund)} you get now. Claiming it now is simplest.</span>`;
-  } else { $("cf").innerHTML = ""; $("cfPlain").textContent = contribution > 0 ? "You're already in the top bracket, so there's no higher bracket to wait for." : "Enter a contribution to compare."; }
+  // put the refund to work: reinvest, or borrow so the refund covers the extra
+  const wi = { ...fhsaOnly, fhsa: 0 };
+  const own = Math.min(contribution, cap);
+  if (own > 0) {
+    const re = reinvestOnce(wi, R, own), cov = coverContribution(wi, R, own);
+    const interest = cov.loan * (s.loanRate / 100) * (s.loanMonths / 12);
+    $("workIntro").innerHTML = `<span>If you don't need your ${dollars2(res.rrspRefund)} refund, put it in the RRSP too. That makes the contribution ${money(re.contribution)}, which earns a further ${dollars2(re.extraRefund)} refund.</span>`;
+    $("workCards").innerHTML = `<div class="is-on"><span class="k">Add the refund once</span><span class="v">${money(re.contribution)}</span><span class="s">${money(own)} + ${dollars2(re.firstRefund)}</span></div><div><span class="k">Borrow so the refund covers it</span><span class="v">${money(cov.contribution)}</span><span class="s">${money(own)} yours + ${money(cov.loan)} loan</span></div>`;
+    const room = s.noa > 0 ? roomCheck(cov.contribution, s.noa) : null;
+    $("workPlain").innerHTML = `<span>Borrowing ${money(cov.loan)} lets you contribute ${money(cov.contribution)} for the same ${money(own)} out of your pocket. The refund on that, ${dollars2(cov.refund)}, pays the loan off. About ${money(interest, 2)} of interest if you repay it in ${s.loanMonths || 0} month${s.loanMonths === 1 ? "" : "s"}.${cov.capped ? " That's all this income can deduct." : ""}${room && room.level !== "ok" ? ` <strong>That's ${money(cov.contribution - s.noa)} over your limit, so check your room first.</strong>` : ""}</span>`;
+    $("loanInputs").hidden = false;
+  } else { $("workIntro").textContent = "Enter a contribution to see how much more the refund could add."; $("workCards").innerHTML = ""; $("workPlain").textContent = ""; $("loanInputs").hidden = true; }
+
+  // carry forward: only higher-bracket years make sense
+  const co = carryOptions(wi, R, own);
+  if (own > 0 && co.options.length) {
+    $("cfIntro").innerHTML = `<span>You don't have to claim it this year. An unused RRSP deduction carries forward with <strong>no time limit</strong>, so you can hold it for a year when you earn more and the same deduction saves more. Waiting only pays if you're confident you'll reach that pay, and your refund comes later.</span>`;
+    const pick = s.cfSalary > s.salary ? s.cfSalary : 0;
+    $("cfRows").innerHTML = `<div class="om-cfrow is-now"><span class="k">This year, at ${money(s.salary)}</span><span class="v">${dollars2(co.now)}</span><span class="p">${pct(co.nowRate, 1)}</span></div>` + co.options.map((o) => `<button type="button" class="om-cfrow" data-sal="${o.salary}"><span class="k">If you claim it at ${money(o.salary)}</span><span class="v">${dollars2(o.saved)}</span><span class="p">${pct(o.rate, 1)} · <strong>${money(o.extra)} more</strong></span></button>`).join("");
+    $("cfRows").querySelectorAll<HTMLButtonElement>("button").forEach((btn) => btn.addEventListener("click", () => { inp("cfSalary").value = fmt(+btn.dataset.sal!); render(); }));
+    if (pick) {
+      const sv = savedBy({ ...wi, salary: pick }, R, own);
+      $("cfPlain").innerHTML = sv > co.now ? `<span>At ${money(pick)} the same ${money(own)} deduction saves <strong>${dollars2(sv)}</strong>, ${money(sv - co.now)} more than now (${pct(sv / own, 1)} vs ${pct(co.nowRate, 1)}). Ask yourself how likely it is that you'll earn that, and when.</span>` : `<span>At ${money(pick)} the deduction would save ${dollars2(sv)}, which is not more than the ${dollars2(co.now)} you get now, so there's nothing to gain by waiting for that pay.</span>`;
+    } else $("cfPlain").innerHTML = `<span>Tap a row, or type a salary, to see the comparison.</span>`;
+  } else {
+    $("cfIntro").textContent = own > 0 ? "There's no higher tax bracket above your income to wait for, so claiming it now is the best use." : "Enter a contribution to compare claiming it now with a later, higher-earning year.";
+    $("cfRows").innerHTML = ""; $("cfPlain").textContent = "";
+  }
 
   // working
   const a = salaryAfterTax({ salary: s.salary, otherIncome: s.other }, R), b = salaryAfterTax({ salary: s.salary, otherIncome: s.other, rrsp: Math.min(contribution, cap), fhsa: s.fhsa }, R);
@@ -151,15 +172,29 @@ function render(opts: { save?: boolean } = {}) {
   void taxFor; void usable; void percent;
 }
 
+/** Time left in the units that fit: years and months, months and weeks, weeks and days, or days. */
+export function timeLeft(days: number): string {
+  const pl = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  if (days >= 365) { const y = Math.floor(days / 365), m = Math.round((days - y * 365) / 30.4); return m ? `${pl(y, "year")} and ${pl(m, "month")}` : pl(y, "year"); }
+  if (days >= 60) { const m = Math.floor(days / 30.4), w = Math.round((days - m * 30.4) / 7); return w ? `${pl(m, "month")} and ${pl(w, "week")}` : pl(m, "month"); }
+  if (days >= 14) { const w = Math.floor(days / 7), d = days - w * 7; return d ? `${pl(w, "week")} and ${pl(d, "day")}` : pl(w, "week"); }
+  return pl(days, "day");
+}
+
 function deadline() {
   const w = (window as unknown as { __RRSP_REFUND?: { deadline: string; year: number } }).__RRSP_REFUND;
   if (!w) return;
   const [y, m, d] = w.deadline.split("-").map(Number);
   const today = new Date(), t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const days = Math.round((Date.UTC(y, m - 1, d) - t0) / 86400000);
-  $("dlDays").textContent = days >= 0 ? `${days} day${days === 1 ? "" : "s"}` : "Passed";
-  if (days < 0) $("dlTxt").textContent = `The ${w.year} deadline has passed. Contributions made now count for ${w.year + 1}.`;
-  else $("dlTxt").textContent = `left to contribute for ${w.year} (until ${new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}).`;
+  const end = Date.UTC(y, m - 1, d), days = Math.round((end - t0) / 86400000);
+  $("dlDays").textContent = days > 0 ? timeLeft(days) : days === 0 ? "Today" : "Passed";
+  const nice = new Date(end).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  $("dlTxt").textContent = days > 0 ? `left to contribute for ${w.year} (until ${nice}).` : days === 0 ? `is the last day to contribute for ${w.year}.` : `The ${w.year} deadline has passed. Contributions made now count for ${w.year + 1}.`;
+  // timeline: Jan 1 of the tax year to the deadline; the last 60 days is the "first 60 days" window
+  const start = Date.UTC(w.year, 0, 1), yearEnd = Date.UTC(w.year, 11, 31), span = end - start;
+  const pos = (t: number) => Math.max(0, Math.min(100, ((t - start) / span) * 100));
+  const ye = pos(yearEnd), now = pos(t0);
+  $("timeline").innerHTML = `<div class="tl-bar"><i class="tl-year" style="width:${ye}%"></i><i class="tl-60" style="width:${100 - ye}%"></i>${days >= 0 ? `<b class="tl-now" style="left:${now}%"><span>Today</span></b>` : ""}</div><div class="tl-lab"><span>Jan 1, ${w.year}</span><span>Mar 1, ${w.year + 1}</span></div><div class="om-key"><span><i style="background:var(--s1)"></i>The ${w.year} tax year</span><span><i style="background:var(--s2)"></i>First 60 days of ${w.year + 1}: still counts for ${w.year}</span></div>`;
 }
 
 export function initRefundPage() {

@@ -1,4 +1,4 @@
-import { salaryAfterTax, nextBracket, type RatesYear } from "./salary";
+import { salaryAfterTax, type RatesYear } from "./salary";
 
 /**
  * RRSP tax refund (what a deduction saves), using the full Ontario tax engine:
@@ -149,17 +149,6 @@ export function contributionForRefund(i: RefundInput, r: RatesYear, target: numb
   return hi;
 }
 
-/** Carry-forward comparison: the same deduction claimed in a year when income sits just past the next bracket. */
-export function carryForward(i: RefundInput, r: RatesYear, amount: number): { income: number; saved: number; rate: number; now: number } | null {
-  const base = taxFor(i, r, 0, 0).taxable;
-  const nb = nextBracket(base, r);
-  if (nb == null || amount <= 0) return null;
-  const shift = nb + 1 - base;
-  const j: RefundInput = { ...i, salary: i.salary + shift };
-  const saved = savedBy(j, r, amount);
-  return { income: Math.round(i.salary + shift), saved, rate: saved / amount, now: savedBy(i, r, amount) };
-}
-
 /** Unused-room check: warn when the contribution is above NOA room + the $2,000 lifetime buffer. */
 export function roomCheck(contribution: number, noaRoom: number | null, buffer = 2000): { over: number; penaltyPerMonth: number; level: "ok" | "buffer" | "over" } | null {
   if (noaRoom == null || noaRoom < 0) return null;
@@ -167,4 +156,44 @@ export function roomCheck(contribution: number, noaRoom: number | null, buffer =
   if (excess <= 0) return { over: 0, penaltyPerMonth: 0, level: "ok" };
   if (excess <= buffer) return { over: excess, penaltyPerMonth: 0, level: "buffer" };
   return { over: excess - buffer, penaltyPerMonth: Math.round((excess - buffer)) * 0.01, level: "over" };
+}
+
+/** Reinvest the refund once: contribute your amount plus the refund it earned (needs the room). */
+export function reinvestOnce(i: RefundInput, r: RatesYear, amount: number): { contribution: number; firstRefund: number; extraRefund: number } {
+  const first = savedBy(i, r, amount);
+  const c1 = Math.min(maxDeduction(i, r), Math.round(amount + first));
+  return { contribution: c1, firstRefund: first, extraRefund: cents(savedBy(i, r, c1) - first) };
+}
+
+/**
+ * Borrow (or reinvest every refund) so the refund covers the extra: the largest whole-dollar contribution C
+ * with C − refund(C) ≤ your own cash. The extra C − cash is the loan; the refund on C pays it off.
+ */
+export function coverContribution(i: RefundInput, r: RatesYear, cash: number): { contribution: number; loan: number; refund: number; capped: boolean } {
+  const cap = maxDeduction(i, r);
+  const own = Math.max(0, Math.round(cash));
+  if (own <= 0) return { contribution: 0, loan: 0, refund: 0, capped: false };
+  const f = (c: number) => c - savedBy(i, r, c);
+  if (own >= cap) return { contribution: cap, loan: 0, refund: savedBy(i, r, cap), capped: true };
+  if (f(cap) <= own) return { contribution: cap, loan: cap - own, refund: savedBy(i, r, cap), capped: true };
+  let lo = own, hi = cap;
+  while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (f(mid) <= own) lo = mid; else hi = mid; }
+  return { contribution: lo, loan: lo - own, refund: savedBy(i, r, lo), capped: false };
+}
+
+export interface CarryOption { salary: number; rate: number; saved: number; extra: number }
+
+/** Higher-bracket years: the salaries where the tax rate on your next dollar steps up and stays up, and what the same deduction would save there. */
+export function carryOptions(i: RefundInput, r: RatesYear, amount: number): { now: number; nowRate: number; options: CarryOption[] } {
+  const now = savedBy(i, r, amount);
+  const nowRate = amount > 0 ? now / amount : 0;
+  const options: CarryOption[] = [];
+  if (amount <= 0) return { now, nowRate, options };
+  // walk up the salaries; keep the first one that beats the last kept refund rate by 3 points and sits at least $15,000 higher
+  let bar = nowRate + 0.03, minSalary = 0;
+  for (let s = Math.ceil((i.salary + 1) / 500) * 500; s <= 700000 && options.length < 4; s += 500) {
+    const saved = savedBy({ ...i, salary: s }, r, amount), rate = saved / amount;
+    if (rate >= bar && s >= minSalary) { options.push({ salary: s, rate, saved, extra: cents(saved - now) }); bar = rate + 0.03; minSalary = s + 15000; }
+  }
+  return { now, nowRate, options };
 }

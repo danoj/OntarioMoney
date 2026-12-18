@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import rates from "../../data/rates-2026.json";
 import type { RatesYear } from "../../src/lib/calc/salary";
-import { rrspRefundCalc, contributionForRefund, savedBy, sliceDeduction, roomCheck, carryForward } from "../../src/lib/calc/rrsp-refund";
+import { rrspRefundCalc, contributionForRefund, savedBy, sliceDeduction, roomCheck } from "../../src/lib/calc/rrsp-refund";
 
 const R = rates as unknown as RatesYear;
 const calc = (salary: number, rrsp: number, extra = {}) => rrspRefundCalc({ salary, rrsp, ...extra }, R);
@@ -56,7 +56,6 @@ describe("extras", () => {
   it("other income raises the refund when it pushes into a higher bracket", () => {
     expect(calc(50000, 8000, { otherIncome: 40000 }).refund).toBeGreaterThan(calc(50000, 8000).refund);
   });
-  it("carry-forward: next bracket up saves more per dollar", () => { const c = carryForward({ salary: 70000, rrsp: 0 }, R, 5000)!; expect(c.saved).toBeGreaterThan(c.now); });
   it("room warning triggers only above room + $2,000", () => {
     expect(roomCheck(10000, 12000)!.level).toBe("ok");
     expect(roomCheck(13500, 12000)!.level).toBe("buffer");
@@ -64,4 +63,30 @@ describe("extras", () => {
     expect(roomCheck(5000, null)).toBeNull();
   });
   it("salary engine unchanged when the new fields are absent", () => { expect(calc(75000, 0).refund).toBe(0); });
+});
+
+import { coverContribution, reinvestOnce, carryOptions } from "../../src/lib/calc/rrsp-refund";
+describe("reinvest and borrow", () => {
+  it("reinvesting once adds the refund to the contribution", () => {
+    const x = reinvestOnce({ salary: 75000, rrsp: 0 }, R, 8000);
+    expect(x.firstRefund).toBe(2522); expect(x.contribution).toBe(10522); expect(x.extraRefund).toBeGreaterThan(0);
+  });
+  it("covered contribution: refund pays off the loan, and one more dollar would not", () => {
+    for (const [s, cash] of [[75000, 8000], [58000, 5000], [200000, 20000]]) {
+      const c = coverContribution({ salary: s, rrsp: 0 }, R, cash);
+      expect(c.refund).toBeGreaterThanOrEqual(c.loan);
+      expect(savedBy({ salary: s, rrsp: 0 }, R, c.contribution + 1) < c.contribution + 1 - cash).toBe(true);
+      expect(c.contribution).toBeGreaterThan(cash);
+    }
+  });
+});
+describe("carry-forward options", () => {
+  it("every option is a higher rate than now, and saves more", () => {
+    const c = carryOptions({ salary: 75000, rrsp: 0 }, R, 8000);
+    expect(c.options.length).toBeGreaterThan(0);
+    let last = c.nowRate;
+    for (const o of c.options) { expect(o.salary).toBeGreaterThan(75000); expect(o.saved).toBeGreaterThan(c.now); expect(o.extra).toBeGreaterThan(0); expect(o.rate).toBeGreaterThan(last); last = o.rate; }
+    void last;
+  });
+  it("top bracket has none", () => expect(carryOptions({ salary: 400000, rrsp: 0 }, R, 8000).options).toHaveLength(0));
 });
