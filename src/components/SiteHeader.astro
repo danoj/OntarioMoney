@@ -55,7 +55,7 @@ const chev = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 
             </div>
           </li>
         ) : (
-          <li><a class:list={["om-nav-link", { back: it.id === "back" }]} href={it.href} aria-current={cur(it.id)}>{it.label}</a></li>
+          <li><a class:list={["om-nav-link", { back: it.id === "back", "hide-sm": it.id === "col" }]} href={it.href} aria-current={cur(it.id)}>{it.label}</a></li>
         ))}
       </ul>
     </nav>

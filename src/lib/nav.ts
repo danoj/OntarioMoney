@@ -161,7 +161,7 @@ const baby: NavCard = {
 };
 
 /** Main menu: the headings, same groups as the home page. */
-export const mainNav: NavEntry[] = [earn, retire, home, baby, kids];
+export const mainNav: NavEntry[] = [earn, retire, home, baby, { id: "col", label: "Cost of living", href: "/cost-of-living/" }, kids];
 
 /** Kids cluster menu (its own nav and tone, plan v1.7 §14): the grade card plus plain links. */
 const kidsBands: NavCard = {
