@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { room, readvanceRoom, standaloneRoom, interestOnly, interestOnlyCost, payoffIn, payoffWith, primeStress, qualifying, refinance, type HelocRules, type HelocType, type Payoff } from "../lib/calc/heloc";
 import { money, percent } from "../lib/site";
 import { reformat } from "./money-input";

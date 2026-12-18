@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { cppAt, oasAt, yearAt, drawdown, breakEvenAge, lifetimeCpp, type RetirementRules, type Household, type YearPicture, type Drawdown } from "../lib/calc/retirement";
 import type { RatesYear } from "../lib/calc/salary";
 import { money, percent } from "../lib/site";

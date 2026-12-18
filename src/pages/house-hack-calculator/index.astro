@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
+import rates from "../../../data/rates-2027.json";
 import type { HousingRates } from "../../lib/calc/rent-vs-buy";
 import type { HackRules } from "../../lib/calc/house-hack";
 import { houseHackReport, minDownByUnits, type HackPageInput } from "../../lib/calc/house-hack-report";
@@ -54,7 +54,7 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="House Hack Calculator Ontario 2026: Suite, Duplex, Triplex"
+  title={`House Hack Calculator Ontario ${rates.taxYear}: Suite, Duplex, Triplex`}
   description={`Rent out a suite, duplex or triplex unit: your monthly cost after rent, tax on the rent, down payment, and whether it beats renting. Checked ${checked}.`}
   current="hack"
   jsonLd={jsonLd}
@@ -128,7 +128,7 @@ const jsonLd = [
         <div class="om-field">
           <label for="salary">Your yearly income, for the tax on the rent</label>
           <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value={salary.toLocaleString("en-CA")} autocomplete="off" /></div>
-          <span class="om-help" id="salaryHelp">Your next dollar is taxed at {percent(mr, 2)} (2026 federal + Ontario). Rental profit is added to your income.</span>
+          <span class="om-help" id="salaryHelp">Your next dollar is taxed at {percent(mr, 2)} ({rates.taxYear} federal + Ontario). Rental profit is added to your income.</span>
         </div>
 
         <div class="om-field">
