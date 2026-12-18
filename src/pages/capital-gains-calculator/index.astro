@@ -16,6 +16,8 @@ const byGain = (salary: number) => sizes.map((g) => ({ g, r: capitalGains({ proc
 const t75 = byGain(75000), t150 = byGain(150000);
 
 const faqs = [
+  { q: "What is a capital gain?",
+    a: "A capital gain is the profit when you sell, or are treated as having sold, capital property for more than it cost you plus the costs of selling. Capital property is most things you own as an investment or for personal use: stocks, funds, land, a second home, a cottage, a rental property, valuable art or jewellery. Your own home is usually exempt. Income from trading or from a business is not a capital gain and is fully taxed." },
   { q: "How much tax do I pay on capital gains in Ontario?",
     a: `Half of your gain is added to your income and taxed at your regular federal and Ontario rates. Because it is stacked on top of your other income, a big gain can push part of it into higher brackets. On the example above, a ${money(d.gain)} gain on ${money(D.salary)} of income adds ${money(d.taxableGain)} of taxable income and ${money(d.taxOnGain, 2)} of tax, ${percent(d.effectiveOnGain, 1)} of the gain.` },
   { q: "What is the capital gains inclusion rate?",
@@ -53,7 +55,7 @@ const jsonLd = [
     <section class="om-toolhead">
       <span class="om-eyebrow">Capital gains · Ontario · {YEAR}</span>
       <h1>How much tax will you pay on your capital gain?</h1>
-      <p class="lede">Half of a gain is taxable, and it's stacked on top of your other income. We work it out with the full federal and Ontario tax rules, so you see the real tax, the rate you pay on the gain, and what you keep.</p>
+      <p class="lede">A capital gain is the profit when you sell something you own, like shares, land, a cottage or a rental, for more than it cost you (your main home is usually exempt). Half of the gain is taxable, and it's stacked on top of your other income. We work it out with the full federal and Ontario tax rules, so you see the real tax, the rate you pay on the gain, and what you keep.</p>
     </section>
 
     <div class="om-tool">
@@ -119,6 +121,31 @@ const jsonLd = [
         </section>
       </div>
     </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="defH">
+      <h2 id="defH">What is a capital gain? What counts and what doesn't</h2>
+      <p>You have a capital gain when you <strong>sell, or are treated as having sold, capital property for more than its adjusted cost base plus what it cost to sell it</strong>. Capital property is nearly anything you own that isn't stock you trade for a living: investments, land and buildings, and things you own for personal use. "Sell" includes giving up ownership in other ways too, such as a gift, expropriation, a theft or loss, or the owner's death, and the tax law calls those <em>deemed dispositions</em>. Your main home is the big exception.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet" id="whatCounts">
+        <caption class="sr-only">What counts as a capital gain in Canada</caption>
+        <thead><tr><th>What you sold</th><th>Capital gain?</th><th>What to know</th></tr></thead>
+        <tbody>
+          <tr><td>Shares, ETFs, mutual funds, bonds (non-registered account)</td><td>Yes</td><td>Report the sale on Schedule 3. Use the average cost if you bought at different times.</td></tr>
+          <tr><td>Second home, condo, or investment property</td><td>Yes</td><td>The whole gain from your cost, including land transfer tax and improvements. A rental can also have recaptured depreciation, taxed in full.</td></tr>
+          <tr><td>Cottage or vacation property</td><td>Yes</td><td>A cottage can be your principal residence for some years if you pick it for those years. Only one property per family can be designated a given year.</td></tr>
+          <tr><td>Vacant land</td><td>Yes</td><td>Same rules as other real estate.</td></tr>
+          <tr><td>Your principal residence</td><td>Usually not</td><td>Exempt for the years it was your home, but you must still report the sale. A home sold within 365 days of buying it is generally treated as business income, not a capital gain.</td></tr>
+          <tr><td>Shares of a private business, farm or fishing property</td><td>Yes, maybe exempt</td><td>The lifetime capital gains exemption ($1.25 million) can cover qualifying small business shares and farm or fishing property.</td></tr>
+          <tr><td>Cryptocurrency</td><td>Usually</td><td>Selling or swapping crypto you held as an investment is a capital gain. Trading it as a business is business income.</td></tr>
+          <tr><td>Art, jewellery, coins, stamps, rare books ("listed personal property")</td><td>Yes</td><td>A gain is taxable, and a loss can only be used against gains on other items of this kind.</td></tr>
+          <tr><td>Car, boat, furniture ("personal-use property")</td><td>In theory</td><td>Gains are reportable, but these things almost always lose value, and the loss can't be claimed. There is a $1,000 minimum rule for cost and proceeds.</td></tr>
+          <tr><td>Anything held inside a TFSA, FHSA, RESP</td><td>No</td><td>Gains are not taxed. RRSP gains are taxed as income when you withdraw.</td></tr>
+          <tr><td>Property you inherited and then sell</td><td>Yes</td><td>Your cost is the value at the date of death, not what the person paid.</td></tr>
+          <tr><td>Property you give away or leave Canada with</td><td>Deemed sale</td><td>A gift (other than to a spouse in many cases) or leaving the country is treated as a sale at market value.</td></tr>
+          <tr><td>Houses or goods you buy and sell repeatedly for profit</td><td>No, business income</td><td>If you're in the business of flipping, 100% of the profit is income, not half.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="om-help">This list is a guide, not complete. The CRA's own pages go through every case: <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html" rel="noopener" target="_blank">Guide T4037, Capital gains</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains.html" rel="noopener" target="_blank">Line 12700, Taxable capital gains</a>, and the CRA's guide to the principal residence. Ask an accountant about anything that isn't a plain sale.</p>
+    </section>
 
     <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
       <h2 id="t1H">Tax on a capital gain at {money(75000)} and {money(150000)} of income, Ontario {YEAR}</h2>
