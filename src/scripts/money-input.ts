@@ -21,6 +21,6 @@ export function reformat(el: HTMLInputElement) {
   if (el.value.trim() === "") return;
   keepCaret(el, () => {
     const n = parseFloat(el.value.replace(/[^0-9.]/g, ""));
-    el.value = (isFinite(n) ? n : 0).toLocaleString("en-CA");
+    el.value = String(isFinite(n) ? n : 0).replace(/^(\d+)/, (d) => d.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
   });
 }

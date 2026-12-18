@@ -1,0 +1,173 @@
+---
+import Base from "../../../layouts/Base.astro";
+import defaults from "../../../../data/cost-of-living/defaults.json";
+import { compareCities, standardAssessed } from "../../../lib/cost-of-living";
+import { sqftFor } from "../../../lib/calc/cost-of-living";
+import { formatDate, money } from "../../../lib/site";
+
+const cities = compareCities();
+const checked = formatDate(defaults.asOf);
+const data = { cities: cities.map((c) => ({ slug: c.slug, name: c.name, ctx: c.ctx, live: c.live, hasTransit: c.hasTransit, basis: c.basis, year: c.year, rate: c.rate, note: c.marketNote })), standard: standardAssessed };
+const jsonLd = [{ "@context": "https://schema.org", "@type": "WebApplication", name: "Compare the cost of living between two Ontario cities", url: "https://ontariomoney.ca/cost-of-living/compare/",
+  applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+  description: "Compare what it costs to live in two Ontario cities for the same household and home: housing, utilities, food, transport and children, and the income you would need to match your life." }];
+---
+<Base
+  title="Compare Cost of Living Between Ontario Cities"
+  description={`Moving? See what the same household and home costs in two Ontario cities, category by category, and the income you'd need to keep your lifestyle. Checked ${checked}.`}
+  current="col"
+  jsonLd={jsonLd}
+  source={`Property tax from the Ontario Financial Information Return (Open Government Licence – Ontario). Other figures show their source on each city's page and on the methodology page. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Difference a month</span><strong id="pinVal">$0</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow"><a href="/cost-of-living/" style="color:inherit">Cost of living</a> · Compare <span class="om-badge" style="margin-left:.5rem;padding:.1rem .5rem;border:1px solid currentColor;border-radius:99px;font-size:.75em">Beta</span></span>
+      <h1>Compare the cost of living between two Ontario cities</h1>
+      <p class="lede">Same household, same kind of home, two cities. See the monthly difference in each category, and the income you'd need to keep your standard of living if you move.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your household and the two cities">
+        <div class="om-field">
+          <label for="cA">Where you live now</label>
+          <select class="om-input" id="cA">{cities.map((c) => <option value={c.slug}>{c.name}</option>)}</select>
+          <label for="cB" style="margin-top:6px">Where you're thinking of moving</label>
+          <select class="om-input" id="cB">{cities.map((c) => <option value={c.slug}>{c.name}</option>)}</select>
+          <button type="button" class="om-btn ghost" id="swap" style="padding:4px 12px;justify-self:start">Swap the two cities</button>
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="hhLbl">Who's in your household?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="hhLbl">
+            <input type="radio" name="hh" id="hhS" value="single" /><label for="hhS">Single</label>
+            <input type="radio" name="hh" id="hhC" value="couple" checked /><label for="hhC">Couple</label>
+            <input type="radio" name="hh" id="hhF" value="family" /><label for="hhF">Family of 4</label>
+          </div>
+          <div class="col-counts">
+            <label for="nAd">Adults</label><input class="om-input" id="nAd" type="number" inputmode="numeric" min="1" max="6" value="2" />
+            <label for="nKid">Children</label><input class="om-input" id="nKid" type="number" inputmode="numeric" min="0" max="8" value="0" />
+            <label for="nOth">Parents or other relatives</label><input class="om-input" id="nOth" type="number" inputmode="numeric" min="0" max="6" value="0" />
+          </div>
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="dtLbl">What kind of home?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="dtLbl">
+            <input type="radio" name="dt" id="dtA" value="apartment" /><label for="dtA">Apartment</label>
+            <input type="radio" name="dt" id="dtT" value="townhouse" /><label for="dtT">Townhouse</label>
+            <input type="radio" name="dt" id="dtH" value="house" checked /><label for="dtH">House</label>
+          </div>
+          <label for="sqft" style="margin-top:4px">Floor area, sq ft</label>
+          <input class="om-input" id="sqft" inputmode="numeric" autocomplete="off" value={sqftFor("house", "average").toLocaleString("en-CA")} />
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="tenLbl">Rent or own?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="tenLbl">
+            <input type="radio" name="ten" id="tRent" value="rent" checked /><label for="tRent">Rent</label>
+            <input type="radio" name="ten" id="tOwn" value="own" /><label for="tOwn">Own</label>
+          </div>
+        </div>
+        <div class="om-field" id="ptField" hidden>
+          <span class="om-label" id="ptLbl">Compare property tax on…</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="ptLbl">
+            <input type="radio" name="pt" id="ptS" value="same" checked /><label for="ptS">The same {money(standardAssessed)}</label>
+            <input type="radio" name="pt" id="ptT" value="typical" /><label for="ptT">Each city's typical</label>
+          </div>
+          <span class="om-help">"Assessed value" is the 2016 value the province's assessor gave a home, not today's price. The same value in both cities shows the effect of the tax rate alone.</span>
+        </div>
+        <div class="om-field">
+          <span class="om-label" id="gaLbl">How do you get around?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="gaLbl">
+            <input type="radio" name="ga" id="gCar" value="car" checked /><label for="gCar">Car</label>
+            <input type="radio" name="ga" id="gTr" value="transit" /><label for="gTr">Transit</label>
+          </div>
+          <div class="col-counts" id="carsBox"><label for="nCar">Cars in the household</label><input class="om-input" id="nCar" type="number" inputmode="numeric" min="0" max="6" value="2" /></div>
+        </div>
+        <div class="om-field" id="careField" hidden>
+          <div class="col-counts"><label for="nCare">Children in licensed child care (under 6)</label><input class="om-input" id="nCare" type="number" inputmode="numeric" min="0" max="8" value="0" /></div>
+        </div>
+        <div class="om-field">
+          <label for="inc">Your household income before tax (optional)</label>
+          <div class="om-money"><input class="om-input" id="inc" inputmode="numeric" autocomplete="off" placeholder="e.g. 95,000" /></div>
+          <span class="om-help">Shows the income you'd need in the new city to keep the same money left over.</span>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere.</span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Data as of {checked}.</span><a href="/cost-of-living/methodology/">Methodology</a></div>
+          <p class="om-answer-sentence" id="heroSentence"></p>
+          <div class="cmp-bars" id="bars"></div>
+          <p class="om-plain" id="income" hidden></p>
+          <div class="om-note info" id="transitNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="catH">
+          <div class="om-card-head"><h2 id="catH">Category by category</h2><span class="om-help">Open a category for its lines. Dollars a month.</span><button type="button" class="om-btn ghost" id="expAll" style="padding:4px 12px">Expand all</button></div>
+          <div id="cmpRows" class="cmp-rows"></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="srcH">
+          <div class="om-card-head"><h2 id="srcH">What's behind each city</h2></div>
+          <ul class="om-checklist" id="notes"></ul>
+          <p class="om-help" id="goLinks"></p>
+        </section>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to this comparison</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How the comparison works</h2>
+      <p>Both cities get the same household, the same kind and size of home, and the same number of cars. What changes is each city's own numbers: its property tax rate from the municipality's filing with the province, and its rents and home prices. Gasoline comes from Ontario's weekly fuel survey and food from each city's public health unit food prices, so they differ by city. Electricity, heating, water, insurance and internet use the same Ontario-wide figures for now. The difference you see is mostly housing.</p>
+      <h2>The income you'd need</h2>
+      <p>Enter your household income before tax. We work out your take-home pay after federal and Ontario tax, add or subtract the monthly difference between the two cities, and find the income that leaves the same money in the new city. It's an estimate: it assumes all of the income is one person's salary and that nothing else changes.</p>
+    </article>
+  </main>
+  <script id="cmpData" type="application/json" set:html={JSON.stringify(data)} />
+</Base>
+
+<style is:global>
+  .om-pin strong, .om-answer-sentence .big, .om-answer-sentence .big * { font-variant-numeric: lining-nums; }
+  .col-counts { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px 12px; align-items: center; font-size: var(--t-sm); color: var(--ink-2); }
+  .col-counts .om-input { padding: 6px 8px; text-align: center; }
+  .om-field[hidden] { display: none; }
+  .cmp-bars { display: grid; gap: 10px; }
+  .cmp-bar { display: grid; grid-template-columns: 110px minmax(0, 1fr) 84px; gap: 10px; align-items: center; font-size: var(--t-sm); }
+  .cmp-bar .nm { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-bar .track { display: flex; height: 22px; gap: 2px; }
+  .cmp-bar .track span { display: block; min-width: 2px; border-radius: 2px; }
+  .cmp-bar b { font-family: var(--font-display); text-align: right; font-variant-numeric: lining-nums; }
+  .cmp-head, .cmp-cat > summary, .cmp-line { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px 104px; gap: 8px; align-items: center; }
+  .cmp-head { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .cmp-head span:not(:first-child), .cmp-cat .a, .cmp-cat .b, .cmp-cat .d, .cmp-line .a, .cmp-line .b, .cmp-line .d { text-align: right; font-variant-numeric: lining-nums; }
+  .cmp-cat { border-bottom: 1px solid var(--line); }
+  .cmp-cat > summary { list-style: none; cursor: pointer; padding: 14px 0; position: relative; }
+  .cmp-cat > summary::-webkit-details-marker { display: none; }
+  .cmp-cat > summary:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
+  .cmp-cat .nm { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; }
+  .cmp-cat .nm::before { content: "▸"; color: var(--ink-3); transition: transform .15s; font-weight: 400; }
+  .cmp-cat[open] .nm::before { transform: rotate(90deg); }
+  .cmp-cat .nm i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .cmp-cat .a, .cmp-cat .b { font-weight: 700; font-family: var(--font-display); }
+  .d { display: grid; line-height: 1.25; }
+  .d b { font-family: var(--font-display); }
+  .d small { font-size: var(--t-xs); color: var(--ink-3); }
+  .d.up b { color: var(--bad); } .d.down b { color: var(--good); }
+  .cmp-line { padding: 8px 0 8px 26px; border-top: 1px dashed var(--line); font-size: var(--t-sm); color: var(--ink-2); }
+  .cmp-line .d b { font-family: var(--font-body); font-weight: 600; }
+  @media (max-width: 560px) {
+    .cmp-head, .cmp-cat > summary, .cmp-line { grid-template-columns: minmax(0, 1fr) 62px 62px 70px; gap: 4px; font-size: var(--t-sm); }
+    .cmp-bar { grid-template-columns: 78px minmax(0, 1fr) 70px; }
+    .d small { display: none; }
+  }
+</style>
+
+<script>
+  import { initComparePage } from "../../../scripts/col-compare";
+  initComparePage();
+</script>

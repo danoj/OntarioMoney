@@ -1,0 +1,239 @@
+{
+  "asOf": "2026-12-16",
+  "note": "Every default carries its source, date and kind: published (a figure someone published), data (worked out from open data), or estimate (our typical figure, shown as an estimate on the page).",
+  "assessmentBase": "2016 MPAC",
+  "standardAssessedValue": 400000,
+  "households": {
+    "single": {
+      "label": "Single",
+      "adults": 1,
+      "kids": 0,
+      "others": 0
+    },
+    "couple": {
+      "label": "Couple",
+      "adults": 2,
+      "kids": 0,
+      "others": 0
+    },
+    "family": {
+      "label": "Family of four",
+      "adults": 2,
+      "kids": 2,
+      "others": 0
+    }
+  },
+  "food": {
+    "perUnitMonth": 482,
+    "weights": {
+      "firstAdult": 1.0,
+      "otherAdultOrRelative": 0.5,
+      "child": 0.3
+    },
+    "kind": "estimate",
+    "source": "Statistics Canada Survey of Household Spending 2023: $8,659 a year on food from stores for the average Canadian household ($722 a month, about 1.5 adult equivalents). Scaled to household size (first adult 1, each other adult or relative 0.5, each child 0.3) and to the area by the health unit's Nutritious Food Basket cost against the Ontario average. Restaurants not included.",
+    "asOf": "2023"
+  },
+  "internet": {
+    "homeMonth": 70,
+    "phonePerAdultMonth": 45,
+    "kind": "estimate",
+    "source": "Home internet $70 plus a phone plan at $45 for each adult or relative.",
+    "asOf": "2026"
+  },
+  "homeInsurance": {
+    "perYear": 2235,
+    "range": [
+      1709,
+      3322
+    ],
+    "kind": "published",
+    "source": "Rates.ca Home Insuramap, Ontario average",
+    "asOf": "Jun 2026"
+  },
+  "autoInsurance": {
+    "perYear": 2550,
+    "range": [
+      1816,
+      3700
+    ],
+    "kind": "published",
+    "source": "Rates.ca, Ontario average, per vehicle",
+    "asOf": "Nov 2026"
+  },
+  "gas": {
+    "pricePerLitre": 1.4,
+    "litresPerVehicle": 100,
+    "kind": "estimate",
+    "source": "Ontario typical pump price. Replaced by the Natural Resources Canada weekly city price when that feed is switched on.",
+    "asOf": "2026",
+    "vehiclesNote": "Each car adds its own fuel and insurance."
+  },
+  "childcare": {
+    "perDay": 22,
+    "daysPerMonth": 22,
+    "kids": 1,
+    "kind": "published",
+    "source": "Ontario $22-a-day licensed child care cap (CWELCC), in place to Jun 30, 2027. One child in licensed care.",
+    "asOf": "2026"
+  },
+  "tenantInsurance": {
+    "perMonth": 30,
+    "kind": "estimate",
+    "source": "Typical tenant insurance policy",
+    "asOf": "2026"
+  },
+  "maintenancePct": 0.01,
+  "transit": {
+    "kitchener": {
+      "pass": 104,
+      "name": "Grand River Transit",
+      "source": "Grand River Transit monthly pass, effective Jul 1, 2025",
+      "asOf": "Jul 2025",
+      "kind": "published"
+    }
+  },
+  "market": {
+    "kitchener": {
+      "pricesByType": {
+        "apartment": 362700,
+        "townhouse": 509000,
+        "house": 723200
+      },
+      "priceSource": "Waterloo Region average sold price by type, Nov 2026 (detached $762,490, townhouse $536,549, condo apartment $382,386; WOWA/Cornerstone Association of REALTORS), scaled to Kitchener: its all-types average sold price was $645,414 against $680,471 for the region (HouseSigma). MLS HPI benchmark for Kitchener-Waterloo is $607,100.",
+      "priceAsOf": "Nov 2026",
+      "rentByBedrooms": {
+        "1": 1706,
+        "2": 2065,
+        "3": 2519
+      },
+      "rentSource": "Rentals.ca National Rent Report, Kitchener average asking rent, Nov 2026: 1-bedroom $1,706, 2-bedroom $2,065 (all types $1,936). 3-bedroom is an estimate (2-bedroom \u00d7 1.22, the Ontario ratio). One bedroom for a single, two for a couple, three for a family.",
+      "rentAsOf": "Nov 2026"
+    }
+  },
+  "standardAssessedNote": "A round 2016-base example so two cities can be compared like for like. It is not a statistic.",
+  "dwelling": {
+    "types": {
+      "apartment": {
+        "label": "Apartment or condo",
+        "sqft": {
+          "small": 500,
+          "average": 750,
+          "large": 1000
+        },
+        "valueFactor": 0.56,
+        "heatFactor": 0.7,
+        "elecFactor": 0.8,
+        "yardWater": 0,
+        "condoFees": true,
+        "maintPct": 0.003
+      },
+      "townhouse": {
+        "label": "Townhouse",
+        "sqft": {
+          "small": 1100,
+          "average": 1500,
+          "large": 1900
+        },
+        "valueFactor": 0.79,
+        "heatFactor": 0.85,
+        "elecFactor": 0.9,
+        "yardWater": 10,
+        "condoFees": false,
+        "maintPct": 0.008
+      },
+      "house": {
+        "label": "House",
+        "sqft": {
+          "small": 1300,
+          "average": 1900,
+          "large": 2600
+        },
+        "valueFactor": 1.12,
+        "heatFactor": 1.0,
+        "elecFactor": 1.0,
+        "yardWater": 25,
+        "condoFees": false,
+        "maintPct": 0.01
+      }
+    },
+    "sizes": {
+      "small": "Small",
+      "average": "Average",
+      "large": "Large"
+    },
+    "heatPerSqftMonth": 0.061,
+    "elecBaseMonth": 50,
+    "elecPerPersonMonth": 15,
+    "elecPerSqftMonth": 0.035,
+    "waterBaseMonth": 15,
+    "waterPerPersonMonth": 25,
+    "condoFeePerSqftMonth": 0.65,
+    "valueSizeExponent": 0.7,
+    "dwellingShare": 0.75,
+    "kind": "estimate",
+    "source": "Our typical rules, shown in the working panel. Heating scales with floor area and how much outside wall the home has; electricity has a base per person plus a floor-area part; water has a base per person plus a yard allowance for houses and townhouses; condo fees scale with floor area. Every result is editable.",
+    "asOf": "2026",
+    "valueFactorNote": "How much a home of this kind sells for against the average of all kinds. Worked out from Waterloo Region average sold prices, Nov 2026: detached $762,490, townhouse $536,549, condo $382,386 against $680,471 for all. Used for every city until each has its own data."
+  },
+  "carsFor": {
+    "oneAdult": 1,
+    "twoOrMoreAdults": 2
+  },
+  "children": {
+    "clothingMonth": 92.5,
+    "schoolActivitiesMonth": 110,
+    "careHealthMonth": 54.1667,
+    "kind": "published",
+    "source": "Per child, a year, 2023 dollars (MoneySense 2023, updating its middle-class two-child estimate with inflation): clothing $1,110, recreation and school supplies $1,320, personal care $330 and health care $320. Cross-checks with Statistics Canada's 2023 study of the cost of raising a child (clothing $19,020 over 18 years, in 2017 dollars). Food, housing, transport and child care are counted in their own lines.",
+    "asOf": "2023"
+  },
+  "nfb": {
+    "provincial": 1229,
+    "asOf": "2024",
+    "source": "Public Health Ontario, Food Insecurity and Food Affordability in Ontario (Apr 2025), Appendix C: average monthly Nutritious Food Basket cost for a family of four, by public health unit, 2024. The basket is a basic home-cooked shopping list, so we use each health unit's cost against the Ontario average (1.00) only to adjust food prices by area, not as a spending figure.",
+    "byUnit": {
+      "Region of Waterloo": 1167,
+      "Toronto": 1205,
+      "Ottawa": 1249,
+      "City of Hamilton": 1157,
+      "Middlesex-London": 1198,
+      "Simcoe Muskoka": 1307,
+      "Peel": 1185,
+      "Brant County": 1185,
+      "Halton": 1263,
+      "Wellington-Dufferin-Guelph": 1371,
+      "Kingston, Frontenac, Lennox and Addington": 1276,
+      "Durham": 1236,
+      "Sudbury and Districts": 1269,
+      "York": 1272,
+      "Windsor-Essex": 1192,
+      "Thunder Bay": 1181,
+      "Peterborough": 1289,
+      "Eastern Ontario": 1180
+    },
+    "unitFor": {
+      "kitchener": "Region of Waterloo",
+      "waterloo": "Region of Waterloo",
+      "cambridge": "Region of Waterloo",
+      "toronto": "Toronto",
+      "ottawa": "Ottawa",
+      "hamilton": "City of Hamilton",
+      "london": "Middlesex-London",
+      "barrie": "Simcoe Muskoka",
+      "brampton": "Peel",
+      "mississauga": "Peel",
+      "brantford": "Brant County",
+      "burlington": "Halton",
+      "oakville": "Halton",
+      "guelph": "Wellington-Dufferin-Guelph",
+      "kingston": "Kingston, Frontenac, Lennox and Addington",
+      "oshawa": "Durham",
+      "greater-sudbury": "Sudbury and Districts",
+      "vaughan": "York",
+      "windsor": "Windsor-Essex",
+      "thunder-bay": "Thunder Bay",
+      "peterborough": "Peterborough"
+    }
+  }
+}
