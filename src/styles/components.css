@@ -1557,3 +1557,10 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-debtrow .om-field:first-child { grid-column: 1 / -1; }
 .om-debtrow .om-btn { align-self: end; justify-self: end; }
 .om-pct-input { position: relative; } .om-pct-input .om-input { padding-right: 28px; } .om-pct-input::after { content: "%"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+
+/* Full tool list: each group is a card; the one you jumped to from "See all" is highlighted */
+.om-all-grid > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-5); scroll-margin-top: 96px; transition: border-color .2s, background .2s, box-shadow .2s; }
+.om-all-grid > div:target { background: var(--brand-soft); border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); animation: om-flash 1.6s ease-out 1; }
+.om-all-grid > div:target h3::after { content: "You picked this"; margin-left: 10px; font: 600 11px var(--font-mono); background: var(--brand); color: var(--brand-on); padding: 3px 8px; border-radius: 999px; vertical-align: middle; }
+@keyframes om-flash { from { box-shadow: 0 0 0 10px color-mix(in srgb, var(--brand) 45%, transparent); } to { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .om-all-grid > div:target { animation: none; } }
