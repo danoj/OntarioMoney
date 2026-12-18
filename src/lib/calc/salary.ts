@@ -36,6 +36,8 @@ export interface SalaryInput {
   salary: number;   // yearly employment income
   bonus?: number;   // bonus / commission (employment income)
   rrsp?: number;    // RRSP deduction claimed
+  fhsa?: number;    // FHSA deduction claimed
+  otherIncome?: number; // other taxable income (interest, rent, side work): no CPP or EI is taken from it
   rpp?: number;     // registered pension plan contributions
   unionDues?: number;
   province?: string; // default "ontario"
@@ -101,12 +103,12 @@ export function salaryAfterTax(input: SalaryInput, r: RatesYear): SalaryResult {
   const prov = r.provinces[input.province ?? "ontario"];
   if (!prov) throw new Error(`No rates for province "${input.province}"`);
   const employment = clamp0(input.salary) + clamp0(input.bonus ?? 0);
-  const rrsp = clamp0(input.rrsp ?? 0), rpp = clamp0(input.rpp ?? 0), dues = clamp0(input.unionDues ?? 0);
+  const rrsp = clamp0(input.rrsp ?? 0), fhsa = clamp0(input.fhsa ?? 0), other = clamp0(input.otherIncome ?? 0), rpp = clamp0(input.rpp ?? 0), dues = clamp0(input.unionDues ?? 0);
 
   const p0 = payrollDeductions(employment, r);
   const p = input.noCpp ? { ...p0, cpp: 0, cppBase: 0, cppFirstAdditional: 0, cpp2: 0 } : p0;
   // Enhanced CPP (first additional) and CPP2 are deductions; base CPP and EI are credits.
-  const taxable = clamp0(employment - rrsp - rpp - dues - p.cppFirstAdditional - p.cpp2);
+  const taxable = clamp0(employment + other - rrsp - fhsa - rpp - dues - p.cppFirstAdditional - p.cpp2);
 
   // Federal
   const fBpa = federalBasicPersonalAmount(taxable, r);
@@ -125,7 +127,7 @@ export function salaryAfterTax(input: SalaryInput, r: RatesYear): SalaryResult {
   const pTax = beforeReduction - reduction + hp;
 
   const incomeTax = fTax + pTax;
-  const takeHome = employment - incomeTax - p.cpp - p.cpp2 - p.ei - rrsp - rpp - dues;
+  const takeHome = employment + other - incomeTax - p.cpp - p.cpp2 - p.ei - rrsp - fhsa - rpp - dues;
 
   return {
     gross: employment,

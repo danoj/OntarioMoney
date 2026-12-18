@@ -35,11 +35,12 @@ const band = (b: string, label = `Grade${b.length > 2 ? "s" : ""} ${b}`): NavLin
 const earn: NavCard = {
   id: "earn",
   label: "Earn & save",
-  chip: "5 tools",
+  chip: "6 tools",
   tagline: "Pay, tax, and the accounts that grow what you keep.",
   links: [
     tool("salary", { badge: "Start here", blurb: "Ontario tax, CPP and EI on any salary: what actually lands in your account" }),
     tool("rrsp-tfsa", { blurb: "Which account leaves you with more, side by side in after-tax dollars" }),
+    tool("rrsp-refund", { badge: "New", blurb: "How much refund an RRSP contribution gets you, bracket by bracket, with the real Ontario tax" }),
     tool("tfsa", { blurb: "Your contribution room today, rebuilt year by year from 2009" }),
     tool("cpp-oas", { badge: "New", blurb: "CPP at 60, 65 or 70, OAS after the clawback, GIS, and your retirement income after tax" }),
     { id: "col", label: "Cost of living by city", href: "/cost-of-living/", badge: "New", blurb: "A month in your Ontario city, line by line, and what moving would change" },
