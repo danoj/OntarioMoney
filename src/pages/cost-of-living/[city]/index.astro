@@ -165,7 +165,7 @@ const jsonLd = [
             <label for="addName">Add a cost of your own</label>
             <div class="col-add-row">
               <input class="om-input" id="addName" type="text" maxlength="40" placeholder="Pets, parking, gym…" autocomplete="off" />
-              <div class="om-money"><input class="om-input" id="addAmt" inputmode="numeric" placeholder="a month" autocomplete="off" /></div>
+              <div class="om-money"><input class="om-input" id="addAmt" inputmode="numeric" placeholder="Per month" autocomplete="off" /></div>
               <button type="button" class="om-btn ghost" id="addBtn">Add</button>
             </div>
           </div>
@@ -190,7 +190,7 @@ const jsonLd = [
           </div>
           <p class="om-help" id="ptWork">Working: {pctText(m.rate, 4)} × {money(houseAssessed)} = {money(m.rate * houseAssessed)} a year for a house of average size.</p>
           <p class="om-help">Rates are shown to three decimals (four in the working lines), so the parts can differ from the total by 0.001%, and a dollar figure can differ by a dollar from multiplying the rounded rate.</p>
-          <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span><strong>"Assessed value" is not what the home is worth today.</strong> Ontario taxes homes on the value the provincial assessor (MPAC) gave them for January 1, 2016, and it hasn't changed since. Your bill is the rate above times that 2016 number. For an average home in {place} we work it out from the city's own filing: all the residential assessment ({money(m.assessment, 0)}) divided by about {Math.round((m.households ?? 0) * dwellingShare).toLocaleString("en-CA")} homes ({Math.round(dwellingShare * 100)}% of its {(m.households ?? 0).toLocaleString("en-CA")} households, the rest live in apartment buildings taxed separately) is {money(typical)}. A house is then scaled up, an apartment down, by size. Your own bill has the real number: type it in under Property tax.</span></div>
+          <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span><strong>"Assessed value" is not what the home is worth today.</strong> Ontario taxes homes on the value the provincial assessor (MPAC) gave them for January 1, 2016, and it hasn't changed since. Your bill is the rate above times that 2016 number. For an average home in {place} we work it out from the city's own filing: all the residential assessment ({money(m.assessment, 0)}) divided by about {Math.round((m.households ?? 0) * dwellingShare).toLocaleString("en-CA")} homes ({Math.round(dwellingShare * 100)}% of its {(m.households ?? 0).toLocaleString("en-CA")} households, the rest live in apartment buildings taxed separately) is {money(typical)}. A house is then scaled up, an apartment down, by size. Your own bill has the real number. To type it in, choose Own above, then open Housing, Property tax and Show the working.</span></div>
         </section>
 
         <div class="om-share">
@@ -260,6 +260,8 @@ const jsonLd = [
   .col-row .src .tag.published, .col-row .src .tag.data { background: var(--keep-soft); color: var(--keep); }
   .col-add { margin-top: var(--sp-4); display: grid; gap: 6px; }
   .col-add-row { display: grid; grid-template-columns: minmax(0, 1fr) 9rem auto; gap: 8px; align-items: center; }
+  @media (max-width: 640px) { .col-add-row { grid-template-columns: minmax(0, 1fr) auto; } .col-add-row > input { grid-column: 1 / -1; } }
+  .col-cat, .om-card h2, #lines { scroll-margin-top: 72px; }
   .col-rm { background: none; border: 0; color: var(--ink-3); text-decoration: underline; cursor: pointer; font-size: var(--t-xs); padding: 0 4px; }
   .col-row .src .tag.yours { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
   .col-row .src .tag.estimate { background: #fbf0d9; color: var(--warn); }

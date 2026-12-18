@@ -12,7 +12,8 @@ const PROFILE_KEY = "ontario-money-profile-v1";
 const COLORS: Record<GroupId, string> = { housing: "var(--s2)", utilities: "var(--s3)", food: "var(--s1)", transport: "var(--s4)", children: "var(--s5)", other: "var(--ink-3)" };
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const num = (v: string | null | undefined) => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; };
-const fmt = (n: number) => Math.round(n).toLocaleString("en-CA");
+const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const moneyC = (n: number) => (Number.isInteger(n) ? money(n) : "$" + n.toFixed(2));
 const radio = (id: string, on = true) => { ($(id) as HTMLInputElement).checked = on; };
 
 interface Meta { kind: string; source: string; asOf: string }
@@ -68,7 +69,7 @@ function working(id: string, inp: ColInput): string {
     case "gas": return d(field(`<label for="w_gp">Price per litre</label><div class="om-money"><input class="om-input" id="w_gp" inputmode="decimal" autocomplete="off" value="${inp.gasPrice.toFixed(2)}" /></div><label for="w_lt" style="margin-top:6px">Litres a month, per car</label><input class="om-input" id="w_lt" inputmode="numeric" autocomplete="off" value="${inp.litres}" /><span class="om-help">${inp.vehicles} car${inp.vehicles > 1 ? "s" : ""} × ${inp.litres} L × $${inp.gasPrice.toFixed(2)} = <span id="w_gas">${money(inp.gasPrice * inp.litres * inp.vehicles)}</span></span>`));
     case "food": { const u = foodUnits(people()); return d(`<p class="om-help" style="margin-top:6px">$${D.food.perUnit} × ${u.toFixed(2)} adult equivalents (first adult 1, ${S.adults > 1 || S.others ? `${S.adults - 1 + S.others} more adult${S.adults - 1 + S.others === 1 ? "" : "s"} or relative${S.adults - 1 + S.others === 1 ? "" : "s"} at 0.5, ` : ""}${S.kids ? `${S.kids} child${S.kids === 1 ? "" : "ren"} at 0.3` : "no children"}) = ${money(inp.food)} a month.</p>`); }
     case "internet": return d(`<p class="om-help" style="margin-top:6px">$${D.net.home} home internet + $${D.net.phone} × ${S.adults + S.others} adult${S.adults + S.others === 1 ? "" : "s"} or relative${S.adults + S.others === 1 ? "" : "s"} for a phone = ${money(D.net.home + D.net.phone * (S.adults + S.others))} a month.</p>`);
-    case "kidsClothing": case "kidsSchool": case "kidsCare": { const per = id === "kidsClothing" ? D.kidCost.clothing : id === "kidsSchool" ? D.kidCost.school : D.kidCost.care; return d(`<p class="om-help" style="margin-top:6px">${S.kids} child${S.kids === 1 ? "" : "ren"} × ${money(per)} a month = ${money(per * S.kids)}. Typical middle-income family, 2023 dollars, averaged over ages 0 to 17. Your children's ages and activities will move it.</p>`); }
+    case "kidsClothing": case "kidsSchool": case "kidsCare": { const per = id === "kidsClothing" ? D.kidCost.clothing : id === "kidsSchool" ? D.kidCost.school : D.kidCost.care; return d(`<p class="om-help" style="margin-top:6px">${S.kids} child${S.kids === 1 ? "" : "ren"} × ${moneyC(per)} a month = ${money(per * S.kids)}. Typical middle-income family, 2023 dollars, averaged over ages 0 to 17. Your children's ages and activities will move it.</p>`); }
     case "childcare": return d(`<p class="om-help" style="margin-top:6px">${people().kidsInCare} child${people().kidsInCare === 1 ? "" : "ren"} × $${inp.childcareDay} a day × ${inp.childcareDays} days = ${money(inp.childcareDay * inp.childcareDays * people().kidsInCare)} a month. The $22 a day cap applies to licensed care for children under 6. Older children in before and after school care pay more.</p>`);
     case "autoIns": return d(`<p class="om-help" style="margin-top:6px">${inp.vehicles} car${inp.vehicles === 1 ? "" : "s"} × ${money(inp.autoInsuranceYear)} a year ÷ 12 = ${money((inp.autoInsuranceYear * inp.vehicles) / 12)} a month.</p>`);
     case "transit": return d(`<p class="om-help" style="margin-top:6px">${inp.adults} pass${inp.adults === 1 ? "" : "es"} (adults and relatives) × ${money(inp.transitPass)}. Children's fares are left out.</p>`);
@@ -119,6 +120,7 @@ function render() {
   const cats = [...document.querySelectorAll<HTMLDetailsElement>("details.col-cat")];
   $("expAll").textContent = cats.length && cats.every((c) => c.open) ? "Collapse all" : "Expand all";
   $("heroMonth").textContent = money(r.month);
+  document.title = document.title.replace(/: \$[\d,]+\/month/, `: ${money(r.month)}/month`);
   $("pinVal").textContent = money(r.month);
   const pe = people();
   const bits = [`${S.adults} adult${S.adults === 1 ? "" : "s"}`];
@@ -288,15 +290,15 @@ export function initColPage() {
       syncControls(); render();
     });
   }
-  document.querySelectorAll<HTMLInputElement>('input[name="dt"]').forEach((e) => e.addEventListener("change", () => { S.type = e.value as DwellingType; S.sqft = null; reset(); syncControls(); render(); }));
-  document.querySelectorAll<HTMLInputElement>('input[name="ds"]').forEach((e) => e.addEventListener("change", () => { S.size = e.value as DwellingSize; S.sqft = null; reset(); syncControls(); render(); }));
+  document.querySelectorAll<HTMLInputElement>('input[name="dt"]').forEach((e) => e.addEventListener("change", () => { S.type = e.value as DwellingType; S.sqft = null; note(""); reset(); syncControls(); render(); }));
+  document.querySelectorAll<HTMLInputElement>('input[name="ds"]').forEach((e) => e.addEventListener("change", () => { S.size = e.value as DwellingSize; S.sqft = null; note(""); reset(); syncControls(); render(); }));
   $("sqft").addEventListener("input", () => { const el = $("sqft") as HTMLInputElement; reformat(el); const v = num(el.value); if (v >= 200) { S.sqft = v; note(""); reset(); syncControls(); render(); } });
   $("sqft").addEventListener("blur", () => { const el = $("sqft") as HTMLInputElement; if (num(el.value) < 200) { note(`Floor area needs to be at least 200 sq ft. We kept ${fmt(sqft())} sq ft.`); el.value = fmt(sqft()); } });
   $("lines").addEventListener("focusout", (ev) => {
     const t = ev.target as HTMLInputElement;
     if (t.dataset?.line && !t.dataset.line.startsWith("x") && t.value.trim() === "") { delete S.edits[t.dataset.line]; const rent = t.dataset.line === "rent" || t.dataset.line === "mortgage"; render(); if (!rent) note("That box was empty, so we went back to our figure."); }
   });
-  document.querySelectorAll<HTMLInputElement>('input[name="ten"]').forEach((e) => e.addEventListener("change", () => { S.ten = e.value as "rent" | "own"; render(); }));
+  document.querySelectorAll<HTMLInputElement>('input[name="ten"]').forEach((e) => e.addEventListener("change", () => { S.ten = e.value as "rent" | "own"; note(""); render(); }));
   document.querySelectorAll<HTMLInputElement>('input[name="ga"]').forEach((e) => e.addEventListener("change", () => {
     S.ga = e.value as "car" | "transit";
     if (S.ga === "car" && people().cars === 0) { S.cars = 1; note("Driving needs at least one car, so we set it to 1."); } else note("");

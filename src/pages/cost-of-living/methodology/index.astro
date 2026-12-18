@@ -45,11 +45,21 @@ const rows = [
       .col-meth .om-sheet td:nth-child(4) { white-space: normal; }
       .col-meth .om-sheet td:nth-child(3) { min-width: 28ch; color: var(--ink); font-size: var(--t-sm, .95rem); line-height: 1.5; }
       .col-meth .om-sheet, .col-meth .om-sheet td { font-family: var(--font-body); font-size: var(--t-sm, .95rem); line-height: 1.5; }
+      @media (max-width: 760px) {
+        .col-meth .om-sheet-scroll { overflow: visible; }
+        .col-meth .om-sheet { min-width: 0; table-layout: auto; }
+        .col-meth .om-sheet thead { position: absolute; left: -9999px; }
+        .col-meth .om-sheet, .col-meth .om-sheet tbody, .col-meth .om-sheet tr, .col-meth .om-sheet td { display: block; width: 100%; }
+        .col-meth .om-sheet tr { border: 1px solid var(--line); border-radius: var(--r-md, 10px); padding: 10px 12px; margin-bottom: 12px; background: var(--surface); }
+        .col-meth .om-sheet td { border: 0; padding: 3px 0; white-space: normal !important; min-width: 0 !important; }
+        .col-meth .om-sheet td::before { content: attr(data-l); display: block; font-size: var(--t-xs, .8rem); color: var(--ink-2); font-weight: 600; margin-top: 4px; }
+        .col-meth .om-sheet td:first-child::before { display: none; }
+      }
       .col-meth > h2, .col-meth > p { max-width: 70ch; }
     </style>
     <article class="om-prose col-meth">
       <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Line</th><th>Kind</th><th>Source</th><th>As of</th></tr></thead><tbody>
-        {rows.map((r) => <tr><td><strong>{r.n}</strong></td><td>{r.k}</td><td style="font-family:var(--font-body)">{r.s}</td><td>{r.a}</td></tr>)}
+        {rows.map((r) => <tr><td data-l="Line"><strong>{r.n}</strong></td><td data-l="Kind">{r.k}</td><td data-l="Source" style="font-family:var(--font-body)">{r.s}</td><td data-l="As of">{r.a}</td></tr>)}
       </tbody></table></div>
       <h2>What "assessed value" means</h2>
       <p>Ontario's property assessments are frozen at what a home was worth on January 1, 2016. Tax is the rate times that value, so a home that has doubled in price since still pays on the old number. That is why the assessed values on these pages are lower than today's prices. Type your own assessed value from your tax bill or assessment notice for a real answer.</p>
