@@ -14,6 +14,12 @@ const lowest = byRate.slice(0, 8), highest = byRate.slice(-8).reverse();
 const med = (() => { const r = byRate.map((m) => m.rate); const h = r.length >> 1; return r.length % 2 ? r[h] : (r[h - 1] + r[h]) / 2; })();
 const link = (slug: string, name: string) => (isLive(slug) ? `<a href="/cost-of-living/${slug}/">${name}</a>` : name);
 const checked = formatDate(defaults.asOf);
+// Every city page as a real link, grouped by county or region, so search engines and visitors can reach all of them from here.
+const liveAll = all.filter((m) => isLive(m.slug));
+const skipped = all.length - liveAll.length;
+const groups = new Map<string, typeof liveAll>();
+for (const m of liveAll) { const g = m.upperTier ? `${m.upperTier}${/Region|County|District/.test(m.upperTier) ? "" : " (county or region)"}` : "Cities and single-tier municipalities"; (groups.get(g) ?? groups.set(g, []).get(g)!).push(m); }
+const groupList = [...groups.entries()].sort((a, b) => (a[0].startsWith("Cities") ? -1 : b[0].startsWith("Cities") ? 1 : a[0].localeCompare(b[0])));
 const list = all.map((m) => ({ n: m.name, s: m.slug, live: isLive(m.slug), k: m.kind, u: m.upperTier }));
 // A starting picture for every city: a couple renting a house of about 1,900 sq ft with two cars. The page shows Kitchener
 // until the visitor's approximate location (or their own choice) picks another city.
@@ -66,10 +72,22 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "C
     </section>
 
     <section class="om-card" aria-labelledby="pickH" style="margin-bottom:var(--sp-5)">
-      <div class="om-card-head"><h2 id="pickH">Find your city or town</h2><span class="om-help">{all.length} municipalities</span></div>
+      <div class="om-card-head"><h2 id="pickH">Find your city or town</h2><span class="om-help">{liveAll.length} cities and towns</span></div>
       <div class="om-field"><label for="q">Search</label><input class="om-input" id="q" type="search" placeholder="Kitchener, Sudbury, Barrie…" autocomplete="off" /></div>
       <ul id="results" class="col-pick"></ul>
-      <p class="om-help" id="pickNote">Names in grey have fewer than 200 households, too few for a meaningful page.</p>
+      <p class="om-help" id="pickNote">Every city and town with enough homes for a meaningful average has a page ({liveAll.length} of them). The {skipped} smallest municipalities (under 200 households) don't have one. Greyed names below have no page.</p>
+    </section>
+
+    <section class="om-card" aria-labelledby="allH" style="margin-bottom:var(--sp-5)">
+      <div class="om-card-head"><h2 id="allH">All {liveAll.length} cities and towns</h2><span class="om-help">By county or region. Open a group to see its towns.</span></div>
+      <div class="col-all">
+        {groupList.map(([g, ms], i) => (
+          <details open={i === 0}>
+            <summary>{g} <small>{ms.length}</small></summary>
+            <ul>{ms.map((m) => <li><a href={`/cost-of-living/${m.slug}/`}>{m.name}</a></li>)}</ul>
+          </details>
+        ))}
+      </div>
     </section>
 
     <div class="om-tool" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -100,6 +118,11 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "C
 </Base>
 
 <style is:global>
+  .col-all { display: grid; gap: 6px; }
+  .col-all details { border-bottom: 1px dashed var(--line); padding: 6px 0; }
+  .col-all summary { cursor: pointer; font-weight: 600; }
+  .col-all summary small { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+  .col-all ul { list-style: none; padding: 6px 0 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; font-size: var(--t-sm); }
   .om-pin strong, .om-answer-sentence .big, .om-answer-sentence .big * { font-variant-numeric: lining-nums; }
   .col-start-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
   .col-start-act { display: grid; gap: 8px; }
