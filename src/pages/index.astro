@@ -12,6 +12,25 @@ const k = (v: number) => (Math.abs(v) >= 1e6 ? "$" + (v / 1e6).toFixed(2).replac
 // The live salary card only needs the payroll and tax tables, not the housing data.
 const { housing: _h, sources: _s, registered: _r, ...salaryRates } = rates as Record<string, unknown>;
 
+
+// ---------- tiny static SVG graphics for the popular tiles (no chart library) ----------
+const VW = 200, VH = 64;
+const vBars = (vals: number[]) => { const m = Math.max(...vals), w = VW / vals.length; return vals.map((v, i) => `<rect x="${(i * w + w * 0.14).toFixed(1)}" y="${(VH - (v / m) * (VH - 4)).toFixed(1)}" width="${(w * 0.72).toFixed(1)}" height="${((v / m) * (VH - 4)).toFixed(1)}" rx="2.5" class="g1" opacity="${(0.4 + 0.6 * (i / (vals.length - 1))).toFixed(2)}"/>`).join(""); };
+const vLine = (vals: number[], mx: number, cls: string) => `<path d="${vals.map((v, i) => `${i ? "L" : "M"}${((i / (vals.length - 1)) * VW).toFixed(1)},${(VH - 4 - (v / mx) * (VH - 10)).toFixed(1)}`).join("")}" class="gl ${cls}"/>`;
+function viz(kind: string | undefined): string {
+  switch (kind) {
+    case "pay": return "";
+    case "gauge": return `<path d="M100,6 L168,30 L158,30 L158,58 L42,58 L42,30 L32,30 Z" class="g1" opacity=".22"/><path d="M100,6 L168,30 L158,30 L158,58 L42,58 L42,30 L32,30 Z" class="gl g1" stroke-linejoin="round"/><rect x="88" y="36" width="24" height="22" rx="3" class="g1"/>`;
+    case "bars": return vBars(P.tfsa.bars.map((b) => b.limit));
+    case "dots": return Array.from({ length: 36 }, (_, i) => `<circle cx="${10 + (i % 12) * 16.4}" cy="${12 + Math.floor(i / 12) * 20}" r="${[3, 7, 10, 17, 22, 29].includes(i) ? 6 : 3.4}" class="${[3, 7, 10, 17, 22, 29].includes(i) ? "g1" : "gt"}"/>`).join("");
+    case "stairs": return [14, 22, 30, 42, 56].map((h, i) => `<rect x="${i * 40 + 4}" y="${VH - h}" width="32" height="${h}" rx="3" class="g1" opacity="${0.45 + i * 0.14}"/>`).join("");
+    case "decline": return `<path d="M0,12 C50,10 90,16 130,30 S180,52 200,60" class="gl g1"/><path d="M0,30 C60,28 110,26 200,20" class="gl g2"/>`;
+    case "leave": return vBars([40, 40, 40, 26, 26, 26, 26, 34, 34, 40, 40, 40]);
+    case "lines": { const r = P.rentBuy.rows, mx = Math.max(...r.map((x) => Math.max(x.buy, x.rent))); return vLine(r.map((x) => x.buy), mx, "g1") + vLine(r.map((x) => x.rent), mx, "g2"); }
+    default: return "";
+  }
+}
+
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "Ontario Money", url: "https://ontariomoney.ca/", inLanguage: "en-CA",
     description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking, CPP and OAS, mortgage renewal, HELOC and RESP savings." },
@@ -27,7 +46,7 @@ const jsonLd = [
 <Base title={`Ontario Money Calculators ${year}: Take-Home, TFSA, Mortgage`} description={`Free Ontario calculators with ${year} rates: take-home pay, TFSA, mortgage, baby benefits, retirement and more. Every line shown, no sign-up.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
-    <section class="om-hero">
+    <section class="om-hero is-dark">
       <div class="om-wrap om-hero-grid">
         <div class="om-hero-copy">
           <span class="om-kicker"><i></i>Free Ontario money calculators</span>
@@ -97,6 +116,11 @@ const jsonLd = [
           {popular.map((t, i) => (
             <a class:list={["om-pop-tile", { "is-seasonal": t.seasonal }]} href={t.href}>
               <span class="om-pop-no">{String(i + 1).padStart(2, "0")}{t.tag && <em>{t.tag}</em>}</span>
+              <div class="om-pop-viz" aria-hidden="true">
+                {t.viz === "pay"
+                  ? <div class="om-pop-paybar">{P.salary.parts.map((p) => <i style={`flex-grow:${p.v.toFixed(0)};background:${p.c}`}></i>)}</div>
+                  : <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none" set:html={viz(t.viz)}></svg>}
+              </div>
               <h3>{t.label}</h3>
               <p>{t.blurb}</p>
               {t.stat ? <span class="om-pop-stat"><b>{t.stat.v}</b><small>{t.stat.k}</small></span> : <span class="om-pop-go">Open the calculator <span aria-hidden="true">→</span></span>}
