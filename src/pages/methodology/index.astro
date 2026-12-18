@@ -1,0 +1,55 @@
+---
+import Base from "../../layouts/Base.astro";
+import EditorLine from "../../components/EditorLine.astro";
+import rates from "../../../data/rates-2026.json";
+import { formatDate } from "../../lib/site";
+import { EDITOR, TRUST_UPDATED } from "../../lib/trust";
+const checked = formatDate(rates.checked), year = rates.taxYear;
+const src = rates.sources as Record<string, { name: string; url: string }>;
+const list = ["payroll", "formulas", "limits", "oas", "ltt", "mltt", "cmhc", "mortgageRules", "rentGuideline"].filter((k) => src[k]);
+const jsonLd = [{ "@context": "https://schema.org", "@type": "Article", headline: "How Ontario Money works: methodology and sources", url: "https://ontariomoney.ca/methodology/",
+  author: { "@type": "Person", name: EDITOR }, publisher: { "@id": "https://ontariomoney.ca/#organization" }, dateModified: TRUST_UPDATED, inLanguage: "en-CA" }];
+---
+<Base title="Methodology: How Our Ontario Calculators Work" description={`The tax engine, sources and dates behind every Ontario Money calculator, how we update each January 1, and what the tools leave out. Checked ${checked}.`} jsonLd={jsonLd}>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Methodology</span>
+      <h1>How our calculators work</h1>
+      <p class="lede">Every tool on this site works from published rules and dated numbers. This page explains the engine, where the numbers come from, and what we leave out. Each tool also has its own "how this works" section with the details for that tool.</p>
+      <EditorLine />
+    </section>
+
+    <article class="om-prose">
+      <h2>The Ontario tax engine</h2>
+      <p>Most tools share one tax engine, so the same income gives the same tax on every page. For {year} it works out federal tax and Ontario tax bracket by bracket, then applies the basic personal amounts, the Canada Pension Plan (CPP and the second CPP contribution), Employment Insurance, the Ontario surtax, the Ontario Health Premium and the main credits. It follows the Canada Revenue Agency's payroll deduction formulas (T4127) and the Ontario tables (T4032-ON). Where you can add things such as RRSP or FHSA deductions, they reduce taxable income first, as they do on a real return.</p>
+
+      <h2>Where the numbers come from</h2>
+      <p>Official sources come first. Rates and limits on the tax pages come from:</p>
+      <ul>
+        {list.map((k) => <li><a href={src[k].url} rel="noopener">{src[k].name}</a></li>)}
+      </ul>
+      <p>Housing and cost-of-living pages also use Ontario municipalities' Financial Information Returns (property tax data), Statistics Canada, CREA and local board home prices, and Rentals.ca rent reports. Those pages label every line as Published, Data or Estimate and give its date: see <a href="/cost-of-living/methodology/">cost of living: sources and method</a>.</p>
+
+      <h2>How current the numbers are</h2>
+      <p>Tax rates and limits were last checked on <strong>{checked}</strong> for the <strong>{year}</strong> tax year, and each tool page shows its own "rates checked" date. Market figures such as home prices, rents and mortgage rates are collected by hand from the published sources and refreshed on a schedule. The date beside each figure is the date of the data, which can be earlier than the day we checked.</p>
+
+      <h2>The January 1 update</h2>
+      <p>Tax rules index each year. On or just before January 1, we copy the rates file, enter the new year's numbers from the CRA and Ontario, add test cases worked out from the official tables, run every test, and only then switch the pages over. Until then, pages show the current year's rules and say so.</p>
+
+      <h2>How we test</h2>
+      <p>Our automated tests include worked examples taken from the official tables and formulas. When a test fails we fix the data or the formula, not the expected answer, unless the official source itself changed.</p>
+
+      <h2>What the tools leave out</h2>
+      <ul>
+        <li><strong>Other provinces.</strong> The tools are for Ontario. They do not model Quebec or any other province.</li>
+        <li><strong>Income-tested benefits.</strong> The Ontario Trillium Benefit, the Canada Workers Benefit and similar payments are not modelled unless a page says so.</li>
+        <li><strong>Credits and situations that are too individual,</strong> such as disability and medical credits, self-employment rules, or foreign income.</li>
+        <li><strong>The future.</strong> Projections assume steady rates and today's rules. Real markets and rules change.</li>
+      </ul>
+      <p>If a tool leaves something out that matters for you, the tool's own page says so, and a professional can cover it. We are not advisors: see <a href="/terms/">terms</a>.</p>
+
+      <h2>Spot an error?</h2>
+      <p>Please <a href="/corrections/">tell us</a>. If we published a wrong number, we fix it and add it to the <a href="/corrections/">corrections log</a>.</p>
+    </article>
+  </main>
+</Base>

@@ -1,0 +1,27 @@
+---
+import Base from "../../layouts/Base.astro";
+import { CONTACT_EMAIL, REPLY_PROMISE } from "../../lib/trust";
+const jsonLd = [{ "@context": "https://schema.org", "@type": "ContactPage", name: "Contact Ontario Money", url: "https://ontariomoney.ca/contact/", isPartOf: { "@id": "https://ontariomoney.ca/#organization" } }];
+---
+<Base title="Contact Ontario Money" description="Email Ontario Money to report an error, suggest a calculator or ask about teacher resources. We endeavor to reply within 5 days." jsonLd={jsonLd}>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Contact</span>
+      <h1>Contact us</h1>
+      <p class="lede">Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. {REPLY_PROMISE}</p>
+    </section>
+
+    <article class="om-prose">
+      <h2>What to write to us about</h2>
+      <ul>
+        <li><strong>An error.</strong> A wrong number or a confusing explanation. Include the page and what you entered. Details on the <a href="/corrections/">corrections page</a>.</li>
+        <li><strong>A suggestion.</strong> A calculator you wish existed, or a way to make one better. You can also use the box at the bottom of the <a href="/#boardH">home page</a> and most calculators. No name or email needed, and good ideas are posted for others to vote on.</li>
+        <li><strong>Teacher resources.</strong> Questions about the <a href="/kids/teachers/">pages for Ontario teachers</a>, or ideas for the classroom.</li>
+        <li><strong>Anything else</strong> about the site.</li>
+      </ul>
+      <h2>What we can't do</h2>
+      <p>We can't give personal financial, tax or legal advice, or look at your own return or accounts. For that, please talk to an accountant, a mortgage broker or an advisor. See <a href="/terms/">terms</a>.</p>
+      <p>We use your email address only to reply. See <a href="/privacy/">privacy</a>.</p>
+    </article>
+  </main>
+</Base>

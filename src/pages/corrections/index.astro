@@ -1,0 +1,40 @@
+---
+import Base from "../../layouts/Base.astro";
+import { CONTACT_EMAIL, REPLY_PROMISE, corrections } from "../../lib/trust";
+import { formatDate } from "../../lib/site";
+const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "Corrections", url: "https://ontariomoney.ca/corrections/", isPartOf: { "@id": "https://ontariomoney.ca/#organization" } }];
+const subject = encodeURIComponent("Possible error on Ontario Money");
+---
+<Base title="Corrections: Report an Error on Ontario Money" description="Found a wrong number or unclear explanation? How to tell us, what we do next, and the public log of every correction we have made." jsonLd={jsonLd}>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Corrections</span>
+      <h1>Found an error? Tell us</h1>
+      <p class="lede">Money pages have to be right. If a number, rule or sentence here is wrong or confusing, we want to know and we will fix it.</p>
+    </section>
+
+    <article class="om-prose">
+      <h2>What to send</h2>
+      <p>Email <a href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}>{CONTACT_EMAIL}</a> with:</p>
+      <ul>
+        <li>The page address (or the name of the calculator).</li>
+        <li>What you entered, and what you saw.</li>
+        <li>What you expected instead, and a source if you have one, such as a CRA page or your Notice of Assessment.</li>
+      </ul>
+      <p>Please don't send your name, SIN or account numbers. We don't need them.</p>
+
+      <h2>What happens next</h2>
+      <p>{REPLY_PROMISE} We check the report against the official source. If we got it wrong, we fix the page, re-run our tests, and add the fix to the log below. If we think the page is right, we reply with the source and explain.</p>
+
+      <h2>Corrections log</h2>
+      {corrections.length === 0 ? (
+        <p>No corrections have been published yet. When we fix a published number, the date, page and change are listed here.</p>
+      ) : (
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Date</th><th>Page</th><th>What changed</th></tr></thead><tbody>
+          {corrections.map((c) => <tr><td>{formatDate(c.date)}</td><td><a href={c.href}>{c.page}</a></td><td style="font-family:var(--font-body)">{c.change}</td></tr>)}
+        </tbody></table></div>
+      )}
+      <p>See also: <a href="/methodology/">how our calculators work</a> and <a href="/about/">about us</a>.</p>
+    </article>
+  </main>
+</Base>
