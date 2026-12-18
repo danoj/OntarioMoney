@@ -980,6 +980,88 @@
       "95": 0.2
     },
     "splitShare": 0.5,
-    "inflation": 0.02
+    "inflation": 0.02,
+    "planner": {
+      "checked": "2026-12-17",
+      "capGainsInclusion": 0.5,
+      "defaultReturn": 0.05,
+      "lifeExpectancy": 90,
+      "spend": {
+        "asOf": "2026-12-17",
+        "note": "A retired homeowner with no mortgage, a year, today's dollars. Food, car costs and home insurance come from the cost of living pages (Statistics Canada, Rates.ca); the rest are round estimates you can change.",
+        "lines": [
+          {
+            "id": "housing",
+            "label": "Home upkeep, condo fees or rent",
+            "single": 6000,
+            "couple": 6000,
+            "kind": "Estimate"
+          },
+          {
+            "id": "propertyTax",
+            "label": "Property tax",
+            "single": 3600,
+            "couple": 3600,
+            "kind": "Estimate"
+          },
+          {
+            "id": "utilities",
+            "label": "Utilities, phone and internet",
+            "single": 4400,
+            "couple": 5000,
+            "kind": "Estimate"
+          },
+          {
+            "id": "food",
+            "label": "Food",
+            "single": 5784,
+            "couple": 8676,
+            "kind": "From cost of living"
+          },
+          {
+            "id": "transport",
+            "label": "Car, fuel and transit",
+            "single": 5700,
+            "couple": 9400,
+            "kind": "From cost of living"
+          },
+          {
+            "id": "insurance",
+            "label": "Home and other insurance",
+            "single": 2235,
+            "couple": 2235,
+            "kind": "From cost of living"
+          },
+          {
+            "id": "health",
+            "label": "Health, dental, drugs",
+            "single": 3000,
+            "couple": 6000,
+            "kind": "Estimate"
+          },
+          {
+            "id": "travel",
+            "label": "Travel and fun",
+            "single": 4000,
+            "couple": 8000,
+            "kind": "Estimate"
+          },
+          {
+            "id": "gifts",
+            "label": "Gifts and charity",
+            "single": 2000,
+            "couple": 3000,
+            "kind": "Estimate"
+          },
+          {
+            "id": "other",
+            "label": "Clothing, hobbies, everything else",
+            "single": 4000,
+            "couple": 6000,
+            "kind": "Estimate"
+          }
+        ]
+      }
+    }
   }
 }

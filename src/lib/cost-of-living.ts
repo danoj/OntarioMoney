@@ -6,7 +6,7 @@ import fir2025 from "../../data/cost-of-living/fir-2025.json";
 import fir2024 from "../../data/cost-of-living/fir-2024.json";
 import defaults from "../../data/cost-of-living/defaults.json";
 import gas from "../../data/cost-of-living/gas.json";
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { assessedPerDwelling, type Ctx } from "./calc/cost-of-living";
 
 export interface Muni {
@@ -130,7 +130,7 @@ export function cityCtxFor(m: Muni): Ctx {
 
 // ---------- Cities that can be compared ----------
 
-/** Rates and prices the site already tracks for 19 Ontario markets (data/rates-2026.json), matched to FIR municipalities. */
+/** Rates and prices the site already tracks for 19 Ontario markets (data/rates-2027.json), matched to FIR municipalities. */
 const MARKET_TO_FIR: Record<string, string> = {
   toronto: "toronto", ottawa: "ottawa", hamilton: "hamilton", london: "london", barrie: "barrie", brampton: "brampton", brantford: "brantford",
   burlington: "burlington", guelph: "guelph", kingston: "kingston", mississauga: "mississauga", oakville: "oakville", oshawa: "oshawa",

@@ -1,6 +1,6 @@
 /**
  * Retirement cluster engines: CPP timing, RRIF minimums, pension income splitting and the lite
- * retirement planner. Pure functions, no DOM. Rates come from data/rates-2026.json ("retirement"),
+ * retirement planner. Pure functions, no DOM. Rates come from data/rates-2027.json ("retirement"),
  * tax comes from the same engine as the CPP + OAS page (retirement.ts).
  *
  * Everything is in today's dollars: CPP, OAS, GIS and the tax brackets are indexed to inflation, so
