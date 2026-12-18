@@ -48,6 +48,8 @@ function read(): State {
   };
 }
 let mode: SpendMode = "auto";
+/** The breakdown's proportions, kept intact while you type a new total so a half-typed number never wipes them. */
+let baseLines: Record<string, number> = defaultLines("single");
 function write(s: Partial<State>) {
   const m = (id: string, v: number | undefined) => { if (v != null) inp(id).value = v ? fmt(v) : ""; };
   const r = (id: string, v: number | undefined, lo: number, hi: number) => { if (v != null) inp(id).value = String(clamp(v, lo, hi)); };
@@ -56,7 +58,7 @@ function write(s: Partial<State>) {
   m("rrsp", s.rrsp); m("tfsa", s.tfsa); m("nonreg", s.nonreg); r("gain", s.gain, 0, 1);
   m("addRrsp", s.addRrsp); m("addTfsa", s.addTfsa); m("addNonreg", s.addNonreg);
   if (s.spendMode) mode = s.spendMode;
-  if (s.lines) for (const l of LINES) if (s.lines[l.id] != null) inp("sp_" + l.id).value = fmt(s.lines[l.id]) || "0";
+  if (s.lines) { for (const l of LINES) if (s.lines[l.id] != null) inp("sp_" + l.id).value = fmt(s.lines[l.id]) || "0"; if (Object.values(s.lines).some((v) => v > 0)) baseLines = { ...s.lines }; }
   m("spending", s.spending);
   r("cpp65", s.cpp65, 0, T.cpp.max65); r("cppStart", s.cppStart, 60, 70); r("oasStart", s.oasStart, 65, 70); m("pension", s.pension);
   r("pCpp65", s.pCpp65, 0, T.cpp.max65); m("pPension", s.pPension);
@@ -100,17 +102,16 @@ function shareQuery(s: State) {
 function setLines(lines: Record<string, number>) { for (const l of LINES) inp("sp_" + l.id).value = fmt(lines[l.id]) || "0"; }
 function syncSpend(source: "single" | "line" | "kind") {
   const kind: Kind = inp("hCouple").checked ? "couple" : "single";
-  if (source === "kind") { if (mode === "auto") { const d = defaultLines(kind); setLines(d); inp("spending").value = fmt(sum(d)); } }
+  if (source === "kind") { if (mode === "auto") { const d = defaultLines(kind); baseLines = d; setLines(d); inp("spending").value = fmt(sum(d)); } }
   else if (source === "single") {
     mode = "single";
     const target = num(inp("spending").value);
     if (target <= 0) return; // blank or zero: leave the breakdown alone until a real number is typed
-    const cur: Record<string, number> = {}; for (const l of LINES) cur[l.id] = num(inp("sp_" + l.id).value);
-    const base = sum(cur) || sum(defaultLines(kind));
-    const f = base ? target / base : 0;
-    const next: Record<string, number> = {}; for (const l of LINES) next[l.id] = Math.round((base ? cur[l.id] : defaultLines(kind)[l.id]) * f);
+    const b = sum(baseLines) > 0 ? baseLines : defaultLines(kind);
+    const f = target / sum(b);
+    const next: Record<string, number> = {}; for (const l of LINES) next[l.id] = Math.round(b[l.id] * f);
     setLines(next);
-  } else { mode = "breakdown"; const cur: Record<string, number> = {}; for (const l of LINES) cur[l.id] = num(inp("sp_" + l.id).value); inp("spending").value = fmt(sum(cur)); }
+  } else { mode = "breakdown"; const cur: Record<string, number> = {}; for (const l of LINES) cur[l.id] = num(inp("sp_" + l.id).value); baseLines = cur; inp("spending").value = fmt(sum(cur)); }
 }
 
 // ---------------------------------------------------------------- engine input
@@ -192,7 +193,7 @@ function render(opts: { save?: boolean; fast?: boolean } = {}) {
   const msg = $("msg");
   msg.hidden = problems.length === 0;
   (msg.lastElementChild as HTMLElement).textContent = problems.join(" ");
-  $("body").hidden = spendBad;
+  $("body").style.display = spendBad ? "none" : "contents";
   if (spendBad) {
     $("heroLead").textContent = "Your plan is"; $("heroVal").textContent = "–"; $("heroSub").textContent = "Enter what you plan to spend each year to see if your savings last.";
     $("fix").innerHTML = ""; $("cards").innerHTML = ""; $("plain").innerHTML = ""; $("levers").innerHTML = ""; $("pinVal").textContent = "–";

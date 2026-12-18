@@ -983,7 +983,7 @@
       "defaultReturn": 0.05,
       "lifeExpectancy": 90,
       "spend": {
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-17",
         "note": "A retired homeowner with no mortgage, a year, today's dollars. Food, car costs and home insurance come from the cost of living pages (Statistics Canada, Rates.ca); the rest are round estimates you can change.",
         "lines": [
           { "id": "housing", "label": "Home upkeep, condo fees or rent", "single": 6000, "couple": 6000, "kind": "Estimate" },
