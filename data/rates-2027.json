@@ -150,7 +150,7 @@
   "registered": {
     "rrspDollarLimit": 35390,
     "rrspRoomRate": 0.18,
-    "rrspDeadline": "2028-03-01",
+    "rrspDeadline": "2028-02-29",
     "tfsaAnnualLimit": 7500,
     "tfsaCumulativeSince2009": 116500,
     "next": {
