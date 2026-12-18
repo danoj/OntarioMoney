@@ -1,0 +1,260 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { salaryAfterTax, type RatesYear } from "../../lib/calc/salary";
+import { rrspRefundCalc, savedBy } from "../../lib/calc/rrsp-refund";
+import { formatDate, money, percent } from "../../lib/site";
+
+const R = rates as unknown as RatesYear;
+const L = rates.registered;
+const YEAR = R.taxYear;
+const checked = formatDate(R.checked);
+const deadline = formatDate(L.rrspDeadline);
+const SALARY = 75000, RRSP = 8000;
+const d = rrspRefundCalc({ salary: SALARY, rrsp: RRSP }, R);
+const wBefore = salaryAfterTax({ salary: SALARY }, R);
+const wAfter = salaryAfterTax({ salary: SALARY, rrsp: RRSP }, R);
+
+// Refund by salary table (built from the same engine as the calculator)
+const SALARIES = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 175000, 200000, 250000];
+const byTable = SALARIES.map((s) => {
+  const a = savedBy({ salary: s, rrsp: 0 }, R, 5000), b = savedBy({ salary: s, rrsp: 0 }, R, 10000);
+  return { s, a, b, ar: a / 5000, br: b / 10000 };
+});
+
+// Limit by year (CRA: dollar limit; earned income needed = limit ÷ 18%, rounded to the dollar)
+const LIMITS: [number, number][] = [[2020, 27230], [2021, 27830], [2022, 29210], [2023, 30780], [2024, 31560], [2025, 32490], [2026, L.rrspDollarLimit], [2027, L.next.rrspDollarLimit]];
+const needed = (lim: number) => Math.round(lim / L.rrspRoomRate);
+
+const faqs = [
+  { q: "When do I get my RRSP tax refund?",
+    a: `You get it after you file your ${YEAR} tax return and claim the deduction on line 20800. CRA usually issues the refund within about two weeks if you file online and have direct deposit, and longer on paper. If you want the money sooner, you can ask your employer to lower the tax it withholds from your pay, using CRA Form T1213, once you have a plan to contribute.` },
+  { q: "Is an RRSP refund free money?",
+    a: "No. An RRSP deduction defers tax, it does not erase it. The refund comes now, and the money in the RRSP is taxed as income when you take it out. The RRSP comes out ahead when your tax rate in retirement is lower than your rate today, and when you invest the refund too." },
+  { q: "What happens if my contribution crosses a tax bracket?",
+    a: "The deduction comes off your top bracket first, so the first dollars save the most. Once your taxable income drops into the next bracket down, the rest of the contribution saves at that lower rate. The calculator shows each slice and what it saved, and the total is the refund. Ontario's Health Premium and surtax can add short steps where a dollar saves more or less than usual." },
+  { q: "How much can I over-contribute to my RRSP?",
+    a: `You can go over your deduction limit by up to $2,000 over your lifetime with no penalty, and you cannot deduct that $2,000 until you have room. Above that, CRA charges 1% a month on the excess. Check your room on your latest Notice of Assessment or in CRA My Account.` },
+  { q: "Can I put money in a spousal RRSP and get the refund?",
+    a: "Yes. You contribute to your spouse's or common-law partner's RRSP, you deduct it from your income, and your own room is used. If they take the money out in the year you contribute or the two years after, the withdrawal is taxed back to you (the 3-year rule). It is mostly used to even out retirement income." },
+  { q: "Can I use my RRSP for a first home?",
+    a: `Yes. The Home Buyers' Plan lets a first-time buyer withdraw up to $60,000 from their RRSP tax-free and repay it over 15 years. Money you've just contributed has to stay in the plan for a short minimum time before you withdraw it, so check CRA's current rules before you plan around it.` },
+  { q: "What happens to my RRSP at 71?",
+    a: "By December 31 of the year you turn 71, an RRSP has to be closed: you can cash it out, buy an annuity, or turn it into a RRIF that pays a minimum amount each year. You can still contribute until then, and past that only with a younger spouse's room." },
+  { q: "Does a pension adjustment change my RRSP room?",
+    a: "Yes. If you're in a workplace pension plan, your employer reports a pension adjustment (PA) on your T4, which reduces your new RRSP room for the next year. Your Notice of Assessment already has it taken off, so use that number, not 18% of your pay." },
+  { q: "How does the FHSA deduction fit with an RRSP deduction?",
+    a: "They stack. Both are deductions that lower your taxable income, so the same top-bracket-first logic applies. Enter your FHSA deduction in the calculator and it shows the refund from both, with the RRSP part counted first." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "RRSP tax refund calculator (Ontario)", url: "https://ontariomoney.ca/rrsp-tax-refund-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `How much tax refund an RRSP contribution gets you in Ontario for ${YEAR}: federal and Ontario tax, surtax, Health Premium and credits, with each bracket slice shown.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const steps = [
+  ["Employment income", wBefore.gross, wAfter.gross],
+  ["Less RRSP deduction (line 20800)", 0, RRSP],
+  ["Less CPP enhancement and CPP2", wBefore.cppFirstAdditional + wBefore.cpp2, wAfter.cppFirstAdditional + wAfter.cpp2],
+  ["Taxable income", wBefore.taxableIncome, wAfter.taxableIncome],
+  ["Federal tax after credits", wBefore.federal.tax, wAfter.federal.tax],
+  ["Ontario tax after credits, surtax and reduction", wBefore.provincial.tax - wBefore.provincial.healthPremium, wAfter.provincial.tax - wAfter.provincial.healthPremium],
+  ["Ontario Health Premium", wBefore.provincial.healthPremium, wAfter.provincial.healthPremium],
+  ["Total income tax", wBefore.incomeTax, wAfter.incomeTax],
+] as [string, number, number][];
+---
+<Base
+  title={`RRSP Tax Refund Calculator Ontario ${YEAR}: What You Get Back`}
+  description={`How much tax does an RRSP contribution save in Ontario? On ${money(SALARY)}, ${money(RRSP)} gets back ${money(d.refund)}. Each bracket shown. Checked ${checked}.`}
+  current="rrsp-refund"
+  jsonLd={jsonLd}
+  source={`RRSP limits from the Canada Revenue Agency and ${YEAR} federal and Ontario tax rates (CRA T4127), checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Your RRSP refund</span><strong id="pinVal">{money(d.refund)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">RRSP refund · Ontario · {YEAR}</span>
+      <h1>How much refund does your RRSP contribution get you?</h1>
+      <p class="lede">Tax is worked out twice, with and without your contribution, using the full federal and Ontario rules. See the refund, what it really costs you, and which tax brackets it comes from.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="salary">Your employment income this year, before tax</label>
+          <div class="om-money"><input class="om-input" id="salary" inputmode="numeric" value="75,000" autocomplete="off" /></div>
+        </div>
+
+        <div class="om-field">
+          <span class="om-label" id="modeLbl">What do you know?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="modeLbl">
+            <input type="radio" name="mode" id="mFwd" value="fwd" checked /><label for="mFwd">What I'll contribute</label>
+            <input type="radio" name="mode" id="mRev" value="rev" /><label for="mRev">The refund I want</label>
+          </div>
+        </div>
+
+        <div class="om-field" id="fFwd">
+          <label for="rrsp">RRSP contribution to deduct</label>
+          <div class="om-money"><input class="om-input" id="rrsp" inputmode="numeric" value="8,000" autocomplete="off" /></div>
+          <p class="om-help">Contributions up to {deadline} count for {YEAR}.</p>
+        </div>
+        <div class="om-field" id="fRev" hidden>
+          <label for="want">The refund you want</label>
+          <div class="om-money"><input class="om-input" id="want" inputmode="numeric" value="2,000" autocomplete="off" /></div>
+          <p class="om-help" id="wantTxt"></p>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Other income, FHSA, tax withheld, your room</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="other">Other taxable income <span class="om-help">(interest, rent, side work)</span></label><div class="om-money"><input class="om-input" id="other" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="fhsaDed">FHSA deduction</label><div class="om-money"><input class="om-input" id="fhsaDed" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">Up to $8,000 a year. <a href="/fhsa-room/">Work out your room</a></span></div>
+            <div class="om-field"><label for="withheld">Income tax already withheld</label><div class="om-money"><input class="om-input" id="withheld" inputmode="numeric" placeholder="Leave blank to assume none was saved" autocomplete="off" /></div><span class="om-help">On your T4, box 22. Blank means your employer withheld tax as if you made no contribution.</span></div>
+            <div class="om-field"><label for="noa">Your RRSP deduction limit <span class="om-help">(Notice of Assessment)</span></label><div class="om-money"><input class="om-input" id="noa" inputmode="numeric" placeholder="Optional" autocomplete="off" /></div></div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>Tax year {YEAR}</span><a href={rates.sources.limits.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">Your RRSP contribution gets you back</span>
+            <span class="big"><span id="heroVal">{money(d.refund)}</span></span>
+            <span id="heroSub">in tax.</span></p>
+          <div class="om-stackbar" id="splitBar" role="img" aria-label="Contribution split into refund and real cost" style="height:30px"></div>
+          <div class="om-key" id="splitKey"></div>
+          <div class="om-periods om-duo" id="duo"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Refund rate</span><span class="v" id="stRate">–</span><span class="p" id="stRateP">of what you put in</span></div>
+          <div class="om-stat"><span class="k">Tax rate on your next dollar</span><span class="v" id="stMarg">–</span><span class="p" id="stMargP">before → after the deduction</span></div>
+          <div class="om-stat"><span class="k">Your whole refund</span><span class="v" id="stTotal">–</span><span class="p" id="stTotalP">after withheld tax</span></div>
+        </div>
+
+        <div class="om-note warn" id="roomNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        <div class="om-note info" id="capNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+
+        <section class="om-card is-feature" aria-labelledby="slH">
+          <div class="om-card-head"><h2 id="slH">Where the refund comes from</h2><span class="om-help">Top bracket first</span></div>
+          <div class="om-stackbar" id="sliceBar" role="img" aria-label="Contribution split by tax rate" style="height:34px"></div>
+          <div class="om-stackrows" id="sliceRows" style="margin-top:var(--sp-3)"></div>
+          <p class="om-plain" id="slicePlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="cfH">
+          <div class="om-card-head"><h2 id="cfH">Claim it now, or carry it forward?</h2></div>
+          <div class="om-periods two" id="cf"></div>
+          <p class="om-plain" id="cfPlain"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="dlH">
+          <div class="om-card-head"><h2 id="dlH">The deadline</h2></div>
+          <div class="om-countdown"><span class="big" id="dlDays">–</span><span id="dlTxt">Contributions made by {deadline} can be deducted on your {YEAR} return.</span></div>
+          <p class="om-help">That date is the first 60 days of the next year. A contribution in January or February can go on last year's return, or be saved for a year when you earn more. You can contribute now and decide later which year to claim it.</p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Without</th><th class="r">With</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Each column is a full {YEAR} tax calculation: federal and Ontario brackets, the basic personal amount, the Canada employment amount, CPP and EI credits, the Ontario surtax and tax reduction, and the Ontario Health Premium. The refund is the tax on the left minus the tax on the right. We deduct CPP contributions on the enhanced part as the CRA does. We don't include the Ontario Trillium Benefit, the Canada workers benefit, the Ontario Seniors' credits, medical or other credits you may claim, or Quebec. The tax your employer takes off each paycheque is only an estimate of your final tax. All amounts are rounded to the cent. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/rrsp-vs-tfsa/"><span class="t">RRSP or TFSA?</span><span class="d">Compare what each leaves you after tax, with your refund invested or spent.</span></a>
+            <a href="/tfsa-room/"><span class="t">How much TFSA room do I have?</span><span class="d">Track your room and avoid the over-contribution penalty.</span></a>
+            <a href="/fhsa-room/"><span class="t">FHSA: tax-free for a first home</span><span class="d">A deduction like an RRSP, with tax-free withdrawals for a home.</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">Your take-home pay</span><span class="d">The same tax engine, for each paycheque.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">RRSP refund by salary, Ontario {YEAR}</h2>
+      <p>What a $5,000 and a $10,000 RRSP contribution gets back at each salary, from the full Ontario tax calculation (employment income only, no other deductions). Your own row is highlighted once you enter a salary above.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet" id="bySalary">
+        <caption class="sr-only">RRSP tax refund by salary, Ontario {YEAR}</caption>
+        <thead><tr><th>Salary</th><th class="r">$5,000 refund</th><th class="r">Rate</th><th class="r">$10,000 refund</th><th class="r">Rate</th></tr></thead>
+        <tbody>
+          {byTable.map((r) => <tr data-salary={r.s}><td>{money(r.s)}</td><td class="r">{money(r.a, 2)}</td><td class="r">{percent(r.ar, 1)}</td><td class="r">{money(r.b, 2)}</td><td class="r">{percent(r.br, 1)}</td></tr>)}
+        </tbody>
+      </table></div>
+      <p class="om-help">Rates are the refund divided by the contribution. They dip where a contribution crosses into a lower bracket, and jump at the Ontario surtax and Health Premium steps.</p>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <h2>How the RRSP refund is calculated</h2>
+      <p>An RRSP contribution is a <strong>deduction, not a credit</strong>. It lowers your taxable income, so it saves tax at the rate of the bracket the dollars would have been taxed in. To find your refund we work out your income tax twice: once on your income without the contribution, once with it. The difference is your refund. The deduction comes off your <strong>top bracket first</strong>, so the first dollars of a contribution save the most.</p>
+      <p>The refund only comes as a cheque, or a smaller tax bill, once you claim the deduction on line 20800 of your return. If your employer already took off tax that assumed no contribution, you get the difference back.</p>
+
+      <h2>Worked example: {money(SALARY)} salary, {money(RRSP)} contribution</h2>
+      <div class="om-sheet-scroll"><table class="om-sheet">
+        <thead><tr><th>Step</th><th class="r">Without</th><th class="r">With {money(RRSP)} RRSP</th></tr></thead>
+        <tbody>
+          {steps.map(([k, a, b], i) => <tr class={i === steps.length - 1 || i === 3 ? "sum" : ""}><td>{k}</td><td class="r">{money(a, 2)}</td><td class="r">{money(b, 2)}</td></tr>)}
+          <tr class="sum"><td>Refund</td><td class="r"></td><td class="r">{money(d.refund, 2)}</td></tr>
+        </tbody>
+      </table></div>
+      <p>That is {money(d.refund, 2)} back on {money(RRSP)}, or {percent(d.refund / RRSP, 2)}. Your <em>real</em> cost after the refund is {money(RRSP - d.refund, 2)}. At {money(SALARY)} you're in the 29.65% bracket (federal 20.5% plus Ontario 9.15%), but a part of the contribution also lowers your Ontario Health Premium, which is why this works out above 29.65%.</p>
+
+      <h2>How much RRSP room do you have?</h2>
+      <p>Your new room each year is <strong>18% of last year's earned income, up to the dollar limit</strong>, minus any pension adjustment, plus any room you didn't use before. The {YEAR} limit is {money(L.rrspDollarLimit)}, which needs {money(needed(L.rrspDollarLimit))} of {YEAR - 1} earned income. For {L.next.year} it is {money(L.next.rrspDollarLimit)}. Your exact number is on your latest Notice of Assessment and in CRA My Account. Unused room carries forward with no end date.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet" id="limits">
+        <caption class="sr-only">RRSP dollar limit by year</caption>
+        <thead><tr><th>Year</th><th class="r">Dollar limit</th><th class="r">Earned income needed for the maximum</th></tr></thead>
+        <tbody>{LIMITS.map(([y, lim]) => <tr><td>{y}</td><td class="r">{money(lim)}</td><td class="r">{money(needed(lim))}</td></tr>)}</tbody>
+      </table></div>
+      <p class="om-help">The earned income needed is the limit divided by 18%, rounded to the dollar (earned income is for the year before).</p>
+
+      <h2>The deadline and timing</h2>
+      <p>For your {YEAR} return the deadline is <strong>{deadline}</strong>, the 60th day of {L.next.year}. Contributions made in the first 60 days of {L.next.year} can be claimed on your {YEAR} return or a later one. You don't have to claim a contribution in the year you make it. If you expect a higher bracket next year, saving the deduction for then can save more, which is what the carry-forward box above compares.</p>
+
+      <h2>The refund is a deferral</h2>
+      <p>The refund is not a free gift. Money you take out of an RRSP is added to your income and taxed, and your financial institution withholds tax at the time: 10% on up to $5,000, 20% on $5,001 to $15,000 and 30% above that (outside Quebec). That is only a deposit. The real tax is worked out on your return. At 71 the RRSP turns into a RRIF with <a href="/rrif-minimum-withdrawal/">minimum yearly withdrawals</a>, and a couple can ease the tax with <a href="/pension-income-splitting/">pension income splitting</a>.</p>
+
+      <h2>RRSP, TFSA or FHSA first?</h2>
+      <p>An RRSP tends to win when you're in a high bracket now and expect a lower one in retirement. A TFSA tends to win when the two rates are close, and it keeps its room if you withdraw. An FHSA beats both for a first home, since the deduction is like an RRSP and the withdrawal is tax-free. Work it out with your own numbers: <a href="/rrsp-vs-tfsa/">RRSP vs TFSA</a>, <a href="/tfsa-room/">your TFSA room</a> and <a href="/fhsa-room/">FHSA room</a>. To see what it all means for retirement, try the <a href="/retirement-planner/">retirement planner</a>.</p>
+
+      <h2 id="beyond">Maxed your RRSP and TFSA and still have money to invest?</h2>
+      <p>A rough order many people work through, with the links we have so far. This is general information, not advice, and your own situation may call for a different order.</p>
+      <ol id="nextSteps">
+        <li><strong>FHSA, if you're a first-time home buyer.</strong> Up to $8,000 a year, deductible like an RRSP, and tax-free when used for a first home. <a href="/fhsa-room/">Work out your FHSA room</a>.</li>
+        <li><strong>A spousal RRSP, if your spouse has unused room.</strong> You get the deduction, they hold the money, which can even out retirement income. If they withdraw it in the year you contribute or the two years after, it's taxed back to you (the 3-year rule).</li>
+        <li><strong>An RESP for your children.</strong> The government adds 20% on up to $2,500 a year (the CESG), up to $500 a year. That match is hard to beat. <a href="/kids/resp-calculator/">Try the RESP calculator</a>.</li>
+        <li><strong>Pay down high-interest debt.</strong> Paying off a 20% credit card is a guaranteed 20% return, tax-free. Few investments match it.</li>
+        <li><strong>Invest in a non-registered account.</strong> The income is taxed each year: interest at your full rate, eligible Canadian dividends at a lower rate, and only 50% of a capital gain is taxable. A simple idea is "asset location": keep interest-paying holdings inside your RRSP and TFSA first, and tax-friendlier ones outside.</li>
+      </ol>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href={rates.sources.limits.url} rel="noopener" target="_blank">CRA, MP, DPSP, RRSP and TFSA limits and the year's maximum pensionable earnings</a>; <a href={(rates.sources as any).hbp.url} rel="noopener" target="_blank">CRA, Home Buyers' Plan</a>; <a href={rates.sources.fhsa.url} rel="noopener" target="_blank">CRA, FHSA</a>; CRA T4127 payroll formulas for {YEAR} federal and Ontario rates. Checked {checked}. This page is a general estimate and not tax advice. Your return may differ because of credits and deductions it doesn't include.</p>
+    </article>
+  </main>
+</Base>
+
+<script define:vars={{ DEADLINE: L.rrspDeadline, YEAR_: YEAR }}>
+  window.__RRSP_REFUND = { deadline: DEADLINE, year: YEAR_ };
+</script>
+<script>
+  import { initRefundPage } from "../../scripts/refund-page";
+  initRefundPage();
+</script>

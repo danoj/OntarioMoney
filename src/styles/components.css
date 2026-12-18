@@ -1440,3 +1440,13 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 
 /* Home: cluster sections (New baby, Retirement), one tile per tool */
 .om-cluster-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: var(--sp-4); }
+
+/* RRSP tax refund page: the user's row in the refund-by-salary table */
+.om-sheet tr.is-me td { background: var(--brand-soft); font-weight: 600; }
+.om-sheet tr.is-me td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
+.om-slicerow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--sp-3); align-items: center; font-size: var(--t-sm); }
+.om-slicerow .k { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.om-slicerow .k i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.om-slicerow .v { text-align: right; font-variant-numeric: tabular-nums; }
+.om-slicerow .om-stackbar { grid-column: 1 / -1; height: 12px; }
+@media (max-width: 560px) { .om-slicerow { grid-template-columns: minmax(0, 1fr); } .om-slicerow .v { text-align: left; } }
