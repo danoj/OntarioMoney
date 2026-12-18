@@ -5,18 +5,20 @@ import rates from "../../../data/rates-2026.json";
 import { formatDate } from "../../lib/site";
 import { EDITOR, TRUST_UPDATED } from "../../lib/trust";
 const checked = formatDate(rates.checked), year = rates.taxYear;
+const mort = rates.housing.mortgageRate, mortDate = formatDate(mort.asOf);
+const latest = formatDate([rates.checked, mort.asOf].sort().pop()!);
 const src = rates.sources as Record<string, { name: string; url: string }>;
 const list = ["payroll", "formulas", "limits", "oas", "ltt", "mltt", "cmhc", "mortgageRules", "rentGuideline"].filter((k) => src[k]);
 const jsonLd = [{ "@context": "https://schema.org", "@type": "Article", headline: "How Ontario Money works: methodology and sources", url: "https://ontariomoney.ca/methodology/",
   author: { "@type": "Person", name: EDITOR }, publisher: { "@id": "https://ontariomoney.ca/#organization" }, dateModified: TRUST_UPDATED, inLanguage: "en-CA" }];
 ---
-<Base title="Methodology: How Our Ontario Calculators Work" description={`The tax engine, sources and dates behind every Ontario Money calculator, how we update each January 1, and what the tools leave out. Checked ${checked}.`} jsonLd={jsonLd}>
+<Base title="Methodology: How Our Ontario Calculators Work" description={`The tax engine, sources and dates behind every Ontario Money calculator, what triggers an update, and what the tools leave out. Checked ${latest}.`} jsonLd={jsonLd}>
   <main id="main" class="om-wrap">
     <section class="om-toolhead">
       <span class="om-eyebrow">Methodology</span>
       <h1>How our calculators work</h1>
       <p class="lede">Every tool on this site works from published rules and dated numbers. This page explains the engine, where the numbers come from, and what we leave out. Each tool also has its own "how this works" section with the details for that tool.</p>
-      <EditorLine />
+      <EditorLine note={`latest rate check ${latest}`} />
     </section>
 
     <article class="om-prose">
@@ -31,13 +33,25 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "Article", headline
       <p>Housing and cost-of-living pages also use Ontario municipalities' Financial Information Returns (property tax data), Statistics Canada, CREA and local board home prices, and Rentals.ca rent reports. Those pages label every line as Published, Data or Estimate and give its date: see <a href="/cost-of-living/methodology/">cost of living: sources and method</a>.</p>
 
       <h2>How current the numbers are</h2>
-      <p>Tax rates and limits were last checked on <strong>{checked}</strong> for the <strong>{year}</strong> tax year, and each tool page shows its own "rates checked" date. Market figures such as home prices, rents and mortgage rates are collected by hand from the published sources and refreshed on a schedule. The date beside each figure is the date of the data, which can be earlier than the day we checked.</p>
+      <p>Each tool page shows its own "rates checked" date, and the date beside each figure is the date of the data, which can be earlier than the day we checked. Right now:</p>
+      <ul>
+        <li><strong>Tax rates and limits</strong> ({year} tax year): last checked <strong>{checked}</strong>.</li>
+        <li><strong>Mortgage rates, prime and Bank of Canada figures:</strong> last checked <strong>{mortDate}</strong>, after the Bank of Canada's December decision.</li>
+        <li><strong>Home prices and rents:</strong> collected by hand from published sources and refreshed every quarter.</li>
+        <li><strong>OAS, GIS and average CPP amounts:</strong> checked each quarter, when Service Canada updates them.</li>
+      </ul>
 
-      <h2>The January 1 update</h2>
-      <p>Tax rules index each year. On or just before January 1, we copy the rates file, enter the new year's numbers from the CRA and Ontario, add test cases worked out from the official tables, run every test, and only then switch the pages over. Until then, pages show the current year's rules and say so.</p>
+      <h2>What triggers an update</h2>
+      <ul>
+        <li><strong>Every Bank of Canada rate decision</strong> (eight a year). The day after, we check mortgage rates, prime and the pages that use them, such as HELOC and mortgage renewal.</li>
+        <li><strong>January 1.</strong> Tax rules index each year. We copy the rates file, enter the new year's numbers from the CRA and Ontario, add test cases worked out from the official tables, run every test, and only then switch the pages over.</li>
+        <li><strong>Each quarter.</strong> OAS and GIS amounts, and the home price and rent data.</li>
+        <li><strong>Budgets and announcements.</strong> A federal or Ontario budget, or a CRA, Ontario or CMHC announcement that changes a rule a calculator uses, is reviewed when it is announced.</li>
+      </ul>
+      <p>Until a new year starts, pages show the current year's rules and say so.</p>
 
       <h2>How we test</h2>
-      <p>Our automated tests include worked examples taken from the official tables and formulas. When a test fails we fix the data or the formula, not the expected answer, unless the official source itself changed.</p>
+      <p>Automated tests run on every change, and they include worked examples taken from the official tables and formulas. Every number is also checked by hand before it goes live. When a test fails we fix the data or the formula, not the expected answer, unless the official source itself changed.</p>
 
       <h2>What the tools leave out</h2>
       <ul>

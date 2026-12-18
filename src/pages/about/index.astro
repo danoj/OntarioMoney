@@ -14,7 +14,7 @@ const jsonLd = [
       <span class="om-eyebrow">About</span>
       <h1>Ontario money, worked out</h1>
       <p class="lede">Ontario Money is a set of free calculators and guides for people who live, work and plan their money in Ontario. Most money tools are written for somewhere else, hide their assumptions, or push you toward a product. We built this one to do the opposite.</p>
-      <EditorLine />
+      <EditorLine note="every rate dated" />
     </section>
 
     <article class="om-prose">
@@ -22,22 +22,19 @@ const jsonLd = [
       <div class="om-values">
         <div><h3>Show the working</h3><p>Every result comes with how it was calculated, so you can check it and not just trust it.</p></div>
         <div><h3>Ontario first</h3><p>Ontario and federal tax, Ontario land transfer tax and local housing numbers, not generic national averages.</p></div>
-        <div><h3>Dated and sourced</h3><p>Rates come from public sources such as the Canada Revenue Agency, the Government of Ontario and CMHC. Each page says when it was last checked, and we update every January 1 for the new tax year.</p></div>
+        <div><h3>Dated and sourced</h3><p>Rates come from public sources such as the Canada Revenue Agency, the Government of Ontario and CMHC. Each page says when its rates were last checked. We update every January 1 for the new tax year, after every Bank of Canada rate decision, and whenever a budget or a CRA, Ontario or CMHC announcement changes a rule a calculator uses.</p></div>
         <div><h3>Private by design</h3><p>The numbers you type stay in your browser. There are no accounts, and no ads aimed at kids. <a href="/privacy/">Read our privacy page</a>.</p></div>
         <div><h3>Honest about limits</h3><p>These are estimates, not advice. We say what each tool leaves out, and we publish corrections when we get something wrong.</p></div>
       </div>
-
-      <h2>Who's behind it</h2>
-      <p>Ontario Money is run by {EDITOR} in Ontario, with input from a small group of reviewers who read and test the pages before they go live. The editor's name is on the site because money pages should have a person you can write to.</p>
 
       <h2>What we are not</h2>
       <p>We are not financial advisors, accountants, mortgage brokers or lawyers, and nothing here is personal advice. A calculator can show you what a choice looks like with the numbers you give it. Before a big decision, confirm the details with a professional who knows your whole situation. See our <a href="/terms/">terms</a>.</p>
 
       <h2>How the tools are built and checked</h2>
       <ul>
-        <li>Each tool is worked out from published formulas and tables, such as the CRA payroll deductions formulas, and the expected answers in our tests come from the official tables, not from our own code.</li>
+        <li>Every tool is worked out from published formulas and tables, such as the CRA payroll deductions formulas, and the expected answers in our tests come from the official tables, not from our own code.</li>
         <li>The numbers each tool uses are listed, with their sources and dates, on the <a href="/methodology/">methodology page</a>. Each tool also has its own "how this works" section.</li>
-        <li>Rates carry a "checked" date. When rules change, such as a new tax year, we update the data and re-run the tests before publishing.</li>
+        <li>Rates carry a "checked" date. When a rate or rule changes, such as a new tax year or a Bank of Canada decision, we update the data and re-run the automated tests before publishing.</li>
         <li>If you find a mistake, <a href="/corrections/">tell us</a>. Fixes that change a published number are logged on the corrections page.</li>
       </ul>
 
