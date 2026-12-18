@@ -303,7 +303,7 @@ export function planAnswer(i: PlanInput, R: RatesYear, r: RetirementRules, base:
     let lo = 0, hi = 200000;
     if (lasts(hi)) { for (let n = 0; n < 14; n++) { const m = (lo + hi) / 2; if (lasts(m)) hi = m; else lo = m; } extra = hi; }
   }
-  return { onTrack, runOutAge: base.runOutAge, sustainableMonthly: sus / 12, gapMonthly: Math.abs(i.spending - sus) / 12, extraSaving: extra };
+  return { onTrack, runOutAge: base.runOutAge, sustainableMonthly: sus / 12, gapMonthly: Math.abs(Math.round(i.spending / 12) - Math.round(sus / 12))  /* whole dollars, so the gap equals the two figures shown */, extraSaving: extra };
 }
 
 export interface Sensitivity { label: string; runOutAge: number | null; leftAtEnd: number; deltaLeft: number; fixesIt: boolean }
