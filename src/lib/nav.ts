@@ -89,7 +89,7 @@ const retire: NavCard = {
 const home: NavCard = {
   id: "home",
   label: "Buy a home",
-  chip: "10 tools",
+  chip: "11 tools",
   tagline: "From your first savings account to closing day and your first renewal, every cost in one place.",
   links: [
     tool("fhsa", { blurb: "First Home Savings Account room, tax saved, and how it stacks with the Home Buyers' Plan" }),
@@ -101,6 +101,7 @@ const home: NavCard = {
     tool("penalty", { badge: "New", blurb: "What breaking your mortgage costs, both ways lenders work it out, and if a lower rate pays for it" }),
     tool("car", { badge: "New", blurb: "Car loan payment and total cost, with Ontario HST, trade-ins and private-sale tax" }),
     tool("heloc", { badge: "New", blurb: "How much you can borrow against your home, the interest-only trap, and what a prime rise costs" }),
+    tool("rental", { badge: "New", blurb: "Does the rent cover the mortgage and the costs? Cash flow, cap rate and cash-on-cash, with upkeep by building age" }),
     tool("hack", { blurb: "Rent out a suite, duplex or triplex and see what it does to your cost of owning" }),
   ],
   spotlight: {
