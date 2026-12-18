@@ -15,7 +15,7 @@ interface State {
   couple: boolean; cpp65: number; cppStart: number; oasStart: number; pension: number; balance: number; spending: number;
   pCpp65: number; pPension: number; split: boolean; work: number; years: number; growth: number;
 }
-const DEFAULTS: State = { couple: false, cpp65: Math.round(T.cpp.avgNew65), cppStart: 65, oasStart: 65, pension: 0, balance: 200000, spending: 40000, pCpp65: Math.round(T.cpp.avgNew65), pPension: 0, split: true, work: 0, years: 40, growth: 0.05 };
+const DEFAULTS: State = { couple: false, cpp65: T.cpp.avgNew65, cppStart: 65, oasStart: 65, pension: 0, balance: 200000, spending: 40000, pCpp65: T.cpp.avgNew65, pPension: 0, split: true, work: 0, years: 40, growth: 0.05 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const inp = (id: string) => $<HTMLInputElement>(id);
@@ -68,7 +68,7 @@ function shareQuery(s: State) {
   for (const [f, k] of KEYS) {
     if ((f === "pCpp65" || f === "pPension") && !s.couple) continue;
     const v = s[f] as number;
-    if (v !== DEFAULTS[f] || ["cpp65", "cppStart", "oasStart", "balance", "spending"].includes(f)) q.set(k, String(Math.round(v)));
+    if (v !== DEFAULTS[f] || ["cpp65", "cppStart", "oasStart", "balance", "spending"].includes(f)) q.set(k, f === "cpp65" || f === "pCpp65" ? v.toFixed(2) : String(Math.round(v)));
   }
   if (s.couple && !s.split) q.set("split", "0");
   if (s.growth !== DEFAULTS.growth) q.set("growth", String(+(s.growth * 100).toFixed(2)));
@@ -181,8 +181,8 @@ function render(opts: { save?: boolean } = {}) {
   const s = readForm();
   const setPct = (id: string, lo: number, hi: number) => inp(id).style.setProperty("--pct", `${(((+inp(id).value - lo) / (hi - lo)) * 100).toFixed(2)}%`);
   setPct("cpp65", 0, T.cpp.max65); setPct("pCpp65", 0, T.cpp.max65); setPct("cppStart", 60, 70); setPct("oasStart", 65, 70); setPct("years", 0, 40); setPct("growth", 0, 0.1);
-  $("cpp65Out").textContent = money(s.cpp65);
-  $("pCpp65Out").textContent = money(s.pCpp65);
+  $("cpp65Out").textContent = money(s.cpp65, 2);
+  $("pCpp65Out").textContent = money(s.pCpp65, 2);
   $("cppStartOut").textContent = String(s.cppStart);
   $("oasStartOut").textContent = String(s.oasStart);
   $("yearsOut").textContent = String(s.years);

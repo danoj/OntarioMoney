@@ -36,7 +36,7 @@ const earn: NavCard = {
   id: "earn",
   label: "Earn & save",
   chip: "5 tools",
-  tagline: "Pay, tax, the accounts that grow what you keep, and what you'll get in retirement.",
+  tagline: "Pay, tax, and the accounts that grow what you keep.",
   links: [
     tool("salary", { badge: "Start here", blurb: "Ontario tax, CPP and EI on any salary: what actually lands in your account" }),
     tool("rrsp-tfsa", { blurb: "Which account leaves you with more, side by side in after-tax dollars" }),
@@ -54,6 +54,30 @@ const earn: NavCard = {
   foot: { lead: "New to this?", links: [
     { id: "salary", label: "Start with your take-home pay", href: "/salary-after-tax-ontario/" },
     { id: "tfsa", label: "Then check your TFSA room", href: "/tfsa-room/" },
+  ] },
+};
+
+const retire: NavCard = {
+  id: "retire",
+  label: "Retirement",
+  chip: "5 tools",
+  tagline: "What CPP and OAS pay, when to take them, and whether your savings last.",
+  links: [
+    tool("planner", { badge: "New", blurb: "Will your RRSP, TFSA, CPP and OAS last? On track or short, and what would close the gap" }),
+    tool("cpp-oas", { blurb: "CPP at 60, 65 or 70, OAS after the clawback, GIS, and your retirement income after tax" }),
+    tool("cpp-when", { badge: "New", blurb: "The break-even age for starting CPP at 60, 65 or 70, with your lifetime total" }),
+    tool("rrif", { badge: "New", blurb: "This year's minimum from your RRIF by age, and the tax on it" }),
+    tool("split", { badge: "New", blurb: "How much tax a couple saves by moving up to half of a pension to the other spouse" }),
+  ],
+  spotlight: {
+    eyebrow: "Start here",
+    title: "Will my savings last?",
+    text: "Put in your savings, retirement age and spending. See if you're on track, the monthly gap or surplus, and what would change it.",
+    cta: { label: "Open the retirement planner", href: "/retirement-planner/" },
+  },
+  foot: { lead: "Close to retiring?", links: [
+    { id: "cpp-when", label: "When to take CPP", href: "/cpp-when-to-take/" },
+    { id: "rrif", label: "Your RRIF minimum", href: "/rrif-minimum-withdrawal/" },
   ] },
 };
 
@@ -135,7 +159,7 @@ const baby: NavCard = {
 };
 
 /** Main menu: the headings, same groups as the home page. */
-export const mainNav: NavEntry[] = [earn, home, baby, kids];
+export const mainNav: NavEntry[] = [earn, retire, home, baby, kids];
 
 /** Kids cluster menu (its own nav and tone, plan v1.7 §14): the grade card plus plain links. */
 const kidsBands: NavCard = {

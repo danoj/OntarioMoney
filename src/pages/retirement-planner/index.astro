@@ -1,0 +1,238 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { formatDate, money, percent } from "../../lib/site";
+
+const T = rates.retirement;
+const P = T.planner;
+const YEAR = rates.taxYear;
+const checked = formatDate(P.checked);
+const single = P.spend.lines.reduce((a, l) => a + l.single, 0);
+const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+const D = { age: 45, retire: 65, life: P.lifeExpectancy, cpp: T.cpp.avgNew65, growth: P.defaultReturn };
+
+const faqs = [
+  { q: "How much do I need to retire in Ontario?",
+    a: `There is no single number. It depends on what you spend, when you retire, what CPP and OAS pay, and how long you live. A rule of thumb is to replace about 70% of your pre-retirement income, but the better method is to start from what you'll actually spend, subtract your government pensions, and see what your savings must cover. This planner does that, with Ontario tax.` },
+  { q: "How does this retirement planner work?",
+    a: `It grows your RRSP, TFSA and non-registered savings to your retirement age, then each year pays for your spending from CPP, OAS, any workplace pension and your savings, working out federal and Ontario tax on the way. It uses today's dollars: CPP, OAS and the tax brackets rise with inflation, so spending stays flat and savings grow at your return minus inflation. One straight line of returns, not a simulation of market ups and downs.` },
+  { q: "Which account should I draw from first?",
+    a: `The default here is "smooth taxes": take your RRSP/RRIF down evenly to your life expectancy (never below the CRA minimum), top up from non-registered savings and then the TFSA. Spreading RRSP income out usually means less tax than leaving a big RRIF to be forced out later. You can switch to "non-registered first", which leaves the RRSP growing longer. TFSA withdrawals are tax-free and don't affect OAS or GIS, which is why it comes last.` },
+  { q: "What return should I assume?",
+    a: `We start at ${percent(P.defaultReturn, 0)} a year before inflation, which is a reasonable long-run figure for a balanced mix of stocks and bonds after fees. Try a lower number: a plan that only works at a high return is fragile. The "return 1 point lower" card shows how much it matters.` },
+  { q: "Does the planner include pension splitting?",
+    a: `For couples, yes, and you can switch it off. Each year it moves up to half of eligible pension income, including RRIF withdrawals from 65, between the two of you wherever that lowers your combined tax and OAS clawback.` },
+  { q: "Is this financial advice?",
+    a: `No. It's an educational estimate with straight-line returns, no job income after you retire, and simplified tax on non-registered gains. It leaves out things like selling a home, an inheritance, long-term care costs, and changes to tax rules. For a plan you'll rely on, talk to a fee-only planner.` },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Retirement planner for Ontario: will my savings last?", url: "https://ontariomoney.ca/retirement-planner/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "A lite retirement planner: your RRSP, TFSA, CPP, OAS and spending, with Ontario tax, to see whether your savings last and what to change if they don't." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v, help });
+---
+<Base
+  title={`Retirement Planner Ontario: Will My Savings Last?`}
+  description={`Will your RRSP, TFSA, CPP and OAS last? See if you're on track, the monthly gap or surplus, and what to change. Ontario tax included. Checked ${checked}.`}
+  current="planner"
+  jsonLd={jsonLd}
+  source={`CPP, OAS and GIS from Service Canada, tax from the Canada Revenue Agency, RRIF factors from the CRA, checked ${checked}. Returns and spending are your assumptions.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Retirement</span><strong id="pinVal">–</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Retirement planner · {YEAR}</span>
+      <h1>Will my savings last through retirement?</h1>
+      <p class="lede">Put in what you have, when you want to retire and what you'll spend. See whether you're on track, what the gap is, and what would close it. Ontario tax, CPP and OAS are built in.</p>
+    </section>
+    <div class="om-note info" style="margin-bottom:var(--sp-4)"><span class="ic" aria-hidden="true">i</span><span>This is an educational estimate, not advice. It uses one straight line of returns, so real markets will be bumpier. Every assumption is shown and you can change it.</span></div>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="hhLbl">The plan is for</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="hhLbl">
+            <input type="radio" name="hh" id="hSingle" value="single" checked /><label for="hSingle">One person</label>
+            <input type="radio" name="hh" id="hCouple" value="couple" /><label for="hCouple">A couple</label>
+          </div>
+        </div>
+
+        <div class="om-group" style="border-top:0;padding-top:0">
+          <h3>Your ages</h3>
+          <div class="om-field"><label for="age">Your age now <output id="ageOut" for="age">{D.age}</output></label><input class="om-range" id="age" type="range" min="25" max="80" step="1" value={D.age} style={pct(D.age, 25, 80)} /></div>
+          <div class="om-field"><label for="retire">Retire at <output id="retireOut" for="retire">{D.retire}</output></label><input class="om-range" id="retire" type="range" min="50" max="75" step="1" value={D.retire} style={pct(D.retire, 50, 75)} /></div>
+          <div class="om-field"><label for="life">Plan to age <output id="lifeOut" for="life">{D.life}</output></label><input class="om-range" id="life" type="range" min="80" max="100" step="1" value={D.life} style={pct(D.life, 80, 100)} /></div>
+          <p class="om-help" id="coupleNote" hidden>For a couple, we assume you're the same age, and the savings below are both of yours together.</p>
+        </div>
+
+        <div class="om-group">
+          <h3>What you've saved</h3>
+          <div class="om-field"><label for="rrsp">RRSP or RRIF balance</label><div class="om-money"><input class="om-input" id="rrsp" inputmode="numeric" value="90,000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="tfsa">TFSA balance</label><div class="om-money"><input class="om-input" id="tfsa" inputmode="numeric" value="40,000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="nonreg">Non-registered balance</label><div class="om-money"><input class="om-input" id="nonreg" inputmode="numeric" value="10,000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="gain">Share of non-registered that is gain <output id="gainOut" for="gain">30%</output></label><input class="om-range" id="gain" type="range" min="0" max="1" step="0.05" value="0.3" style={pct(0.3, 0, 1)} /><span class="om-help">Gains are taxed when you sell, at {percent(P.capGainsInclusion, 0)} inclusion.</span></div>
+        </div>
+
+        <div class="om-group">
+          <h3>What you add each year until you retire</h3>
+          <div class="om-row2">
+            <div class="om-field"><label for="addRrsp">Add to RRSP each year</label><div class="om-money"><input class="om-input" id="addRrsp" inputmode="numeric" value="6,000" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="addTfsa">Add to TFSA each year</label><div class="om-money"><input class="om-input" id="addTfsa" inputmode="numeric" value="3,000" autocomplete="off" /></div></div>
+          </div>
+          <div class="om-field"><label for="addNonreg">Add to non-registered each year</label><div class="om-money"><input class="om-input" id="addNonreg" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">The tax refund on RRSP contributions isn't counted.</span></div>
+        </div>
+
+        <div class="om-group">
+          <h3>What you'll spend, a year, after tax</h3>
+          <div class="om-field">
+            <label for="spending">Spending in retirement <output id="spendKind" for="spending">Starting estimate</output></label>
+            <div class="om-money"><input class="om-input" id="spending" inputmode="numeric" value={single.toLocaleString("en-CA")} autocomplete="off" /></div>
+            <label class="om-check-row"><input type="checkbox" id="bands" /> Spend less as I get older</label>
+            <span class="om-help" id="bandsHelp">Off by default. When on, the number above is your spending until 74, then 90% from 75 and 80% from 85, which is how many retirees actually spend.</span>
+            <span class="om-help" id="spendMsg" role="alert" hidden style="color:var(--bad);font-weight:600"></span><span class="om-help">Today's dollars. The breakdown below starts from <a href="/cost-of-living/">our cost of living figures</a>. Change either one.</span>
+          </div>
+          <details class="om-more" id="breakdown">
+            <summary>Break it down</summary>
+            <div class="om-more-body">
+              {P.spend.lines.map((l) => (
+                <div class="om-field"><label for={`sp_${l.id}`}>{l.label} <span class="om-help">{l.kind}</span></label><div class="om-money"><input class="om-input" id={`sp_${l.id}`} data-spend={l.id} inputmode="numeric" value={l.single.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+              ))}
+              <div class="om-spendsum"><span>Adds up to</span><span id="spendSum">{money(single)}</span></div>
+              <span class="om-help">As of {formatDate(P.spend.asOf)}. {P.spend.note}</span>
+            </div>
+          </details>
+        </div>
+
+        <div class="om-group">
+          <h3>CPP, OAS and pensions</h3>
+          <div class="om-field"><label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(D.cpp, 2)}</output></label><input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="0.01" value={D.cpp} style={pct(D.cpp, 0, T.cpp.max65)} />
+            <div class="om-ref"><span>Quick pick:</span><button type="button" data-cpp={T.cpp.avgNew65}>The average</button><button type="button" data-cpp={T.cpp.max65}>The maximum</button><a href="/cpp-oas-calculator/">What's mine?</a></div></div>
+          <div class="om-field"><label for="cppStart">Start CPP at <output id="cppStartOut" for="cppStart">65</output></label><input class="om-range" id="cppStart" type="range" min="60" max="70" step="1" value="65" style={pct(65, 60, 70)} /><div class="om-range-ends" aria-hidden="true"><span>60 (−36%)</span><span>70 (+42%)</span></div><span class="om-help"><a href="/cpp-when-to-take/">60, 65 or 70? See the break-even.</a></span></div>
+          <div class="om-field"><label for="oasStart">Start OAS at <output id="oasStartOut" for="oasStart">65</output></label><input class="om-range" id="oasStart" type="range" min="65" max="70" step="1" value="65" style={pct(65, 65, 70)} /><div class="om-range-ends" aria-hidden="true"><span>65</span><span>70 (+36%)</span></div></div>
+          <div class="om-field"><label for="pension">Workplace pension, a year (today's dollars)</label><div class="om-money"><input class="om-input" id="pension" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+          <div class="om-spouse" id="partnerBox" hidden>
+            <h3>Your partner</h3>
+            <div class="om-field"><label for="pCpp65">Their CPP at 65, a month <output id="pCpp65Out" for="pCpp65">{money(D.cpp, 2)}</output></label><input class="om-range" id="pCpp65" type="range" min="0" max={T.cpp.max65} step="0.01" value={D.cpp} style={pct(D.cpp, 0, T.cpp.max65)} /></div>
+            <div class="om-field"><label for="pPension">Their workplace pension, a year</label><div class="om-money"><input class="om-input" id="pPension" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+            <label class="om-check-row"><input type="checkbox" id="split" checked /> Split pension income to lower our tax</label>
+            <p class="om-help">They start CPP and OAS at the same ages you do, and have full OAS.</p>
+          </div>
+        </div>
+
+        <details class="om-more" id="more">
+          <summary>Years in Canada, withdrawal order</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="years">Years you lived in Canada after 18 <output id="yearsOut" for="years">40</output></label><input class="om-range" id="years" type="range" min="0" max="40" step="1" value="40" style="--pct:100%" /><span class="om-help">40 gets full OAS. Under 10 gets none.</span></div>
+            <div class="om-field">
+              <span class="om-label" id="ordLbl">Where the money comes from</span>
+              <div class="om-seg" role="radiogroup" aria-labelledby="ordLbl">
+                <input type="radio" name="ord" id="oSmooth" value="smooth" checked /><label for="oSmooth">Smooth taxes</label>
+                <input type="radio" name="ord" id="oSimple" value="simple" /><label for="oSimple">Non-registered first</label>
+              </div>
+              <span class="om-help" id="ordHelp">Take the RRSP/RRIF down evenly to your plan age, then non-registered, then TFSA.</span>
+            </div>
+          </div>
+        </details>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <div class="om-note warn" id="msg" role="alert" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        <div class="om-pills" aria-label="Assumptions you can change">
+          <span class="pill">Return <input id="growthIn" inputmode="decimal" value={(D.growth * 100).toFixed(1)} aria-label="Yearly return, percent" /><span class="u">%</span></span>
+          <span class="pill">Inflation <input id="inflIn" inputmode="decimal" value={(T.inflation * 100).toFixed(1)} aria-label="Yearly inflation, percent" /><span class="u">%</span></span>
+          <span class="pill">Tax: Ontario {YEAR}</span>
+          <span class="pill">Today's dollars</span>
+        </div>
+
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>Returns, spending: your numbers</span></div>
+          <p class="om-answer-sentence"><span id="heroLead">Your plan</span>
+            <span class="big"><span id="heroVal">–</span></span>
+            <span id="heroSub"></span></p>
+          <p class="om-verdict" id="fix"></p>
+          <div class="om-periods three" id="cards"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <div id="body" style="display:contents">
+        <section class="om-card is-tint" aria-labelledby="sensH">
+          <div class="om-card-head"><h2 id="sensH">What would change this</h2><span class="om-help">Against your plan above</span></div>
+          <div class="om-levers" id="levers"></div>
+        </section>
+
+        <section class="om-card is-feature" aria-labelledby="balH">
+          <div class="om-card-head"><h2 id="balH">Your savings, year by year</h2><span class="om-help">Today's dollars</span></div>
+          <p class="om-plain" id="balPlain"></p>
+          <svg class="om-areas" id="bal" viewBox="0 0 640 280" role="img" aria-labelledby="balDesc"><desc id="balDesc">Savings by account from now to your plan age.</desc></svg>
+          <div class="om-key"><span><i class="rr"></i>RRSP / RRIF</span><span><i class="tf"></i>TFSA</span><span><i class="nr"></i>Non-registered</span></div>
+          <details class="om-more">
+            <summary>Year by year</summary>
+            <p class="om-help">Balances are at the end of each year, in today's dollars. Until you retire you add to your savings; from your retirement year (★) you spend from them. "From savings" is what you take out that year.</p>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="yrTable">
+              <thead><tr><th>Age</th><th class="r">RRSP/RRIF</th><th class="r">TFSA</th><th class="r">Non-reg.</th><th class="r">From savings</th><th class="r">Tax + clawback</th><th class="r">Short by</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </details>
+        </section>
+
+        <section class="om-card" aria-labelledby="incH">
+          <div class="om-card-head"><h2 id="incH">Where each year's money comes from</h2><span class="om-help">Before tax, a year</span></div>
+          <p class="om-plain" id="incPlain"></p>
+          <div class="om-stackrows" id="inc"></div>
+          <div class="om-key" id="incKey"><span><i class="cpp"></i>CPP</span><span><i class="oas"></i>OAS</span><span><i class="gis"></i>GIS</span><span><i class="pen"></i>Pension</span><span><i class="rr"></i>RRSP/RRIF</span><span><i class="nr"></i>Non-registered</span><span><i class="tf"></i>TFSA</span></div>
+        </section>
+
+        </div>
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Assumptions</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Money is in today's dollars: CPP, OAS, GIS and the tax brackets rise with inflation, so spending stays flat and savings grow at your return minus inflation. Contributions are made at the start of each year, growth is added at the end. RRIF minimums use the CRA table (the RRSP must be a RRIF by the end of the year you turn 71). Tax uses {YEAR} federal and Ontario rates with the age amount, pension credit, surtax, Health Premium and OAS clawback, and optimal pension splitting if you're a couple. Non-registered withdrawals are taxed on the gain share at {percent(P.capGainsInclusion, 0)} inclusion; interest, dividends and tax on yearly growth aren't modelled. Spare cash after tax goes into the TFSA. CPP and OAS are counted only from your retirement age. No job income after retirement. Rounding: dollars are shown whole; the underlying numbers aren't rounded. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="goH" style="display:grid;gap:12px">
+          <h2 id="goH" style="font-size:var(--t-lg)">Go deeper on one piece</h2>
+          <div class="om-gohub">
+            <a class="om-lever" href="/cpp-when-to-take/" style="text-decoration:none;color:inherit"><span class="if">When to take CPP</span><span class="why">60, 65 or 70, and the break-even age for each.</span></a>
+            <a class="om-lever" href="/rrif-minimum-withdrawal/" style="text-decoration:none;color:inherit"><span class="if">RRIF minimum withdrawals</span><span class="why">What you must take out each year, and the tax on it.</span></a>
+            <a class="om-lever" href="/pension-income-splitting/" style="text-decoration:none;color:inherit"><span class="if">Pension income splitting</span><span class="why">How much a couple saves by sharing pension income.</span></a>
+          </div>
+          <div class="om-next">
+            <a href="/cpp-oas-calculator/"><span class="t">CPP, OAS and GIS after tax</span><span class="d">Your government pensions in detail, with the OAS clawback.</span></a>
+            <a href="/rrsp-vs-tfsa/"><span class="t">RRSP or TFSA?</span><span class="d">Where the next dollar you save is best put.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How this retirement planner works</h2>
+      <p>Most retirement calculators ask for a number and give you a number. This one shows its work. It adds up what you'll have at your retirement age in your <strong>RRSP, TFSA and non-registered</strong> accounts, then walks forward one year at a time. Each year it pays for your spending from <strong>CPP, OAS, GIS and any workplace pension</strong> first, then your savings, and works out Ontario and federal tax as it goes.</p>
+      <p>The answer is simple: either your savings last to your plan age, or they run out at a certain age. If they run out, you see how much less to spend each month, or how much more to save each year, to close the gap. The cards show how much three common changes matter: retiring two years later, spending 10% less, and earning 1 point less on your money.</p>
+      <h3>What it leaves out</h3>
+      <p>It doesn't know about a home you might sell, an inheritance, a rental, long-term care costs, or a job in retirement. Market returns are a straight line, not the ups and downs of real life, so a bad first few years would hurt more than this shows. Tax rules and benefit amounts will change. Check your plan every year.</p>
+      <p class="om-help">Sources: <a href={rates.sources.cpp.url} rel="noopener" target="_blank">Service Canada, CPP</a>; <a href={rates.sources.oasAmounts.url} rel="noopener" target="_blank">ESDC, OAS and GIS amounts</a>; <a href={rates.sources.rrif.url} rel="noopener" target="_blank">CRA, RRIF factors</a>; <a href={rates.sources.indexation.url} rel="noopener" target="_blank">CRA, {YEAR} indexed amounts</a>; <a href={rates.sources.pensionSplit.url} rel="noopener" target="_blank">CRA, pension splitting</a>. Capital gains inclusion stays at one-half (<a href="https://www.pm.gc.ca/en/news/news-releases/2025/03/21/prime-minister-mark-carney-cancels-proposed-capital-gains-tax-increase" rel="noopener" target="_blank">the proposed increase was cancelled in March 2025</a>). Spending defaults: <a href="/cost-of-living/methodology/">our cost of living method</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initPlannerPage } from "../../scripts/planner-page";
+  initPlannerPage();
+</script>
