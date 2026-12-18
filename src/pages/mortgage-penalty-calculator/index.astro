@@ -1,0 +1,174 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import type { RenewalRules } from "../../lib/calc/renewal";
+import { penalty, breakEven } from "../../lib/calc/penalty";
+import { formatDate, money, percent } from "../../lib/site";
+
+const RR = rates.housing.renewal as unknown as RenewalRules;
+const OFFERED = rates.housing.mortgageRate.rate;
+const checked = formatDate(RR.checked), postedDate = formatDate(RR.postedRates.asOf), lender = RR.postedRates.lender;
+const D = { balance: 400000, rate: 0.0519, monthsLeft: 36, postedAtSigning: 0.0669, postedToday: 0.0625, newRate: OFFERED, fees: 1000, amortYears: 25 };
+const p = penalty({ balance: D.balance, rate: D.rate, fixed: true, monthsLeft: D.monthsLeft, postedAtSigning: D.postedAtSigning, postedToday: D.postedToday, offeredToday: OFFERED }, RR, OFFERED);
+const pv = penalty({ balance: D.balance, rate: D.rate, fixed: false, monthsLeft: D.monthsLeft }, RR, OFFERED);
+const be = breakEven({ balance: D.balance, rate: D.rate, newRate: D.newRate, monthsLeft: D.monthsLeft, amortYearsLeft: D.amortYears, penalty: p.offeredPenalty, fees: D.fees });
+const lump = 60000;
+const pl = penalty({ balance: D.balance, rate: D.rate, fixed: true, monthsLeft: D.monthsLeft, postedAtSigning: D.postedAtSigning, postedToday: D.postedToday, offeredToday: OFFERED, lump }, RR, OFFERED);
+
+const faqs = [
+  { q: "How much is the penalty to break a mortgage in Canada?",
+    a: `For a variable rate it is usually 3 months' interest: on ${money(D.balance)} at ${percent(D.rate, 2)}, ${money(p.threeMonths, 2)}. For a fixed rate it is the greater of 3 months' interest or the interest rate differential (IRD). In the example here the 3 months' figure is ${money(p.threeMonths, 2)}, the big-bank (posted-rate) IRD is ${money(p.irdPosted, 2)} and the offered-rate IRD is ${money(p.irdOffered, 2)}. Your lender's quote is the real number.` },
+  { q: "What is the interest rate differential (IRD)?",
+    a: "It's the difference between your mortgage rate and the rate the lender could get today for the time you have left, multiplied by the balance and the years left. The lender is charging you for the interest it loses if today's rates are lower than yours. If today's rates are higher than yours, the IRD is zero and the 3 months' interest applies." },
+  { q: "What's the difference between the two IRD methods?",
+    a: "The posted-rate method, which most big banks use, starts from the lender's posted rate for the time you have left and takes off the discount you got when you signed. The offered-rate method, used by many monoline lenders and credit unions, compares your rate with the rate the lender is offering today for that term. They can differ by thousands of dollars. Your mortgage contract says which method you have, and the lender's wording is what counts." },
+  { q: "How do I lower the penalty?",
+    a: "Use your prepayment privilege first. Most lenders let you pay down 10% to 20% of the original amount each year without penalty. A lump sum paid before you break reduces the balance the penalty is charged on, so the penalty falls in proportion. Other options: wait until renewal, port the mortgage to a new home, or ask about blend-and-extend, which mixes your old rate with today's." },
+  { q: "Does the penalty differ for variable-rate mortgages?",
+    a: "Usually yes. Most variable-rate mortgages have a penalty of 3 months' interest, with no IRD. Some lenders use the greater of 3 months' interest or an amount that depends on the contract, so read yours." },
+  { q: "What does the Interest Act say about prepaying after five years?",
+    a: "Section 10 of the federal Interest Act applies only to a mortgage with a term longer than five years (a 7 or 10-year term, for example). Once five years have passed, an individual borrower can pay it off early with a penalty of no more than 3 months' interest. It does not help on a standard 5-year term broken early, and it does not cover corporations. Check with your lender or a lawyer." },
+  { q: "Is it worth breaking my mortgage to get a lower rate?",
+    a: `Only if the interest you save over the time left beats the penalty and the fees. In the example above, switching to ${percent(D.newRate, 2)} would save ${money(be.savedOverTerm)} over ${D.monthsLeft} months against a cost of ${money(be.totalCost)}, a net of ${money(be.net)}. The calculator runs the same math with your numbers.` },
+  { q: "What fees are there on top of the penalty?",
+    a: "Often a discharge or administration fee (commonly a few hundred dollars), legal fees if you change lenders, and sometimes an appraisal. The calculator has a box for these, with $1,000 as a starting guess, and you should use the real amount from your lender." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Mortgage penalty calculator (Canada)", url: "https://ontariomoney.ca/mortgage-penalty-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Estimate the penalty to break a mortgage: 3 months' interest vs the interest rate differential (posted-rate and offered-rate methods), the prepayment-privilege trick, and break-even." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Mortgage Penalty Calculator Canada: IRD and Break-Even"
+  description={`Mortgage penalty calculator: 3 months' interest vs IRD, both lender methods. On ${money(D.balance)} at ${percent(D.rate, 2)}: ${money(p.threeMonths)} to ${money(p.offeredPenalty)}. Is breaking worth it?`}
+  current="penalty"
+  jsonLd={jsonLd}
+  source={`${lender} posted rates ${postedDate}; Interest Act (Canada) s.10. Penalties are estimates: your lender's quote is the real number. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Your penalty</span><strong id="pinVal">{money(p.offeredPenalty)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Mortgage penalty · Canada</span>
+      <h1>How much will it cost to break your mortgage, and is it worth it?</h1>
+      <p class="lede">Compare 3 months' interest with the interest rate differential, worked out the way big banks and other lenders each do it. Then see whether a lower rate pays for the penalty, and how a lump-sum prepayment can cut it.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field"><label for="bal">Mortgage balance</label><div class="om-money"><input class="om-input" id="bal" inputmode="numeric" value="400,000" autocomplete="off" /></div></div>
+        <div class="om-field"><label for="rate">Your mortgage rate</label><div class="om-pct-input"><input class="om-input" id="rate" inputmode="decimal" value="5.19" autocomplete="off" /></div></div>
+        <div class="om-field">
+          <span class="om-label" id="typeLbl">Rate type</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="typeLbl"><input type="radio" name="type" id="tFixed" value="fixed" checked /><label for="tFixed">Fixed</label><input type="radio" name="type" id="tVar" value="var" /><label for="tVar">Variable</label></div>
+        </div>
+        <div class="om-field"><label for="left">Months left in your term: <strong id="leftLbl">36</strong></label><input class="om-range" id="left" type="range" min="1" max="120" step="1" value="36" /><div class="om-range-ends" aria-hidden="true"><span>1</span><span>120</span></div></div>
+        <div class="om-field"><label for="newRate">Rate you could switch to</label><div class="om-pct-input"><input class="om-input" id="newRate" inputmode="decimal" value={(OFFERED * 100).toFixed(2)} autocomplete="off" /></div><span class="om-help">For the break-even. Starts at the best advertised 5-year fixed rate ({percent(OFFERED, 2)}, {formatDate(rates.housing.mortgageRate.asOf)}).</span></div>
+        <details class="om-more" id="more">
+          <summary>Fine-tune the penalty</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="postedSign">Posted rate when you signed</label><div class="om-pct-input"><input class="om-input" id="postedSign" inputmode="decimal" placeholder={`Guess: your rate + ${(RR.defaultSigningDiscount * 100).toFixed(2)}`} autocomplete="off" /></div><span class="om-help">In your mortgage papers. Used for the big-bank method.</span></div>
+            <div class="om-field"><label for="postedToday">Lender's posted rate today for the time left</label><div class="om-pct-input"><input class="om-input" id="postedToday" inputmode="decimal" placeholder={`Guess: ${lender} ${postedDate}`} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="offeredToday">Lender's offered rate today for the time left</label><div class="om-pct-input"><input class="om-input" id="offeredToday" inputmode="decimal" placeholder={`Guess: ${(OFFERED * 100).toFixed(2)}`} autocomplete="off" /></div><span class="om-help">For the offered-rate method. Your lender can tell you.</span></div>
+            <div class="om-field"><label for="amort">Years left on your amortization</label><input class="om-input" id="amort" inputmode="numeric" value="25" autocomplete="off" /></div>
+            <div class="om-field"><label for="fees">Other costs to switch (discharge, legal, appraisal)</label><div class="om-money"><input class="om-input" id="fees" inputmode="numeric" value="1,000" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="quote">Penalty your lender quoted <span class="om-help">(optional)</span></label><div class="om-money"><input class="om-input" id="quote" inputmode="numeric" placeholder="Use this instead" autocomplete="off" /></div></div>
+          </div>
+        </details>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Estimate</span><span>Posted rates {postedDate}</span></div>
+          <p class="om-answer-sentence"><span id="heroLead">Breaking your mortgage would cost about</span>
+            <span class="big"><span id="heroVal">{money(p.offeredPenalty)}</span></span>
+            <span id="heroSub"></span></p>
+          <div class="om-periods om-duo" id="duo"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">3 months' interest</span><span class="v" id="st3">–</span><span class="p" id="st3P"></span></div>
+          <div class="om-stat"><span class="k">Big-bank IRD</span><span class="v" id="stP">–</span><span class="p" id="stPP"></span></div>
+          <div class="om-stat"><span class="k">Offered-rate IRD</span><span class="v" id="stO">–</span><span class="p" id="stOP"></span></div>
+        </div>
+
+        <section class="om-card is-feature" aria-labelledby="beH">
+          <div class="om-card-head"><h2 id="beH">Is breaking worth it?</h2><span class="om-help">Penalty + costs vs interest saved</span></div>
+          <p class="om-plain" id="bePlain"></p>
+          <div class="om-periods om-duo" id="beDuo"></div>
+          <p class="om-help" id="beNote"></p>
+        </section>
+
+        <section class="om-card" aria-labelledby="luH">
+          <div class="om-card-head"><h2 id="luH">The prepayment trick</h2><span class="om-help">Most lenders allow 10% to 20% a year</span></div>
+          <div class="om-field"><label for="lump">Lump sum you could prepay first</label><div class="om-money"><input class="om-input" id="lump" inputmode="numeric" value="60,000" autocomplete="off" /></div></div>
+          <p class="om-plain" id="lumpPlain"></p>
+          <p class="om-help">Check your own limit: it's usually a percentage of the original mortgage amount, and it can reset each year or each anniversary. You need the cash on hand.</p>
+        </section>
+
+        <section class="om-card" aria-labelledby="iaH">
+          <div class="om-card-head"><h2 id="iaH">Longer than a 5-year term?</h2><span class="om-help">Interest Act, s.10</span></div>
+          <p class="om-plain" id="iaPlain"><span>This rule applies only if your term is longer than five years (a 7 or 10-year mortgage). After the fifth anniversary, you can pay it off with a penalty of no more than 3 months' interest. It covers individuals, not corporations. It does not help on a standard 5-year term broken early. Ask your lender.</span></p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">3 months' interest = balance × rate × 3 ÷ 12. IRD = balance × (your rate − comparison rate) × months left ÷ 12, and never below zero. Big-bank method: comparison rate = the lender's posted rate for the time left − the discount you got at signing (the posted rate then − your rate). Offered-rate method: comparison rate = the lender's offered rate today for that term. The penalty is the greater of 3 months' interest and the IRD; a variable rate is 3 months only. Lenders round the term left to the nearest standard term and may add fees, so your quote will differ. The break-even compares the interest on the rest of the term at your rate and at the new rate (compounded twice a year, with the same payments' amortization), less the penalty and costs. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share"><button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button><span class="om-help" id="shareMsg" role="status"></span></div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/mortgage-renewal-calculator/"><span class="t">Mortgage renewal calculator</span><span class="d">Your new payment at renewal, and what shopping the rate saves.</span></a>
+            <a href="/mortgage-payment-calculator/"><span class="t">Mortgage payment and closing costs</span><span class="d">Monthly payment for any price, rate and amortization.</span></a>
+            <a href="/how-much-mortgage-can-i-afford/"><span class="t">How much mortgage can I afford?</span><span class="d">The stress test for a new or switched mortgage.</span></a>
+            <a href="/heloc-calculator/"><span class="t">HELOC calculator</span><span class="d">Borrow against your home without breaking the mortgage.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">Example: {money(D.balance)} at {percent(D.rate, 2)}, {D.monthsLeft} months left</h2>
+      <div class="om-sheet-scroll"><table class="om-sheet">
+        <caption class="sr-only">Penalty worked out three ways</caption>
+        <thead><tr><th>Method</th><th class="r">Penalty</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>3 months' interest</td><td class="r">{money(p.threeMonths, 2)}</td><td>{money(D.balance)} × {percent(D.rate, 2)} × 3 ÷ 12</td></tr>
+          <tr><td>Big-bank IRD</td><td class="r">{money(p.irdPosted, 2)}</td><td>{percent(D.rate, 2)} − ({percent(D.postedToday, 2)} posted today − {percent(p.discount, 2)} discount) = {percent(D.rate - p.comparisonPosted, 2)}, × {money(D.balance)} × 3 years</td></tr>
+          <tr><td>Offered-rate IRD</td><td class="r">{money(p.irdOffered, 2)}</td><td>({percent(D.rate, 2)} − {percent(OFFERED, 2)} offered today) × {money(D.balance)} × 3 years</td></tr>
+          <tr><td>Same mortgage, variable rate</td><td class="r">{money(pv.postedPenalty, 2)}</td><td>3 months' interest only</td></tr>
+          <tr><td>Offered-rate penalty after a {money(lump)} prepayment first</td><td class="r">{money(pl.offeredPenalty, 2)}</td><td>Balance {money(D.balance - lump)} instead of {money(D.balance)}</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <h2>How mortgage penalties work</h2>
+      <p>A fixed-rate closed mortgage promises the lender a stream of interest at your rate until the term ends. If you break it, the lender charges the <strong>greater of 3 months' interest or the interest rate differential</strong>. When rates have fallen since you signed, the IRD is usually bigger. When they've risen, 3 months' interest is the penalty. Variable rates are normally just 3 months' interest.</p>
+      <h2>Which lenders use which IRD method?</h2>
+      <p>Most of the big banks use the posted-rate method, in which the lender's posted rate is much higher than the rates it actually offers, and your discount is subtracted from it. Many monoline lenders, credit unions and broker-channel lenders use the offered-rate method, which compares with the rate they're offering today. Lenders change their wording, so look for "interest rate differential" in your mortgage contract, or ask the lender to explain the formula in writing before you decide.</p>
+      <h2>Ways to avoid or shrink the penalty</h2>
+      <p>Use your prepayment privilege before you break, as the box above shows. Wait for renewal, which has no penalty, and use the <a href="/mortgage-renewal-calculator/">renewal calculator</a> to see what you'd pay. Ask about porting the mortgage to a new home, blend-and-extend, or an early renewal. If you only need cash, a <a href="/heloc-calculator/">HELOC</a> can be cheaper than breaking. For a new purchase, work out the monthly cost on the <a href="/mortgage-payment-calculator/">mortgage payment calculator</a>.</p>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href={RR.postedRates.lender ? (rates.sources as any).postedRates.url : "#"} rel="noopener" target="_blank">{lender} posted fixed closed rates</a> (checked {postedDate}); <a href="https://laws-lois.justice.gc.ca/eng/acts/i-15/section-10.html" rel="noopener" target="_blank">Interest Act (Canada), section 10</a>. Checked {checked}. This page is a general estimate and not financial advice. Your lender's written quote is the real number.</p>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initPenaltyPage } from "../../scripts/penalty-page";
+  initPenaltyPage();
+</script>

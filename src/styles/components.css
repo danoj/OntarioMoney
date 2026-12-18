@@ -1,5 +1,4 @@
-/* =====================================================================
-   Ontario Money design library — COMPONENTS  (v0.1 draft)
+/* ==============================================================   Ontario Money design library — COMPONENTS  (v0.1 draft)
    Every rule uses tokens from tokens.css. Class prefix: om-
    ===================================================================== */
 
@@ -714,8 +713,7 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-resp { display: grid; gap: var(--sp-3); }
 @media (max-width: 560px) { .om-tile.wide-side { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); } }
 
-/* =====================================================================
-   KIDS  (v0.3 draft, 2026-12-03): kids sub-nav, the jar, view switch,
+/* ==============================================================   KIDS  (v0.3 draft, 2026-12-03): kids sub-nav, the jar, view switch,
    grade cards, audience doors, printable lesson. Tokens only.
    Jar colours reuse the RESP order: s1 = money you put in, s3 = growth.
    ===================================================================== */
@@ -860,8 +858,7 @@ select.om-input { width: 100%; cursor: pointer; font-size: var(--t-sm); backgrou
 .om-arealegend .sw.cx { background: var(--surface-2); border: 1px solid var(--line); }
 @media (max-width: 680px) { .om-jar, .om-stage.is-compact .om-jar { max-width: 140px; } .om-jar-btns, .om-years { justify-content: center; } .om-jar-key { justify-items: center; } }
 
-/* =====================================================================
-   KIDS GRADES 7–8  (v0.4 draft, 2026-12-04): interest race (two jars),
+/* ==============================================================   KIDS GRADES 7–8  (v0.4 draft, 2026-12-04): interest race (two jars),
    saving/borrowing switch, goal picker, progress bar to a goal, budget lines.
    Borrowing re-maps the jar: grey = what you borrowed, red = interest owed.
    ===================================================================== */
@@ -934,8 +931,7 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 @media (max-width: 680px) { .om-race { grid-template-columns: minmax(0, 1fr); } .om-race-jars { width: 100%; gap: var(--sp-2); } .om-modeswitch button { font-size: var(--t-sm); padding: 8px 12px; } }
 @media (max-width: 680px) { .om-race .om-age { flex-direction: column; align-items: center; gap: 0; } }
 
-/* =====================================================================
-   KIDS GRADES 4–6  (v0.5 draft, 2026-12-04): needs/wants card sorter,
+/* ==============================================================   KIDS GRADES 4–6  (v0.5 draft, 2026-12-04): needs/wants card sorter,
    shopping-list budget challenge. Tokens only.
    ===================================================================== */
 .om-sorter { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); }
@@ -977,8 +973,7 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 .om-wallet-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 @media (max-width: 680px) { .om-trip { justify-items: stretch; } .om-trip .om-wallet { justify-content: center; } .om-wallet-key { justify-content: center; } }
 
-/* =====================================================================
-   KIDS GRADES 9–10  (v0.6 draft, 2026-12-04): pay stub, payoff lanes.
+/* ==============================================================   KIDS GRADES 9–10  (v0.6 draft, 2026-12-04): pay stub, payoff lanes.
    ===================================================================== */
 .om-paystage { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
 .om-stub { background: var(--surface); border: 2px dashed var(--line); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); font-family: var(--font-mono); font-size: var(--t-sm); color: var(--ink); box-shadow: var(--shadow-1); }
@@ -1006,8 +1001,7 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 .om-lane-foot { display: grid; gap: var(--sp-3); justify-items: start; border-top: 1px solid var(--line-2); padding-top: var(--sp-4); }
 @media (max-width: 680px) { .om-lanes { justify-items: stretch; } .om-lane-foot { justify-items: center; } }
 
-/* =====================================================================
-   KIDS GRADES 1–3  (v0.7 draft, 2026-12-04): coins and bills (simplified
+/* ==============================================================   KIDS GRADES 1–3  (v0.7 draft, 2026-12-04): coins and bills (simplified
    drawings, not real currency designs), tray, three jars. Coin colours are
    material colours (silver, gold, two-tone) kept as local values.
    ===================================================================== */
@@ -1055,8 +1049,7 @@ fieldset.om-budget legend { padding: 0; margin-bottom: var(--sp-2); }
 @media (prefers-reduced-motion: reduce) { .om-jar3-glass .fill { transition: none; } }
 @media (max-width: 680px) { .om-coinstage, .om-jars3 { justify-items: stretch; } .om-jars3-row { gap: var(--sp-2); } .om-jar3 .lab { font-size: var(--t-md); } .om-money-bill { width: 84px; height: 46px; font-size: 17px; } }
 
-/* =====================================================================
-   KIDS PLAN v2.2 ADDITIONS  (v0.8 draft, 2026-12-04): money-flow diagram,
+/* ==============================================================   KIDS PLAN v2.2 ADDITIONS  (v0.8 draft, 2026-12-04): money-flow diagram,
    four-way pick buttons, till receipt, formula box, test question card,
    simple stat cards. Tokens only.
    ===================================================================== */
@@ -1239,8 +1232,7 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-card.is-feature:hover { border-color: #0b4152; }
 .om-card.is-tint { background: var(--brand-soft); border-color: transparent; }
 
-/* =====================================================================
-   KIDS PLAN v2.8 ADDITIONS: teacher page, share row, paper test, QR
+/* ==============================================================   KIDS PLAN v2.8 ADDITIONS: teacher page, share row, paper test, QR
    ===================================================================== */
 .om-share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--t-sm); }
 .om-share-label { color: var(--ink-3); font-weight: 600; margin-right: 2px; }
@@ -1552,3 +1544,16 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-pop-tile { min-height: 0; }
 .om-hero.is-dark .om-hero-grid { padding-bottom: var(--sp-7); }
 @media (max-width: 520px) { .om-pop-viz { height: 64px; } }
+/* Gap-fill pages: chart colours (contributions vs interest, up to three lines) */
+.om-areas .a-in { fill: var(--s2); opacity: .9; } .om-areas .a-gain { fill: var(--keep); opacity: .9; }
+.om-areas .l1, .om-areas .l2, .om-areas .l3 { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.om-areas .l1 { stroke: var(--s3); } .om-areas .l2 { stroke: var(--s2); } .om-areas .l3 { stroke: var(--s4); stroke-dasharray: 6 4; }
+.om-key i.c-in { background: var(--s2); } .om-key i.c-gain { background: var(--keep); }
+.om-key i.k1 { background: var(--s3); } .om-key i.k2 { background: var(--s2); } .om-key i.k3 { background: var(--s4); }
+.om-subtle { color: var(--ink-3); font-size: var(--t-xs); }
+.om-debtrows { display: grid; gap: var(--sp-3); }
+.om-debtrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.om-debtrow .om-field { gap: 4px; }
+.om-debtrow .om-field:first-child { grid-column: 1 / -1; }
+.om-debtrow .om-btn { align-self: end; justify-self: end; }
+.om-pct-input { position: relative; } .om-pct-input .om-input { padding-right: 28px; } .om-pct-input::after { content: "%"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
