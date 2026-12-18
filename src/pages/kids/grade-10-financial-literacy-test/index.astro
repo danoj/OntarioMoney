@@ -35,6 +35,7 @@ const week = [
 const faqs = [
   { q: "Is there a financial literacy test in Ontario high school?", a: "Yes. Ontario students working toward the Ontario Secondary School Diploma have to complete a financial literacy requirement in the Grade 10 Career Studies course (GLC2O). It applies to students who started Grade 9 in 2025–26 or later. TVO makes the learning modules and the test. Timing has been in the news, so check with your school for when your class takes it." },
   { q: "What is the pass mark?", a: `70%. On our practice test that is ${PASS} out of ${N}.` },
+  { q: "How much is the test worth?", a: "It counts for 5% of the Grade 10 Career Studies (GLC2O) course mark, and you need 70% on the test to meet the requirement." },
   { q: "How many times can you take it?", a: "Students get up to two tries at the real test. Our practice test has no limit, and each try picks a new set of questions." },
   { q: "What is on the test?", a: `TVO lists seven topics: ${topics.map((t) => t.name.toLowerCase()).join(", ")}. Each practice try here has two questions on each topic.` },
   { q: "Is this the real test?", a: `No. It is ${BANK} original practice questions written by Ontario Money. The real test and the official modules are TVO's, and your school gives the real test.` },
@@ -44,7 +45,7 @@ const faqs = [
 const description = `Ontario's Grade 10 financial literacy test: the 7 topics, the 70% pass mark, a one-week study plan and a free ${BANK}-question practice test.`;
 const jsonLd = kidsLd({ name: "Grade 10 financial literacy test (Ontario): what's on it", path: PATH, level: "Grade 10", faqs, description, category: "EducationalApplication" });
 ---
-<Base title="Grade 10 Financial Literacy Test Ontario: What's On It" description={description} current="practice-test" section="kids" jsonLd={jsonLd}>
+<Base title="Grade 10 Financial Literacy Test Ontario: What's On It" description={description} current="grade-10-test" section="kids" jsonLd={jsonLd}>
   <main id="main" class="om-wrap">
     <section class="om-kidhead">
       <span class="om-eyebrow">Kids · Grade 10 · Financial literacy graduation requirement</span>
@@ -56,7 +57,7 @@ const jsonLd = kidsLd({ name: "Grade 10 financial literacy test (Ontario): what'
     <section class="om-answer">
       <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grade 10 Career Studies (GLC2O)</span><span>Started Grade 9 in 2025–26 or later</span></div>
       <p class="om-answer-sentence">To graduate, Ontario students need to pass a financial literacy test in Grade 10, with a mark of <span class="big">70% or more</span></p>
-      <p class="om-plain"><span>They get up to two tries. Check with your school for timing. It is part of the Grade 10 Career Studies course, GLC2O. TVO made the learning modules and the test, and schools give it. Official details: <a href={TVO}>TVO Learn</a>.</span></p>
+      <p class="om-plain"><span>They get up to two tries. Check with your school for timing. It is part of the Grade 10 Career Studies course, GLC2O, and counts for 5% of the course mark. TVO made the learning modules and the test, and schools give it. Official details: <a href={TVO}>TVO Learn</a>.</span></p>
     </section>
 
     <p class="om-notice" style="margin-top:var(--sp-4)"><b>Not the official test.</b> Our practice questions are original and written by Ontario Money. They follow the same seven topics TVO lists, but they are not TVO's questions.</p>
