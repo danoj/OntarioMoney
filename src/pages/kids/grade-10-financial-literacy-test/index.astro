@@ -33,7 +33,7 @@ const week = [
 ];
 
 const faqs = [
-  { q: "Is there a financial literacy test in Ontario high school?", a: "Yes. Students working toward the Ontario Secondary School Diploma have to complete a financial literacy requirement in the Grade 10 Career Studies course (GLC2O). TVO says it began in September 2026. TVO makes the learning modules and the test." },
+  { q: "Is there a financial literacy test in Ontario high school?", a: "Yes. Ontario students working toward the Ontario Secondary School Diploma have to complete a financial literacy requirement in the Grade 10 Career Studies course (GLC2O). It applies to students who started Grade 9 in 2025–26 or later. TVO makes the learning modules and the test. Timing has been in the news, so check with your school for when your class takes it." },
   { q: "What is the pass mark?", a: `70%. On our practice test that is ${PASS} out of ${N}.` },
   { q: "How many times can you take it?", a: "Students get up to two tries at the real test. Our practice test has no limit, and each try picks a new set of questions." },
   { q: "What is on the test?", a: `TVO lists seven topics: ${topics.map((t) => t.name.toLowerCase()).join(", ")}. Each practice try here has two questions on each topic.` },
@@ -54,9 +54,9 @@ const jsonLd = kidsLd({ name: "Grade 10 financial literacy test (Ontario): what'
     </section>
 
     <section class="om-answer">
-      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grade 10 Career Studies (GLC2O)</span><span>Began September 2026</span></div>
+      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Grade 10 Career Studies (GLC2O)</span><span>Started Grade 9 in 2025–26 or later</span></div>
       <p class="om-answer-sentence">To graduate, Ontario students need to pass a financial literacy test in Grade 10, with a mark of <span class="big">70% or more</span></p>
-      <p class="om-plain"><span>They get up to two tries. It is part of the Grade 10 Career Studies course, GLC2O. TVO made the learning modules and the test, and schools give it. Official details: <a href={TVO}>TVO Learn</a>.</span></p>
+      <p class="om-plain"><span>They get up to two tries. Check with your school for timing. It is part of the Grade 10 Career Studies course, GLC2O. TVO made the learning modules and the test, and schools give it. Official details: <a href={TVO}>TVO Learn</a>.</span></p>
     </section>
 
     <p class="om-notice" style="margin-top:var(--sp-4)"><b>Not the official test.</b> Our practice questions are original and written by Ontario Money. They follow the same seven topics TVO lists, but they are not TVO's questions.</p>
