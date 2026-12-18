@@ -5,6 +5,8 @@ import { rental, AGE_BANDS, defaultUpkeep, type RentalInput } from "../../lib/ca
 import type { HousingRates } from "../../lib/calc/rent-vs-buy";
 import { formatDate, money, percent } from "../../lib/site";
 
+const sg = (n: number) => (n < 0 ? "−" : "") + money(Math.abs(n));
+const ps = (v: number, dd = 1) => (v < 0 ? "−" : "") + percent(Math.abs(v), dd);
 const Hs = rates.housing;
 const H = Hs as unknown as HousingRates;
 const checked = formatDate(rates.checked);
@@ -19,15 +21,15 @@ const guide = (rates.housing as any).rentGuideline as Record<string, number>;
 
 const faqs = [
   { q: "What is cash flow on a rental property?",
-    a: `It is the rent you keep after every cost, including the mortgage. Rent, less vacancy, less property tax, insurance, upkeep, utilities, condo fees and management, gives your operating income. Take off the mortgage payments and what is left is cash flow. If it is negative, you pay the difference from your own pocket every month. On the example above (${money(D.price)} price, ${money(D.rent)} rent) cash flow is ${money(d.cashFlowMonthly)} a month.` },
+    a: `It is the rent you keep after every cost, including the mortgage. Rent, less vacancy, less property tax, insurance, upkeep, utilities, condo fees and management, gives your operating income. Take off the mortgage payments and what is left is cash flow. If it is negative, you pay the difference from your own pocket every month. On the example above (${money(D.price)} price, ${money(D.rent)} rent) cash flow is ${sg(d.cashFlowMonthly)} a month.` },
   { q: "What is a cap rate?",
     a: `The cap rate is a year of operating income divided by the price, with the mortgage left out. It tells you what the property earns on its own, so you can compare two properties however each is financed. The example works out to ${percent(d.capRate, 2)}. Compare it with the mortgage rate: if the cap rate is below the rate you borrow at, borrowing makes the cash flow worse, not better.` },
   { q: "What is cash-on-cash return?",
-    a: `It is your yearly cash flow divided by the cash you put in: the down payment, land transfer tax and closing costs. In the example you put in ${money(d.cashIn)}, so a yearly cash flow of ${money(d.cashFlow)} is a cash-on-cash return of ${percent(d.cashOnCash, 1)}. The calculator also shows a second number that adds the part of your payments that pays down the mortgage, because that is money you get back when you sell or refinance.` },
+    a: `It is your yearly cash flow divided by the cash you put in: the down payment, land transfer tax and closing costs. In the example you put in ${money(d.cashIn)}, so a yearly cash flow of ${sg(d.cashFlow)} is a cash-on-cash return of ${ps(d.cashOnCash, 1)}. The calculator also shows a second number that adds the part of your payments that pays down the mortgage, because that is money you get back when you sell or refinance.` },
   { q: "How much should I set aside for repairs and upkeep?",
     a: `A common rule is 1% of the price a year, and published guides give a range of 1% to 4%. It depends on the age of the building. US spending data by the year a home was built shows upkeep and repairs of roughly 0.4% of value for a home built after 2010, rising to about 2.2% for one built before 1960. This calculator uses 0.5% under 10 years old, 1% for 10 to 24 years, 1.5% for 25 to 49 years and 2% for 50 years or more. On ${money(D.price)} that is ${money(defaultUpkeep(D.price, "new", "house"))} a year for a new building and ${money(defaultUpkeep(D.price, "old", "house"))} for an old one. There is no Canadian table, so treat these as planning numbers. Roofs, furnaces and windows come in lumps, so a reserve you don't spend in a year should stay in the account.` },
   { q: "Do I pay tax on rental income?",
-    a: "Yes. Net rental income is added to your other income and taxed at your rate. You can deduct mortgage interest (not the principal), property tax, insurance, upkeep and other costs of earning the rent, and you may claim depreciation (capital cost allowance), though claiming it can bring tax back when you sell. This calculator shows cash flow before income tax and leaves out depreciation, so it doesn't show your tax bill. See the CRA guide to rental income, linked below." },
+    a: "Yes. Net rental income is added to your other income and taxed at your rate. You can deduct mortgage interest (not the principal), property tax, insurance, upkeep and other costs of earning the rent, and you may claim depreciation (capital cost allowance, CCA). CCA can't be used to create or increase a rental loss, and claiming it can bring tax back as recapture when you sell for more than the remaining undepreciated value. This calculator shows cash flow before income tax and leaves out CCA and recapture, so it doesn't show your tax bill. See the CRA guide to rental income, linked below." },
   { q: "What down payment does a rental property need?",
     a: "A property you won't live in generally needs at least 20% down, and lenders usually charge a somewhat higher rate than for a home you live in. The best insured 5-year rate we track (" + percent(bestRate.rate, 2) + ", " + formatDate(bestRate.asOf) + ") is for owner-occupied homes with default insurance, so the 5.00% in the example is a guess for a rental. Change it to the rate you are quoted. If you plan to live in one unit of a duplex or triplex, the house hack calculator uses the lower owner-occupied minimum." },
   { q: "What vacancy rate should I use?",
@@ -49,7 +51,7 @@ const jsonLd = [
   jsonLd={jsonLd}
   source={`Mortgage maths, land transfer tax and closing costs from this site's Ontario housing data (checked ${formatDate(Hs.lttChecked)}); upkeep by building age from US Census data reported by NAHB; Ontario rent guideline from ontario.ca. Checked ${checked}.`}
 >
-  <div class="om-pin" id="pin" aria-hidden="true"><span>Cash flow</span><strong id="pinVal">{money(d.cashFlowMonthly)} / month</strong></div>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Cash flow</span><strong id="pinVal">{sg(d.cashFlowMonthly)} / month</strong></div>
 
   <main id="main" class="om-wrap">
     <section class="om-toolhead">
@@ -69,7 +71,7 @@ const jsonLd = [
         </div>
         <div class="om-field"><label for="price">Purchase price</label><div class="om-money"><input class="om-input" id="price" inputmode="numeric" value="600,000" autocomplete="off" /></div></div>
         <div class="om-row2">
-          <div class="om-field"><label for="down">Down payment</label><div class="om-pct-input"><input class="om-input" id="down" inputmode="decimal" value="20" autocomplete="off" /></div><span class="om-help" id="downHelp">$120,000. Rentals need 20% at least.</span></div>
+          <div class="om-field"><label for="down">Down payment</label><div class="om-pct-input"><input class="om-input" id="down" inputmode="decimal" value="20" autocomplete="off" /></div><span class="om-help" id="downHelp">$120,000. Lenders usually want at least 20% down on a rental.</span></div>
           <div class="om-field"><label for="rate">Mortgage rate</label><div class="om-pct-input"><input class="om-input" id="rate" inputmode="decimal" value="5.00" autocomplete="off" /></div><span class="om-help">Rentals usually cost more than the best insured rate.</span></div>
         </div>
         <div class="om-field"><label for="amort">Amortization</label><select class="om-input" id="amort"><option value="20">20 years</option><option value="25" selected>25 years</option><option value="30">30 years</option></select></div>
@@ -108,8 +110,9 @@ const jsonLd = [
           <p class="om-answer-sentence"><span id="heroLead">You would need to add</span>
             <span class="big"><span id="heroVal">{money(-d.cashFlowMonthly)}</span></span>
             <span id="heroSub">a month to cover the property.</span></p>
-          <div class="om-stackbar" id="splitBar" role="img" aria-label="Where each month's rent goes" style="height:30px"></div>
+          <div class="om-stackbar" id="splitBar" role="img" aria-label="What the property costs each month" style="height:30px"></div>
           <div class="om-key" id="splitKey"></div>
+          <p class="om-help" id="barCap"></p>
           <p class="om-plain" id="plain"></p>
         </section>
 
@@ -158,22 +161,22 @@ const jsonLd = [
     </div>
 
     <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
-      <h2 id="t1H">Upkeep by building age: the same {money(D.price)} property</h2>
+      <h2 id="t1H">Upkeep by building age, with your numbers</h2>
       <div class="om-sheet-scroll"><table class="om-sheet">
         <caption class="sr-only">Yearly upkeep and monthly cash flow by building age</caption>
         <thead><tr><th>Building age</th><th class="r">Upkeep a year</th><th class="r">Share of price</th><th class="r">Cash flow per month</th></tr></thead>
-        <tbody>{ageRows.map((r) => <tr><td>{r.label}</td><td class="r">{money(r.upkeep)}</td><td class="r">{percent(r.pct, 1)}</td><td class="r">{money(r.cf)}</td></tr>)}</tbody>
+        <tbody id="ageBody">{ageRows.map((r) => <tr><td>{r.label}</td><td class="r">{money(r.upkeep)}</td><td class="r">{percent(r.pct, 1)}</td><td class="r">{sg(r.cf)}</td></tr>)}</tbody>
       </table></div>
-      <p class="om-help">Same price, rent, rate and down payment in every row: only the upkeep changes. A 1% rule suits a building around 10 to 24 years old; it is too little for an older one.</p>
+      <p class="om-help" id="ageNote">Shown for the starting example ({money(D.price)}, {money(D.rent)} rent). It updates with the numbers you enter: only the upkeep changes from row to row. A 1% rule suits a building around 10 to 24 years old; it is too little for an older one.</p>
     </section>
 
     <article class="om-prose" style="margin-top:var(--sp-6)">
-      <h2>How to read the result</h2>
-      <p>On a {money(D.price)} property with {percent(D.downPct, 0)} down at {percent(D.rate, 2)} over {D.amortYears} years, the mortgage payment is {money(d.payment)} a month. With {money(D.rent)} of rent, {percent(D.vacancyPct, 0)} vacancy and {money(d.opex)} a year of costs, operating income is {money(d.noi)} a year, a cap rate of {percent(d.capRate, 2)}. After the mortgage, cash flow is {money(d.cashFlowMonthly)} a month. You put in {money(d.cashIn)} to start, including {money(d.ltt)} of land transfer tax. The rent that makes cash flow zero is {money(d.breakEvenRent)} a month.</p>
+      <h2>How to read the result: the starting example</h2>
+      <p>With the starting numbers, on a {money(D.price)} property with {percent(D.downPct, 0)} down at {percent(D.rate, 2)} over {D.amortYears} years, the mortgage payment is {money(d.payment)} a month. With {money(D.rent)} of rent, {percent(D.vacancyPct, 0)} vacancy and {money(d.opex)} a year of costs, operating income is {money(d.noi)} a year, a cap rate of {percent(d.capRate, 2)}. After the mortgage, cash flow is {sg(d.cashFlowMonthly)} a month. You put in {money(d.cashIn)} to start, including {money(d.ltt)} of land transfer tax. The rent that makes cash flow zero is {money(d.breakEvenRent)} a month.</p>
       <p>A rental with negative cash flow isn't automatically a bad deal: the mortgage balance falls every month (about {money(d.principalYear1)} in the first year here), and prices and rents can rise. But it means you are betting on those, and you need to be able to cover the gap every month, including in a year when rates go up at renewal or the unit sits empty. Use the tables above to test both.</p>
 
       <h2>Why the age of the building matters</h2>
-      <p>The one-per-cent rule is a good starting point for a mid-aged building. A newer one has warranties and fewer big jobs; an older one is closer to a roof, furnace, windows, wiring or plumbing job. In the example, moving from a building under 10 years old to one over 50 changes cash flow from {money(nu.cashFlowMonthly)} to {money(old.cashFlowMonthly)} a month. If you have an inspection report, use its numbers in place of ours: type your own yearly figure into the upkeep box.</p>
+      <p>The one-per-cent rule is a good starting point for a mid-aged building. A newer one has warranties and fewer big jobs; an older one is closer to a roof, furnace, windows, wiring or plumbing job. In the starting example, moving from a building under 10 years old to one over 50 changes cash flow from {sg(nu.cashFlowMonthly)} to {sg(old.cashFlowMonthly)} a month. If you have an inspection report, use its numbers in place of ours: type your own yearly figure into the upkeep box.</p>
 
       <h2>Questions people ask</h2>
       <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
