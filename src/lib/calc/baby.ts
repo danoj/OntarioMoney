@@ -78,15 +78,16 @@ export function ccbYear(afni: number, under6: number, age6to17: number, c: CcbRu
   let reduction = 0;
   if (afni > c.highThreshold) reduction = c.highBase[i] + c.highRate[i] * (afni - c.highThreshold);
   else if (afni > c.lowThreshold) reduction = c.midRate[i] * (afni - c.lowThreshold);
-  return { max, reduction, payment: Math.max(max - reduction, 0) };
+  reduction = Math.min(reduction, max);
+  return { max, reduction, payment: max - reduction };
 }
 
 /** OCB for a year: full below the threshold, then 8% of the income above it comes off the family total. */
 export function ocbYear(afni: number, kids: number, o: OcbRules) {
   if (kids <= 0) return { max: 0, reduction: 0, payment: 0 };
   const max = kids * o.perChildMonthly * 12;
-  const reduction = afni > o.threshold ? o.reductionRate * (afni - o.threshold) : 0;
-  return { max, reduction, payment: Math.max(max - reduction, 0) };
+  const reduction = Math.min(afni > o.threshold ? o.reductionRate * (afni - o.threshold) : 0, max);
+  return { max, reduction, payment: max - reduction };
 }
 
 // ---------- first-year costs ----------
@@ -112,26 +113,38 @@ export interface PlannerMonth { month: number; incomeA: number; incomeB: number;
 export function leavePlanner(p: PlannerInput, e: EiRules, c: CcbRules, o: OcbRules) {
   const r = eiLeave(p, e);
   const kids = p.under6 + p.age6to17;
-  const kidBenefit = (ccbYear(p.afni, p.under6, p.age6to17, c).payment + ocbYear(p.afni, kids, o).payment) / 12;
+  const ccb = ccbYear(p.afni, p.under6, p.age6to17, c).payment, ocb = ocbYear(p.afni, kids, o).payment;
+  const kidBenefit = (ccb + ocb) / 12;
   const mat = Math.min(Math.max(Math.round(p.maternityWeeks), 0), e.maternityWeeks);
   const matWeekly = eiWeekly(p.salaryA, "standard", e);
+  const fullWeekly = p.salaryA / 52;
+  // An employer tops up toward full pay, never past it: cap the weekly top-up at the gap.
+  const gapMat = Math.max(fullWeekly - matWeekly, 0), gapPar = Math.max(fullWeekly - r.weeklyA, 0);
+  const topMat = Math.min(Math.max(p.topUpA, 0), gapMat), topPar = Math.min(Math.max(p.topUpA, 0), gapPar);
+  const topUpCapped = p.topUpA > 0 && p.topUpAWeeks > 0 && (p.topUpA > topMat + 0.005 || p.topUpA > topPar + 0.005) && (mat > 0 || r.weeksA > 0);
+  const topWeeks = Math.min(Math.max(p.topUpAWeeks, 0), r.weeksA);
+  const topWeeksMat = Math.min(mat, topWeeks), topWeeksPar = Math.max(topWeeks - mat, 0);
   const rows: PlannerMonth[] = [];
   const wk = 52 / 12;
   for (let m = 0; m < p.months; m++) {
     const from = m * wk, to = (m + 1) * wk;
-    // weeks of the month that A and B spend on leave
     const overlap = (s: number, f: number) => Math.max(0, Math.min(to, f) - Math.max(from, s));
     const aEnd = r.weeksA, bEnd = r.weeksA + r.weeksB;
     const aLeave = overlap(0, aEnd), bLeave = overlap(aEnd, bEnd);
     const aMat = overlap(0, mat);
-    const aTop = overlap(0, p.topUpAWeeks);
-    const incomeA = (p.salaryA / 52) * (wk - aLeave) + matWeekly * aMat + r.weeklyA * (aLeave - aMat) + p.topUpA * Math.min(aTop, aLeave);
+    const incomeA = (p.salaryA / 52) * (wk - aLeave) + matWeekly * aMat + r.weeklyA * (aLeave - aMat)
+      + topMat * overlap(0, topWeeksMat) + topPar * overlap(mat, mat + topWeeksPar);
     const incomeB = (p.salaryB / 52) * (wk - bLeave) + r.weeklyB * bLeave;
     rows.push({ month: m + 1, incomeA, incomeB, benefits: kidBenefit, total: incomeA + incomeB + kidBenefit, onLeaveA: aLeave > wk / 2, onLeaveB: bLeave > wk / 2 });
   }
   const normal = (p.salaryA + p.salaryB) / 12;
   const lowest = rows.reduce((m, x) => (x.total < m.total ? x : m), rows[0]);
-  const sum = rows.reduce((t, x) => t + x.total, 0);
-  const lost = Math.max(normal * p.months + kidBenefit * p.months - sum, 0);
-  return { rows, normal, kidBenefit, lowest, sum, gapVsNormal: normal * p.months - rows.reduce((t, x) => t + x.incomeA + x.incomeB, 0), lost, leave: r };
+  const pay = rows.reduce((t, x) => t + x.incomeA + x.incomeB, 0);
+  const sum = pay + kidBenefit * p.months;
+  const topUpTotal = topMat * topWeeksMat + topPar * topWeeksPar;
+  return {
+    rows, normal, kidBenefit, lowest, sum, pay, leave: r, topUpCapped, topUpTotal,
+    gapVsNormal: normal * p.months - pay,      // positive: you earn less than working all through
+    topMat, topPar, matWeekly, mat, ccb, ocb,
+  };
 }

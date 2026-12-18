@@ -12,6 +12,7 @@ const faqs = [
   { q: "Should I take standard or extended parental leave?", a: "Extended leave pays a little more in total because it lasts longer, but each cheque is smaller. Standard is better if you need more money each week. You can't switch after you choose." },
   { q: "How many weeks can two parents take?", a: "The birth parent gets 15 maternity weeks. Parental weeks are 35 for one parent or 40 when two parents share (standard), and 61 or 69 on the extended option. Each parent can take at most 35 standard or 61 extended weeks." },
   { q: "Is EI parental leave money taxable?", a: "Yes. EI benefits are taxable income, and some tax is taken off each payment. Child benefits like the Canada Child Benefit are not taxable." },
+  { q: "Is there still a one-week waiting period for EI?", a: "Not for now. The waiting period is waived for all new EI claims that start between March 30, 2025 and October 9, 2027. If your claim starts later, a one-week unpaid wait may apply again, so check with Service Canada." },
   { q: "Does this work in Quebec?", a: "No. Quebec families get the Quebec Parental Insurance Plan instead of EI maternity and parental benefits." },
 ];
 const jsonLd = [
@@ -77,11 +78,12 @@ const jsonLd = [
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
           <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Checked {checked}</span><a href={b.sources.ei.url} rel="noopener" target="_blank">Source</a></div>
           <p class="om-answer-sentence"><span>Your EI leave pays</span> <span class="big"><span id="heroVal">{money(Math.round(d0.total))}</span></span> <span id="heroSub">over 50 paid weeks.</span></p>
-                    <div class="om-note info" id="trimNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+                    <div class="om-note warn" id="needNote" hidden><span class="ic" aria-hidden="true">!</span><span>Enter your yearly pay to see your EI amount.</span></div>
+          <div class="om-note info" id="trimNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
         </section>
         <section class="om-card is-feature" aria-labelledby="cmpH">
-          <div class="om-card-head"><h2 id="cmpH">55% or 33%: which pays more?</h2><span class="om-help">Same pay, as many weeks as the rules allow</span></div>
-          <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Option</th><th class="r">Parental weeks</th><th class="r">Total EI</th><th class="r">A week (you)</th></tr></thead><tbody id="compareBody"></tbody></table></div>
+          <div class="om-card-head"><h2 id="cmpH">55% or 33%: which pays more?</h2><span class="om-help">Same pay and same split, every week each option allows</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Option</th><th class="r">Paid weeks, with maternity</th><th class="r">Total EI</th><th class="r">A week on parental leave</th></tr></thead><tbody id="compareBody"></tbody></table></div>
           <p class="om-plain" id="comparePlain"></p>
         </section>
 
@@ -89,7 +91,7 @@ const jsonLd = [
           <summary>How we got this number <span class="tag">Step by step</span></summary>
           <div class="om-working-body">
             <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Step</th><th class="r">Amount</th></tr></thead><tbody id="sheetBody"></tbody></table></div>
-            <p class="om-help">Maternity benefits are always paid at 55%, even if you choose the extended parental option. EI is taxable income. We have not subtracted tax, the one-week waiting period that can apply at the start of a claim, or any top-up from your employer.</p>
+            <p class="om-help">Maternity benefits are always paid at 55%, even if you choose the extended parental option. EI is taxable income. We have not subtracted tax or added any top-up from your employer. The usual one-week waiting period is waived for all new EI claims that start between March 30, 2025 and October 9, 2027, so it is not taken off. Dollar amounts are rounded, so lines can differ by a few dollars.</p>
           </div>
         </details>
 

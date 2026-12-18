@@ -66,8 +66,13 @@ describe("CCB July 2026 to June 2027 (CRA how-much page)", () => {
     expect(r.reduction).toBeCloseTo(6022 + 0.057 * (100000 - 82847), 6);
     expect(r.payment).toBeCloseTo(8157 + 6883 - r.reduction, 6);
   });
-  it("never goes below zero", () => {
-    expect(ccbYear(400000, 1, 0, C).payment).toBe(0);
+  it("never goes below zero, and the reduction never exceeds the maximum (Muse review 2026-12-18)", () => {
+    const r = ccbYear(400000, 1, 0, C);
+    expect(r.payment).toBe(0);
+    expect(r.reduction).toBe(r.max);
+    const d = ccbYear(85000, 1, 0, C), oc = ocbYear(85000, 1, O);
+    expect(d.reduction + oc.reduction).toBeCloseTo(9917 - 4965, -1); // combined max 8,157 + 1,760 less the 4,965 paid
+    expect(oc.reduction).toBeCloseTo(oc.max, 6);
   });
 });
 
@@ -87,6 +92,15 @@ describe("planner and costs", () => {
     expect(p.lowest.total).toBeLessThan(p.normal);
     expect(p.rows[17].incomeA).toBeCloseTo(60000 / 12, 6);
     expect(p.rows[17].incomeB).toBeCloseTo(80000 / 12, 6);
+  });
+  it("an employer top-up is capped at the gap to full pay", () => {
+    const base = { mode: "standard" as const, salaryA: 52000, salaryB: 0, maternityWeeks: 15, parentalA: 20, parentalB: 0, afni: 52000, under6: 1, age6to17: 0, months: 12, topUpA: 2000, topUpAWeeks: 15, extraMonthly: 0 };
+    const p = leavePlanner(base, E, C, O);
+    // full pay 1,000 a week, EI 550: gap 450 a week, so 2,000 is capped to 450
+    expect(p.topMat).toBeCloseTo(450, 6);
+    expect(p.topUpCapped).toBe(true);
+    expect(p.rows[0].incomeA).toBeCloseTo(1000 * (52 / 12), 0); // topped up to full pay
+    expect(p.gapVsNormal).toBeGreaterThan(0);
   });
   it("licensed child care: $22 a day × 21.7 days × 12 months = $5,728.80", () => {
     expect(childcareCost(b.childcare.cwelccDailyCap, 12, b.childcare.daysPerMonth)).toBeCloseTo(5728.8, 2);

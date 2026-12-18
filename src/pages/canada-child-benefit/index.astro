@@ -58,6 +58,7 @@ const jsonLd = [
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
           <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Checked {checked}</span><a href={b.sources.ccb.url} rel="noopener" target="_blank">Source</a></div>
           <p class="om-answer-sentence"><span>Your child benefits are</span> <span class="big"><span id="heroVal">{money(Math.round(dm))}</span></span> <span id="heroSub">a month, tax-free.</span></p>
+          <div class="om-note warn" id="needNote" hidden><span class="ic" aria-hidden="true">!</span><span>Enter your family net income to see your benefit.</span></div>
           <div class="om-periods" id="periods"></div>
           <p class="om-plain" id="marginal"></p>
         </section>
@@ -70,7 +71,7 @@ const jsonLd = [
           <summary>How we got this number <span class="tag">Step by step</span></summary>
           <div class="om-working-body">
             <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Step</th><th class="r">Amount</th></tr></thead><tbody id="sheetBody"></tbody></table></div>
-            <p class="om-help">CCB and OCB are tax-free. They are recalculated each July from your last tax return, so file your taxes on time and keep your partner's filing up to date. We have not included the child disability benefit.</p>
+            <p class="om-help">CCB and OCB are tax-free. They are recalculated each July from your last tax return, so file your taxes on time and keep your partner's filing up to date. We have not included the child disability benefit. Dollar amounts are rounded, so lines can differ by a few dollars.</p>
           </div>
         </details>
 

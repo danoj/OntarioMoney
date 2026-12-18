@@ -78,30 +78,41 @@ export function initEi() {
     const r = eiLeave(plan, E);
     const lim = parentalLimits(mode, two && pA > 0 && pB > 0, E);
     inp("parA").max = String(lim.perParent); inp("parB").max = String(lim.perParent);
-    text("heroVal", money0(r.total));
-    text("pinVal", money0(r.total));
-    text("heroSub", `over ${r.weeksA + r.weeksB} paid weeks, before tax. About ${money0(r.weeklyA)} a week${two ? ` for you and ${money0(r.weeklyB)} for your partner` : ""}.`);
+    const missing = inp("salaryA").value.trim() === "" || sA <= 0;
+    const need = $("needNote"); need.hidden = !missing;
+    const matW = eiWeekly(sA, "standard", E);
+    if (missing) {
+      text("heroVal", "—"); text("pinVal", "—"); text("heroSub", "Enter your yearly pay to see your EI amount.");
+    } else {
+      text("heroVal", money0(r.total)); text("pinVal", money0(r.total));
+      const wk = Math.min(mat, E.maternityWeeks) > 0 && mode === "extended"
+        ? `${money0(matW)} a week on maternity, then ${money0(r.weeklyA)} a week on parental leave`
+        : `${money0(r.weeklyA)} a week`;
+      text("heroSub", `over ${r.weeksA + r.weeksB} paid weeks, before tax. About ${wk}${two && sB > 0 ? `; your partner gets ${money0(r.weeklyB)} a week` : ""}.`);
+    }
     const n = [];
     if (r.trimmed) n.push(`The rules cap parental weeks at ${lim.together} between you${lim.together === lim.perParent ? "" : " when you share"}, so we trimmed the weeks to fit.`);
     if (sA > E.maxInsurableEarnings) n.push(`EI only counts the first ${money0(E.maxInsurableEarnings)} of earnings, so the weekly amount stops at ${money0(mode === "standard" ? E.maxWeeklyStandard : E.maxWeeklyExtended)}.`);
     const note = $("trimNote"); note.hidden = !n.length; note.querySelector("span:last-child")!.textContent = n.join(" ");
-    // compare standard vs extended for the same parents, each taking as many weeks as allowed
+    // Standard against extended: same pay, same split between you and your partner, every week each option allows.
     const cmp = (m: LeaveMode) => {
-      const l = parentalLimits(m, two, E);
-      const a = two ? Math.min(l.perParent, Math.ceil(l.together / 2)) : l.perParent, bW = two ? l.together - a : 0;
-      return eiLeave({ ...plan, mode: m, parentalA: a, parentalB: bW }, E);
+      const l = parentalLimits(m, two && pB > 0, E);
+      const share = two && pB > 0 && pA + pB > 0 ? pA / (pA + pB) : 1;
+      const a = two && pB > 0 ? Math.round(l.together * share) : l.perParent;
+      const bW = two && pB > 0 ? l.together - a : 0;
+      return eiLeave({ ...plan, mode: m, parentalA: Math.min(a, l.perParent), parentalB: Math.min(bW, l.perParent) }, E);
     };
-    const s = cmp("standard"), x = cmp("extended");
-    set("compareBody", `<tr><th scope="row">Standard: 55% of pay</th><td class="r">${s.weeksA + s.weeksB} weeks</td><td class="r">${money0(s.total)}</td><td class="r">${money0(s.weeklyA)}</td></tr>
-      <tr><th scope="row">Extended: 33% of pay</th><td class="r">${x.weeksA + x.weeksB} weeks</td><td class="r">${money0(x.total)}</td><td class="r">${money0(x.weeklyA)}</td></tr>`);
-    text("comparePlain", x.total > s.total
-      ? `Extended pays ${money0(x.total - s.total)} more in total, but about ${money0(s.weeklyA - x.weeklyA)} less a week, stretched over ${x.weeksA + x.weeksB - (s.weeksA + s.weeksB)} more weeks.`
-      : `Standard pays ${money0(s.total - x.total)} more in total, and more each week.`);
+    const s1 = cmp("standard"), x1 = cmp("extended");
+    const row = (label: string, c: ReturnType<typeof eiLeave>, m: LeaveMode) => `<tr><th scope="row">${label}</th><td class="r">${c.weeksA + c.weeksB}</td><td class="r">${money0(c.total)}</td><td class="r">${money0(c.weeklyA)}</td></tr>`;
+    set("compareBody", row("Standard: 55% of pay", s1, "standard") + row("Extended: 33% of pay", x1, "extended"));
+    text("comparePlain", missing ? "" : x1.total > s1.total
+      ? `Extended pays ${money0(x1.total - s1.total)} more in total, but about ${money0(s1.weeklyA - x1.weeklyA)} less a week on parental leave, stretched over ${x1.weeksA + x1.weeksB - (s1.weeksA + s1.weeksB)} more weeks.`
+      : `Standard pays ${money0(s1.total - x1.total)} more in total, and more each week.`);
+    const matN = Math.min(mat, E.maternityWeeks), parA = r.weeksA - matN;
     set("sheetBody", rows([
       ["Insurable earnings (yours, capped)", money0(Math.min(sA, E.maxInsurableEarnings))],
-      [`Weekly benefit: ${mode === "standard" ? "55%" : "33%"} ÷ 52`, money(r.weeklyA, 2)],
-      [`Maternity: ${Math.min(mat, E.maternityWeeks)} weeks × ${money(eiWeekly(sA, "standard", E), 2)}`, money0(Math.min(mat, E.maternityWeeks) * eiWeekly(sA, "standard", E))],
-      [`Your parental weeks: ${r.weeksA - Math.min(mat, E.maternityWeeks)} × ${money(r.weeklyA, 2)}`, money0(r.totalA - Math.min(mat, E.maternityWeeks) * eiWeekly(sA, "standard", E))],
+      [`Maternity: ${matN} weeks × ${money(matW, 2)} (55%)`, money0(matN * matW)],
+      [`Your parental weeks: ${parA} × ${money(r.weeklyA, 2)} (${mode === "standard" ? "55%" : "33%"})`, money0(r.totalA - matN * matW)],
       ...(two ? [[`Partner: ${r.weeksB} weeks × ${money(r.weeklyB, 2)}`, money0(r.totalB)] as [string, string]] : []),
       ["Total EI, before tax", money0(r.total), true],
     ]));
@@ -115,6 +126,9 @@ export function initCcb() {
     const afni = num(inp("afni").value), u = +inp("under6").value, o = +inp("older").value;
     const c = ccbYear(afni, u, o, C), oc = ocbYear(afni, u + o, O);
     const month = (c.payment + oc.payment) / 12;
+    const blank = inp("afni").value.trim() === "";
+    $("needNote").hidden = !blank;
+    if (blank) { text("heroVal", "—"); text("pinVal", "—"); text("heroSub", "Enter your family net income to see your benefit."); set("periods", ""); text("marginal", ""); set("incomeBody", ""); set("sheetBody", ""); return; }
     text("heroVal", money0(month)); text("pinVal", money0(month));
     text("heroSub", u + o ? `a month, tax-free. That's ${money0(c.payment / 12)} of Canada Child Benefit and ${money0(oc.payment / 12)} of Ontario Child Benefit.` : "a month. Add a child to see it.");
     set("periods", `<div><span class="k">CCB a month</span><span class="v">${money0(c.payment / 12)}</span></div>
@@ -144,7 +158,7 @@ const ROWS: CostRow[] = [
   { id: "diapers", label: "Diapers and wipes", amount: 80, kind: "month", note: "About 6 to 8 a day at first.", estimate: true },
   { id: "formula", label: "Formula or feeding supplies", amount: 150, kind: "month", note: "Set to 0 if you breastfeed.", estimate: true },
   { id: "clothes", label: "Clothes", amount: 50, kind: "month", note: "They outgrow sizes fast.", estimate: true },
-  { id: "health", label: "Health, baby care and other", amount: 40, kind: "month", note: "Over-the-counter, wipes, creams, a few extras.", estimate: true },
+  { id: "health", label: "Health, baby care and other", amount: 40, kind: "month", note: "Medicine, creams and a few extras.", estimate: true },
 ];
 export function initCosts() {
   const list = $("rows");
@@ -158,6 +172,11 @@ export function initCosts() {
     let careCost = 0, careLabel = "Child care";
     if (care === "licensed") { careCost = childcareCost(num(inp("daily").value) || K.cwelccDailyCap, months, K.daysPerMonth); careLabel = `Licensed child care, ${months} months at ${money0(num(inp("daily").value) || K.cwelccDailyCap)} a day`; }
     else if (care === "private") { careCost = num(inp("privateMonth").value) * months; careLabel = `Private child care, ${months} months`; }
+    const dly = num(inp("daily").value);
+    $("capNote").hidden = !(care === "licensed" && dly > K.cwelccDailyCap);
+    const leaveM = (+inp("weeks").value * 12) / 52, room = Math.max(12 - leaveM, 0);
+    text("monthsHelp", `${+inp("weeks").value} weeks of leave takes about ${leaveM.toFixed(1)} of the 12 months, leaving about ${room.toFixed(1)} months after it.`);
+    $("overlapNote").hidden = !(care !== "none" && months > Math.ceil(room));
     $("dailyBox").hidden = care !== "licensed"; $("privBox").hidden = care !== "private"; $("monthsBox").hidden = care === "none";
     if (care !== "none") out.push({ label: careLabel, year: careCost });
     // income dip while on leave
@@ -169,10 +188,11 @@ export function initCosts() {
     const spend = total - (sal > 0 && wk > 0 ? dip : 0);
     text("heroVal", money0(total)); text("pinVal", money0(total));
     text("heroSub", `in the first year, about ${money0(total / 12)} a month. ${sal > 0 && wk > 0 ? `That includes ${money0(dip)} of pay you won't get while on leave.` : "Add your pay and leave weeks to include the income dip."}`);
-    const kids = 1, ccb = ccbYear(num(inp("afni").value), kids, 0, C).payment + ocbYear(num(inp("afni").value), kids, O).payment;
+    const afniBlank = inp("afni").value.trim() === "";
+    const kids = 1, ccb = afniBlank ? 0 : ccbYear(num(inp("afni").value), kids, 0, C).payment + ocbYear(num(inp("afni").value), kids, O).payment;
     set("periods", `<div><span class="k">Baby costs</span><span class="v">${money0(spend)}</span></div>
       <div><span class="k">Income dip</span><span class="v">${money0(sal > 0 && wk > 0 ? dip : 0)}</span></div>
-      <div><span class="k">CCB + OCB back</span><span class="v">${money0(ccb)}</span></div>
+      <div><span class="k">CCB + OCB back</span><span class="v">${afniBlank ? "Add income" : money0(ccb)}</span></div>
       <div class="is-on"><span class="k">Net cost</span><span class="v">${money0(total - ccb)}</span></div>`);
     set("sheetBody", rows([...out.map((x) => [x.label, money0(x.year)] as [string, string]), ["First-year total", money0(total), true]]));
     const mx = Math.max(...out.map((x) => x.year), 1);
@@ -186,23 +206,35 @@ export function initPlanner() {
   const render = () => {
     const mode = radio("mode") as LeaveMode;
     const sA = num(inp("salaryA").value), sB = num(inp("salaryB").value);
+    const lim = parentalLimits(mode, true, E);
+    inp("parA").max = String(lim.perParent); inp("parB").max = String(lim.perParent);
     const afniEl = inp("afni");
-    const afni = afniEl.value.trim() === "" ? sA + sB : num(afniEl.value);
-    afniEl.placeholder = comma(sA + sB);
+    const afniBlank = afniEl.value.trim() === "";
+    const afni = afniBlank ? sA + sB : num(afniEl.value);
+    text("afniHelp", afniBlank ? `Using ${money0(sA + sB)}: both pays added together.` : "Leave blank to use both pays added together.");
+    const missing = inp("salaryA").value.trim() === "" || sA <= 0;
+    $("needNote").hidden = !missing;
     const months = +inp("months").value;
-    const p = leavePlanner({ mode, salaryA: sA, salaryB: sB, maternityWeeks: +inp("mat").value, parentalA: +inp("parA").value, parentalB: +inp("parB").value,
-      afni, under6: 1, age6to17: 0, months, topUpA: num(inp("topUp").value), topUpAWeeks: +inp("topWeeks").value, extraMonthly: num(inp("extra").value) }, E, C, O);
     const extra = num(inp("extra").value);
-    const low = p.lowest.total - extra;
+    const p = leavePlanner({ mode, salaryA: sA, salaryB: sB, maternityWeeks: +inp("mat").value, parentalA: +inp("parA").value, parentalB: +inp("parB").value,
+      afni, under6: 1, age6to17: 0, months, topUpA: num(inp("topUp").value), topUpAWeeks: +inp("topWeeks").value, extraMonthly: extra }, E, C, O);
+    if (missing) {
+      text("heroVal", "—"); text("pinVal", "—"); text("heroSub", "Enter the birth parent's yearly pay to see your plan.");
+      set("periods", ""); text("plain", ""); text("weeksTxt", ""); set("chart", ""); set("tableBody", ""); set("sheetBody", ""); return;
+    }
     text("heroVal", money0(p.lowest.total)); text("pinVal", money0(p.lowest.total));
-    text("heroSub", `is your household's lowest month (month ${p.lowest.month}), before tax. Normally you bring in ${money0(p.normal)}.`);
-    set("periods", `<div><span class="k">Normal month</span><span class="v">${money0(p.normal)}</span></div>
+    text("heroSub", `is your household's lowest month (month ${p.lowest.month}), before tax, with child benefits included. Your pay alone is normally ${money0(p.normal)} a month.`);
+    set("periods", `<div><span class="k">Pay before the baby</span><span class="v">${money0(p.normal)}</span></div>
       <div><span class="k">Lowest month</span><span class="v">${money0(p.lowest.total)}</span></div>
       <div><span class="k">Child benefits a month</span><span class="v">${money0(p.kidBenefit)}</span></div>
-      <div class="is-on"><span class="k">After extra costs</span><span class="v">${money0(low)}</span></div>`);
-    text("plain", `Over ${months} months, your pay and benefits come to ${money0(p.sum)}, ${money0(p.gapVsNormal)} less than working all through. Pay and EI are before tax; the child benefits are tax-free.`);
+      <div class="is-on"><span class="k">Lowest, after extra costs</span><span class="v">${money0(p.lowest.total - extra)}</span></div>`);
+    const gap = p.gapVsNormal;
+    text("plain", `Over ${months} months, your pay and EI come to ${money0(p.pay)}, ${gap >= 0 ? `${money0(gap)} less in pay than working all through` : `${money0(-gap)} more in pay than working all through, because of the top-up`}. Child benefits add ${money0(p.kidBenefit * months)}, tax-free. Pay and EI are before tax.`);
+    const tn = $("topNote");
+    tn.hidden = !p.topUpCapped;
+    tn.querySelector("span:last-child")!.textContent = `An employer top-up can't go past full pay, so we capped it at the gap: about ${money0(p.topMat)} a week on maternity and ${money0(p.topPar)} a week on parental leave.`;
     const W = 640, H = 240, pad = { l: 8, r: 8, t: 14, b: 26 };
-    const maxV = Math.max(p.normal + p.kidBenefit, ...p.rows.map((r) => r.total)) * 1.08, bw = (W - pad.l - pad.r) / months;
+    const maxV = Math.max(p.normal, ...p.rows.map((r) => r.total)) * 1.08, bw = (W - pad.l - pad.r) / months;
     const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / maxV);
     let g = "";
     p.rows.forEach((r, i) => {
@@ -212,11 +244,23 @@ export function initPlanner() {
       }
       if (months <= 24 && (i % (months > 14 ? 2 : 1) === 0)) g += `<text class="ax" x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${r.month}</text>`;
     });
-    g += `<line class="norm" x1="${pad.l}" x2="${W - pad.r}" y1="${y(p.normal + p.kidBenefit).toFixed(1)}" y2="${y(p.normal + p.kidBenefit).toFixed(1)}"></line>`;
+    g += `<line class="norm" x1="${pad.l}" x2="${W - pad.r}" y1="${y(p.normal).toFixed(1)}" y2="${y(p.normal).toFixed(1)}"></line>`;
     set("chart", g);
     set("tableBody", p.rows.map((r) => `<tr><th scope="row">${r.month}</th><td class="r">${money0(r.incomeA)}${r.onLeaveA ? " (leave)" : ""}</td><td class="r">${money0(r.incomeB)}${r.onLeaveB ? " (leave)" : ""}</td><td class="r">${money0(r.benefits)}</td><td class="r"><b>${money0(r.total)}</b></td></tr>`).join(""));
     const n = $("trimNote"); n.hidden = !p.leave.trimmed; n.querySelector("span:last-child")!.textContent = `The rules limit parental weeks (${p.leave.parentalMax} between you), so we trimmed the weeks to fit.`;
-    text("weeksTxt", `You: ${p.leave.weeksA} paid weeks. Partner: ${p.leave.weeksB} paid weeks.`);
+    text("weeksTxt", `Birth parent: ${p.leave.weeksA} paid weeks. Other parent: ${p.leave.weeksB} paid weeks.`);
+    const L = p.leave, parW = L.weeksA - p.mat;
+    set("sheetBody", rows([
+      [`Birth parent: maternity ${p.mat} weeks × ${money(p.matWeekly, 2)}`, money0(p.mat * p.matWeekly)],
+      [`Birth parent: parental ${parW} weeks × ${money(L.weeklyA, 2)}`, money0(parW * L.weeklyA)],
+      ...(p.topUpTotal > 0 ? [["Employer top-up (capped at full pay)", money0(p.topUpTotal)] as [string, string]] : []),
+      [`Other parent: ${L.weeksB} weeks × ${money(L.weeklyB, 2)}`, money0(L.weeksB * L.weeklyB)],
+      [`Pay while working (both parents, ${months} months)`, money0(p.pay - p.mat * p.matWeekly - parW * L.weeklyA - p.topUpTotal - L.weeksB * L.weeklyB)],
+      ["Pay and EI, before tax", money0(p.pay), true],
+      [`Child benefits: ${money(p.kidBenefit, 2)} × ${months} months`, money0(p.kidBenefit * months)],
+      ["Household total", money0(p.sum), true],
+      [`Pay before the baby: ${money0(p.normal)} × ${months} months`, money0(p.normal * months)],
+    ]));
   };
   wire(render, { salaryFields: ["salaryA"] });
 }

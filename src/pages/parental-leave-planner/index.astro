@@ -74,7 +74,7 @@ const jsonLd = [
         </div>
         <div class="om-field">
           <label for="afni">Family net income last year (for CCB)</label>
-          <div class="om-money"><input class="om-input" id="afni" inputmode="numeric" value="" autocomplete="off" /></div><span class="om-help">Leave blank to use both pays added together.</span>
+          <div class="om-money"><input class="om-input" id="afni" inputmode="numeric" value="" autocomplete="off" /></div><span class="om-help" id="afniHelp">Leave blank to use both pays added together.</span>
         </div>
         <div class="om-field">
           <label for="extra">Extra baby costs a month</label>
@@ -94,12 +94,14 @@ const jsonLd = [
           <div class="om-periods" id="periods"></div>
           <p class="om-plain" id="plain"></p>
           <p class="om-help" id="weeksTxt"></p>
+          <div class="om-note warn" id="needNote" hidden><span class="ic" aria-hidden="true">!</span><span>Enter the birth parent's yearly pay to see your plan.</span></div>
+          <div class="om-note info" id="topNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
           <div class="om-note info" id="trimNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
         </section>
         <section class="om-card is-feature" aria-labelledby="chH">
           <div class="om-card-head"><h2 id="chH">Household money, month by month</h2><span class="om-help">Before tax</span></div>
           <svg class="om-agebars om-plan" viewBox="0 0 640 240" role="img" aria-label="Monthly household money across leave: birth parent pay and EI, other parent pay and EI, and child benefits, against a normal month."><g id="chart"></g></svg>
-          <div class="om-key"><span><i class="cpp"></i>Birth parent</span><span><i class="oas"></i>Other parent</span><span><i class="gis"></i>Child benefits</span><span>Line: a normal month</span></div>
+          <div class="om-key"><span><i class="cpp"></i>Birth parent</span><span><i class="oas"></i>Other parent</span><span><i class="gis"></i>Child benefits</span><span>Dashed line: pay before the baby</span></div>
           <details class="om-more"><summary>Month by month</summary>
             <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Month</th><th class="r">Birth parent</th><th class="r">Other parent</th><th class="r">CCB + OCB</th><th class="r">Total</th></tr></thead><tbody id="tableBody"></tbody></table></div>
           </details>
@@ -109,7 +111,7 @@ const jsonLd = [
           <summary>How we got this number <span class="tag">Step by step</span></summary>
           <div class="om-working-body">
             <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Step</th><th class="r">Amount</th></tr></thead><tbody id="sheetBody"></tbody></table></div>
-            <p class="om-help">The birth parent is off first (maternity, then parental weeks), then the other parent takes theirs, then both are back at work. A month is 4.33 weeks. Pay, EI and top-ups are before tax; CCB and OCB are tax-free, for one child under 6. Mid-month changes are blended.</p>
+            <p class="om-help">The birth parent is off first (maternity, then parental weeks), then the other parent takes theirs, then both are back at work. A month is 4.33 weeks. Pay, EI and top-ups are before tax; CCB and OCB are tax-free, for one child under 6. After you are both back at work, a month sits above the dashed line by the child benefits. Mid-month changes are blended. Dollar amounts are rounded, so lines can differ by a few dollars.</p>
           </div>
         </details>
 

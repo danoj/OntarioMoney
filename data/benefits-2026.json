@@ -1,6 +1,6 @@
 {
-  "_note": "Family benefits for the baby pages. Kept apart from rates-2026.json so the 2027 tax-year switch does not touch it. Checked 2026-12-18. CCB and OCB re-index every July; EI every January.",
-  "checked": "2026-12-18",
+  "_note": "Family benefits for the baby pages. Kept apart from rates-2026.json so the 2027 tax-year switch does not touch it. Checked 2026-12-17. CCB and OCB re-index every July; EI every January.",
+  "checked": "2026-12-17",
   "ei": {
     "maxInsurableEarnings": 68900,
     "standardRate": 0.55,
