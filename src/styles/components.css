@@ -1478,3 +1478,17 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .tl-lab .mid { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 @media (max-width: 560px) { .tl-lab .mid { display: none; } }
 .om-timeline { padding-top: 22px; }
+
+/* Gap-fill pages: chart colours (contributions vs interest, up to three lines) */
+.om-areas .a-in { fill: var(--s2); opacity: .9; } .om-areas .a-gain { fill: var(--keep); opacity: .9; }
+.om-areas .l1, .om-areas .l2, .om-areas .l3 { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.om-areas .l1 { stroke: var(--s3); } .om-areas .l2 { stroke: var(--s2); } .om-areas .l3 { stroke: var(--s4); stroke-dasharray: 6 4; }
+.om-key i.c-in { background: var(--s2); } .om-key i.c-gain { background: var(--keep); }
+.om-key i.k1 { background: var(--s3); } .om-key i.k2 { background: var(--s2); } .om-key i.k3 { background: var(--s4); }
+.om-subtle { color: var(--ink-3); font-size: var(--t-xs); }
+.om-debtrows { display: grid; gap: var(--sp-3); }
+.om-debtrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.om-debtrow .om-field { gap: 4px; }
+.om-debtrow .om-field:first-child { grid-column: 1 / -1; }
+.om-debtrow .om-btn { align-self: end; justify-self: end; }
+.om-pct-input { position: relative; } .om-pct-input .om-input { padding-right: 28px; } .om-pct-input::after { content: "%"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }

@@ -1,0 +1,183 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { cardFixed, cardMinimum, multiPayoff } from "../../lib/calc/debt";
+import { formatDate, money, percent } from "../../lib/site";
+
+const checked = formatDate(rates.checked);
+const D = { balance: 5000, apr: 0.1999, pay: 150 };
+const c = cardFixed(D.balance, D.apr, D.pay), m = cardMinimum(D.balance, D.apr);
+const yrs = (n: number) => { const y = Math.floor(n / 12), r = n % 12; return y && r ? `${y} years ${r} months` : y ? `${y} year${y > 1 ? "s" : ""}` : `${r} month${r === 1 ? "" : "s"}`; };
+const MULTI = [{ name: "Visa", balance: 8000, apr: 0.2299, min: 240 }, { name: "Store card", balance: 1500, apr: 0.1999, min: 45 }, { name: "Line of credit", balance: 6000, apr: 0.0999, min: 120 }];
+const EXTRA = 250;
+const sn = multiPayoff(MULTI, EXTRA, "snowball"), av = multiPayoff(MULTI, EXTRA, "avalanche");
+
+const faqs = [
+  { q: "How long will it take to pay off my credit card?",
+    a: `It depends on the payment, not just the balance. ${money(D.balance)} at ${percent(D.apr, 2)} takes ${yrs(c.months!)} at ${money(D.pay)} a month and costs ${money(c.interest, 2)} in interest. Paying only the minimum takes ${yrs(m.months!)} and costs ${money(m.interest, 2)}. Enter your own numbers above for your answer.` },
+  { q: "What is the minimum payment on a Canadian credit card?",
+    a: "The Financial Consumer Agency of Canada says it is either a flat amount, usually $10, plus any interest and fees, or the higher of a dollar amount (typically $10) or a percentage of your balance (typically 3%). Your agreement says which one your card uses. For Quebec residents the minimum has been 5% since August 1, 2025. This calculator uses the greater of $10 or 3% of the balance, and the minimum payment shrinks as the balance does, which is why it takes so long." },
+  { q: "What's the difference between the snowball and avalanche methods?",
+    a: "Both pay the minimum on every debt and put all the extra money on one debt at a time. The avalanche method goes after the highest interest rate first, which costs the least interest. The snowball method goes after the smallest balance first, which clears debts sooner and can keep people motivated. The calculator shows both, with your debts, so you can see what the difference is worth." },
+  { q: "Which is better, snowball or avalanche?",
+    a: "Avalanche never costs more interest. Snowball sometimes costs a little more but gives quicker wins, and the best method is the one you'll stick to. When the highest-rate debt is also the smallest, they're identical. If the two come out within a few dollars, pick snowball." },
+  { q: "Should I pay off debt or invest?",
+    a: "Paying off a credit card at 20% is a guaranteed, tax-free 20% return, which is more than almost any investment can promise. Many people build a small emergency fund first, take any employer match, then clear high-interest debt before investing more. Low-rate debt, like a 4% mortgage, is a different story. This is general information, not advice." },
+  { q: "How is credit card interest calculated?",
+    a: "Real cards charge interest daily on what you owe, from the day a purchase posts, unless you pay the whole statement balance by the due date. This calculator uses monthly interest (yearly rate ÷ 12), which is close and easy to check by hand. Your statement may differ by a few dollars." },
+  { q: "Will paying off a card hurt my credit score?",
+    a: "Paying down balances generally helps your score, because lower use of your credit limit is good. Closing an old account can lower it a little by shortening your credit history, so many people pay the card off and keep it open." },
+  { q: "What if my payment is lower than the interest?",
+    a: "Then the balance grows and the debt never ends. The calculator tells you when that happens and shows the smallest payment that makes progress." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Debt payoff calculator (Canada)", url: "https://ontariomoney.ca/debt-payoff-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "How long to pay off a credit card, compared with minimum payments, and snowball vs avalanche for several debts." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Debt Payoff Calculator Canada: Credit Card and Snowball"
+  description={`How long to pay off a credit card? ${money(D.balance)} at ${percent(D.apr, 2)} with ${money(D.pay)} a month takes ${yrs(c.months!)}. Minimums take ${yrs(m.months!)}. Snowball vs avalanche.`}
+  current="debt"
+  jsonLd={jsonLd}
+  source={`Credit card minimum payment rule from the Financial Consumer Agency of Canada. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">You're debt-free in</span><strong id="pinVal">{yrs(c.months!)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Debt payoff · Canada</span>
+      <h1>How long will it take to pay off your debt?</h1>
+      <p class="lede">Start with one credit card and see your payoff date, the interest, and what paying only the minimum would cost. Or enter several debts and compare the snowball and avalanche methods.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="modeLbl">What are you paying off?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="modeLbl">
+            <input type="radio" name="mode" id="mOne" value="one" checked /><label for="mOne">One card</label>
+            <input type="radio" name="mode" id="mMany" value="many" /><label for="mMany">Several debts</label>
+          </div>
+        </div>
+
+        <div id="oneBox" style="display:grid;gap:var(--sp-4)">
+          <div class="om-field"><label for="bal">Balance owing</label><div class="om-money"><input class="om-input" id="bal" inputmode="numeric" value="5,000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="apr">Interest rate (APR)</label><div class="om-pct-input"><input class="om-input" id="apr" inputmode="decimal" value="19.99" autocomplete="off" /></div><span class="om-help">On your statement. Most Canadian cards charge 19.99% to 22.99%.</span></div>
+          <div class="om-field"><label for="pay">What you pay each month</label><div class="om-money"><input class="om-input" id="pay" inputmode="numeric" value="150" autocomplete="off" /></div><span class="om-help" id="minHint"></span></div>
+        </div>
+
+        <div id="manyBox" hidden style="display:none;gap:var(--sp-4)">
+          <div class="om-debtrows" id="debtRows"></div>
+          <button class="om-btn ghost" type="button" id="addDebt">Add another debt</button>
+          <div class="om-field"><label for="extra">Extra you can pay each month, on top of the minimums</label><div class="om-money"><input class="om-input" id="extra" inputmode="numeric" value="250" autocomplete="off" /></div><span class="om-help">When a debt is cleared, its payment rolls into the next one, so your monthly total stays the same.</span></div>
+        </div>
+
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <!-- One card -->
+        <div id="oneOut">
+          <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+            <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Monthly interest = APR ÷ 12</span><span>Minimum rule checked {checked}</span></div>
+            <p class="om-answer-sentence"><span id="heroLead">You'll be debt-free in</span>
+              <span class="big"><span id="heroVal">{yrs(c.months!)}</span></span>
+              <span id="heroSub"></span></p>
+            <div class="om-stackbar" id="splitBar" role="img" aria-label="Total paid: balance and interest" style="height:30px"></div>
+            <div class="om-key" id="splitKey"></div>
+            <div class="om-periods om-duo" id="duo"></div>
+            <p class="om-plain" id="plain"></p>
+          </section>
+          <div class="om-note warn" id="warn" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+          <section class="om-card is-feature" aria-labelledby="chH" style="margin-top:var(--sp-4)">
+            <div class="om-card-head"><h2 id="chH">Your balance over time</h2><span class="om-help">Your payment vs the minimum</span></div>
+            <svg class="om-areas" id="chart" viewBox="0 0 640 270" role="img" aria-labelledby="chartDesc"><desc id="chartDesc">Balance by month.</desc></svg>
+            <div class="om-key"><span><i class="k2"></i>Your payment</span><span><i class="k1"></i>Minimum only</span></div>
+          </section>
+          <section class="om-card" aria-labelledby="fastH" style="margin-top:var(--sp-4)">
+            <div class="om-card-head"><h2 id="fastH">Want to be debt-free sooner?</h2><span class="om-help">Same card, higher payment</span></div>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="fast"><thead><tr><th>Debt-free in</th><th class="r">Pay each month</th><th class="r">Interest</th><th class="r">Saved vs your plan</th></tr></thead><tbody></tbody></table></div>
+          </section>
+        </div>
+
+        <!-- Several debts -->
+        <div id="manyOut" hidden>
+          <section class="om-answer" id="answer2" aria-live="polite" aria-atomic="false">
+            <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Snowball vs avalanche</span><span>Same monthly budget</span></div>
+            <p class="om-answer-sentence"><span id="mLead">Avalanche gets you debt-free</span> <span class="big"><span id="mVal">–</span></span> <span id="mSub"></span></p>
+            <div class="om-periods om-duo" id="mDuo"></div>
+            <p class="om-plain" id="mPlain"></p>
+          </section>
+          <section class="om-card is-feature" aria-labelledby="mchH" style="margin-top:var(--sp-4)">
+            <div class="om-card-head"><h2 id="mchH">Total owed over time</h2><span class="om-help">Both methods</span></div>
+            <svg class="om-areas" id="mchart" viewBox="0 0 640 270" role="img" aria-labelledby="mchartDesc"><desc id="mchartDesc">Total owed by month.</desc></svg>
+            <div class="om-key"><span><i class="k1"></i>Snowball (smallest first)</span><span><i class="k2"></i>Avalanche (highest rate first)</span></div>
+          </section>
+          <section class="om-card" aria-labelledby="ordH" style="margin-top:var(--sp-4)">
+            <div class="om-card-head"><h2 id="ordH">The order each debt is cleared</h2></div>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="orderTbl"><thead><tr><th>Debt</th><th class="r">Snowball</th><th class="r">Avalanche</th></tr></thead><tbody></tbody></table></div>
+          </section>
+        </div>
+
+        <details class="om-working" id="working" style="margin-top:var(--sp-4)">
+          <summary>How we got this number <span class="tag">The rules</span></summary>
+          <div class="om-working-body">
+            <p class="om-plain" id="workPlain"></p>
+            <p class="om-help">Each month: interest = balance × (APR ÷ 12) is added, then your payment comes off. Real cards charge interest daily, so your statement may differ by a few dollars. Minimum payment = the greater of $10 or 3% of the balance after interest, the typical rule the Financial Consumer Agency of Canada describes. Your card may use a different rule, and in Quebec the minimum has been 5% of the balance since August 1, 2025. Late fees, annual fees, new purchases and promotional rates are not included. With several debts, every debt gets its minimum and the rest of your monthly budget goes to one debt at a time; each debt's minimum is the figure you enter. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share"><button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button><span class="om-help" id="shareMsg" role="status"></span></div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, once the debt is under control</h2>
+          <div class="om-next">
+            <a href="/compound-interest-calculator/"><span class="t">Compound interest</span><span class="d">See what the same monthly payment grows to when you save it instead.</span></a>
+            <a href="/tfsa-room/"><span class="t">TFSA room</span><span class="d">Where to put the money once the debt is gone.</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">Your take-home pay</span><span class="d">How much you actually have to put toward debt each month.</span></a>
+            <a href="/mortgage-payment-calculator/"><span class="t">Mortgage payment</span><span class="d">The same payoff idea, for your home loan.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">Example: {money(D.balance)} at {percent(D.apr, 2)}</h2>
+      <p>The same card, paid three ways. Paying the minimum looks cheap each month, but it takes far longer, so the interest adds up.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet">
+        <caption class="sr-only">Payoff time and interest on a {money(D.balance)} balance at {percent(D.apr, 2)}</caption>
+        <thead><tr><th>Payment</th><th class="r">Time to pay off</th><th class="r">Interest</th><th class="r">Total paid</th></tr></thead>
+        <tbody>
+          <tr><td>Minimum only (3%, $10 floor)</td><td class="r">{yrs(m.months!)}</td><td class="r">{money(m.interest, 2)}</td><td class="r">{money(m.paid, 2)}</td></tr>
+          <tr><td>{money(D.pay)} a month</td><td class="r">{yrs(c.months!)}</td><td class="r">{money(c.interest, 2)}</td><td class="r">{money(c.paid, 2)}</td></tr>
+          {[250, 400].map((p) => { const x = cardFixed(D.balance, D.apr, p); return <tr><td>{money(p)} a month</td><td class="r">{yrs(x.months!)}</td><td class="r">{money(x.interest, 2)}</td><td class="r">{money(x.paid, 2)}</td></tr>; })}
+        </tbody>
+      </table></div>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <h2>Why minimum payments cost so much</h2>
+      <p>A minimum payment is set as a share of what you owe, so it shrinks as the balance shrinks, and most of it goes to interest at first. On {money(D.balance)} at {percent(D.apr, 2)}, the first minimum is {money(D.balance * 0.03)} and about {money(D.balance * D.apr / 12)} of it is interest. It would take {yrs(m.months!)} and {money(m.interest, 2)} in interest to finish. Choosing a fixed payment, even a modest one, changes that to {yrs(c.months!)}.</p>
+
+      <h2>Snowball or avalanche: a worked example</h2>
+      <p>Three debts: a {money(MULTI[0].balance)} Visa at {percent(MULTI[0].apr, 2)}, a {money(MULTI[1].balance)} store card at {percent(MULTI[1].apr, 2)}, and a {money(MULTI[2].balance)} line of credit at {percent(MULTI[2].apr, 2)}, with {money(EXTRA)} a month extra on top of the minimums. The avalanche method (highest rate first) is debt-free in {yrs(av.months!)} with {money(av.interest, 2)} of interest. The snowball method (smallest balance first) takes {yrs(sn.months!)} with {money(sn.interest, 2)}. {sn.interest > av.interest ? `That's ${money(sn.interest - av.interest, 2)} more for the snowball, and the price of the early wins.` : "Here they come out the same."}</p>
+
+      <h2>After the debt: where the money goes next</h2>
+      <p>Once a card is gone, keep paying the same amount to yourself. A TFSA is a good place for it: see how <a href="/compound-interest-calculator/">that monthly amount compounds</a> and check <a href="/tfsa-room/">your TFSA room</a>. If you have an RRSP, the <a href="/rrsp-tax-refund-calculator/">RRSP refund calculator</a> shows what a contribution gets back. Teaching a teen how credit costs work? There's a <a href="/kids/credit-card-interest-calculator/">kid-level version</a> of the same idea.</p>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href="https://www.canada.ca/en/financial-consumer-agency/services/credit-cards/pay-off-credit-card.html" rel="noopener" target="_blank">Financial Consumer Agency of Canada, Paying off your credit card</a> (minimum payments, Quebec 5% since August 1, 2025). Checked {checked}. This page is a general estimate and not financial advice.</p>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initDebtPage } from "../../scripts/debt-page";
+  initDebtPage();
+</script>
