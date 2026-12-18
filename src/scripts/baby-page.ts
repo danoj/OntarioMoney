@@ -11,6 +11,8 @@ const num = (v: string | null | undefined) => { const n = parseFloat(String(v ??
 const radio = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? "";
 const pct = (v: number, lo: number, hi: number) => `${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
 const money0 = (n: number) => money(Math.round(n));
+const pl = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const setRange = (id: string, v: number) => { const el = inp(id); if (+el.value !== v) el.value = String(v); };
 const comma = (n: number) => (n ? Math.round(n).toLocaleString("en-CA") : "");
 
 /** Read every field with an id inside the form; ranges and money boxes as numbers. */
@@ -50,8 +52,8 @@ function wire(render: () => void, opts: { salaryFields?: string[] } = {}) {
     syncRanges(form); render();
     try { history.replaceState(null, "", location.pathname + "?" + new URLSearchParams(readFields(form)).toString()); } catch { /* ignore */ }
   };
-  form.addEventListener("input", (e) => { const t = e.target as HTMLInputElement; if (t.classList.contains("om-input")) reformat(t); run(); });
-  form.addEventListener("change", run);
+  form.addEventListener("input", (e) => { lastKind = "input"; const t = e.target as HTMLInputElement; if (t.classList.contains("om-input")) reformat(t); run(); });
+  form.addEventListener("change", () => { lastKind = "change"; run(); });
   $("share")?.addEventListener("click", async () => {
     const url = location.origin + location.pathname + "?" + new URLSearchParams(readFields(form)).toString(), msg = $("shareMsg");
     try { await navigator.clipboard.writeText(url); msg.textContent = "Link copied."; } catch { msg.textContent = url; }
@@ -62,6 +64,13 @@ function wire(render: () => void, opts: { salaryFields?: string[] } = {}) {
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(checkPin); } }, { passive: true });
   run();
 }
+/** Which event caused this render. A trim notice stays up after a "change" (slider released) and clears on the next real edit. */
+let lastKind: "init" | "input" | "change" = "init";
+const keepNote = (id: string, msg: string) => {
+  const el = $(id), span = el.querySelector("span:last-child")!;
+  if (msg) { span.textContent = msg; el.hidden = false; }
+  else if (lastKind !== "change") el.hidden = true;
+};
 const set = (id: string, html: string) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 const text = (id: string, t: string) => { const el = document.getElementById(id); if (el) el.textContent = t; };
 const rows = (data: [string, string, boolean?][]) => data.map(([k, v, on]) => `<tr${on ? ' class="is-total"' : ""}><th scope="row">${k}</th><td class="r">${v}</td></tr>`).join("");
@@ -81,19 +90,25 @@ export function initEi() {
     const missing = inp("salaryA").value.trim() === "" || sA <= 0;
     const need = $("needNote"); need.hidden = !missing;
     const matW = eiWeekly(sA, "standard", E);
+    // Show the weeks the rules actually allow: if we trimmed, the sliders move to the real values.
+    setRange("parA", r.weeksA - Math.min(mat, E.maternityWeeks)); if (two) setRange("parB", r.weeksB);
+    syncRanges($("inputs"));
     if (missing) {
-      text("heroVal", "—"); text("pinVal", "—"); text("heroSub", "Enter your yearly pay to see your EI amount.");
+      text("heroVal", "—"); text("pinVal", "—"); text("heroSub", "");
+      set("compareBody", ""); text("comparePlain", ""); set("sheetBody", "");
+      $("trimNote").hidden = true;
+      return;
     } else {
       text("heroVal", money0(r.total)); text("pinVal", money0(r.total));
       const wk = Math.min(mat, E.maternityWeeks) > 0 && mode === "extended"
         ? `${money0(matW)} a week on maternity, then ${money0(r.weeklyA)} a week on parental leave`
         : `${money0(r.weeklyA)} a week`;
-      text("heroSub", `over ${r.weeksA + r.weeksB} paid weeks, before tax. About ${wk}${two && sB > 0 ? `; your partner gets ${money0(r.weeklyB)} a week` : ""}.`);
+      text("heroSub", `over ${pl(r.weeksA + r.weeksB, "paid week")}, before tax. About ${wk}${two && sB > 0 ? `; your partner gets ${money0(r.weeklyB)} a week` : ""}.`);
     }
     const n = [];
     if (r.trimmed) n.push(`The rules cap parental weeks at ${lim.together} between you${lim.together === lim.perParent ? "" : " when you share"}, so we trimmed the weeks to fit.`);
     if (sA > E.maxInsurableEarnings) n.push(`EI only counts the first ${money0(E.maxInsurableEarnings)} of earnings, so the weekly amount stops at ${money0(mode === "standard" ? E.maxWeeklyStandard : E.maxWeeklyExtended)}.`);
-    const note = $("trimNote"); note.hidden = !n.length; note.querySelector("span:last-child")!.textContent = n.join(" ");
+    keepNote("trimNote", n.join(" "));
     // Standard against extended: same pay, same split between you and your partner, every week each option allows.
     const cmp = (m: LeaveMode) => {
       const l = parentalLimits(m, two && pB > 0, E);
@@ -167,15 +182,18 @@ export function initCosts() {
   const render = () => {
     const care = radio("care");
     const months = +inp("months").value;
+    const blankFields = [...ROWS.map((r) => "c_" + r.id), ...(care === "licensed" ? ["daily"] : care === "private" ? ["privateMonth"] : [])].filter((id) => inp(id).value.trim() === "");
+    $("needNote").hidden = !blankFields.length;
+    ROWS.forEach((r) => inp("c_" + r.id).setAttribute("aria-invalid", String(inp("c_" + r.id).value.trim() === "")));
     const out: { label: string; year: number }[] = [];
     for (const r of ROWS) { const v = num(inp("c_" + r.id).value); out.push({ label: r.label, year: rowYear({ ...r, amount: v }) }); }
     let careCost = 0, careLabel = "Child care";
-    if (care === "licensed") { careCost = childcareCost(num(inp("daily").value) || K.cwelccDailyCap, months, K.daysPerMonth); careLabel = `Licensed child care, ${months} months at ${money0(num(inp("daily").value) || K.cwelccDailyCap)} a day`; }
-    else if (care === "private") { careCost = num(inp("privateMonth").value) * months; careLabel = `Private child care, ${months} months`; }
+    if (care === "licensed") { const fee = Math.min(num(inp("daily").value) || K.cwelccDailyCap, K.cwelccDailyCap); careCost = childcareCost(fee, months, K.daysPerMonth); careLabel = `Licensed child care, ${pl(months, "month")} at ${money0(fee)} a day`; }
+    else if (care === "private") { careCost = num(inp("privateMonth").value) * months; careLabel = `Private child care, ${pl(months, "month")}`; }
     const dly = num(inp("daily").value);
     $("capNote").hidden = !(care === "licensed" && dly > K.cwelccDailyCap);
     const leaveM = (+inp("weeks").value * 12) / 52, room = Math.max(12 - leaveM, 0);
-    text("monthsHelp", `${+inp("weeks").value} weeks of leave takes about ${leaveM.toFixed(1)} of the 12 months, leaving about ${room.toFixed(1)} months after it.`);
+    text("monthsHelp", `${pl(+inp("weeks").value, "week")} of leave takes about ${leaveM.toFixed(1)} of the 12 months, leaving about ${room.toFixed(1)} months after it.`);
     $("overlapNote").hidden = !(care !== "none" && months > Math.ceil(room));
     $("dailyBox").hidden = care !== "licensed"; $("privBox").hidden = care !== "private"; $("monthsBox").hidden = care === "none";
     if (care !== "none") out.push({ label: careLabel, year: careCost });
@@ -185,6 +203,9 @@ export function initCosts() {
     const dip = Math.max((sal / 52) * leave.weeksA - leave.total, 0);
     if (sal > 0 && wk > 0) out.push({ label: `Pay lost while on leave: ${leave.weeksA} weeks, less EI`, year: dip });
     const total = out.reduce((t, x) => t + x.year, 0);
+    if (blankFields.length) {
+      text("heroVal", "—"); text("pinVal", "—"); text("heroSub", ""); set("periods", ""); set("sheetBody", ""); set("bars", ""); return;
+    }
     const spend = total - (sal > 0 && wk > 0 ? dip : 0);
     text("heroVal", money0(total)); text("pinVal", money0(total));
     text("heroSub", `in the first year, about ${money0(total / 12)} a month. ${sal > 0 && wk > 0 ? `That includes ${money0(dip)} of pay you won't get while on leave.` : "Add your pay and leave weeks to include the income dip."}`);
@@ -218,9 +239,13 @@ export function initPlanner() {
     const extra = num(inp("extra").value);
     const p = leavePlanner({ mode, salaryA: sA, salaryB: sB, maternityWeeks: +inp("mat").value, parentalA: +inp("parA").value, parentalB: +inp("parB").value,
       afni, under6: 1, age6to17: 0, months, topUpA: num(inp("topUp").value), topUpAWeeks: +inp("topWeeks").value, extraMonthly: extra }, E, C, O);
+    // Show the weeks the rules actually allow: if we trimmed, the sliders move to the real values.
+    setRange("parA", p.leave.weeksA - p.mat); setRange("parB", p.leave.weeksB);
+    syncRanges($("inputs"));
     if (missing) {
-      text("heroVal", "—"); text("pinVal", "—"); text("heroSub", "Enter the birth parent's yearly pay to see your plan.");
-      set("periods", ""); text("plain", ""); text("weeksTxt", ""); set("chart", ""); set("tableBody", ""); set("sheetBody", ""); return;
+      text("heroVal", "—"); text("pinVal", "—"); text("heroSub", "");
+      set("periods", ""); text("plain", ""); text("weeksTxt", ""); set("chart", ""); set("tableBody", ""); set("sheetBody", "");
+      $("topNote").hidden = true; $("trimNote").hidden = true; return;
     }
     text("heroVal", money0(p.lowest.total)); text("pinVal", money0(p.lowest.total));
     text("heroSub", `is your household's lowest month (month ${p.lowest.month}), before tax, with child benefits included. Your pay alone is normally ${money0(p.normal)} a month.`);
@@ -229,7 +254,7 @@ export function initPlanner() {
       <div><span class="k">Child benefits a month</span><span class="v">${money0(p.kidBenefit)}</span></div>
       <div class="is-on"><span class="k">Lowest, after extra costs</span><span class="v">${money0(p.lowest.total - extra)}</span></div>`);
     const gap = p.gapVsNormal;
-    text("plain", `Over ${months} months, your pay and EI come to ${money0(p.pay)}, ${gap >= 0 ? `${money0(gap)} less in pay than working all through` : `${money0(-gap)} more in pay than working all through, because of the top-up`}. Child benefits add ${money0(p.kidBenefit * months)}, tax-free. Pay and EI are before tax.`);
+    text("plain", `Over ${pl(months, "month")}, your pay and EI come to ${money0(p.pay)}, ${gap >= 0 ? `${money0(gap)} less in pay than working all through` : `${money0(-gap)} more in pay than working all through, because of the top-up`}. Child benefits add ${money0(p.kidBenefit * months)}, tax-free. Pay and EI are before tax.`);
     const tn = $("topNote");
     tn.hidden = !p.topUpCapped;
     tn.querySelector("span:last-child")!.textContent = `An employer top-up can't go past full pay, so we capped it at the gap: about ${money0(p.topMat)} a week on maternity and ${money0(p.topPar)} a week on parental leave.`;
@@ -247,19 +272,19 @@ export function initPlanner() {
     g += `<line class="norm" x1="${pad.l}" x2="${W - pad.r}" y1="${y(p.normal).toFixed(1)}" y2="${y(p.normal).toFixed(1)}"></line>`;
     set("chart", g);
     set("tableBody", p.rows.map((r) => `<tr><th scope="row">${r.month}</th><td class="r">${money0(r.incomeA)}${r.onLeaveA ? " (leave)" : ""}</td><td class="r">${money0(r.incomeB)}${r.onLeaveB ? " (leave)" : ""}</td><td class="r">${money0(r.benefits)}</td><td class="r"><b>${money0(r.total)}</b></td></tr>`).join(""));
-    const n = $("trimNote"); n.hidden = !p.leave.trimmed; n.querySelector("span:last-child")!.textContent = `The rules limit parental weeks (${p.leave.parentalMax} between you), so we trimmed the weeks to fit.`;
-    text("weeksTxt", `Birth parent: ${p.leave.weeksA} paid weeks. Other parent: ${p.leave.weeksB} paid weeks.`);
+    keepNote("trimNote", p.leave.trimmed ? `The rules limit parental weeks (${p.leave.parentalMax} between you), so we moved the other parent's slider to the weeks that fit.` : "");
+    text("weeksTxt", `Birth parent: ${pl(p.leave.weeksA, "paid week")}. Other parent: ${pl(p.leave.weeksB, "paid week")}.`);
     const L = p.leave, parW = L.weeksA - p.mat;
     set("sheetBody", rows([
       [`Birth parent: maternity ${p.mat} weeks × ${money(p.matWeekly, 2)}`, money0(p.mat * p.matWeekly)],
       [`Birth parent: parental ${parW} weeks × ${money(L.weeklyA, 2)}`, money0(parW * L.weeklyA)],
       ...(p.topUpTotal > 0 ? [["Employer top-up (capped at full pay)", money0(p.topUpTotal)] as [string, string]] : []),
       [`Other parent: ${L.weeksB} weeks × ${money(L.weeklyB, 2)}`, money0(L.weeksB * L.weeklyB)],
-      [`Pay while working (both parents, ${months} months)`, money0(p.pay - p.mat * p.matWeekly - parW * L.weeklyA - p.topUpTotal - L.weeksB * L.weeklyB)],
+      [`Pay while working (both parents, ${pl(months, "month")})`, money0(p.pay - p.mat * p.matWeekly - parW * L.weeklyA - p.topUpTotal - L.weeksB * L.weeklyB)],
       ["Pay and EI, before tax", money0(p.pay), true],
-      [`Child benefits: ${money(p.kidBenefit, 2)} × ${months} months`, money0(p.kidBenefit * months)],
+      [`Child benefits: ${money(p.kidBenefit, 2)} × ${pl(months, "month")}`, money0(p.kidBenefit * months)],
       ["Household total", money0(p.sum), true],
-      [`Pay before the baby: ${money0(p.normal)} × ${months} months`, money0(p.normal * months)],
+      [`Pay before the baby: ${money0(p.normal)} × ${pl(months, "month")}`, money0(p.normal * months)],
     ]));
   };
   wire(render, { salaryFields: ["salaryA"] });

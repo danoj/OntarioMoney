@@ -86,7 +86,8 @@ const jsonLd = [
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
           <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Checked {checked}</span><a href={b.sources.childcare.url} rel="noopener" target="_blank">Source</a></div>
           <p class="om-answer-sentence"><span>The first year costs about</span> <span class="big"><span id="heroVal">{money(Math.round(totalDefault))}</span></span> <span id="heroSub">in the first year.</span></p>
-          <div class="om-note warn" id="capNote" hidden><span class="ic" aria-hidden="true">!</span><span>Licensed care is capped at $22 a day. If your fee is higher, choose Private so the estimate isn't mislabelled.</span></div>
+          <div class="om-note warn" id="needNote" hidden><span class="ic" aria-hidden="true">!</span><span>Enter a number in every cost line. Use 0 if a line doesn't apply.</span></div>
+          <div class="om-note warn" id="capNote" hidden><span class="ic" aria-hidden="true">!</span><span>Licensed care is capped at $22 a day, so we used $22. To enter a higher fee, choose Private.</span></div>
           <div class="om-note info" id="overlapNote" hidden><span class="ic" aria-hidden="true">i</span><span>Your months in care overlap your leave. That is fine if, say, the other parent returns to work and you pay for care while you are still off. Otherwise lower the months.</span></div>
           <div class="om-periods" id="periods"></div>
         </section>
