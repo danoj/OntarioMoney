@@ -4,18 +4,18 @@ import { CONTACT_EMAIL, TRUST_UPDATED } from "../../lib/trust";
 import { formatDate } from "../../lib/site";
 const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "Privacy", url: "https://ontariomoney.ca/privacy/", isPartOf: { "@id": "https://ontariomoney.ca/#organization" } }];
 ---
-<Base title="Privacy: What Ontario Money Does With Your Data" description="Your numbers stay in your browser. What we count, what the suggestion box stores, and how to reach us about privacy." jsonLd={jsonLd}>
+<Base title="Privacy: What Ontario Money Does With Your Data" description="Calculations run in your browser and we don't collect your numbers. What we count, what the suggestion box stores, and how to reach us about privacy." jsonLd={jsonLd}>
   <main id="main" class="om-wrap">
     <section class="om-toolhead">
       <span class="om-eyebrow">Privacy</span>
       <h1>Privacy, in plain words</h1>
-      <p class="lede">The short version: you don't need an account, and the numbers you type into our calculators stay in your browser.</p>
+      <p class="lede">The short version: you don't need an account, and our calculations run in your browser, so we don't collect the numbers you type.</p>
       <p class="om-help">Last updated {formatDate(TRUST_UPDATED)}</p>
     </section>
 
     <article class="om-prose">
       <h2>Your calculator numbers</h2>
-      <p>The calculators run on your own device. What you type is not sent to us. Some pages remember your numbers in your browser, so they are there when you come back. They never leave your device, and the "Clear my numbers" button on those pages erases them.</p>
+      <p>The calculations run in your browser, and we don't collect the numbers you type. Some pages remember your numbers in your browser so they are there when you come back. That copy is kept on your device, and the "Clear my numbers" button on those pages erases it.</p>
 
       <h2>Counting visits</h2>
       <p>We use Cloudflare Web Analytics to count visits and see which pages are used. It does not use cookies and does not build a profile of you.</p>
@@ -24,7 +24,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "P
       <p>The cost of living pages guess your starting city from your approximate location, which your connection provides to the site's host. We use it once to pick a city and do not store it. You can change the city yourself.</p>
 
       <h2>The suggestion box</h2>
-      <p>If you send a suggestion, we store the text and the page you sent it from. We don't ask for a name or an email, and we don't use cookies. To keep voting fair, one vote per person is enforced with a marker in your browser and a scrambled, one-way version of your internet address, so we cannot read the address itself. A person checks suggestions before they appear.</p>
+      <p>If you send a suggestion, we store the text and the page you sent it from. We don't ask for a name or an email, and we don't use cookies. To keep voting fair, we limit voting to one per browser, using a marker in your browser and a scrambled, one-way version of your internet address. We cannot read the address itself, and the limit is not foolproof. A person checks suggestions before they appear.</p>
 
       <h2>When you email us</h2>
       <p>If you write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, we get your email address and your message. We use them to reply and to fix problems, and we don't sell or share them.</p>
@@ -33,7 +33,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "P
       <p>The site is delivered by Cloudflare, which handles the requests that load our pages and may keep standard technical logs. Some pages link to other sites, such as our YouTube channel and government websites. Their privacy rules are their own.</p>
 
       <h2>Kids pages</h2>
-      <p>The pages for kids have no accounts and no ads aimed at kids, and they don't ask for any personal information.</p>
+      <p>The pages for kids have no accounts, carry no ads or referral links, and don't ask for any personal information.</p>
 
       <h2>Questions</h2>
       <p>Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to ask what we hold about you or to have a suggestion removed.</p>
