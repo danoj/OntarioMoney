@@ -158,7 +158,13 @@ const steps = [
         <section class="om-card" aria-labelledby="workH">
           <div class="om-card-head"><h2 id="workH">Put the refund to work</h2><span class="om-help">If there's room</span></div>
           <p class="om-plain" id="workIntro"></p>
-          <div class="om-periods two" id="workCards"></div>
+          <div class="om-periods" id="workCards" style="grid-template-columns:minmax(0,1fr)"></div>
+          <div class="om-split-range" id="borrowBox">
+            <label for="borrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:var(--t-sm)"><span id="borrowLbl">Borrow $0</span><button class="om-btn ghost" type="button" id="borrowMax">Borrow the most the refund covers</button></label>
+            <input class="om-range" id="borrow" type="range" min="0" max="1" step="100" value="0" />
+            <div class="om-range-ends" aria-hidden="true"><span>$0</span><span id="borrowEnd"></span></div>
+          </div>
+          <div class="om-periods" id="borrowCards" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
           <p class="om-plain" id="workPlain"></p>
           <div class="om-row2" id="loanInputs">
             <div class="om-field"><label for="loanRate">Loan interest rate</label><input class="om-input" id="loanRate" inputmode="decimal" value={(prime * 100).toFixed(2)} autocomplete="off" /></div>

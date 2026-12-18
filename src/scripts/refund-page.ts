@@ -11,6 +11,7 @@ const KEY = "rrspRefund";
 const L = rates.registered;
 interface State { salary: number; rrsp: number; mode: "fwd" | "rev"; want: number; other: number; fhsa: number; withheld: number; noa: number; cfSalary: number; loanRate: number; loanMonths: number }
 const IDS: [keyof State, string][] = [["salary", "salary"], ["rrsp", "rrsp"], ["want", "want"], ["other", "other"], ["fhsa", "fhsaDed"], ["withheld", "withheld"], ["noa", "noa"], ["cfSalary", "cfSalary"], ["loanRate", "loanRate"], ["loanMonths", "loanMonths"]];
+let borrowTouched = false, borrowVal = 0;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
 
 function read(): State {
@@ -119,13 +120,24 @@ function render(opts: { save?: boolean } = {}) {
   const own = Math.min(contribution, cap);
   if (own > 0) {
     const re = reinvestOnce(wi, R, own), cov = coverContribution(wi, R, own);
-    const interest = cov.loan * (s.loanRate / 100) * (s.loanMonths / 12);
-    $("workIntro").innerHTML = `<span>If you don't need your ${dollars2(res.rrspRefund)} refund, put it in the RRSP too. That makes the contribution ${money(re.contribution)}, which earns a further ${dollars2(re.extraRefund)} refund.</span>`;
-    $("workCards").innerHTML = `<div class="is-on"><span class="k">Add the refund once</span><span class="v">${money(re.contribution)}</span><span class="s">${money(own)} + ${dollars2(re.firstRefund)}</span></div><div><span class="k">Borrow so the refund covers it</span><span class="v">${money(cov.contribution)}</span><span class="s">${money(own)} yours + ${money(cov.loan)} loan</span></div>`;
-    const room = s.noa > 0 ? roomCheck(cov.contribution, s.noa) : null;
-    $("workPlain").innerHTML = `<span>Borrowing ${money(cov.loan)} lets you contribute ${money(cov.contribution)} for the same ${money(own)} out of your pocket. The refund on that, ${dollars2(cov.refund)}, pays the loan off. About ${money(interest, 2)} of interest if you repay it in ${s.loanMonths || 0} month${s.loanMonths === 1 ? "" : "s"}.${cov.capped ? " That's all this income can deduct." : ""}${room && room.level !== "ok" ? ` <strong>That's ${money(cov.contribution - s.noa)} over your limit, so check your room first.</strong>` : ""}</span>`;
-    $("loanInputs").hidden = false;
-  } else { $("workIntro").textContent = "Enter a contribution to see how much more the refund could add."; $("workCards").innerHTML = ""; $("workPlain").textContent = ""; $("loanInputs").hidden = true; }
+    $("workIntro").innerHTML = `<span>If you don't need your ${dollars2(res.rrspRefund)} refund, put it in the RRSP too. That makes the contribution ${money(re.contribution)}, which earns a further ${dollars2(re.extraRefund)} refund. Or borrow against the refund and put even more in now. Slide to choose how much.</span>`;
+    $("workCards").innerHTML = `<div class="is-on"><span class="k">Add the refund once</span><span class="v">${money(re.contribution)}</span><span class="s">${money(own)} + ${dollars2(re.firstRefund)}</span></div>`;
+    // borrow slider: 0 up to the most the refund pays back; partial borrowing leaves cash in hand
+    const slider = inp("borrow"), maxLoan = Math.max(0, cov.loan);
+    slider.min = "0"; slider.max = String(Math.max(maxLoan, 1)); slider.step = "100";
+    let loan = borrowTouched ? Math.min(Math.max(0, borrowVal), maxLoan) : maxLoan;
+    if (maxLoan > 0 && loan !== maxLoan) loan = Math.round(loan / 100) * 100 > maxLoan ? maxLoan : Math.round(loan / 100) * 100;
+    slider.value = String(loan);
+    slider.style.setProperty("--pct", `${maxLoan ? ((loan / maxLoan) * 100).toFixed(2) : 0}%`);
+    $("borrowEnd").textContent = `${money(maxLoan)} (the refund covers it all)`;
+    $("borrowLbl").textContent = `Borrow ${money(loan)}`;
+    const total = Math.min(cap, own + loan), refundOn = savedBy(wi, R, total), left = refundOn - loan;
+    const interest = loan * (s.loanRate / 100) * (s.loanMonths / 12);
+    $("borrowCards").innerHTML = `<div><span class="k">You contribute</span><span class="v">${money(total)}</span><span class="s">${money(own)} yours + ${money(loan)} loan</span></div><div><span class="k">Refund you get</span><span class="v">${dollars2(refundOn)}</span><span class="s">on the bigger contribution</span></div><div class="is-on"><span class="k">${left >= 0 ? "Cash left after the loan" : "Loan still owing"}</span><span class="v">${dollars2(Math.abs(left))}</span><span class="s">${left >= 0 ? "refund minus the loan" : "you'd pay this yourself"}</span></div>`;
+    const room = s.noa > 0 ? roomCheck(total, s.noa) : null;
+    $("workPlain").innerHTML = `<span>${loan === 0 ? "No borrowing: you put in only your own money." : loan >= maxLoan ? `Borrowing ${money(loan)} lets you contribute ${money(total)} for the same ${money(own)} out of your pocket. The refund pays the loan off.` : `Borrowing ${money(loan)} puts ${money(total)} in the RRSP. The ${dollars2(refundOn)} refund pays the loan off and leaves you ${dollars2(left)} in your pocket.`} About ${money(interest, 2)} of interest if you repay it in ${s.loanMonths || 0} month${s.loanMonths === 1 ? "" : "s"}.${cov.capped ? " That's all this income can deduct." : ""}${room && room.level !== "ok" ? ` <strong>That's ${money(total - s.noa)} over your limit, so check your room first.</strong>` : ""}</span>`;
+    $("loanInputs").hidden = false; $("borrowBox").hidden = false;
+  } else { $("workIntro").textContent = "Enter a contribution to see how much more the refund could add."; $("workCards").innerHTML = ""; $("workPlain").textContent = ""; $("loanInputs").hidden = true; $("borrowBox").hidden = true; $("borrowCards").innerHTML = ""; }
 
   // carry forward: only higher-bracket years make sense
   const co = carryOptions(wi, R, own);
@@ -207,6 +219,8 @@ export function initRefundPage() {
   if (start) { write(start); if ((start as State).salary == null) fromProfile(); }
   else fromProfile();
   for (const [, id] of IDS) inp(id).addEventListener("input", () => { reformat(inp(id)); render(); });
+  inp("borrow").addEventListener("input", () => { borrowTouched = true; borrowVal = +inp("borrow").value; render({ save: false }); });
+  $("borrowMax").addEventListener("click", () => { borrowTouched = false; render({ save: false }); });
   for (const id of ["mFwd", "mRev"]) inp(id).addEventListener("change", () => render());
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("clear").addEventListener("click", () => { clearSlice(KEY); location.href = location.pathname; });
