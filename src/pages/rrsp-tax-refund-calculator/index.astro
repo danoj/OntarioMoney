@@ -19,7 +19,8 @@ const wAfter = salaryAfterTax({ salary: SALARY, rrsp: RRSP }, R);
 // Refund by salary table (built from the same engine as the calculator)
 const SALARIES = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 175000, 200000, 250000, 300000, 400000];
 const TOP = R.federal.brackets[R.federal.brackets.length - 2].upTo as number;
-const topRate = R.federal.brackets[R.federal.brackets.length - 1].rate + R.provinces.ontario.brackets[R.provinces.ontario.brackets.length - 1].rate;
+// the real tax on your next dollar at the top, with the Ontario surtax (not just federal + Ontario bracket rates)
+const topRate = (salaryAfterTax({ salary: 600000 + 1000 }, R).incomeTax - salaryAfterTax({ salary: 600000 }, R).incomeTax) / 1000;
 const byTable = SALARIES.map((s) => {
   const a = savedBy({ salary: s, rrsp: 0 }, R, 5000), b = savedBy({ salary: s, rrsp: 0 }, R, 10000), c = savedBy({ salary: s, rrsp: 0 }, R, 30000);
   return { s, a, b, c, ar: a / 5000, br: b / 10000, cr: c / 30000 };
@@ -243,7 +244,7 @@ const steps = [
           {byTable.map((r) => <tr data-salary={r.s}><td>{money(r.s)}</td><td class="r">{money(r.a, 2)}</td><td class="r">{percent(r.ar, 1)}</td><td class="r">{money(r.b, 2)}</td><td class="r">{percent(r.br, 1)}</td><td class="r">{money(r.c, 2)}</td><td class="r">{percent(r.cr, 1)}</td></tr>)}
         </tbody>
       </table></div>
-      <p class="om-help">The top combined rate, {percent(topRate, 2)}, starts at {money(TOP)} of taxable income, so on the last rows every dollar you contribute saves {percent(topRate, 2)}. Rates are the refund divided by the contribution. They dip where a contribution crosses into a lower bracket, and jump at the Ontario surtax and Health Premium steps.</p>
+      <p class="om-help">The top combined rate, {percent(topRate, 2)} (federal 33% plus Ontario 13.16% with the Ontario surtax added), starts at {money(TOP)} of taxable income, so on the last rows every dollar you contribute saves {percent(topRate, 2)}. Rates are the refund divided by the contribution. They dip where a contribution crosses into a lower bracket, and jump at the Ontario surtax and Health Premium steps.</p>
     </section>
 
     <article class="om-prose" style="margin-top:var(--sp-6)">

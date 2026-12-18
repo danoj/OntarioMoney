@@ -172,11 +172,16 @@ function render(opts: { save?: boolean } = {}) {
   void taxFor; void usable; void percent;
 }
 
-/** Time left in the units that fit: years and months, months and weeks, weeks and days, or days. */
-export function timeLeft(days: number): string {
+/** Time left in the units that fit, counted on the calendar and rounded down so it never overstates. */
+export function timeLeft(today: Date, end: Date): string {
   const pl = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
-  if (days >= 365) { const y = Math.floor(days / 365), m = Math.round((days - y * 365) / 30.4); return m ? `${pl(y, "year")} and ${pl(m, "month")}` : pl(y, "year"); }
-  if (days >= 60) { const m = Math.floor(days / 30.4), w = Math.round((days - m * 30.4) / 7); return w ? `${pl(m, "month")} and ${pl(w, "week")}` : pl(m, "month"); }
+  const days = Math.round((end.getTime() - today.getTime()) / 86400000);
+  let months = (end.getUTCFullYear() - today.getUTCFullYear()) * 12 + end.getUTCMonth() - today.getUTCMonth();
+  const addMonths = (n: number) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + n, Math.min(today.getUTCDate(), new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + n + 1, 0)).getUTCDate())));
+  if (addMonths(months) > end) months--;
+  const rest = Math.round((end.getTime() - addMonths(months).getTime()) / 86400000);
+  if (days >= 365) { const y = Math.floor(months / 12), m = months - y * 12; return m ? `${pl(y, "year")} and ${pl(m, "month")}` : pl(y, "year"); }
+  if (months >= 2) { const w = Math.floor(rest / 7); return w ? `${pl(months, "month")} and ${pl(w, "week")}` : rest ? `${pl(months, "month")} and ${pl(rest, "day")}` : pl(months, "month"); }
   if (days >= 14) { const w = Math.floor(days / 7), d = days - w * 7; return d ? `${pl(w, "week")} and ${pl(d, "day")}` : pl(w, "week"); }
   return pl(days, "day");
 }
@@ -187,7 +192,7 @@ function deadline() {
   const [y, m, d] = w.deadline.split("-").map(Number);
   const today = new Date(), t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const end = Date.UTC(y, m - 1, d), days = Math.round((end - t0) / 86400000);
-  $("dlDays").textContent = days > 0 ? timeLeft(days) : days === 0 ? "Today" : "Passed";
+  $("dlDays").textContent = days > 0 ? timeLeft(new Date(t0), new Date(end)) : days === 0 ? "Today" : "Passed";
   const nice = new Date(end).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   $("dlTxt").textContent = days > 0 ? `left to contribute for ${w.year} (until ${nice}).` : days === 0 ? `is the last day to contribute for ${w.year}.` : `The ${w.year} deadline has passed. Contributions made now count for ${w.year + 1}.`;
   // timeline: Jan 1 of the tax year to the deadline; the last 60 days is the "first 60 days" window

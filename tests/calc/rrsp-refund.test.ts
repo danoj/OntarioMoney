@@ -90,3 +90,15 @@ describe("carry-forward options", () => {
   });
   it("top bracket has none", () => expect(carryOptions({ salary: 400000, rrsp: 0 }, R, 8000).options).toHaveLength(0));
 });
+
+import { timeLeft } from "../../src/scripts/refund-page";
+describe("countdown wording", () => {
+  const d = (s: string) => new Date(s + "T00:00:00Z");
+  it("never overstates", () => {
+    expect(timeLeft(d("2026-12-18"), d("2027-03-01"))).toBe("2 months and 1 week");
+    expect(timeLeft(d("2027-02-10"), d("2027-03-01"))).toBe("2 weeks and 5 days");
+    expect(timeLeft(d("2027-02-26"), d("2027-03-01"))).toBe("3 days");
+    expect(timeLeft(d("2027-02-28"), d("2027-03-01"))).toBe("1 day");
+    expect(timeLeft(d("2026-01-15"), d("2027-03-01"))).toBe("1 year and 1 month");
+  });
+});

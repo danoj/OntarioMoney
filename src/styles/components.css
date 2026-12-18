@@ -78,7 +78,7 @@ a:hover { color: var(--brand-strong); }
 .om-mm-foot a { font-weight: 600; color: var(--ink); text-decoration: none; }
 .om-mm-foot a:hover { color: var(--brand); text-decoration: underline; }
 html.om-menu-open { overflow: hidden; }
-@media (max-width: 1000px) { .om-header-note { display: none; } }
+@media (max-width: 1360px) { .om-header-note { display: none; } }
 @media (max-width: 760px) {
   .om-header .om-wrap { gap: var(--sp-3); }
   .om-logo-word, .om-header.is-kids .om-logo .kids { display: none; }
