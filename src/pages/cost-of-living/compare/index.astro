@@ -132,6 +132,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebApplication", n
 </Base>
 
 <style is:global>
+  .om-pin strong, .om-answer-sentence .big, .om-answer-sentence .big * { font-variant-numeric: lining-nums; }
   .col-counts { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px 12px; align-items: center; font-size: var(--t-sm); color: var(--ink-2); }
   .col-counts .om-input { padding: 6px 8px; text-align: center; }
   .om-field[hidden] { display: none; }
@@ -140,10 +141,10 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebApplication", n
   .cmp-bar .nm { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cmp-bar .track { display: flex; height: 22px; gap: 2px; }
   .cmp-bar .track span { display: block; min-width: 2px; border-radius: 2px; }
-  .cmp-bar b { font-family: var(--font-display); text-align: right; font-variant-numeric: tabular-nums; }
+  .cmp-bar b { font-family: var(--font-display); text-align: right; font-variant-numeric: lining-nums; }
   .cmp-head, .cmp-cat > summary, .cmp-line { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px 104px; gap: 8px; align-items: center; }
   .cmp-head { font-size: var(--t-xs); color: var(--ink-3); font-weight: 600; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-  .cmp-head span:not(:first-child), .cmp-cat .a, .cmp-cat .b, .cmp-cat .d, .cmp-line .a, .cmp-line .b, .cmp-line .d { text-align: right; font-variant-numeric: tabular-nums; }
+  .cmp-head span:not(:first-child), .cmp-cat .a, .cmp-cat .b, .cmp-cat .d, .cmp-line .a, .cmp-line .b, .cmp-line .d { text-align: right; font-variant-numeric: lining-nums; }
   .cmp-cat { border-bottom: 1px solid var(--line); }
   .cmp-cat > summary { list-style: none; cursor: pointer; padding: 14px 0; position: relative; }
   .cmp-cat > summary::-webkit-details-marker { display: none; }

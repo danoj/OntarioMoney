@@ -343,8 +343,9 @@ export function initColPage() {
   const addLine = () => {
     const n = ($("addName") as HTMLInputElement), v = ($("addAmt") as HTMLInputElement);
     const name = n.value.trim().slice(0, 40), amt = num(v.value);
-    if (!name || !(amt > 0)) { note("Give the cost a name and an amount a month above $0, for example Pets 120."); return; }
-    if (S.extra.length >= 12) { note("That's the most extra lines we keep (12)."); return; }
+    const am = document.getElementById("addMsg")!; am.hidden = true;
+    if (!name || !(amt > 0)) { am.textContent = "Give the cost a name and an amount a month above $0, for example Pets 120."; am.hidden = false; (!name ? n : v).focus(); return; }
+    if (S.extra.length >= 12) { am.textContent = "That's the most extra lines we keep (12)."; am.hidden = false; return; }
     S.extra.push({ n: name, v: amt }); n.value = ""; v.value = ""; note("");
     OPEN.add("other"); render();
   };

@@ -100,6 +100,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "C
 </Base>
 
 <style is:global>
+  .om-pin strong, .om-answer-sentence .big, .om-answer-sentence .big * { font-variant-numeric: lining-nums; }
   .col-start-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
   .col-start-act { display: grid; gap: 8px; }
   .col-bars { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; gap: 8px; }
@@ -108,7 +109,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "C
   .col-bars .nm i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
   .col-bars .bar { background: var(--surface-2); border-radius: 99px; height: 10px; overflow: hidden; display: block; }
   .col-bars .bar b { display: block; height: 100%; border-radius: 99px; }
-  .col-bars .amt { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .col-bars .amt { text-align: right; font-variant-numeric: lining-nums; font-weight: 600; }
   @media (max-width: 760px) { .col-start-grid { grid-template-columns: minmax(0, 1fr); } .col-bars li { grid-template-columns: 8.5rem minmax(0, 1fr) 4.5rem; } }
   .col-pick { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; max-height: 320px; overflow: auto; }
   .col-pick li { padding: 4px 0; font-size: var(--t-sm); }
