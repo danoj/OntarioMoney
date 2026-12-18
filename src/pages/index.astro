@@ -6,7 +6,8 @@ import * as P from "../lib/home-previews";
 import { mainNav, isCard } from "../lib/nav";
 import { popular, sections, sectionLinks, sectionCount, allTools } from "../lib/home-config";
 
-const checked = formatDate(P.stamp.checked);
+// Date of this deploy (Toronto time), so it updates by itself on every publish.
+const updated = new Date().toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone: "America/Toronto" });
 const year = P.stamp.taxYear;
 const k = (v: number) => (Math.abs(v) >= 1e6 ? "$" + (v / 1e6).toFixed(2).replace(/0$/, "") + "M" : "$" + Math.round(v / 1000) + "k");
 // The live salary card only needs the payroll and tax tables, not the housing data.
@@ -57,7 +58,7 @@ const jsonLd = [
             <a class="om-btn ghost" href="#tools">Browse all the calculators</a>
           </div>
           <ul class="om-ticks">
-            <li>{year} rates, checked {checked}</li>
+            <li>{year} rates, site updated {updated}</li>
             <li>No sign-up, no email</li>
             <li>Shows the working</li>
           </ul>
