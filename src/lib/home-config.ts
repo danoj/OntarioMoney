@@ -5,7 +5,7 @@ import * as P from "./home-previews";
 /**
  * Home page front door (plan: Muse handoff 2026-12-18). Edit THIS file to change what the home page shows.
  * - popular: the hero tile row (6 to 8 tiles). Seasonal swap = change one entry, or its `season` note.
- * - sections: the topic cards below it (3 or 4 flagship tools each). Every tool also stays in the menu and the footer list.
+ * - sections: the topic cards below it (4 flagship tools each, ordered by search demand: most-searched first). Every tool also stays in the menu and the footer list.
  */
 export interface PopTile { id: string; label: string; blurb: string; href: string; stat?: { v: string; k: string }; tag?: string; seasonal?: boolean; viz?: "pay" | "gauge" | "bars" | "dots" | "stairs" | "decline" | "leave" | "lines" }
 const tool = (id: string) => { const t = tools.find((x) => x.id === id)!; return { id, label: t.title, href: t.href, blurb: blurbs[id] }; };
@@ -24,8 +24,8 @@ export const popular: PopTile[] = [
 
 export interface HomeSection { id: string; kicker: string; h: string; card?: string; ids: string[]; extra?: NavLink[]; allLabel: string; allHref: string; tone?: "kids" }
 export const sections: HomeSection[] = [
-  { id: "earn", kicker: "Earn & save", h: "Know what you keep, then grow it.", card: "earn", ids: ["rrsp-tfsa", "tfsa", "rrsp-refund", "salary"], allLabel: "All", allHref: "#all-earn" },
-  { id: "home", kicker: "Buy a home", h: "Find the home your pay can carry.", card: "home", ids: ["afford", "mortgage", "ltt", "fhsa"], allLabel: "All", allHref: "#all-home" },
+  { id: "earn", kicker: "Earn & save", h: "Know what you keep, then grow it.", card: "earn", ids: ["salary", "hourly", "tfsa", "rrsp-refund"], allLabel: "All", allHref: "#all-earn" },
+  { id: "home", kicker: "Buy a home", h: "Find the home your pay can carry.", card: "home", ids: ["mortgage", "afford", "ltt", "fhsa"], allLabel: "All", allHref: "#all-home" },
   { id: "baby", kicker: "New baby", h: "Plan the leave, the benefits and the first year.", card: "baby", ids: ["ei", "ccb", "costs", "planner"], allLabel: "All", allHref: "#all-baby" },
   { id: "retire", kicker: "Retirement", h: "Will your savings last?", card: "retire", ids: ["planner", "cpp-oas", "cpp-when", "rrif"], allLabel: "All", allHref: "#all-retire" },
   { id: "col", kicker: "Cost of living", h: "What a month costs where you live.", ids: [], allLabel: "Open the city calculator", allHref: "/cost-of-living/",
