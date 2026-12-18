@@ -1,0 +1,153 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { carLoan } from "../../lib/calc/car";
+import { formatDate, money, percent } from "../../lib/site";
+
+const checked = formatDate(rates.checked);
+const D = { price: 35000, down: 5000, tradeIn: 0, fees: 0, rate: 0.0699, months: 60, sale: "dealer" as const };
+const d = carLoan(D);
+const dTrade = carLoan({ ...D, down: 0, tradeIn: 8000 });
+const dPriv = carLoan({ ...D, sale: "private", wholesale: 35000 });
+const terms = [36, 48, 60, 72, 84, 96].map((m) => ({ m, r: carLoan({ ...D, months: m }) }));
+
+const faqs = [
+  { q: "How much tax do I pay on a car in Ontario?",
+    a: `From a dealer, 13% HST on the price after any trade-in. On a ${money(D.price)} car with no trade-in, that is ${money(d.tax)}. If you trade in a vehicle worth ${money(8000)}, HST is charged only on ${money(D.price - 8000)}, which is ${money(dTrade.tax)}. In a private sale you pay 13% retail sales tax (RST) to ServiceOntario when you register the car.` },
+  { q: "How is tax worked out when I buy from a private seller?",
+    a: "You pay 13% RST on the greater of the price you paid and the vehicle's wholesale value from the Canadian Red Book. The seller doesn't collect it; you pay it when you register as the new owner. There is no trade-in credit in a private sale. Gifts between close family members can be exempt, but you have to sign a sworn statement. Check with ServiceOntario." },
+  { q: "Is HST charged on the down payment or the trade-in?",
+    a: "The tax is on the price less your trade-in, and you pay it whether you finance or not. The down payment doesn't reduce the tax, it reduces the loan. That's why the calculator adds the tax first, then takes the down payment off the total." },
+  { q: "What is all-in pricing?",
+    a: "Under Ontario's all-in price rule, an advertised dealer price has to include every fee the dealer will charge (freight, PDI, admin fees, the OMVIC fee, pre-installed extras) except HST and licensing. The ad has to say that HST and licensing are extra. If a dealer adds a fee on top of an advertised price, that is a problem you can raise with OMVIC." },
+  { q: "What is a good car loan term?",
+    a: "Shorter is cheaper. A longer term lowers the payment but adds interest, and a car loses value faster than a long loan is paid off, so you can owe more than the car is worth (negative equity). Many people aim for 60 months or less. The table above shows the payment and interest for each term, side by side." },
+  { q: "Is a $0-down car loan a bad idea?",
+    a: "It means a bigger loan, more interest, and a higher chance of owing more than the car is worth early on. A down payment is paid after tax, so even a few thousand dollars reduces the interest you pay." },
+  { q: "Does the dealer's rate or my bank's rate matter more?",
+    a: "Both are worth comparing. Ask your bank or credit union for a rate before you visit the dealer, then compare it with the dealer's offer for the same term. A cash incentive on a higher rate can cost more than a low rate with no incentive; enter both into the calculator and compare the total cost." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Car loan calculator (Ontario)", url: "https://ontariomoney.ca/car-loan-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Car loan payment, total interest and total cost in Ontario, with 13% HST on a dealer purchase and trade-in, or RST on a private sale." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Car Loan Calculator Ontario: Payment with HST"
+  description={`Car loan payment in Ontario with 13% HST, trade-in and private-sale tax. ${money(D.price)}, ${money(D.down)} down at ${percent(D.rate, 2)} for ${D.months} months is ${money(d.payment, 2)} a month.`}
+  current="car"
+  jsonLd={jsonLd}
+  source={`Ontario 13% HST and retail sales tax on vehicles (ontario.ca); OMVIC all-in price rule. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Your payment</span><strong id="pinVal">{money(d.payment, 2)} / month</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Car loan · Ontario</span>
+      <h1>Car loan calculator for Ontario, with HST worked in</h1>
+      <p class="lede">See your monthly payment, the interest, and the real total cost, with the 13% tax added the way Ontario charges it: on a dealer purchase after your trade-in, or on a private sale.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="saleLbl">Where are you buying?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="saleLbl">
+            <input type="radio" name="sale" id="sDealer" value="dealer" checked /><label for="sDealer">From a dealer</label>
+            <input type="radio" name="sale" id="sPrivate" value="private" /><label for="sPrivate">Private sale</label>
+          </div>
+        </div>
+        <div class="om-field"><label for="price">Price of the car, before tax</label><div class="om-money"><input class="om-input" id="price" inputmode="numeric" value="35,000" autocomplete="off" /></div></div>
+        <div class="om-field" id="fTrade"><label for="trade">Trade-in value</label><div class="om-money"><input class="om-input" id="trade" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">HST is charged only on the price minus this.</span></div>
+        <div class="om-field" id="fWhole" hidden><label for="whole">Wholesale (Red Book) value <span class="om-help">(optional)</span></label><div class="om-money"><input class="om-input" id="whole" inputmode="numeric" placeholder="Same as the price" autocomplete="off" /></div><span class="om-help">Tax is on the greater of the price and this. ServiceOntario shows it when you register.</span></div>
+        <div class="om-field"><label for="down">Down payment</label><div class="om-money"><input class="om-input" id="down" inputmode="numeric" value="5,000" autocomplete="off" /></div><span class="om-help">Paid after tax, so it reduces the loan.</span></div>
+        <div class="om-row2">
+          <div class="om-field"><label for="rate">Interest rate (APR)</label><div class="om-pct-input"><input class="om-input" id="rate" inputmode="decimal" value="6.99" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="term">Term</label><select class="om-input" id="term"><option value="36">36 months</option><option value="48">48 months</option><option value="60" selected>60 months</option><option value="72">72 months</option><option value="84">84 months</option><option value="96">96 months</option></select></div>
+        </div>
+        <details class="om-more" id="more"><summary>Other fees</summary><div class="om-more-body"><div class="om-field"><label for="fees">Licensing and other fees you'll finance</label><div class="om-money"><input class="om-input" id="fees" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">Not taxed here. Dealer fees are normally already in an advertised price under Ontario's all-in pricing rule.</span></div></div></details>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>13% HST / RST included</span><span>Rules checked {checked}</span></div>
+          <p class="om-answer-sentence"><span id="heroLead">Your payment would be</span>
+            <span class="big"><span id="heroVal">{money(d.payment, 2)}</span></span>
+            <span id="heroSub">a month for {D.months} months.</span></p>
+          <div class="om-stackbar" id="splitBar" role="img" aria-label="What the car costs in total" style="height:30px"></div>
+          <div class="om-key" id="splitKey"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k" id="taxK">HST</span><span class="v" id="stTax">–</span><span class="p" id="stTaxP"></span></div>
+          <div class="om-stat"><span class="k">You borrow</span><span class="v" id="stFin">–</span><span class="p" id="stFinP"></span></div>
+          <div class="om-stat"><span class="k">Interest</span><span class="v" id="stInt">–</span><span class="p" id="stIntP"></span></div>
+        </div>
+        <div class="om-note warn" id="warn" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+
+        <section class="om-card is-feature" aria-labelledby="trH">
+          <div class="om-card-head"><h2 id="trH">The same loan over different terms</h2><span class="om-help">Longer = lower payment, more interest</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="terms"><thead><tr><th>Term</th><th class="r">Payment</th><th class="r">Interest</th><th class="r">Total cost of the car</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Dealer: 13% HST on the price minus your trade-in. Private sale: 13% retail sales tax on the greater of the price and the Red Book wholesale value, with no trade-in credit. The down payment comes off after tax. The payment is the standard loan formula with the rate ÷ 12 charged monthly: payment = loan × i ÷ (1 − (1 + i)^−months). Lenders can round differently and may charge fees or insurance, so your offer may differ by a few dollars. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share"><button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button><span class="om-help" id="shareMsg" role="status"></span></div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, before you sign</h2>
+          <div class="om-next">
+            <a href="/salary-after-tax-ontario/"><span class="t">Your take-home pay</span><span class="d">What you have each month after tax, to check the payment fits.</span></a>
+            <a href="/debt-payoff-calculator/"><span class="t">Debt payoff calculator</span><span class="d">Pay a car loan off early, or clear other debt first.</span></a>
+            <a href="/compound-interest-calculator/"><span class="t">Compound interest</span><span class="d">What the same payment grows to if you save it instead.</span></a>
+            <a href="/kids/car-cost-calculator/"><span class="t">Real cost of owning a car</span><span class="d">Gas, insurance and repairs on top of the loan.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">Tax on a {money(D.price)} car in Ontario: three ways to buy</h2>
+      <div class="om-sheet-scroll"><table class="om-sheet">
+        <caption class="sr-only">Tax and amount financed on a {money(D.price)} car</caption>
+        <thead><tr><th>How you buy</th><th class="r">Tax</th><th class="r">Amount financed</th><th class="r">Payment, {D.months} months at {percent(D.rate, 2)}</th></tr></thead>
+        <tbody>
+          <tr><td>Dealer, {money(D.down)} down</td><td class="r">{money(d.tax)}</td><td class="r">{money(d.financed)}</td><td class="r">{money(d.payment, 2)}</td></tr>
+          <tr><td>Dealer, {money(8000)} trade-in, no down</td><td class="r">{money(dTrade.tax)}</td><td class="r">{money(dTrade.financed)}</td><td class="r">{money(dTrade.payment, 2)}</td></tr>
+          <tr><td>Private sale, {money(D.down)} down (wholesale {money(35000)})</td><td class="r">{money(dPriv.tax)}</td><td class="r">{money(dPriv.totalDue - D.down)}</td><td class="r">{money(carLoan({ ...D, sale: "private", wholesale: 35000 }).payment, 2)}</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <h2>How the loan is worked out</h2>
+      <p>On a {money(D.price)} car from a dealer, HST of 13% adds {money(d.tax)}, so the total is {money(d.totalDue)}. Take off the {money(D.down)} down payment and you borrow {money(d.financed)}. At {percent(D.rate, 2)} over {D.months} months the payment is {money(d.payment, 2)}, you pay {money(d.interest, 2)} in interest, and the car really costs {money(d.totalCost, 2)}.</p>
+
+      <h2>Trade-in, down payment and the rate: what moves the number</h2>
+      <p>A trade-in does two jobs: it reduces the loan and it reduces the tax, because HST applies only to the difference. At 13% each $1,000 of trade-in saves you $130 in tax on top of the $1,000. A down payment only reduces the loan. The rate and the term have the biggest effect on interest, as the table above shows. Before you go to a dealer, get a rate from your bank or credit union and compare. To see what a payment looks like next to everything else you pay each month, start from <a href="/salary-after-tax-ontario/">your take-home pay</a>.</p>
+
+      <h2>The advertised price and all-in pricing</h2>
+      <p>Ontario's all-in pricing rule means a dealer's advertised price has to include everything except HST and licensing. So the {money(D.price)} you enter should be the advertised price, and the 13% is added on top by this calculator. Used cars sold "as is" can leave out the cost of a safety certificate. The bill of sale must list the fees separately.</p>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href="https://www.ontario.ca/page/buy-or-sell-used-vehicle-ontario" rel="noopener" target="_blank">Ontario, Buy or sell a used vehicle</a> (retail sales tax on private sales); <a href="https://www.omvic.ca/buying/your-rights/all-in-price-advertising/" rel="noopener" target="_blank">OMVIC, All-in price advertising</a>. Checked {checked}. This page is a general estimate and not financial advice.</p>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initCarPage } from "../../scripts/car-page";
+  initCarPage();
+</script>

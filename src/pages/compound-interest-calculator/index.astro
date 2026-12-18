@@ -1,0 +1,169 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { compound } from "../../lib/calc/compound";
+import { formatDate, money, percent } from "../../lib/site";
+
+const L = rates.registered;
+const YEAR = rates.taxYear;
+const checked = formatDate(rates.checked);
+const TFSA = L.tfsaAnnualLimit;
+const D = { principal: 10000, monthly: 500, rate: 0.06, years: 20 };
+const d = compound({ ...D, perYear: 12 });
+const ex = (rate: number, years: number) => compound({ principal: 10000, monthly: 500, rate, years, perYear: 12 }).balance;
+const grid = [0.03, 0.05, 0.07, 0.09];
+const yrsList = [10, 20, 30, 40];
+
+const faqs = [
+  { q: "How do you calculate compound interest?",
+    a: `Each period your balance is multiplied by (1 + rate ÷ number of periods). With no deposits the result is: starting amount × (1 + rate ÷ n) ^ (n × years). With monthly deposits we add each deposit at the end of its month and carry it at the same growth rate. Example: ${money(D.principal)} plus ${money(D.monthly)} a month at ${percent(D.rate, 0)}, compounded monthly for ${D.years} years grows to ${money(d.balance, 2)}, of which ${money(d.contributed)} is what you put in and ${money(d.interest, 2)} is interest.` },
+  { q: "Does it matter how often interest compounds?",
+    a: "A little, and less than most people think. At 6%, monthly compounding earns an effective 6.17% a year, daily 6.18%, and yearly exactly 6%. The size of your deposits, the rate and the number of years matter far more. Canadian savings accounts usually compound daily or monthly, and GICs often yearly or at maturity." },
+  { q: "What is the Rule of 72?",
+    a: "A quick way to guess how long money takes to double: divide 72 by the yearly rate in percent. At 6% it takes about 12 years, at 9% about 8. It is an estimate; the calculator above works the real number out for your inputs, with your deposits." },
+  { q: "Is the interest taxed?",
+    a: `Inside a TFSA or an RRSP, growth is not taxed while it stays in the account (RRSP withdrawals are taxed as income later). In a regular account, interest is taxed every year as income at your full rate, even if you don't take it out. Use the box on this page to see what that costs. The ${YEAR} TFSA limit is ${money(TFSA)}.` },
+  { q: "What interest rate should I use?",
+    a: "Use the rate you expect after fees, not the headline rate. A high-interest savings account or GIC pays a stated rate you can look up. For a stock-heavy portfolio, long-run returns are uncertain and vary year to year, so try a low, a middle and a high case (for example 3%, 5% and 7%) and look at the spread. This calculator does not predict returns." },
+  { q: "Why is the 'today's dollars' number lower?",
+    a: "Prices rise over time, so a dollar in 20 years buys less than a dollar today. We divide the future balance by (1 + inflation) for each year to show what it could buy in today's money. The Bank of Canada aims for 2% inflation a year, which is the starting value, and you can change it." },
+  { q: "Are the deposits made at the start or end of the month?",
+    a: "The end. A deposit earns nothing until the month after it's made. If you deposit at the start of each month your result will be a little higher (about half a month of interest on each deposit)." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Compound interest calculator (Canada)", url: "https://ontariomoney.ca/compound-interest-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Compound interest with monthly deposits: growth chart, year-by-year table, today's dollars, and what a TFSA saves in tax." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Compound Interest Calculator Canada: Monthly Deposits"
+  description={`Compound interest with monthly deposits: ${money(D.principal)} plus ${money(D.monthly)} a month at ${percent(D.rate, 0)} grows to ${money(d.balance)} in ${D.years} years. Chart and TFSA tax check.`}
+  current="compound"
+  jsonLd={jsonLd}
+  source={`Compound interest is standard arithmetic. TFSA limit from the Canada Revenue Agency; Bank of Canada 2% inflation target. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Your savings could grow to</span><strong id="pinVal">{money(d.balance)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Compound interest · Canada</span>
+      <h1>How much will your savings grow with compound interest?</h1>
+      <p class="lede">Put in a starting amount and a monthly deposit. See the final balance, how much of it is interest, and what it's worth in today's dollars. Then check what keeping it in a TFSA saves in tax.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field"><label for="principal">Starting amount</label><div class="om-money"><input class="om-input" id="principal" inputmode="numeric" value="10,000" autocomplete="off" /></div></div>
+        <div class="om-field"><label for="monthly">Deposit every month</label><div class="om-money"><input class="om-input" id="monthly" inputmode="numeric" value="500" autocomplete="off" /></div></div>
+        <div class="om-field"><label for="rate">Yearly interest rate</label><div class="om-pct-input"><input class="om-input" id="rate" inputmode="decimal" value="6" autocomplete="off" /></div></div>
+        <div class="om-field">
+          <label for="years">Years: <strong id="yearsLbl">20</strong></label>
+          <input class="om-range" id="years" type="range" min="1" max="50" step="1" value="20" />
+          <div class="om-range-ends" aria-hidden="true"><span>1</span><span>50</span></div>
+        </div>
+        <div class="om-field"><label for="freq">Compounding</label>
+          <select class="om-input" id="freq"><option value="1">Annually</option><option value="2">Semi-annually</option><option value="4">Quarterly</option><option value="12" selected>Monthly</option><option value="365">Daily</option></select>
+        </div>
+        <details class="om-more" id="more">
+          <summary>Inflation and tax on interest</summary>
+          <div class="om-more-body">
+            <div class="om-field"><label for="infl">Yearly inflation</label><div class="om-pct-input"><input class="om-input" id="infl" inputmode="decimal" value="2" autocomplete="off" /></div><span class="om-help">The Bank of Canada targets 2%.</span></div>
+            <div class="om-field"><label for="tax">Your tax rate on interest outside a TFSA</label><div class="om-pct-input"><input class="om-input" id="tax" inputmode="decimal" value="29.65" autocomplete="off" /></div><span class="om-help">29.65% is the Ontario rate on {money(75000)} of income (<a href="/salary-after-tax-ontario/">see yours</a>).</span></div>
+          </div>
+        </details>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Standard formula</span><span>Rates and limits checked {checked}</span></div>
+          <p class="om-answer-sentence"><span id="heroLead">After {D.years} years you could have</span>
+            <span class="big"><span id="heroVal">{money(d.balance, 2)}</span></span>
+            <span id="heroSub"></span></p>
+          <div class="om-stackbar" id="splitBar" role="img" aria-label="Share of the final balance that is deposits and interest" style="height:30px"></div>
+          <div class="om-key" id="splitKey"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">You put in</span><span class="v" id="stIn">–</span><span class="p" id="stInP"></span></div>
+          <div class="om-stat"><span class="k">Interest earned</span><span class="v" id="stInt">–</span><span class="p" id="stIntP"></span></div>
+          <div class="om-stat"><span class="k">In today's dollars</span><span class="v" id="stReal">–</span><span class="p" id="stRealP"></span></div>
+        </div>
+
+        <section class="om-card is-feature" aria-labelledby="chH">
+          <div class="om-card-head"><h2 id="chH">Your savings, year by year</h2><span class="om-help">Deposits vs interest</span></div>
+          <svg class="om-areas" id="chart" viewBox="0 0 640 280" role="img" aria-labelledby="chartDesc"><desc id="chartDesc">Balance by year.</desc></svg>
+          <div class="om-key"><span><i class="c-in"></i>What you put in</span><span><i class="c-gain"></i>Interest earned</span></div>
+          <p class="om-plain" id="chartPlain"></p>
+          <details class="om-more">
+            <summary>Year by year table</summary>
+            <div class="om-more-body"><div class="om-sheet-scroll"><table class="om-sheet" id="yearTable"><thead><tr><th>Year</th><th class="r">Put in</th><th class="r">Interest this year</th><th class="r">Total interest</th><th class="r">Balance</th></tr></thead><tbody></tbody></table></div></div>
+          </details>
+        </section>
+
+        <section class="om-card" aria-labelledby="tfH">
+          <div class="om-card-head"><h2 id="tfH">Inside a TFSA, the interest is yours to keep</h2><span class="om-help">{YEAR} limit {money(TFSA)} a year</span></div>
+          <p class="om-plain" id="tfsaPlain"></p>
+          <div class="om-periods om-duo" id="tfsaDuo"></div>
+          <p class="om-help" id="tfsaNote"></p>
+          <a class="om-note good" href="/tfsa-room/" style="text-decoration:none;color:inherit"><span class="ic" aria-hidden="true">$</span><span><strong>How much room do you have?</strong> Your limit depends on the year you turned 18 and what you've already put in. <u>Work out your TFSA room</u>.</span></a>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">The formula</span></summary>
+          <div class="om-working-body">
+            <p class="om-plain" id="workPlain"></p>
+            <p class="om-help">Assumptions: interest compounds at your yearly rate ÷ the number of periods; each monthly deposit goes in at the end of the month and grows at the matching monthly rate; the rate stays the same every year; no fees. Today's dollars divides the balance by (1 + inflation) for each year. The taxable comparison taxes the interest every year at the rate you enter, so it grows at rate × (1 − tax rate); it's an estimate for interest income, not for dividends or capital gains. Results are rounded to the cent. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share"><button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button><span class="om-help" id="shareMsg" role="status"></span></div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/tfsa-room/"><span class="t">Your TFSA room</span><span class="d">How much you can still put in, rebuilt year by year.</span></a>
+            <a href="/rrsp-vs-tfsa/"><span class="t">RRSP or TFSA?</span><span class="d">Which account leaves you with more after tax.</span></a>
+            <a href="/retirement-planner/"><span class="t">Will it last in retirement?</span><span class="d">Add CPP and OAS and see if your savings last.</span></a>
+            <a href="/debt-payoff-calculator/"><span class="t">Paying off debt first?</span><span class="d">A 20% card balance beats most investment returns.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">What {money(10000)} and {money(500)} a month grows to</h2>
+      <p>The same starting amount and deposit at different rates and lengths of time, compounded monthly. The gap between the columns shows why time and rate matter more than anything else.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet" id="grid">
+        <caption class="sr-only">Growth of $10,000 plus $500 a month by rate and years</caption>
+        <thead><tr><th>Yearly rate</th>{yrsList.map((y) => <th class="r">{y} years</th>)}</tr></thead>
+        <tbody>{grid.map((r) => <tr><td>{percent(r, 0)}</td>{yrsList.map((y) => <td class="r">{money(ex(r, y))}</td>)}</tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <h2>How compound interest works</h2>
+      <p>Simple interest pays you on the amount you started with. <strong>Compound interest pays you on the interest too</strong>, so the balance grows faster each year. The longer you leave it, the bigger the effect: in the example above, the last ten of twenty years add far more interest than the first ten. There is a kid-friendly version of the same idea in <a href="/kids/compound-interest-calculator/">simple vs compound interest</a>.</p>
+
+      <h2>Worked example</h2>
+      <p>{money(D.principal)} at {percent(D.rate, 0)} for {D.years} years, with {money(D.monthly)} added every month and interest compounded monthly, ends at <strong>{money(d.balance, 2)}</strong>. You put in {money(d.contributed)} ({money(D.principal)} plus {D.years * 12} deposits of {money(D.monthly)}), so {money(d.interest, 2)} is interest: {percent(d.interest / d.balance, 0)} of the final balance.</p>
+
+      <h2>Where to keep the money: TFSA, RRSP or a regular account</h2>
+      <p>The same math applies in every account, but tax changes what you keep. In a TFSA the growth is never taxed. In an RRSP, it grows untaxed and you pay tax on withdrawals. In a regular account, interest is taxed each year at your full rate, which slows the compounding. See the <a href="/rrsp-vs-tfsa/">RRSP vs TFSA</a> comparison, and use the <a href="/tfsa-room/">TFSA room tracker</a> so you don't over-contribute. Saving for a child? The <a href="/kids/resp-calculator/">RESP calculator</a> adds the government grant on top.</p>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href={rates.sources.limits.url} rel="noopener" target="_blank">CRA, MP, DPSP, RRSP and TFSA limits</a>; <a href="https://www.bankofcanada.ca/core-functions/monetary-policy/inflation/" rel="noopener" target="_blank">Bank of Canada, inflation target</a>. Checked {checked}. This page is a general estimate and not financial or tax advice. Actual returns vary and are not guaranteed.</p>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initCompoundPage } from "../../scripts/compound-page";
+  initCompoundPage();
+</script>

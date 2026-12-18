@@ -35,13 +35,17 @@ const band = (b: string, label = `Grade${b.length > 2 ? "s" : ""} ${b}`): NavLin
 const earn: NavCard = {
   id: "earn",
   label: "Earn & save",
-  chip: "6 tools",
+  chip: "10 tools",
   tagline: "Pay, tax, and the accounts that grow what you keep.",
   links: [
     tool("salary", { badge: "Start here", blurb: "Ontario tax, CPP and EI on any salary: what actually lands in your account" }),
     tool("rrsp-tfsa", { blurb: "Which account leaves you with more, side by side in after-tax dollars" }),
     tool("rrsp-refund", { badge: "New", blurb: "How much refund an RRSP contribution gets you, bracket by bracket, with the real Ontario tax" }),
     tool("tfsa", { blurb: "Your contribution room today, rebuilt year by year from 2009" }),
+    tool("hourly", { badge: "New", blurb: "Hourly wage to yearly, monthly and bi-weekly pay, with what you keep after tax" }),
+    tool("cg", { badge: "New", blurb: "The tax on selling an investment or property at half the gain, stacked on your real brackets" }),
+    tool("compound", { badge: "New", blurb: "What a starting amount and monthly deposits grow to, and what a TFSA saves in tax" }),
+    tool("debt", { badge: "New", blurb: "How long a credit card takes to clear, minimums vs more, and snowball vs avalanche" }),
     tool("cpp-oas", { badge: "New", blurb: "CPP at 60, 65 or 70, OAS after the clawback, GIS, and your retirement income after tax" }),
     { id: "col", label: "Cost of living by city", href: "/cost-of-living/", badge: "New", blurb: "A month in your Ontario city, line by line, and what moving would change" },
   ],
@@ -85,7 +89,7 @@ const retire: NavCard = {
 const home: NavCard = {
   id: "home",
   label: "Buy a home",
-  chip: "8 tools",
+  chip: "10 tools",
   tagline: "From your first savings account to closing day and your first renewal, every cost in one place.",
   links: [
     tool("fhsa", { blurb: "First Home Savings Account room, tax saved, and how it stacks with the Home Buyers' Plan" }),
@@ -94,6 +98,8 @@ const home: NavCard = {
     tool("mortgage", { blurb: "Monthly payment plus everything due on closing day, in one number" }),
     tool("ltt", { blurb: "Ontario and Toronto tax, with the first-time buyer rebates applied" }),
     tool("renewal", { blurb: "How much your payment goes up at renewal, and what shopping the rate saves" }),
+    tool("penalty", { badge: "New", blurb: "What breaking your mortgage costs, both ways lenders work it out, and if a lower rate pays for it" }),
+    tool("car", { badge: "New", blurb: "Car loan payment and total cost, with Ontario HST, trade-ins and private-sale tax" }),
     tool("heloc", { badge: "New", blurb: "How much you can borrow against your home, the interest-only trap, and what a prime rise costs" }),
     tool("hack", { blurb: "Rent out a suite, duplex or triplex and see what it does to your cost of owning" }),
   ],
