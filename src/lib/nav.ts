@@ -174,6 +174,7 @@ const kidsBands: NavCard = {
     { ...band("7–8"), blurb: "Exchange rates, interest and a plan" },
     { ...band("9"), blurb: "Interest formulas, cars and budgets" },
     { id: "practice-test", label: "Grade 10", href: "/kids/financial-literacy-practice-test/", blurb: "Financial literacy practice test" },
+    { id: "grade-10-test", label: "Grade 10 test guide", href: "/kids/grade-10-financial-literacy-test/", blurb: "What is on the test and a one-week plan" },
     { ...band("11–12"), blurb: "Annuities and the cost of a car" },
   ],
   spotlight: {
