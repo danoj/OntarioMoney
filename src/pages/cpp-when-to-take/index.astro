@@ -9,7 +9,7 @@ const RT = rates.retirement as unknown as RetirementRules;
 const T = rates.retirement;
 const YEAR = rates.taxYear;
 const checked = formatDate(T.checked);
-const at65 = Math.round(T.cpp.avgNew65);
+const at65 = T.cpp.avgNew65;
 const life = T.planner.lifeExpectancy;
 const t = cppTiming(at65, 65, life, RT);
 const mx = cppTiming(T.cpp.max65, 65, life, RT);
@@ -48,7 +48,7 @@ const jsonLd = [
   jsonLd={jsonLd}
   source={`CPP rules from Service Canada (0.6% a month early, 0.7% a month late), amounts as of ${T.cpp.avgAsOf}, checked ${checked}.`}
 >
-  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">CPP a month</span><strong id="pinVal">{money(t.monthly)}</strong></div>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">CPP a month</span><strong id="pinVal">{money(t.monthly, 2)}</strong></div>
 
   <main id="main" class="om-wrap">
     <section class="om-toolhead">
@@ -60,8 +60,8 @@ const jsonLd = [
     <div class="om-tool">
       <form class="om-inputs" id="inputs" aria-label="Your numbers">
         <div class="om-field">
-          <label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(at65)}</output></label>
-          <input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="1" value={at65} style={pct(at65, 0, T.cpp.max65)} />
+          <label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(at65, 2)}</output></label>
+          <input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="0.01" value={at65} style={pct(at65, 0, T.cpp.max65)} />
           <div class="om-ref"><span>Quick pick:</span><button type="button" data-cpp={T.cpp.avgNew65}>Use the average, {money(T.cpp.avgNew65, 2)}</button><button type="button" data-cpp={T.cpp.max65}>Use the maximum, {money(T.cpp.max65, 2)}</button></div>
           <p class="om-help">Your own number is on your CPP Statement of Contributions in My Service Canada Account. Break-even ages don't depend on it.</p>
         </div>
@@ -83,7 +83,7 @@ const jsonLd = [
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
           <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Your number: CPP at 65</span><a href={rates.sources.cpp.url} rel="noopener" target="_blank">Source: Service Canada</a></div>
           <p class="om-answer-sentence"><span id="heroLead">Starting CPP at 65 pays</span>
-            <span class="big"><span id="heroVal">{money(t.monthly)}</span></span>
+            <span class="big"><span id="heroVal">{money(t.monthly, 2)}</span></span>
             <span id="heroSub">a month, the same as the pension at 65.</span></p>
           <p class="om-verdict" id="verdict"></p>
           <div class="om-periods three" id="cards"></div>

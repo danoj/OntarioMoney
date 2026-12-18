@@ -28,7 +28,7 @@ const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a +
 const DEFAULTS: State = {
   couple: false, age: 45, retire: 65, life: P.lifeExpectancy, rrsp: 90000, tfsa: 40000, nonreg: 10000, gain: 0.3,
   addRrsp: 6000, addTfsa: 3000, addNonreg: 0, spending: sum(defaultLines("single")), spendMode: "auto", lines: defaultLines("single"),
-  cpp65: Math.round(T.cpp.avgNew65), cppStart: 65, oasStart: 65, pension: 0, pCpp65: Math.round(T.cpp.avgNew65), pPension: 0, split: true,
+  cpp65: T.cpp.avgNew65, cppStart: 65, oasStart: 65, pension: 0, pCpp65: T.cpp.avgNew65, pPension: 0, split: true,
   years: 40, growth: P.defaultReturn, infl: T.inflation, order: "smooth",
 };
 
@@ -86,7 +86,7 @@ function fromUrl(): Partial<State> | null {
 }
 function shareQuery(s: State) {
   const q = new URLSearchParams();
-  for (const [f, k] of NUM_KEYS) { const v = s[f] as number; if (f === "pCpp65" || f === "pPension") { if (!s.couple) continue; } q.set(k, String(Math.round(v))); }
+  for (const [f, k] of NUM_KEYS) { const v = s[f] as number; if (f === "pCpp65" || f === "pPension") { if (!s.couple) continue; } q.set(k, f === "cpp65" || f === "pCpp65" ? v.toFixed(2) : String(Math.round(v))); }
   q.set("gain", String(Math.round(s.gain * 100)));
   if (s.couple) q.set("couple", "1");
   if (s.couple && !s.split) q.set("split", "0");
@@ -104,6 +104,7 @@ function syncSpend(source: "single" | "line" | "kind") {
   else if (source === "single") {
     mode = "single";
     const target = num(inp("spending").value);
+    if (target <= 0) return; // blank or zero: leave the breakdown alone until a real number is typed
     const cur: Record<string, number> = {}; for (const l of LINES) cur[l.id] = num(inp("sp_" + l.id).value);
     const base = sum(cur) || sum(defaultLines(kind));
     const f = base ? target / base : 0;
@@ -174,12 +175,30 @@ function render(opts: { save?: boolean; fast?: boolean } = {}) {
   const sl = (id: string, lo: number, hi: number) => setPct(id, lo, hi);
   sl("age", 25, 80); sl("retire", 50, 75); sl("life", 80, 100); sl("gain", 0, 1); sl("cpp65", 0, T.cpp.max65); sl("pCpp65", 0, T.cpp.max65); sl("cppStart", 60, 70); sl("oasStart", 65, 70); sl("years", 0, 40);
   $("ageOut").textContent = String(s.age); $("retireOut").textContent = String(s.retire); $("lifeOut").textContent = String(s.life);
-  $("gainOut").textContent = percent(s.gain, 0); $("cpp65Out").textContent = money(s.cpp65); $("pCpp65Out").textContent = money(s.pCpp65);
+  $("gainOut").textContent = percent(s.gain, 0); $("cpp65Out").textContent = money(s.cpp65, 2); $("pCpp65Out").textContent = money(s.pCpp65, 2);
   $("cppStartOut").textContent = String(s.cppStart); $("oasStartOut").textContent = String(s.oasStart); $("yearsOut").textContent = String(s.years);
   $("partnerBox").hidden = !s.couple; $("coupleNote").hidden = !s.couple;
   $("spendSum").textContent = money(sum(s.lines));
   $("spendKind").textContent = mode === "auto" ? "Starting estimate" : mode === "single" ? "Your number" : "From your breakdown";
   $("ordHelp").textContent = s.order === "smooth" ? "Take the RRSP/RRIF down evenly to your plan age (never below the minimum), then non-registered, then TFSA." : "Spend non-registered savings first, then the RRSP/RRIF, and the TFSA last.";
+
+  // Validation: say what is wrong instead of showing nonsense
+  const problems: string[] = [];
+  const spendBad = s.spending <= 0;
+  $("spendMsg").hidden = !spendBad;
+  $("spendMsg").textContent = spendBad ? "Enter what you plan to spend each year to see your result." : "";
+  if (s.retire <= s.age) problems.push(`You're ${s.age} now and plan to retire at ${s.retire}, so we start spending from today. Move "Retire at" up if you're still working.`);
+  if (s.life <= s.retire) problems.push(`Your plan age (${s.life}) is the same as your retirement age, so there is only one year to plan. Raise "Plan to age".`);
+  const msg = $("msg");
+  msg.hidden = problems.length === 0;
+  (msg.lastElementChild as HTMLElement).textContent = problems.join(" ");
+  $("body").hidden = spendBad;
+  if (spendBad) {
+    $("heroLead").textContent = "Your plan is"; $("heroVal").textContent = "–"; $("heroSub").textContent = "Enter what you plan to spend each year to see if your savings last.";
+    $("fix").innerHTML = ""; $("cards").innerHTML = ""; $("plain").innerHTML = ""; $("levers").innerHTML = ""; $("pinVal").textContent = "–";
+    token++;
+    return;
+  }
 
   const i = toPlan(s);
   const sim = simulatePlan(i, R, RT);
@@ -199,7 +218,7 @@ function render(opts: { save?: boolean; fast?: boolean } = {}) {
   $("fix").innerHTML = "<span class=\"om-help\">Working out what would close the gap…</span>";
   $("cards").innerHTML =
     `<div><span class="k">Saved by ${i.retireAge}</span><span class="v">${money(sim.atRetire)}</span><span class="s">All accounts, today's dollars</span></div>` +
-    `<div><span class="k">CPP + OAS at ${fullAge}</span><span class="v">${money((gov.cpp + gov.oas + gov.gis) / 12)}<small> a month</small></span><span class="s">Before tax${gov.gis > 1 ? ", with GIS" : ""}${s.couple ? ", both of you" : ""}</span></div>` +
+    `<div><span class="k">CPP + OAS${gov.gis > 1 ? " + GIS" : ""} at ${fullAge}</span><span class="v">${money((gov.cpp + gov.oas + gov.gis) / 12)}<small> a month</small></span><span class="s">${gov.gis > 1 ? `Includes ${money(gov.gis / 12)} of tax-free GIS. ` : ""}Before tax${s.couple ? ", both of you" : ""}</span></div>` +
     `<div><span class="k">You'll spend</span><span class="v">${money(s.spending / 12)}<small> a month</small></span><span class="s">After tax, ${money(s.spending)} a year</span></div>`;
   const avgTax = first.tax + first.clawback;
   $("plain").innerHTML = `<span>At ${i.retireAge}, ${money(first.cash)} of your ${money(s.spending)} comes from ${[first.cpp + first.oas + first.gis + first.pension > 0 ? "pensions" : "", first.rrif + first.fromNonreg + first.fromTfsa > 0 ? "savings" : ""].filter(Boolean).join(" and ") || "nowhere"}, after ${money(avgTax)} of tax${first.clawback > 0.5 ? " and OAS clawback" : ""}. ${first.fromTfsa + first.fromNonreg + first.rrif > 0 ? `You take ${money(first.rrif + first.fromNonreg + first.fromTfsa)} out of savings that first year.` : ""}</span>`;

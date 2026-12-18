@@ -978,7 +978,7 @@
     "splitShare": 0.5,
     "inflation": 0.02,
     "planner": {
-      "checked": "2026-12-18",
+      "checked": "2026-12-17",
       "capGainsInclusion": 0.5,
       "defaultReturn": 0.05,
       "lifeExpectancy": 90,

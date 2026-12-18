@@ -8,7 +8,7 @@ const RT = rates.retirement as unknown as RetirementRules;
 const T = rates.retirement;
 const KEY = "cppTiming";
 interface State { cpp65: number; start: number; life: number }
-const DEFAULTS: State = { cpp65: Math.round(T.cpp.avgNew65), start: 65, life: T.planner.lifeExpectancy };
+const DEFAULTS: State = { cpp65: T.cpp.avgNew65, start: 65, life: T.planner.lifeExpectancy };
 
 const read = (): State => ({ cpp65: +inp("cpp65").value, start: +inp("start").value, life: +inp("life").value });
 function write(s: Partial<State>) {
@@ -25,7 +25,7 @@ function fromUrl(): Partial<State> | null {
   if (q.has("life")) s.life = num(q.get("life"));
   return s;
 }
-const shareQuery = (s: State) => `?cpp=${Math.round(s.cpp65)}&start=${s.start}&life=${s.life}`;
+const shareQuery = (s: State) => `?cpp=${s.cpp65.toFixed(2)}&start=${s.start}&life=${s.life}`;
 /** The CPP and OAS page keeps your CPP at 65 in the shared profile: pick it up from there. */
 function fromProfile(): Partial<State> | null {
   const own = loadSlice<State>(KEY);
@@ -69,7 +69,7 @@ function chart(t: ReturnType<typeof cppTiming>, s: State) {
 function render(opts: { save?: boolean } = {}) {
   const s = read();
   setPct("cpp65", 0, T.cpp.max65); setPct("start", 60, 70); setPct("life", 70, 100);
-  $("cpp65Out").textContent = money(s.cpp65);
+  $("cpp65Out").textContent = money(s.cpp65, 2);
   $("startOut").textContent = String(s.start);
   $("lifeOut").textContent = String(s.life);
   const t = cppTiming(s.cpp65, s.start, s.life, RT);
@@ -77,11 +77,11 @@ function render(opts: { save?: boolean } = {}) {
   const [b6065, b6570, b6070] = t.breakEven.map((b) => b.age);
 
   $("heroLead").textContent = `Starting CPP at ${s.start} pays`;
-  $("heroVal").textContent = money(t.monthly);
-  const dv = Math.abs(t.vs65) < 0.0005 ? "the same as the pension at 65" : `${percent(Math.abs(t.vs65), 1)} ${t.vs65 < 0 ? "less" : "more"} than at 65 (${money(c65.monthly)})`;
+  $("heroVal").textContent = money(t.monthly, 2);
+  const dv = Math.abs(t.vs65) < 0.0005 ? "the same as the pension at 65" : `${percent(Math.abs(t.vs65), 1)} ${t.vs65 < 0 ? "less" : "more"} than at 65 (${money(c65.monthly, 2)})`;
   $("heroSub").textContent = `a month, ${dv}.`;
   $("pinLbl").textContent = `CPP at ${s.start}`;
-  $("pinVal").textContent = money(t.monthly) + " a month";
+  $("pinVal").textContent = money(t.monthly, 2) + " a month";
 
   // Verdict: which start wins in total at the chosen life expectancy
   const best = t.leadAtLifeExp;
@@ -94,10 +94,10 @@ function render(opts: { save?: boolean } = {}) {
 
   $("cards").innerHTML = t.cards.map((c) => {
     const me = c.age === s.start;
-    return `<div class="${me ? "is-on" : ""}${c.age === best.bestAge && s.cpp65 > 0 ? " is-best" : ""}"><span class="k">At ${c.age}${me ? " (your pick)" : ""}${c.age === best.bestAge && s.cpp65 > 0 ? ", most in total" : ""}</span><span class="v">${money(c.monthly)}<small> a month</small></span><span class="s">${c.age === 65 ? "Standard age" : `${percent(Math.abs(c.vs65), 0)} ${c.vs65 < 0 ? "less" : "more"} than at 65`}</span><span class="s">${money(c.total)} to age ${s.life}</span></div>`;
+    return `<div class="${me ? "is-on" : ""}${c.age === best.bestAge && s.cpp65 > 0 ? " is-best" : ""}"><span class="k">At ${c.age}${me ? " (your pick)" : ""}${c.age === best.bestAge && s.cpp65 > 0 ? ", most in total" : ""}</span><span class="v">${money(c.monthly, 2)}<small> a month</small></span><span class="s">${c.age === 65 ? "Standard age" : `${percent(Math.abs(c.vs65), 0)} ${c.vs65 < 0 ? "less" : "more"} than at 65`}</span><span class="s">${money(c.total)} to age ${s.life}</span></div>`;
   }).join("");
 
-  $("plain").innerHTML = `<span>Waiting from 65 to 70 pays off if you live past <strong>${b6570.toFixed(1)}</strong>. Starting at 60 instead of 65 comes out ahead only if you die before about <strong>${b6065.toFixed(1)}</strong>. Those ages are the same whatever your pension.${s.start !== 65 && s.start !== 60 && s.start !== 70 ? ` Your ${s.start} start is ${money(t.monthly)} a month for life.` : ""}</span>`;
+  $("plain").innerHTML = `<span>Waiting from 65 to 70 pays off if you live past <strong>${b6570.toFixed(1)}</strong>. Starting at 60 instead of 65 comes out ahead only if you die before about <strong>${b6065.toFixed(1)}</strong>. Those ages are the same whatever your pension.${s.start !== 65 && s.start !== 60 && s.start !== 70 ? ` Your ${s.start} start is ${money(t.monthly, 2)} a month for life.` : ""}</span>`;
 
   chart(t, s);
   const pickLabel = [60, 65, 70].includes(s.start) ? "" : `Start at ${s.start}`;

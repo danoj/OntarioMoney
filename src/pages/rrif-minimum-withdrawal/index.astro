@@ -111,13 +111,14 @@ const jsonLd = [
             <span id="heroSub">{percent(p.rate, 2)} of {money(D.balance)} at age {D.age}. About {money(p.tax.onMinimum)} of tax and clawback on it.</span></p>
           <div class="om-periods two" id="cards"></div>
           <p class="om-plain" id="plain"></p>
+          <div class="om-note warn" id="msg" role="alert" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
           <div class="om-note warn" id="clawNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
         </section>
 
         <section class="om-card is-feature" aria-labelledby="chartH">
           <div class="om-card-head"><h2 id="chartH">What's left in your RRIF</h2><span class="om-help">Today's dollars</span></div>
           <svg class="om-lines" id="curve" viewBox="0 0 640 260" role="img" aria-labelledby="curveDesc"><desc id="curveDesc">RRIF balance by age at the minimum and at your chosen withdrawal.</desc></svg>
-          <div class="om-key"><span><i style="background:var(--s3)"></i>Taking the minimum</span><span><i style="background:var(--s1)"></i>Taking <b id="keyAmt">your amount</b></span></div>
+          <div class="om-key"><span><i style="background:var(--s3)"></i><span id="keyMin">The minimum each year</span></span><span id="keyBump" hidden><i style="background:var(--s1)"></i><span id="keyAmt">Your amount</span></span></div>
           <p class="om-plain" id="chartPlain"></p>
           <details class="om-more">
             <summary>Year by year</summary>

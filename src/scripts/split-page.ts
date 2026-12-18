@@ -115,7 +115,8 @@ function render(opts: { save?: boolean } = {}) {
     row("OAS clawback (included)", none.clawback, cur.clawback);
 
   chart(res, amount);
-  $("chartPlain").innerHTML = `<span>${meaningful ? `The lowest point is the best split: ${money(Math.abs(res.best.amount))} moved, ${money(res.best.total)} of combined tax. Moving more than that gives some of the saving back, because the receiving spouse starts paying a higher rate.` : "The line is nearly flat, so splitting makes little difference for your incomes."}</span>`;
+  const cap = res.best.amount >= 0 ? res.maxAtoB : res.maxBtoA, atCap = Math.abs(res.best.amount) >= cap - 1;
+  $("chartPlain").innerHTML = `<span>${meaningful ? (atCap ? `The lowest point is the most you're allowed to move: half of the giver's eligible pension, ${money(Math.abs(res.best.amount))}, for ${money(res.best.total)} of combined tax. Every dollar moved up to that limit lowers your tax.` : `The lowest point is the best split: ${money(Math.abs(res.best.amount))} moved, ${money(res.best.total)} of combined tax. Moving more than that gives some of the saving back, because the receiving spouse starts paying a higher rate.`) : "The line is nearly flat, so splitting makes little difference for your incomes."}</span>`;
 
   const el = (x: Spouse) => eligiblePension(x);
   const rows: [string, string, string, boolean?][] = [

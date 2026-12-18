@@ -9,7 +9,7 @@ const YEAR = rates.taxYear;
 const checked = formatDate(P.checked);
 const single = P.spend.lines.reduce((a, l) => a + l.single, 0);
 const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
-const D = { age: 45, retire: 65, life: P.lifeExpectancy, cpp: Math.round(T.cpp.avgNew65), growth: P.defaultReturn };
+const D = { age: 45, retire: 65, life: P.lifeExpectancy, cpp: T.cpp.avgNew65, growth: P.defaultReturn };
 
 const faqs = [
   { q: "How much do I need to retire in Ontario?",
@@ -71,19 +71,19 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
 
         <div class="om-group">
           <h3>What you've saved</h3>
-          <div class="om-field"><label for="rrsp">RRSP or RRIF</label><div class="om-money"><input class="om-input" id="rrsp" inputmode="numeric" value="90,000" autocomplete="off" /></div></div>
-          <div class="om-field"><label for="tfsa">TFSA</label><div class="om-money"><input class="om-input" id="tfsa" inputmode="numeric" value="40,000" autocomplete="off" /></div></div>
-          <div class="om-field"><label for="nonreg">Non-registered</label><div class="om-money"><input class="om-input" id="nonreg" inputmode="numeric" value="10,000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="rrsp">RRSP or RRIF balance</label><div class="om-money"><input class="om-input" id="rrsp" inputmode="numeric" value="90,000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="tfsa">TFSA balance</label><div class="om-money"><input class="om-input" id="tfsa" inputmode="numeric" value="40,000" autocomplete="off" /></div></div>
+          <div class="om-field"><label for="nonreg">Non-registered balance</label><div class="om-money"><input class="om-input" id="nonreg" inputmode="numeric" value="10,000" autocomplete="off" /></div></div>
           <div class="om-field"><label for="gain">Share of non-registered that is gain <output id="gainOut" for="gain">30%</output></label><input class="om-range" id="gain" type="range" min="0" max="1" step="0.05" value="0.3" style={pct(0.3, 0, 1)} /><span class="om-help">Gains are taxed when you sell, at {percent(P.capGainsInclusion, 0)} inclusion.</span></div>
         </div>
 
         <div class="om-group">
           <h3>What you add each year until you retire</h3>
           <div class="om-row2">
-            <div class="om-field"><label for="addRrsp">RRSP</label><div class="om-money"><input class="om-input" id="addRrsp" inputmode="numeric" value="6,000" autocomplete="off" /></div></div>
-            <div class="om-field"><label for="addTfsa">TFSA</label><div class="om-money"><input class="om-input" id="addTfsa" inputmode="numeric" value="3,000" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="addRrsp">Add to RRSP each year</label><div class="om-money"><input class="om-input" id="addRrsp" inputmode="numeric" value="6,000" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="addTfsa">Add to TFSA each year</label><div class="om-money"><input class="om-input" id="addTfsa" inputmode="numeric" value="3,000" autocomplete="off" /></div></div>
           </div>
-          <div class="om-field"><label for="addNonreg">Non-registered</label><div class="om-money"><input class="om-input" id="addNonreg" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">The tax refund on RRSP contributions isn't counted.</span></div>
+          <div class="om-field"><label for="addNonreg">Add to non-registered each year</label><div class="om-money"><input class="om-input" id="addNonreg" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">The tax refund on RRSP contributions isn't counted.</span></div>
         </div>
 
         <div class="om-group">
@@ -91,7 +91,7 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
           <div class="om-field">
             <label for="spending">Spending in retirement <output id="spendKind" for="spending">Starting estimate</output></label>
             <div class="om-money"><input class="om-input" id="spending" inputmode="numeric" value={single.toLocaleString("en-CA")} autocomplete="off" /></div>
-            <span class="om-help">Today's dollars. The breakdown below starts from <a href="/cost-of-living/">our cost of living figures</a>. Change either one.</span>
+            <span class="om-help" id="spendMsg" role="alert" hidden style="color:var(--bad);font-weight:600"></span><span class="om-help">Today's dollars. The breakdown below starts from <a href="/cost-of-living/">our cost of living figures</a>. Change either one.</span>
           </div>
           <details class="om-more" id="breakdown">
             <summary>Break it down</summary>
@@ -107,14 +107,14 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
 
         <div class="om-group">
           <h3>CPP, OAS and pensions</h3>
-          <div class="om-field"><label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(D.cpp)}</output></label><input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="1" value={D.cpp} style={pct(D.cpp, 0, T.cpp.max65)} />
+          <div class="om-field"><label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(D.cpp, 2)}</output></label><input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="0.01" value={D.cpp} style={pct(D.cpp, 0, T.cpp.max65)} />
             <div class="om-ref"><span>Quick pick:</span><button type="button" data-cpp={T.cpp.avgNew65}>The average</button><button type="button" data-cpp={T.cpp.max65}>The maximum</button><a href="/cpp-oas-calculator/">What's mine?</a></div></div>
-          <div class="om-field"><label for="cppStart">Start CPP at <output id="cppStartOut" for="cppStart">65</output></label><input class="om-range" id="cppStart" type="range" min="60" max="70" step="1" value="65" style={pct(65, 60, 70)} /><span class="om-help"><a href="/cpp-when-to-take/">60, 65 or 70? See the break-even.</a></span></div>
-          <div class="om-field"><label for="oasStart">Start OAS at <output id="oasStartOut" for="oasStart">65</output></label><input class="om-range" id="oasStart" type="range" min="65" max="70" step="1" value="65" style={pct(65, 65, 70)} /></div>
+          <div class="om-field"><label for="cppStart">Start CPP at <output id="cppStartOut" for="cppStart">65</output></label><input class="om-range" id="cppStart" type="range" min="60" max="70" step="1" value="65" style={pct(65, 60, 70)} /><div class="om-range-ends" aria-hidden="true"><span>60 (−36%)</span><span>70 (+42%)</span></div><span class="om-help"><a href="/cpp-when-to-take/">60, 65 or 70? See the break-even.</a></span></div>
+          <div class="om-field"><label for="oasStart">Start OAS at <output id="oasStartOut" for="oasStart">65</output></label><input class="om-range" id="oasStart" type="range" min="65" max="70" step="1" value="65" style={pct(65, 65, 70)} /><div class="om-range-ends" aria-hidden="true"><span>65</span><span>70 (+36%)</span></div></div>
           <div class="om-field"><label for="pension">Workplace pension, a year (today's dollars)</label><div class="om-money"><input class="om-input" id="pension" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
           <div class="om-spouse" id="partnerBox" hidden>
             <h3>Your partner</h3>
-            <div class="om-field"><label for="pCpp65">Their CPP at 65, a month <output id="pCpp65Out" for="pCpp65">{money(D.cpp)}</output></label><input class="om-range" id="pCpp65" type="range" min="0" max={T.cpp.max65} step="1" value={D.cpp} style={pct(D.cpp, 0, T.cpp.max65)} /></div>
+            <div class="om-field"><label for="pCpp65">Their CPP at 65, a month <output id="pCpp65Out" for="pCpp65">{money(D.cpp, 2)}</output></label><input class="om-range" id="pCpp65" type="range" min="0" max={T.cpp.max65} step="0.01" value={D.cpp} style={pct(D.cpp, 0, T.cpp.max65)} /></div>
             <div class="om-field"><label for="pPension">Their workplace pension, a year</label><div class="om-money"><input class="om-input" id="pPension" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
             <label class="om-check-row"><input type="checkbox" id="split" checked /> Split pension income to lower our tax</label>
             <p class="om-help">They start CPP and OAS at the same ages you do, and have full OAS.</p>
@@ -140,6 +140,7 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
       </form>
 
       <div class="om-results">
+        <div class="om-note warn" id="msg" role="alert" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
         <div class="om-pills" aria-label="Assumptions you can change">
           <span class="pill">Return <input id="growthIn" inputmode="decimal" value={(D.growth * 100).toFixed(1)} aria-label="Yearly return, percent" /><span class="u">%</span></span>
           <span class="pill">Inflation <input id="inflIn" inputmode="decimal" value={(T.inflation * 100).toFixed(1)} aria-label="Yearly inflation, percent" /><span class="u">%</span></span>
@@ -157,6 +158,7 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
           <p class="om-plain" id="plain"></p>
         </section>
 
+        <div id="body" style="display:contents">
         <section class="om-card is-tint" aria-labelledby="sensH">
           <div class="om-card-head"><h2 id="sensH">What would change this</h2><span class="om-help">Against your plan above</span></div>
           <div class="om-levers" id="levers"></div>
@@ -169,6 +171,7 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
           <div class="om-key"><span><i class="rr"></i>RRSP / RRIF</span><span><i class="tf"></i>TFSA</span><span><i class="nr"></i>Non-registered</span></div>
           <details class="om-more">
             <summary>Year by year</summary>
+            <p class="om-help">Balances are at the end of each year, in today's dollars. Until you retire you add to your savings; from your retirement year (★) you spend from them. "From savings" is what you take out that year.</p>
             <div class="om-sheet-scroll"><table class="om-sheet" id="yrTable">
               <thead><tr><th>Age</th><th class="r">RRSP/RRIF</th><th class="r">TFSA</th><th class="r">Non-reg.</th><th class="r">From savings</th><th class="r">Tax + clawback</th><th class="r">Short by</th></tr></thead>
               <tbody></tbody>
@@ -183,6 +186,7 @@ const money2 = (id: string, label: string, v = "", help = "") => ({ id, label, v
           <div class="om-key"><span><i class="cpp"></i>CPP</span><span><i class="oas"></i>OAS</span><span><i class="gis"></i>GIS</span><span><i class="pen"></i>Pension</span><span><i class="rr"></i>RRSP/RRIF</span><span><i class="nr"></i>Non-registered</span><span><i class="tf"></i>TFSA</span></div>
         </section>
 
+        </div>
         <details class="om-working" id="working">
           <summary>How we got this number <span class="tag">Assumptions</span></summary>
           <div class="om-working-body">

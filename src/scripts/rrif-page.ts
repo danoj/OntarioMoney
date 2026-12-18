@@ -63,13 +63,14 @@ function chart(plan: ReturnType<typeof rrifPlan>, s: State) {
   g += `<path class="ln l4 is-on" d="${path(a)}"/>`;
   const same = plan.rowsChosen.every((r, i) => Math.abs(r.taken - a[i].taken) < 0.5);
   if (!same) g += `<path class="ln l1 is-on" d="${path(b)}"/>`;
-  const mark = (out: number | null, rows: typeof a, cls: string) => {
+  // Each "empty at" note names its line and keeps inside the chart (flips to the left near the right edge)
+  const mark = (out: number | null, rows: typeof a, label: string, row: number, color: string) => {
     if (out === null) return;
-    const i = rows.findIndex((r) => r.age === out);
-    g += `<line class="run" x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${y(0)}"/><text class="runt" x="${Math.min(x(i) + 5, W - 110)}" y="${pt + 12 + (cls === "b" ? 14 : 0)}">${cls === "b" ? "Your amount: " : "Minimum: "}empty at ${out}</text>`;
+    const i = rows.findIndex((r) => r.age === out), left = x(i) > W - 150;
+    g += `<line class="run" x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${y(0)}" style="stroke:${color}"/><text class="runt" x="${left ? x(i) - 5 : x(i) + 5}" y="${pt + 12 + row * 14}" text-anchor="${left ? "end" : "start"}" style="fill:${color}">${label} empty at ${out}</text>`;
   };
-  mark(plan.lastsToChosen, b, "b");
-  if (same) { /* one line only */ } else mark(plan.lastsToMin, a, "a");
+  mark(plan.lastsToChosen, b, same ? "Minimum:" : "Your amount:", 0, same ? "var(--s3)" : "var(--s1)");
+  if (!same) mark(plan.lastsToMin, a, "Minimum:", 1, "var(--s3)");
   svg.innerHTML = `<desc id="curveDesc">RRIF balance from age ${a[0].age} to ${a[n].age}: at the minimum ${plan.lastsToMin ? `it runs out at ${plan.lastsToMin}` : "it lasts past 100"}; at ${money(plan.rowsChosen[0].taken)} a year ${plan.lastsToChosen ? `it runs out at ${plan.lastsToChosen}` : "it lasts past 100"}.</desc>` + g;
 }
 
@@ -82,6 +83,11 @@ function render(opts: { save?: boolean } = {}) {
   $("spouseBox").hidden = !s.spouse;
   const factorAge = s.spouse ? Math.min(s.age, s.spouseAge) : s.age;
   const plan = rrifPlan({ balance: s.balance, age: factorAge, growth: real(s.growth), withdraw: s.withdraw || undefined, other: s.other, oas: s.oas, taxAge: s.age }, R, RT);
+  const warn: string[] = [];
+  if (s.balance <= 0) warn.push("Enter your RRIF balance to see your minimum.");
+  if (s.withdraw > 0 && s.withdraw < plan.minimum - 0.5) warn.push(`You can't take less than the minimum, so we used ${money(plan.minimum)}.`);
+  if (s.spouse && s.spouseAge >= s.age) warn.push("Your spouse isn't younger, so their age doesn't lower your minimum. We used the younger of the two ages.");
+  const mb = $("msg"); mb.hidden = warn.length === 0; (mb.lastElementChild as HTMLElement).textContent = warn.join(" ");
   const taken = plan.rowsChosen[0].taken, bumped = taken > plan.minimum + 0.5;
   const rate = plan.rate;
 
@@ -103,7 +109,9 @@ function render(opts: { save?: boolean } = {}) {
     (cn.lastElementChild as HTMLElement).innerHTML = `This pushes your income over ${money(T.oasRecovery.threshold)}, so about <strong>${money(plan.tax.clawbackChosen)}</strong> of your OAS is clawed back (15% of the extra). <a href="/cpp-oas-calculator/">See how it works.</a>`;
   } else cn.hidden = true;
 
-  $("keyAmt").textContent = bumped ? money(taken) + " a year" : "the minimum";
+  $("keyBump").hidden = !bumped;
+  $("keyAmt").textContent = `Your amount: ${money(taken)} a year, same in today's dollars every year`;
+  $("keyMin").textContent = bumped ? "Minimum only (the CRA percentage each year)" : "The minimum each year";
   chart(plan, s);
   const mid = plan.rowsMin.find((r) => r.age === 85);
   $("chartPlain").innerHTML = `<span>${plan.lastsToMin === null ? `At the minimum, your RRIF never runs out: the percentage rises each year, so it always leaves some.` : `At the minimum the RRIF is empty at ${plan.lastsToMin}.`}${mid ? ` At 85 it would hold about ${money(mid.start)}.` : ""}${bumped ? (plan.lastsToChosen ? ` At ${money(taken)} a year it runs out at ${plan.lastsToChosen}.` : ` At ${money(taken)} a year it still lasts past 100.`) : ""} Growth is ${percent(s.growth, 1)} less ${percent(T.inflation, 0)} inflation.</span>`;
