@@ -1377,3 +1377,46 @@ a.om-ext::after { content: "↗"; display: inline-block; margin-left: 2px; font-
 .om-yt b { font-weight: 600; font-size: var(--t-sm); }
 .om-yt small { font-size: var(--t-xs, .8125rem); color: #4a5b63; }
 @media print { .om-yt { display: none; } }
+
+/* ---------- Retirement cluster: CPP timing, RRIF, pension splitting, planner ---------- */
+.om-periods .s { font-size: var(--t-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.om-periods.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.om-periods.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.om-periods > div.is-best .v { color: var(--keep); }
+@media (max-width: 560px) { .om-periods.three > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); } }
+.om-lines .l5 { stroke: var(--s4); fill: var(--s4); }
+.om-lines .dot { stroke: var(--surface); stroke-width: 2; }
+.om-lines .endlb { font-size: 11px; font-weight: 700; }
+.om-lines .endlb.c1 { fill: var(--s1); } .om-lines .endlb.c2 { fill: var(--s2); } .om-lines .endlb.c3 { fill: var(--s3); } .om-lines .endlb.c4 { fill: var(--ink); }
+.om-lines .l4.ln, .om-lines .l5.ln { opacity: .9; }
+.om-lines .bar { fill: var(--s1); opacity: .9; } .om-lines .bar.min { fill: var(--ink-3); opacity: .55; }
+.om-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 560px) { .om-two { grid-template-columns: minmax(0, 1fr); } }
+.om-pct { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; font-variant-numeric: tabular-nums; font-size: var(--t-sm); }
+.om-pct div { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 6px; background: var(--surface-2); }
+.om-pct div.now { background: var(--brand-soft); font-weight: 700; outline: 2px solid var(--brand); }
+.om-pct b { font-weight: 600; color: var(--ink-3); }
+.om-spouse.on { background: var(--surface-2); }
+.om-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.om-pills .pill { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 10px; }
+.om-pills .pill input { width: 4.2em; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; border: 0; background: transparent; color: var(--brand); padding: 2px 0; text-align: right; }
+.om-pills .pill span.u { color: var(--ink-3); padding-right: 4px; }
+.om-group { border-top: 1px solid var(--line-2); padding-top: var(--sp-4); display: grid; gap: var(--sp-4); }
+.om-group > h3 { font-size: var(--t-sm); font-weight: 700; color: var(--ink); }
+.om-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.om-areas { width: 100%; height: auto; display: block; overflow: visible; }
+.om-areas .grid { stroke: var(--grid, var(--line-2)); stroke-width: 1; }
+.om-areas .ax { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.om-areas .a-rrsp { fill: var(--s4); opacity: .9; } .om-areas .a-tfsa { fill: var(--s1); opacity: .9; } .om-areas .a-nr { fill: var(--s3); opacity: .9; }
+.om-areas .mark { stroke: var(--ink); stroke-dasharray: 3 4; stroke-width: 1.2; }
+.om-areas .markt { font-size: 11px; font-weight: 700; fill: var(--ink); }
+.om-areas .run { stroke: var(--bad); stroke-dasharray: 3 4; stroke-width: 1.5; } .om-areas .runt { font-size: 11px; font-weight: 700; fill: var(--bad); }
+.om-key i.nr { background: var(--s3); } .om-key i.tf { background: var(--s1); } .om-key i.rr { background: var(--s4); }
+.om-stackbar .nr { background: var(--s3); } .om-stackbar .tf { background: var(--s1); } .om-stackbar .rr { background: var(--s4); } .om-stackbar .pn { background: var(--s3); }
+.om-verdict .bad { color: var(--bad); } .om-verdict .good { color: var(--keep); }
+.om-spendsum { display: flex; justify-content: space-between; font-weight: 700; font-variant-numeric: tabular-nums; padding-top: var(--sp-2); border-top: 1px solid var(--line); }
+.om-gohub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 760px) { .om-gohub { grid-template-columns: minmax(0, 1fr); } }
+.om-split-range { display: grid; gap: var(--sp-2); }
+.om-morelinks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-sm); color: var(--ink-2); align-items: baseline; }
+.om-morelinks a { color: var(--brand); font-weight: 600; padding-block: 8px; }

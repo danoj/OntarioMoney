@@ -1,0 +1,152 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { cppTiming } from "../../lib/calc/retirement-plan";
+import type { RetirementRules } from "../../lib/calc/retirement";
+import { formatDate, money, percent } from "../../lib/site";
+
+const RT = rates.retirement as unknown as RetirementRules;
+const T = rates.retirement;
+const YEAR = rates.taxYear;
+const checked = formatDate(T.checked);
+const at65 = Math.round(T.cpp.avgNew65);
+const life = T.planner.lifeExpectancy;
+const t = cppTiming(at65, 65, life, RT);
+const mx = cppTiming(T.cpp.max65, 65, life, RT);
+const be = (a: number, b: number) => t.breakEven.find((x) => x.early === a && x.late === b)!.age;
+const be6065 = be(60, 65), be6570 = be(65, 70), be6070 = be(60, 70);
+const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+
+const faqs = [
+  { q: "Is it better to take CPP at 60, 65 or 70?",
+    a: `It depends on how long you live, which no one knows. Each month before 65 cuts your pension by 0.6% (36% less at 60). Each month after 65 adds 0.7% (42% more at 70). Waiting from 65 to 70 pays off in total if you live past about ${be6570.toFixed(1)}; taking it at 60 instead of 65 stays ahead only until about ${be6065.toFixed(1)}. Health, family history, other income and whether you need the money now matter as much as the math.` },
+  { q: "What is the CPP break-even age?",
+    a: `It's the age where the total CPP you've received from starting later catches up with the total from starting earlier. The later start pays more each month but starts with nothing, so it has to make up the months you skipped. For 65 versus 70 that's about ${be6570.toFixed(1)}, for 60 versus 65 about ${be6065.toFixed(1)}, and for 60 versus 70 about ${be6070.toFixed(1)}. The break-even ages are the same for everyone, whatever your pension amount.` },
+  { q: "How much does CPP go down if I take it at 60?",
+    a: `By 0.6% for every month before 65, so 36% at 60. If your pension at 65 would be ${money(t.cards[1].monthly, 2)} a month, at 60 you'd get ${money(t.cards[0].monthly, 2)}. That's for life: it doesn't go back up at 65, except for yearly inflation increases.` },
+  { q: "How much does CPP go up if I wait until 70?",
+    a: `By 0.7% for every month after 65, so 42% at 70. The same ${money(t.cards[1].monthly, 2)} at 65 becomes ${money(t.cards[2].monthly, 2)} a month at 70. Nothing more is added after 70, so there is no reason to wait longer.` },
+  { q: `What is the maximum CPP in ${YEAR}?`,
+    a: `For a pension starting at 65 in January ${YEAR}, the most is ${money(T.cpp.max65, 2)} a month. At 60 it's ${money(mx.cards[0].monthly, 2)} and at 70 it's ${money(mx.cards[2].monthly, 2)}. The average new pension at 65 was ${money(T.cpp.avgNew65, 2)} (${T.cpp.avgAsOf}). Your own number is on your CPP Statement of Contributions in My Service Canada Account.` },
+  { q: "Does the break-even include tax?",
+    a: "No. This page compares pre-tax CPP, because CPP is taxed like other income and the same share comes off both choices. A bigger pension can push you into a higher tax bracket or raise the OAS clawback. The CPP and OAS calculator shows your income after tax." },
+  { q: "What if I invest the CPP I take early?",
+    a: "Break-even ages here assume you spend the money and use no investment growth. If you take CPP at 60 and invest it at 5%, the break-even moves later, because the early dollars grow too. The reverse also holds: if you'd have to sell investments to bridge the gap while you wait, waiting costs you that growth." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "When to take CPP: 60, 65 or 70 break-even calculator", url: "https://ontariomoney.ca/cpp-when-to-take/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "See your CPP at 60, 65 and 70, the break-even age where waiting pays off, and the total you'd collect to your life expectancy." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`When to Take CPP: 60, 65 or 70? Break-Even Ages`}
+  description={`Take CPP at 60, 65 or 70? See your monthly pension, the break-even age (about ${Math.round(be6570)} for 70 vs 65) and your lifetime total. Checked ${checked}.`}
+  current="cpp-when"
+  jsonLd={jsonLd}
+  source={`CPP rules from Service Canada (0.6% a month early, 0.7% a month late), amounts as of ${T.cpp.avgAsOf}, checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">CPP a month</span><strong id="pinVal">{money(t.monthly)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">CPP timing · {YEAR}</span>
+      <h1>When should I take CPP: 60, 65 or 70?</h1>
+      <p class="lede">See what each start age pays a month, how much you'd collect in total, and the age where waiting breaks even. Move the slider; the answer updates as you go.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(at65)}</output></label>
+          <input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="1" value={at65} style={pct(at65, 0, T.cpp.max65)} />
+          <div class="om-ref"><span>Quick pick:</span><button type="button" data-cpp={T.cpp.avgNew65}>Use the average, {money(T.cpp.avgNew65, 2)}</button><button type="button" data-cpp={T.cpp.max65}>Use the maximum, {money(T.cpp.max65, 2)}</button></div>
+          <p class="om-help">Your own number is on your CPP Statement of Contributions in My Service Canada Account. Break-even ages don't depend on it.</p>
+        </div>
+        <div class="om-field">
+          <label for="start">Start CPP at <output id="startOut" for="start">65</output></label>
+          <input class="om-range" id="start" type="range" min="60" max="70" step="1" value="65" style={pct(65, 60, 70)} />
+          <div class="om-range-ends" aria-hidden="true"><span>60 (−36%)</span><span>65</span><span>70 (+42%)</span></div>
+        </div>
+        <div class="om-field">
+          <label for="life">You live to <output id="lifeOut" for="life">{life}</output></label>
+          <input class="om-range" id="life" type="range" min="70" max="100" step="1" value={life} style={pct(life, 70, 100)} />
+          <div class="om-range-ends" aria-hidden="true"><span>70</span><span>100</span></div>
+          <span class="om-help">Nobody knows this. Try 80, 90 and 95 to see how the answer moves. {life} is a common planning age.</span>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rules checked {checked}</span><span>Your number: CPP at 65</span><a href={rates.sources.cpp.url} rel="noopener" target="_blank">Source: Service Canada</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">Starting CPP at 65 pays</span>
+            <span class="big"><span id="heroVal">{money(t.monthly)}</span></span>
+            <span id="heroSub">a month, the same as the pension at 65.</span></p>
+          <p class="om-verdict" id="verdict"></p>
+          <div class="om-periods three" id="cards"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <section class="om-card is-feature" aria-labelledby="chartH">
+          <div class="om-card-head"><h2 id="chartH">Total CPP collected, by age</h2><span class="om-help">Before tax, today's dollars</span></div>
+          <svg class="om-lines" id="curve" viewBox="0 0 640 280" role="img" aria-labelledby="curveDesc"><desc id="curveDesc">Total CPP collected by age for starting at 60, 65 and 70.</desc></svg>
+          <div class="om-key"><span><i style="background:var(--s3)"></i>Start at 60</span><span><i style="background:var(--s1)"></i>Start at 65</span><span><i style="background:var(--s2)"></i>Start at 70</span><span id="keyPick"><i style="background:var(--ink)"></i>Your pick</span></div>
+          <p class="om-plain" id="chartPlain"></p>
+          <details class="om-more">
+            <summary>Year by year</summary>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="yrTable">
+              <thead><tr><th>Age</th><th class="r">Start at 60</th><th class="r">Start at 65</th><th class="r">Start at 70</th><th class="r" id="yrPick">Your pick</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </details>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">CPP is adjusted for inflation every January, so we show everything in today's dollars and add no growth. Break-even age = (later pension × later start − earlier pension × earlier start) ÷ (later pension − earlier pension). Rounding: monthly pensions are rounded to the cent, totals are not rounded until shown. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/cpp-oas-calculator/"><span class="t">Your CPP, OAS and GIS after tax</span><span class="d">Everything the government pays you, and what's left after tax and the OAS clawback.</span></a>
+            <a href="/retirement-planner/"><span class="t">Will your savings last?</span><span class="d">Put CPP timing into a full plan with your RRSP, TFSA and spending.</span></a>
+            <a href="/rrsp-vs-tfsa/"><span class="t">RRSP or TFSA to bridge the years?</span><span class="d">If you wait for CPP, this is where the money in between could come from.</span></a>
+            <a href="/rrif-minimum-withdrawal/"><span class="t">What does your RRIF have to pay?</span><span class="d">Minimum withdrawals by age, and the tax on them.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How CPP timing works</h2>
+      <p>You can start the Canada Pension Plan any time from 60 to 70. The standard age is 65. Take it earlier and the pension is <strong>0.6% smaller for every month before 65</strong>, so 36% smaller at 60. Take it later and it's <strong>0.7% bigger for every month after 65</strong>, so 42% bigger at 70. The change is permanent, and CPP is raised each January for inflation.</p>
+      <p>On the average new pension of {money(T.cpp.avgNew65, 2)} at 65, that's {money(t.cards[0].monthly, 2)} at 60 and {money(t.cards[2].monthly, 2)} at 70. On the maximum of {money(T.cpp.max65, 2)}, it's {money(mx.cards[0].monthly, 2)} at 60 and {money(mx.cards[2].monthly, 2)} at 70.</p>
+      <h2>The break-even ages</h2>
+      <p>A bigger pension that starts later has to catch up on the months you didn't collect. If you live past <strong>{be6570.toFixed(1)}</strong>, taking CPP at 70 pays more in total than taking it at 65. Taking it at 60 beats 65 only until about <strong>{be6065.toFixed(1)}</strong>. Between 60 and 70 the lines cross at about {be6070.toFixed(1)}. Because every start age is a fixed percent of the pension at 65, these ages are the same for everyone.</p>
+      <h3>What the break-even leaves out</h3>
+      <p><strong>Health and family history</strong> matter more than any formula. <strong>Tax</strong> matters too: CPP is taxable, and a bigger pension can raise your tax and the <a href="/cpp-oas-calculator/">OAS clawback</a>. If you'd need to sell investments to cover the years before a later start, the lost growth cuts into what waiting gains. A <strong>surviving spouse</strong> can get part of a CPP survivor's pension, which can favour the higher earner waiting. Low-income seniors who may qualify for the Guaranteed Income Supplement should check it first: a bigger CPP lowers your GIS, by about 50 cents for each extra dollar for a single person.</p>
+      <p class="om-help">Sources: <a href={rates.sources.cpp.url} rel="noopener" target="_blank">Service Canada, CPP payment amounts</a> and the CPP early and late start adjustments; <a href={rates.sources.oasAmounts.url} rel="noopener" target="_blank">ESDC, CPP and OAS statistics</a>. Checked {checked}. Amounts update each January and average amounts each quarter; we re-check them then.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initCppWhenPage } from "../../scripts/cpp-when-page";
+  initCppWhenPage();
+</script>

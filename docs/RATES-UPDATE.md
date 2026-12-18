@@ -9,3 +9,7 @@ When: late November (CRA publishes next year's indexation), January 1 (new tax y
 5. Point the pages at the new year's file and rebuild.
 
 Known 2027 changes already announced (CRA T4127, 2027 edition): base CPP employee rate drops from 4.95% to 4.75% on January 1, 2027; Ontario surtax thresholds $5,940 / $7,603; Ontario tax reduction basic amount $306; federal basic personal amount $16,879 (min $15,214). Re-check all of these against the 2027 T4032-ON before using them.
+
+## Retirement cluster (added 2026-12-18)
+
+The pages /cpp-when-to-take/, /rrif-minimum-withdrawal/, /pension-income-splitting/ and /retirement-planner/ read `retirement` in the rates file (CPP rules and amounts, RRIF factors, GIS/OAS, pension credit amounts) and `retirement.planner` (capital gains inclusion 0.5, default return, life expectancy, retiree spending defaults with their source labels). Re-check in January (new tax year and CPP max), and OAS/GIS each quarter. The CPP break-even ages never change unless the 0.6% / 0.7% monthly rules do.

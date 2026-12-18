@@ -174,8 +174,9 @@ describe("admin lock", () => {
 });
 
 describe("where the board appears", () => {
-  it("is on the homepage and the 12 adult tools", () => {
-    expect(Object.keys(boardPages)).toHaveLength(13);
+  it("is on the homepage, the 12 adult tools and the 4 retirement pages", () => {
+    expect(Object.keys(boardPages)).toHaveLength(17);
+    for (const [path, slug] of [["/cpp-when-to-take/", "cpp-when"], ["/rrif-minimum-withdrawal/", "rrif"], ["/pension-income-splitting/", "split"], ["/retirement-planner/", "planner"]]) expect(boardSlugFor(path)).toBe(slug);
     expect(boardSlugFor("/heloc-calculator/")).toBe("heloc");
     expect(boardSlugFor("/fhsa-room/")).toBe("fhsa");
     expect(boardSlugFor("/cpp-oas-calculator/")).toBe("cpp-oas");

@@ -16,6 +16,10 @@ export const boardPages: Record<string, string> = {
   "/house-hack-calculator/": "hack",
   "/fhsa-room/": "fhsa",
   "/cpp-oas-calculator/": "cpp-oas",
+  "/cpp-when-to-take/": "cpp-when",
+  "/rrif-minimum-withdrawal/": "rrif",
+  "/pension-income-splitting/": "split",
+  "/retirement-planner/": "planner",
   "/mortgage-renewal-calculator/": "renewal",
   "/heloc-calculator/": "heloc",
 };
@@ -33,6 +37,10 @@ export const boardPageNames: Record<string, string> = {
   hack: "House hack",
   fhsa: "FHSA calculator",
   "cpp-oas": "CPP and OAS",
+  "cpp-when": "When to take CPP",
+  rrif: "RRIF minimum withdrawal",
+  split: "Pension income splitting",
+  planner: "Retirement planner",
   renewal: "Mortgage renewal",
   heloc: "HELOC",
 };
