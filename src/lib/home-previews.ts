@@ -127,7 +127,7 @@ export const fhsa = (() => {
 
 // ---------- P10 CPP + OAS (single, average new CPP, start both at 65, $200,000 saved, $40,000 a year) ----------
 import { drawdown, yearAt, cppAt, oasAt, type RetirementRules } from "./calc/retirement";
-export const retirementDefaults = { cpp65: Math.round(rates.retirement.cpp.avgNew65), cppStart: 65, oasStart: 65, years: 40, pension: 0, work: 0, balance: 200000, spending: 40000, growth: 0.05 };
+export const retirementDefaults = { cpp65: rates.retirement.cpp.avgNew65, cppStart: 65, oasStart: 65, years: 40, pension: 0, work: 0, balance: 200000, spending: 40000, growth: 0.05 };
 export const retirement = (() => {
   const RT = rates.retirement as unknown as RetirementRules, d = retirementDefaults;
   const you = { cpp65: d.cpp65, cppStart: 65, oasStart: 65, yearsInCanada: 40, pension: 0, work: 0 };

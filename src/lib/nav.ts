@@ -35,13 +35,15 @@ const band = (b: string, label = `Grade${b.length > 2 ? "s" : ""} ${b}`): NavLin
 const earn: NavCard = {
   id: "earn",
   label: "Earn & save",
-  chip: "4 tools",
-  tagline: "Pay, tax, the accounts that grow what you keep, and what you'll get in retirement.",
+  chip: "6 tools",
+  tagline: "Pay, tax, and the accounts that grow what you keep.",
   links: [
     tool("salary", { badge: "Start here", blurb: "Ontario tax, CPP and EI on any salary: what actually lands in your account" }),
     tool("rrsp-tfsa", { blurb: "Which account leaves you with more, side by side in after-tax dollars" }),
+    tool("rrsp-refund", { badge: "New", blurb: "How much refund an RRSP contribution gets you, bracket by bracket, with the real Ontario tax" }),
     tool("tfsa", { blurb: "Your contribution room today, rebuilt year by year from 2009" }),
     tool("cpp-oas", { badge: "New", blurb: "CPP at 60, 65 or 70, OAS after the clawback, GIS, and your retirement income after tax" }),
+    { id: "col", label: "Cost of living by city", href: "/cost-of-living/", badge: "New", blurb: "A month in your Ontario city, line by line, and what moving would change" },
   ],
   spotlight: {
     eyebrow: "Start here",
@@ -53,6 +55,30 @@ const earn: NavCard = {
   foot: { lead: "New to this?", links: [
     { id: "salary", label: "Start with your take-home pay", href: "/salary-after-tax-ontario/" },
     { id: "tfsa", label: "Then check your TFSA room", href: "/tfsa-room/" },
+  ] },
+};
+
+const retire: NavCard = {
+  id: "retire",
+  label: "Retirement",
+  chip: "5 tools",
+  tagline: "What CPP and OAS pay, when to take them, and whether your savings last.",
+  links: [
+    tool("planner", { badge: "New", blurb: "Will your RRSP, TFSA, CPP and OAS last? On track or short, and what would close the gap" }),
+    tool("cpp-oas", { blurb: "CPP at 60, 65 or 70, OAS after the clawback, GIS, and your retirement income after tax" }),
+    tool("cpp-when", { badge: "New", blurb: "The break-even age for starting CPP at 60, 65 or 70, with your lifetime total" }),
+    tool("rrif", { badge: "New", blurb: "This year's minimum from your RRIF by age, and the tax on it" }),
+    tool("split", { badge: "New", blurb: "How much tax a couple saves by moving up to half of a pension to the other spouse" }),
+  ],
+  spotlight: {
+    eyebrow: "Start here",
+    title: "Will my savings last?",
+    text: "Put in your savings, retirement age and spending. See if you're on track, the monthly gap or surplus, and what would change it.",
+    cta: { label: "Open the retirement planner", href: "/retirement-planner/" },
+  },
+  foot: { lead: "Close to retiring?", links: [
+    { id: "cpp-when", label: "When to take CPP", href: "/cpp-when-to-take/" },
+    { id: "rrif", label: "Your RRIF minimum", href: "/rrif-minimum-withdrawal/" },
   ] },
 };
 
@@ -95,6 +121,7 @@ const kids: NavCard = {
     { id: "interest", label: "Simple vs compound interest", href: "/kids/compound-interest-calculator/", blurb: "Grades 7 to 8: watch interest earn interest, year by year" },
     { id: "paycheque", label: "First paycheque", href: "/kids/first-paycheque-calculator/", blurb: "Grade 9: gross vs net, and where CPP, EI and tax go" },
     { id: "practice-test", label: "Grade 10 practice test", href: "/kids/financial-literacy-practice-test/", blurb: "For the financial literacy graduation requirement" },
+    { id: "grade-10-test", label: "Grade 10 test guide", href: "/kids/grade-10-financial-literacy-test/", blurb: "What is on the test, the 70% pass mark and a one-week plan" },
     { id: "kids", label: "All kids' tools", href: "/kids/", blurb: "The full hub: every tool, tagged to its Ontario curriculum expectation" },
   ],
   spotlight: {
@@ -110,8 +137,31 @@ const kids: NavCard = {
   ] },
 };
 
-/** Main menu: the three headings, same groups as the home page. */
-export const mainNav: NavEntry[] = [earn, home, kids];
+const baby: NavCard = {
+  id: "baby",
+  label: "New baby",
+  chip: "4 tools",
+  tagline: "Leave pay, child benefits and first-year costs, with this year's government amounts.",
+  links: [
+    { id: "ei", label: "EI maternity and parental benefits", href: "/ei-parental-benefits/", badge: "New", blurb: "Weekly amount and total, standard 55% against extended 33%, for one parent or two" },
+    { id: "ccb", label: "Canada Child Benefit", href: "/canada-child-benefit/", badge: "New", blurb: "Your monthly CCB plus the Ontario Child Benefit, from your family income" },
+    { id: "costs", label: "First-year baby costs", href: "/baby-first-year-costs/", badge: "New", blurb: "Child care, gear and the pay you give up on leave, line by line" },
+    { id: "planner", label: "Parental leave planner", href: "/parental-leave-planner/", badge: "New", blurb: "Your household's money month by month while each parent is off" },
+  ],
+  spotlight: {
+    eyebrow: "Start here",
+    title: "What will leave pay actually be?",
+    stat: { k: "On a $65,000 salary", v: "$688 a week", s: "55% of pay on standard EI, for up to 50 weeks with maternity" },
+    text: "Try your own pay and weeks, then see the child benefits on top.",
+    cta: { label: "Work out your EI leave", href: "/ei-parental-benefits/" },
+  },
+  foot: { lead: "Saving for school?", links: [
+    { id: "resp", label: "RESP calculator", href: "/kids/resp-calculator/" },
+  ] },
+};
+
+/** Main menu: the headings, same groups as the home page. */
+export const mainNav: NavEntry[] = [earn, retire, home, baby, kids];
 
 /** Kids cluster menu (its own nav and tone, plan v1.7 §14): the grade card plus plain links. */
 const kidsBands: NavCard = {
@@ -125,6 +175,7 @@ const kidsBands: NavCard = {
     { ...band("7–8"), blurb: "Exchange rates, interest and a plan" },
     { ...band("9"), blurb: "Interest formulas, cars and budgets" },
     { id: "practice-test", label: "Grade 10", href: "/kids/financial-literacy-practice-test/", blurb: "Financial literacy practice test" },
+    { id: "grade-10-test", label: "Grade 10 test guide", href: "/kids/grade-10-financial-literacy-test/", blurb: "What is on the test and a one-week plan" },
     { ...band("11–12"), blurb: "Annuities and the cost of a car" },
   ],
   spotlight: {

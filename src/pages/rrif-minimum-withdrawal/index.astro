@@ -1,0 +1,184 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { rrifPlan } from "../../lib/calc/retirement-plan";
+import type { RetirementRules } from "../../lib/calc/retirement";
+import type { RatesYear } from "../../lib/calc/salary";
+import { formatDate, money, percent } from "../../lib/site";
+
+const R = rates as unknown as RatesYear;
+const RT = rates.retirement as unknown as RetirementRules;
+const T = rates.retirement;
+const YEAR = rates.taxYear;
+const checked = formatDate(T.checked);
+const D = { balance: 250000, age: 72, other: 30000 };
+const p = rrifPlan({ balance: D.balance, age: D.age, growth: 0.03, other: D.other, taxAge: D.age }, R, RT);
+const f = (a: number) => percent(T.rrifFactors[String(a)] as number, 2);
+const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+
+const faqs = [
+  { q: "What is the RRIF minimum withdrawal?",
+    a: `The least you must take out of your RRIF each year. It's your balance on January 1 times a percentage set by the CRA for your age on January 1: ${f(71)} at 71, ${f(75)} at 75, ${f(80)} at 80, ${f(90)} at 90 and 20% from 95. Before 71 the percentage is 1 divided by (90 minus your age), so ${percent(1 / 25, 2)} at 65.` },
+  { q: "When do I have to convert my RRSP to a RRIF?",
+    a: "By December 31 of the year you turn 71. After that you can't keep contributing to the RRSP. You can convert earlier, at any age, and you can also turn it into an annuity or cash it in (and pay the tax). Most people open a RRIF so they can keep the money invested." },
+  { q: "When is the first RRIF payment due?",
+    a: "There is no minimum in the year you open the RRIF. The first minimum is due in the following year, based on your balance on January 1 of that year and your age that day." },
+  { q: "Can I use my younger spouse's age?",
+    a: "Yes. When you set up the RRIF, you can choose to base the minimum on your spouse's or common-law partner's age if they're younger. A younger age means a lower percentage, so you take out less and the money lasts longer. The choice has to be made before the first payment and can't be changed after." },
+  { q: "Is the RRIF minimum taxed?",
+    a: "Yes. Every RRIF withdrawal is taxable income. The institution withholds tax only on the part above the minimum (10% on up to $5,000, 20% above that, 30% over $15,000 outside Quebec), so you may owe more at tax time. At 65 and over the first $2,000 of it also qualifies for the pension income credit. It also counts toward the OAS clawback and lowers GIS." },
+  { q: "Can I take more than the minimum?",
+    a: "Yes, as much as you like. Withdrawals above the minimum have tax withheld at source, and a bigger withdrawal can push you into a higher bracket or into the OAS clawback. Taking more only makes sense if you need the money, or to even out your income over the years." },
+  { q: "Do I have to remember to take the minimum?",
+    a: "Your RRIF issuer (the bank or advisor that holds it) sets up the payments with you and works out the minimum from your balance and age. You choose how often it's paid and whether you take cash or investments, which are taxed the same way." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "RRIF minimum withdrawal calculator", url: "https://ontariomoney.ca/rrif-minimum-withdrawal/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "This year's minimum RRIF withdrawal for your balance and age, the tax on it, and how long your RRIF lasts if you take the minimum or more." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`RRIF Minimum Withdrawal Calculator and Table by Age`}
+  description={`Your RRIF minimum for ${YEAR}: ${f(71)} at 71 rising to 20% at 95, the tax on it, and how long your balance lasts. CRA factors, checked ${checked}.`}
+  current="rrif"
+  jsonLd={jsonLd}
+  source={`RRIF minimum percentages from the Canada Revenue Agency's prescribed factors, tax rules from the CRA, checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">RRIF minimum</span><strong id="pinVal">{money(p.minimum)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">RRIF · {YEAR}</span>
+      <h1>How much must I take out of my RRIF this year?</h1>
+      <p class="lede">Your minimum withdrawal from your balance and age, the tax on it, and how long the money lasts at the minimum or a bigger withdrawal.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <label for="balance">RRIF balance on January 1</label>
+          <div class="om-money"><input class="om-input" id="balance" inputmode="numeric" value={D.balance.toLocaleString("en-CA")} autocomplete="off" /></div>
+        </div>
+        <div class="om-field">
+          <label for="age">Your age on January 1 <output id="ageOut" for="age">{D.age}</output></label>
+          <input class="om-range" id="age" type="range" min="55" max="95" step="1" value={D.age} style={pct(D.age, 55, 95)} />
+          <div class="om-range-ends" aria-hidden="true"><span>55</span><span>95</span></div>
+        </div>
+        <div class="om-field">
+          <label class="om-check-row"><input type="checkbox" id="useSpouse" /> Use my younger spouse's age</label>
+          <div id="spouseBox" hidden>
+            <label for="spouseAge" style="display:flex;justify-content:space-between;font-size:var(--t-sm);font-weight:600">Their age on January 1 <output id="spouseOut" for="spouseAge">{D.age - 3}</output></label>
+            <input class="om-range" id="spouseAge" type="range" min="40" max="95" step="1" value={D.age - 3} style={pct(D.age - 3, 40, 95)} />
+          </div>
+        </div>
+        <div class="om-field">
+          <label for="other">Your other income this year (CPP, OAS, pensions)</label>
+          <div class="om-money"><input class="om-input" id="other" inputmode="numeric" value={D.other.toLocaleString("en-CA")} autocomplete="off" /></div>
+          <span class="om-help">Used only to estimate the tax on your RRIF money. It's your tax on top of this income.</span>
+        </div>
+        <div class="om-field">
+          <label for="withdraw">You'd rather take out, a year</label>
+          <div class="om-money"><input class="om-input" id="withdraw" inputmode="numeric" placeholder="The minimum" autocomplete="off" /></div>
+          <div class="om-ref"><span>Try:</span><button type="button" data-mult="1">The minimum</button><button type="button" data-mult="1.25">+25%</button><button type="button" data-mult="1.5">+50%</button><button type="button" data-mult="2">Double</button></div>
+          <span class="om-help">Leave blank for the minimum. Never less than the minimum.</span>
+        </div>
+        <details class="om-more" id="more">
+          <summary>Growth, OAS</summary>
+          <div class="om-more-body">
+            <div class="om-field">
+              <label for="growth">Yearly growth on the RRIF <output id="growthOut" for="growth">{percent(T.planner.defaultReturn, 1)}</output></label>
+              <input class="om-range" id="growth" type="range" min="0" max="0.1" step="0.0025" value={T.planner.defaultReturn} style={pct(T.planner.defaultReturn, 0, 0.1)} />
+              <span class="om-help">We take off {percent(T.inflation, 0)} inflation so every figure is in today's dollars.</span>
+            </div>
+            <div class="om-field">
+              <label for="oas">Of your other income, how much is OAS?</label>
+              <div class="om-money"><input class="om-input" id="oas" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+              <span class="om-help">Only matters above {money(T.oasRecovery.threshold)} of income, where OAS is clawed back.</span>
+            </div>
+          </div>
+        </details>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>CRA factors checked {checked}</span><a href={rates.sources.rrif.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">Your RRIF minimum this year is</span>
+            <span class="big"><span id="heroVal">{money(p.minimum)}</span></span>
+            <span id="heroSub">{percent(p.rate, 2)} of {money(D.balance)} at age {D.age}. About {money(p.tax.onMinimum)} of tax and clawback on it.</span></p>
+          <div class="om-periods two" id="cards"></div>
+          <p class="om-plain" id="plain"></p>
+          <div class="om-note warn" id="msg" role="alert" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+          <div class="om-note warn" id="clawNote" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <section class="om-card is-feature" aria-labelledby="chartH">
+          <div class="om-card-head"><h2 id="chartH">What's left in your RRIF</h2><span class="om-help">Today's dollars</span></div>
+          <svg class="om-lines" id="curve" viewBox="0 0 640 260" role="img" aria-labelledby="curveDesc"><desc id="curveDesc">RRIF balance by age at the minimum and at your chosen withdrawal.</desc></svg>
+          <div class="om-key"><span><i style="background:var(--s3)"></i><span id="keyMin">The minimum each year</span></span><span id="keyBump" hidden><i style="background:var(--s1)"></i><span id="keyAmt">Your amount</span></span></div>
+          <p class="om-plain" id="chartPlain"></p>
+          <details class="om-more">
+            <summary>Year by year</summary>
+            <div class="om-sheet-scroll"><table class="om-sheet" id="yrTable">
+              <thead><tr><th>Age</th><th class="r">Starts at</th><th class="r">Minimum %</th><th class="r">Minimum</th><th class="r">You take</th><th class="r">Ends at</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </details>
+        </section>
+
+        <section class="om-card" aria-labelledby="tblH">
+          <div class="om-card-head"><h2 id="tblH">Minimum percentage by age</h2><span class="om-help">Age on January 1, from the CRA</span></div>
+          <div class="om-pct" id="pctTable">
+            {p.table.map((r) => <div data-age={r.age}><b>{r.age}</b><span>{percent(r.rate, 2)}</span></div>)}
+          </div>
+          <p class="om-help">Under 71 the percentage is 1 ÷ (90 − age). From 71 it follows the CRA's prescribed table, ending at 20% from 95.</p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Tax uses {YEAR} federal and Ontario rates with the age amount, pension credit, surtax and Health Premium, as on the CPP and OAS calculator. The tax shown is what your RRIF money adds: your tax with it, minus your tax without it. Growth is after inflation ({percent(T.inflation, 0)}), so the balance is in today's dollars. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/rrsp-tax-refund-calculator/"><span class="t">How big is your RRSP refund?</span><span class="d">What a contribution gets back in Ontario tax, bracket by bracket.</span></a>
+            <a href="/rrsp-vs-tfsa/"><span class="t">RRSP or TFSA before you reach 71?</span><span class="d">TFSA withdrawals aren't income, so they don't count for the clawback or GIS.</span></a>
+            <a href="/pension-income-splitting/"><span class="t">Split RRIF income with your spouse</span><span class="d">At 65 and over, up to half of it can be taxed on their return.</span></a>
+            <a href="/cpp-oas-calculator/"><span class="t">Your CPP, OAS and GIS after tax</span><span class="d">See how RRIF income stacks on your government pensions.</span></a>
+            <a href="/retirement-planner/"><span class="t">Will your savings last?</span><span class="d">The RRIF minimums built into a full retirement plan.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How RRIF minimums work</h2>
+      <p>A RRIF (registered retirement income fund) is where an RRSP goes to be paid out. You have to convert your RRSP by <strong>December 31 of the year you turn 71</strong>. From the year after you open it, you must take out at least a minimum every year. The minimum is your <strong>balance on January 1 times a percentage for your age on January 1</strong>. It starts at {f(71)} at 71, passes {f(80)} at 80 and {f(90)} at 90, and stays at 20% from 95.</p>
+      <p>If your spouse or common-law partner is younger, you can base the percentage on their age instead. A younger age means a smaller percentage, so you take out less and the RRIF lasts longer. The choice has to be made when you open the RRIF.</p>
+      <h3>Tax and the minimum</h3>
+      <p>Every dollar from a RRIF is taxable income, including the minimum. It's added to your CPP, OAS and pensions, so it can lift you into a higher bracket, shrink your age credit and, above {money(T.oasRecovery.threshold)} of income, trigger the <a href="/cpp-oas-calculator/">OAS clawback</a>. It also lowers any GIS you get. If you're 65 or older, up to {money(T.credits.federal.pensionAmount)} of RRIF income qualifies for the federal pension income credit (Ontario: {money(T.credits.ontario.pensionAmount)}), and you can <a href="/pension-income-splitting/">split it with your spouse</a>.</p>
+      <p class="om-help">Sources: <a href={rates.sources.rrif.url} rel="noopener" target="_blank">CRA, chart of prescribed factors for RRIF minimum amounts</a>; <a href={rates.sources.indexation.url} rel="noopener" target="_blank">CRA, {YEAR} indexed amounts</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initRrifPage } from "../../scripts/rrif-page";
+  initRrifPage();
+</script>

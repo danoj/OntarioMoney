@@ -75,8 +75,8 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
         </div>
 
         <div class="om-field">
-          <label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(D.cpp65)}</output></label>
-          <input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="1" value={D.cpp65} style={pct(D.cpp65, 0, T.cpp.max65)} />
+          <label for="cpp65">Your CPP at 65, a month <output id="cpp65Out" for="cpp65">{money(D.cpp65, 2)}</output></label>
+          <input class="om-range" id="cpp65" type="range" min="0" max={T.cpp.max65} step="0.01" value={D.cpp65} style={pct(D.cpp65, 0, T.cpp.max65)} />
           <div class="om-ref"><span>Quick pick:</span><button type="button" data-cpp={T.cpp.avgNew65}>Use the average, {money(T.cpp.avgNew65, 2)}</button><button type="button" data-cpp={T.cpp.max65}>Use the maximum, {money(T.cpp.max65, 2)}</button></div>
           <p class="om-help">Your own number is on your CPP Statement of Contributions in My Service Canada Account. Few people get the most.</p>
         </div>
@@ -119,8 +119,8 @@ const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - l
         <div class="om-spouse" id="partnerBox" hidden>
           <h3>Your partner</h3>
           <div class="om-field">
-            <label for="pCpp65">Their CPP at 65, a month <output id="pCpp65Out" for="pCpp65">{money(D.cpp65)}</output></label>
-            <input class="om-range" id="pCpp65" type="range" min="0" max={T.cpp.max65} step="1" value={D.cpp65} style={pct(D.cpp65, 0, T.cpp.max65)} />
+            <label for="pCpp65">Their CPP at 65, a month <output id="pCpp65Out" for="pCpp65">{money(D.cpp65, 2)}</output></label>
+            <input class="om-range" id="pCpp65" type="range" min="0" max={T.cpp.max65} step="0.01" value={D.cpp65} style={pct(D.cpp65, 0, T.cpp.max65)} />
           </div>
           <div class="om-field">
             <label for="pPension">Their workplace pension, a year</label>

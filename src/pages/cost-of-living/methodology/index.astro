@@ -1,0 +1,76 @@
+---
+import Base from "../../../layouts/Base.astro";
+import defaults from "../../../../data/cost-of-living/defaults.json";
+import gas from "../../../../data/cost-of-living/gas.json";
+import rates from "../../../../data/rates-2026.json";
+import { firYears, rankingYear } from "../../../lib/cost-of-living";
+import { formatDate, money } from "../../../lib/site";
+const D = defaults, checked = formatDate(D.asOf), rank = rankingYear();
+const rows = [
+  { n: "Property tax", k: "Data", s: `Ontario Financial Information Return (FIR), Schedule 26A, residential class, ${firYears.map((f) => f.year).join(" and ")}. Rate = residential taxes levied (municipal + upper tier + education) ÷ residential taxable assessment. Ministry of Municipal Affairs and Housing, Open Government Licence – Ontario.`, a: "Updated as returns file, June to December" },
+  { n: "Assessed value (2016 base)", k: "Data", s: `"Assessed value" is the value the province's assessor (MPAC) set for a home as of January 1, 2016, which is still the base for property tax. For an average home we use the city's residential assessment from the FIR divided by about ${Math.round(D.dwelling.dwellingShare * 100)}% of its households (the rest live in apartment buildings, which are taxed in their own class), then scale by kind of home (apartment ${D.dwelling.types.apartment.valueFactor}, townhouse ${D.dwelling.types.townhouse.valueFactor}, house ${D.dwelling.types.house.valueFactor}) and size (area ratio to the power ${D.dwelling.valueSizeExponent}). Type your own from your tax bill for a real answer.`, a: "With the FIR" },
+  { n: "Rent", k: "Published", s: D.market.kitchener.rentSource + " CMHC Rental Market Survey rents by unit size replace this city by city as that feed is switched on.", a: D.market.kitchener.rentAsOf },
+  { n: "Home price", k: "Published", s: D.market.kitchener.priceSource + " " + D.dwelling.valueFactorNote, a: D.market.kitchener.priceAsOf },
+  { n: "Mortgage", k: "Data", s: `Our mortgage engine: 20% down, ${(rates.housing.mortgageRate.rate * 100).toFixed(2)}% (${rates.housing.mortgageRate.label}), 25 years, semi-annual compounding.`, a: formatDate(rates.housing.mortgageRate.asOf) },
+  { n: "Home insurance", k: "Published", s: `${money(D.homeInsurance.perYear)} a year, ${D.homeInsurance.source}. City figures range from ${money(D.homeInsurance.range[0])} to ${money(D.homeInsurance.range[1])}. We use the published provincial average and don't copy their city tables.`, a: D.homeInsurance.asOf },
+  { n: "Car insurance", k: "Published", s: `${money(D.autoInsurance.perYear)} a year per vehicle, ${D.autoInsurance.source}. Range ${money(D.autoInsurance.range[0])} to ${money(D.autoInsurance.range[1])}.`, a: D.autoInsurance.asOf },
+  { n: "Gasoline", k: "Data", s: `Government of Ontario Fuels Price Survey, weekly average regular unleaded, average of the latest four weeks (to ${gas.asOf}). Thirteen cities are surveyed and get their own price. Nearby cities use the closest surveyed city and others the southern or northern Ontario average, and the line says which. 100 litres a month per car.`, a: gas.asOf },
+  { n: "Transit pass", k: "Published", s: `${D.transit.kitchener.source}. Cities without a pass price on file start blank.`, a: D.transit.kitchener.asOf },
+  { n: "Electricity, heating, water", k: "Estimate", s: D.dwelling.source + " Rules: heat = floor area × $" + D.dwelling.heatPerSqftMonth + " × a factor for the kind of home (apartment 0.7, townhouse 0.85, house 1.0); electricity = $" + D.dwelling.elecBaseMonth + " + $" + D.dwelling.elecPerPersonMonth + " per person + floor area × $" + D.dwelling.elecPerSqftMonth + "; water = $" + D.dwelling.waterBaseMonth + " + $" + D.dwelling.waterPerPersonMonth + " per person + a yard allowance (house $25, townhouse $10, apartment none). The OEB tiered electricity price is 11.2 c/kWh from Nov 1, 2026.", a: D.dwelling.asOf },
+  { n: "Internet and phone", k: "Estimate", s: D.internet.source, a: D.internet.asOf },
+  { n: "Condo fees and upkeep", k: "Estimate", s: "Condo fees: floor area × $" + D.dwelling.condoFeePerSqftMonth + " a month for apartments and condos. Upkeep as a share of the price a year: house 1%, townhouse 0.8%, condo 0.3%.", a: D.dwelling.asOf },
+  { n: "Children: clothing, school supplies and activities, personal care", k: "Published", s: D.children.source, a: D.children.asOf },
+  { n: "Groceries", k: "Data", s: D.food.source + " " + D.nfb.source, a: "2023 and " + D.nfb.asOf },
+  { n: "Cars", k: "Estimate", s: "Each car adds its own fuel (100 L a month) and insurance. We start with one car for one adult and two for two or more adults, and you can change the number.", a: "2026" },
+  { n: "Child care", k: "Published", s: D.childcare.source, a: D.childcare.asOf },
+];
+---
+<Base
+  title="Cost of Living Pages: Sources and Method"
+  description={`Where every number on the Ontario Money cost of living pages comes from, its date, and how each is worked out. Checked ${checked}.`}
+  current="col"
+>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow"><a href="/cost-of-living/" style="color:inherit">Cost of living</a> · Methodology <span class="om-badge" style="margin-left:.5rem;padding:.1rem .5rem;border:1px solid currentColor;border-radius:99px;font-size:.75em">Beta</span></span>
+      <h1>Cost of living: sources and method</h1>
+      <p class="lede">Every line on a city page is one of three kinds. <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical figure, shown as an estimate so you know to replace it.</p>
+    </section>
+    <style is:global>
+      .col-meth { max-width: none; }
+      .col-meth .om-sheet { width: 100%; table-layout: fixed; min-width: 720px; }
+      .col-meth .om-sheet th:nth-child(1) { width: 15%; } .col-meth .om-sheet th:nth-child(2) { width: 9%; } .col-meth .om-sheet th:nth-child(3) { width: 54%; } .col-meth .om-sheet th:nth-child(4) { width: 22%; }
+      .col-meth .om-sheet th:nth-child(1), .col-meth .om-sheet td:nth-child(1) { white-space: normal; }
+      .col-meth .om-sheet th:nth-child(2), .col-meth .om-sheet td:nth-child(2) { white-space: nowrap; }
+      .col-meth .om-sheet td:nth-child(4) { white-space: normal; }
+      .col-meth .om-sheet td:nth-child(3) { min-width: 28ch; color: var(--ink); font-size: var(--t-sm, .95rem); line-height: 1.5; }
+      .col-meth .om-sheet, .col-meth .om-sheet td { font-family: var(--font-body); font-size: var(--t-sm, .95rem); line-height: 1.5; }
+      @media (max-width: 760px) {
+        .col-meth .om-sheet-scroll { overflow: visible; }
+        .col-meth .om-sheet { min-width: 0; table-layout: auto; }
+        .col-meth .om-sheet thead { position: absolute; left: -9999px; }
+        .col-meth .om-sheet, .col-meth .om-sheet tbody, .col-meth .om-sheet tr, .col-meth .om-sheet td { display: block; width: 100%; }
+        .col-meth .om-sheet tr { border: 1px solid var(--line); border-radius: var(--r-md, 10px); padding: 10px 12px; margin-bottom: 12px; background: var(--surface); }
+        .col-meth .om-sheet td { border: 0; padding: 3px 0; white-space: normal !important; min-width: 0 !important; }
+        .col-meth .om-sheet td::before { content: attr(data-l); display: block; font-size: var(--t-xs, .8rem); color: var(--ink-2); font-weight: 600; margin-top: 4px; }
+        .col-meth .om-sheet td:first-child::before { display: none; }
+      }
+      .col-meth > h2, .col-meth > p { max-width: 70ch; }
+    </style>
+    <article class="om-prose col-meth">
+      <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Line</th><th>Kind</th><th>Source</th><th>As of</th></tr></thead><tbody>
+        {rows.map((r) => <tr><td data-l="Line"><strong>{r.n}</strong></td><td data-l="Kind">{r.k}</td><td data-l="Source" style="font-family:var(--font-body)">{r.s}</td><td data-l="As of">{r.a}</td></tr>)}
+      </tbody></table></div>
+      <h2>What "assessed value" means</h2>
+      <p>Ontario's property assessments are frozen at what a home was worth on January 1, 2016. Tax is the rate times that value, so a home that has doubled in price since still pays on the old number. That is why the assessed values on these pages are lower than today's prices. Type your own assessed value from your tax bill or assessment notice for a real answer.</p>
+      <h2>How fresh the data is</h2>
+      <p>Municipalities file their Financial Information Return each year and the full set arrives through the following year. Each city page uses the newest year that city has filed. City rankings use {rank.year}, the newest year with {Math.round(rank.share * 100)}% or more of municipalities on file.</p>
+      <h2>The average home and the starting household</h2>
+      <p>The page starts with a couple renting a house of about 1,900 sq ft with two cars, and the headline number is for that household until you change something. Typical floor areas are about 750 sq ft for an apartment, 1,500 for a townhouse and 1,900 for a house; they are our round figures for a typical Ontario home, not a published average. Floor area scales heating, electricity, water, condo fees, home price and assessed value. It does not change rent, which depends on bedrooms. Rents are asking rents from listings, not what sitting tenants pay.</p>
+      <h2>What the Published, Data and Estimate labels are</h2>
+      <p>Figures such as children's costs (MoneySense, 2023 dollars), groceries (Statistics Canada, 2023 and 2024 base) and the Grand River Transit pass (July 2025 fare) are the newest we have and may be out of date. Home and car insurance are Ontario-wide averages applied to every city. Utilities use one Ontario-wide estimate scaled to your home. Percentages are rounded so they add up to 100, and each dollar line is rounded to the nearest dollar, so a year is exactly twelve months of the monthly figure. Property tax rates are shown to three decimals, so adding the displayed municipal, county and education parts can differ from the total by a thousandth of a percent.</p>
+      <h2>What we leave out</h2>
+      <p>Restaurants, entertainment, adults' clothing, car payments, repairs and parking, health costs beyond a child's basics, debt payments, travel, pets, savings, income tax and anything else that varies too much to guess. Children's clothing, school and activities are included. To include something extra, use "Add a cost of your own" under the categories on a city page. This is an estimate, not advice.</p>
+    </article>
+  </main>
+</Base>

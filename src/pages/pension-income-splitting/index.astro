@@ -1,0 +1,158 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { splitting, type Spouse } from "../../lib/calc/retirement-plan";
+import type { RetirementRules } from "../../lib/calc/retirement";
+import type { RatesYear } from "../../lib/calc/salary";
+import { formatDate, money } from "../../lib/site";
+
+const R = rates as unknown as RatesYear;
+const RT = rates.retirement as unknown as RetirementRules;
+const T = rates.retirement;
+const YEAR = rates.taxYear;
+const checked = formatDate(T.checked);
+const A: Spouse = { age: 67, pension: 55000, rrif: 0, cpp: 12000, oas: Math.round(T.oas.max65to74 * 12), other: 0 };
+const B: Spouse = { age: 65, pension: 0, rrif: 0, cpp: 6500, oas: Math.round(T.oas.max65to74 * 12), other: 0 };
+const s = splitting(A, B, R, RT);
+const pct = (v: number, lo: number, hi: number) => `--pct:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+
+const faqs = [
+  { q: "What is pension income splitting?",
+    a: "A couple can choose to move up to half of one spouse's eligible pension income onto the other spouse's tax return. The higher-income spouse reports less, the lower-income spouse reports more, and the couple usually pays less tax in total because each uses lower tax brackets." },
+  { q: "Who can split pension income?",
+    a: "Spouses and common-law partners who both live in Canada at year end. The pension income has to be eligible: payments from a registered pension plan qualify at any age; RRIF, annuity and LIF payments qualify from age 65. CPP, OAS, RRSP withdrawals and interest don't qualify." },
+  { q: "How much can I split?",
+    a: "Up to 50% of your eligible pension income for the year. You choose the amount, and you can move less. Both of you sign Form T1032 and file it with your returns." },
+  { q: "Does splitting lower the OAS clawback?",
+    a: `It can. The clawback is worked out on each person's own net income, so if one of you is over ${money(T.oasRecovery.threshold)}, moving income to the other can cut it. Splitting is chosen after the fact on your returns, so you can check it each year.` },
+  { q: "Does it work in Ontario?",
+    a: "Yes. The split moves taxable income between your returns, so it affects both federal and Ontario tax, including the Ontario surtax and Health Premium. The calculator uses the same federal and Ontario tax engine as the CPP and OAS calculator." },
+  { q: "What about splitting CPP?",
+    a: "CPP can't be moved with the pension income election, but a couple can ask Service Canada to share their CPP (pension sharing) when both are at least 60. It rarely lowers tax by much, because it only moves the part earned while you lived together." },
+];
+
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Pension income splitting calculator (Ontario)", url: "https://ontariomoney.ca/pension-income-splitting/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "How much tax a couple saves by splitting up to half of eligible pension income, with federal and Ontario tax, the Health Premium and the OAS clawback." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`Pension Income Splitting Calculator: Ontario ${YEAR}`}
+  description={`How much tax do you save by splitting up to half your pension with your spouse? Federal and Ontario tax, OAS clawback included. Checked ${checked}.`}
+  current="split"
+  jsonLd={jsonLd}
+  source={`Pension splitting rules and tax rates from the Canada Revenue Agency (Form T1032, ${YEAR} federal and Ontario rates), checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Tax saved by splitting</span><strong id="pinVal">{money(s.saved)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Pension splitting · {YEAR}</span>
+      <h1>How much tax can we save by splitting our pension?</h1>
+      <p class="lede">Move up to half of eligible pension income to your spouse's tax return. See what it saves, how much to move, and how it changes the OAS clawback.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-group" style="border-top:0;padding-top:0">
+          <h3>You</h3>
+          <div class="om-field"><label for="aAge">Your age at year end <output id="aAgeOut" for="aAge">{A.age}</output></label><input class="om-range" id="aAge" type="range" min="50" max="95" step="1" value={A.age} style={pct(A.age, 50, 95)} /></div>
+          <div class="om-row2">
+            <div class="om-field"><label for="aPension">Your workplace pension</label><div class="om-money"><input class="om-input" id="aPension" inputmode="numeric" value={A.pension.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="aRrif">Your RRIF or annuity</label><div class="om-money"><input class="om-input" id="aRrif" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="aCpp">Your CPP</label><div class="om-money"><input class="om-input" id="aCpp" inputmode="numeric" value={A.cpp.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="aOas">Your OAS</label><div class="om-money"><input class="om-input" id="aOas" inputmode="numeric" value={A.oas.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+          </div>
+          <div class="om-field"><label for="aOther">Your other income (work, interest, rent)</label><div class="om-money"><input class="om-input" id="aOther" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+        </div>
+        <div class="om-group">
+          <h3>Your spouse</h3>
+          <div class="om-field"><label for="bAge">Your spouse's age at year end <output id="bAgeOut" for="bAge">{B.age}</output></label><input class="om-range" id="bAge" type="range" min="50" max="95" step="1" value={B.age} style={pct(B.age, 50, 95)} /></div>
+          <div class="om-row2">
+            <div class="om-field"><label for="bPension">Your spouse's workplace pension</label><div class="om-money"><input class="om-input" id="bPension" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="bRrif">Your spouse's RRIF or annuity</label><div class="om-money"><input class="om-input" id="bRrif" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="bCpp">Your spouse's CPP</label><div class="om-money"><input class="om-input" id="bCpp" inputmode="numeric" value={B.cpp.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="bOas">Your spouse's OAS</label><div class="om-money"><input class="om-input" id="bOas" inputmode="numeric" value={B.oas.toLocaleString("en-CA")} autocomplete="off" /></div></div>
+          </div>
+          <div class="om-field"><label for="bOther">Your spouse's other income (work, interest, rent)</label><div class="om-money"><input class="om-input" id="bOther" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+        </div>
+        <div class="om-note info" id="ageNote" hidden><span class="ic" aria-hidden="true">i</span><span></span></div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><a href={rates.sources.pensionSplit.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <p class="om-answer-sentence"><span id="heroLead">Splitting saves about</span>
+            <span class="big"><span id="heroVal">{money(s.saved)}</span></span>
+            <span id="heroSub">a year in tax.</span></p>
+          <div class="om-periods two" id="cards"></div>
+          <p class="om-plain" id="plain"></p>
+          <div class="om-note good" id="clawNote" hidden><span class="ic" aria-hidden="true">$</span><span></span></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="moveH">
+          <div class="om-card-head"><h2 id="moveH">How much to move</h2><button class="om-btn ghost" type="button" id="best">Use the best split</button></div>
+          <div class="om-split-range">
+            <label for="amount" style="display:flex;justify-content:space-between;font-weight:600;font-size:var(--t-sm)"><span id="amountLbl">Move $0</span><output id="amountOut" for="amount"></output></label>
+            <input class="om-range" id="amount" type="range" min="0" max="1" step="100" value="0" />
+            <div class="om-range-ends" aria-hidden="true"><span id="endL"></span><span>Nothing</span><span id="endR"></span></div>
+          </div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="cmp">
+            <thead><tr><th></th><th class="r">Without splitting</th><th class="r">With this split</th><th class="r">Change</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+
+        <section class="om-card is-feature" aria-labelledby="chartH">
+          <div class="om-card-head"><h2 id="chartH">Your tax as you move more</h2><span class="om-help">Both returns together, a year</span></div>
+          <svg class="om-lines" id="curve" viewBox="0 0 640 260" role="img" aria-labelledby="curveDesc"><desc id="curveDesc">Total tax for the couple by amount of pension moved.</desc></svg>
+          <p class="om-plain" id="chartPlain"></p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Each spouse's tax is worked out separately with {YEAR} federal and Ontario brackets, the age amount (65+) and the pension income amount, the Ontario surtax and the Ontario Health Premium, and the OAS clawback on their own net income. Pension income received through the split counts for the receiving spouse's pension amount. We try amounts between "move half of yours" and "move half of theirs" and show the one with the least tax. Rounding: each tax is rounded to the cent. Estimate, not advice; file Form T1032 to elect.</p>
+          </div>
+        </details>
+
+        <div class="om-share">
+          <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
+          <span class="om-help" id="shareMsg" role="status"></span>
+        </div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
+          <div class="om-next">
+            <a href="/rrsp-tax-refund-calculator/"><span class="t">How big is your RRSP refund?</span><span class="d">What a contribution gets back in Ontario tax, bracket by bracket.</span></a>
+            <a href="/salary-after-tax-ontario/"><span class="t">What's your take-home pay?</span><span class="d">The same Ontario tax engine, for a paycheque while you're still working.</span></a>
+            <a href="/cpp-oas-calculator/"><span class="t">Your CPP, OAS and GIS after tax</span><span class="d">The whole couple's retirement income, with splitting switched on.</span></a>
+            <a href="/rrif-minimum-withdrawal/"><span class="t">What does your RRIF have to pay?</span><span class="d">RRIF income at 65 and over is eligible to split.</span></a>
+            <a href="/retirement-planner/"><span class="t">Will your savings last?</span><span class="d">A plan for the two of you, with splitting assumed.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How pension income splitting works</h2>
+      <p>If you and your spouse or common-law partner both live in Canada, you can choose each year to <strong>move up to half of your eligible pension income onto their tax return</strong>. The pension is still paid to you, but the tax is figured as if part of it was theirs. When one of you is in a higher bracket, shifting income to the lower one lowers your combined tax. It can also lower the OAS clawback and, at 65 and over, let the lower-income spouse use their age amount and pension credit more fully.</p>
+      <h3>Which income counts</h3>
+      <p><strong>At any age:</strong> life annuity payments from a registered pension plan (a workplace pension). <strong>From 65:</strong> RRIF, LIF and annuity payments. <strong>Never:</strong> CPP, OAS, RRSP lump sums, interest and dividends. The first {money(T.credits.federal.pensionAmount)} of eligible income also earns the federal pension income credit (Ontario {money(T.credits.ontario.pensionAmount)}), for each spouse.</p>
+      <p class="om-help">Sources: <a href={rates.sources.pensionSplit.url} rel="noopener" target="_blank">CRA, line 31400, pension income amount, and splitting</a>; <a href={rates.sources.indexation.url} rel="noopener" target="_blank">CRA, {YEAR} indexed amounts</a>; <a href={rates.sources.oas.url} rel="noopener" target="_blank">OAS recovery tax</a>. Checked {checked}.</p>
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { initSplitPage } from "../../scripts/split-page";
+  initSplitPage();
+</script>

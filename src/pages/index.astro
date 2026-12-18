@@ -3,10 +3,21 @@ import Base from "../layouts/Base.astro";
 import rates from "../../data/rates-2027.json";
 import { formatDate, money, percent } from "../lib/site";
 import * as P from "../lib/home-previews";
+import { mainNav, isCard } from "../lib/nav";
 
 const checked = formatDate(P.stamp.checked);
 const year = P.stamp.taxYear;
 const k = (v: number) => (Math.abs(v) >= 1e6 ? "$" + (v / 1e6).toFixed(2).replace(/0$/, "") + "M" : "$" + Math.round(v / 1000) + "k");
+// Body sections for the extra menu clusters. A section shows only when its menu card exists,
+// so the Retirement section appears by itself the day its card is added to nav.ts.
+const clusterCopy = [
+  { id: "baby", kicker: "New baby", h: "Plan the leave, the benefits and the first year.", lede: "What EI will pay while you are off, what the Canada Child Benefit adds, and what the first year really costs, with this year's government amounts and every line shown." },
+  { id: "retire", kicker: "Retirement", h: "Will your savings last?", lede: "What CPP and OAS pay, when to take them, and whether your savings last, with the tax on each withdrawal." },
+];
+const clusters = clusterCopy.flatMap((c, i) => {
+  const card = mainNav.find((e) => isCard(e) && e.id === c.id);
+  return card && isCard(card) ? [{ ...c, no: String(i + 3).padStart(2, "0"), card }] : [];
+});
 const pct0 = (v: number) => Math.round(v * 1000) / 10 + "%";
 
 // The live salary card only needs the payroll and tax tables, not the housing data.
@@ -46,14 +57,15 @@ const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "Ontario Money", url: "https://ontariomoney.ca/", inLanguage: "en-CA",
     description: "Free Ontario money calculators: salary after tax, RRSP vs TFSA, TFSA room, FHSA, rent vs buy, mortgage affordability, mortgage payment, land transfer tax, house hacking, CPP and OAS, mortgage renewal, HELOC and RESP savings." },
   { "@context": "https://schema.org", "@type": "ItemList", name: "Ontario Money calculators", itemListElement: [
-    ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
+    ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["RRSP tax refund calculator", "/rrsp-tax-refund-calculator/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
     ["How much mortgage can I afford?", "/how-much-mortgage-can-i-afford/"], ["Mortgage payment + closing costs", "/mortgage-payment-calculator/"],
     ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/kids/resp-calculator/"], ["FHSA calculator", "/fhsa-room/"],
     ["CPP and OAS calculator", "/cpp-oas-calculator/"], ["Mortgage renewal calculator", "/mortgage-renewal-calculator/"], ["HELOC calculator", "/heloc-calculator/"],
+    ["EI parental benefits", "/ei-parental-benefits/"], ["Canada Child Benefit calculator", "/canada-child-benefit/"], ["First-year baby costs", "/baby-first-year-costs/"], ["Parental leave planner", "/parental-leave-planner/"],
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
 ];
 ---
-<Base title={`Ontario Money Calculators ${year}: Take-Home, TFSA, Mortgage`} description={`13 free Ontario calculators with ${year} rates: take-home pay, TFSA room, mortgage, RESP and more. Every line shown, no sign-up.`} jsonLd={jsonLd}>
+<Base title={`Ontario Money Calculators ${year}: Take-Home, TFSA, Mortgage`} description={`Free Ontario calculators with ${year} rates: take-home pay, TFSA, mortgage, baby benefits, retirement and more. Every line shown, no sign-up.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
     <section class="om-hero">
@@ -64,7 +76,7 @@ const jsonLd = [
           <p class="lede">Pay, savings and buying a home, with this year's CRA and city rates. Every line shown, nothing to sign up for, and your numbers never leave your browser.</p>
           <div class="om-hero-cta">
             <a class="om-btn" id="liveStart" href="/salary-after-tax-ontario/">Start with your salary</a>
-            <a class="om-btn ghost" href="#tools">See all 13 calculators</a>
+            <a class="om-btn ghost" href="#tools">Browse all the calculators</a>
           </div>
           <ul class="om-ticks">
             <li>{year} rates, checked {checked}</li>
@@ -127,7 +139,7 @@ const jsonLd = [
               <li>Take-home per year, month and paycheque</li>
               <li>Your marginal rate and the next bracket</li>
               <li>"What can this salary buy?" in one click</li>
-              <li>Then RRSP, TFSA, your child's RESP, and CPP + OAS</li>
+              <li>Then your <a href="/rrsp-tax-refund-calculator/">RRSP refund</a>, TFSA, your child's RESP, and CPP + OAS</li>
             </ul>
             <a class="om-btn" href="/salary-after-tax-ontario/">Work out my take-home</a>
           </div>
@@ -218,6 +230,7 @@ const jsonLd = [
             </div>
           </div>
         </a>
+        <nav class="om-morelinks" aria-label="More retirement tools"><span>More for retirement:</span> <a href="/retirement-planner/">Retirement planner</a> <a href="/cpp-when-to-take/">When to take CPP</a> <a href="/rrif-minimum-withdrawal/">RRIF minimum</a> <a href="/pension-income-splitting/">Pension splitting</a></nav>
       </section>
 
       <!-- ================= 02 BUY A HOME ================= -->
@@ -390,6 +403,27 @@ const jsonLd = [
           </a>
         </div>
       </section>
+
+      <!-- ================= EXTRA CLUSTERS (New baby, Retirement): data-driven from nav.ts ================= -->
+      {clusters.map((c) => (
+        <section class="om-hub" aria-labelledby={`h-${c.id}`}>
+          <div class="om-hub-head">
+            <span class="om-kicker"><i></i>{c.no} · {c.kicker}</span>
+            <h2 id={`h-${c.id}`}>{c.h}</h2>
+            <p>{c.lede}</p>
+          </div>
+          <div class="om-cluster-tiles">
+            {c.card.links.map((l, i) => (
+              <a class="om-tile" href={l.href}>
+                <span class="om-tile-no">{String(i + 1).padStart(2, "0")} / {c.kicker}</span>
+                <h3>{l.label}</h3>
+                {l.blurb && <p>{l.blurb}</p>}
+                <span class="om-tile-cta">Open</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <!-- ================= THE PATH ================= -->
       <section class="om-path" aria-labelledby="h-path">

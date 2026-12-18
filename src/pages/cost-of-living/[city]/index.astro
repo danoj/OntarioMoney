@@ -1,0 +1,9 @@
+---
+import ColCityPage from "../../../components/ColCityPage.astro";
+import { latestMunis, isLive } from "../../../lib/cost-of-living";
+
+export function getStaticPaths() {
+  return latestMunis().filter((m) => isLive(m.slug)).map((m) => ({ params: { city: m.slug } }));
+}
+---
+<ColCityPage slug={Astro.params.city!} />

@@ -1,0 +1,100 @@
+---
+import ColCityPage from "../../components/ColCityPage.astro";
+import { latestMunis, rankingYear, firYears, isLive, pctText, cityCtxFor } from "../../lib/cost-of-living";
+import { CITY_COORDS } from "../../lib/where";
+import { formatDate, money } from "../../lib/site";
+import defaults from "../../../data/cost-of-living/defaults.json";
+
+const all = latestMunis();
+const rank = rankingYear();
+const ranked = (firYears.find((f) => f.year === rank.year)!.municipalities).filter((m) => m.households && m.households >= 1000);
+const byRate = [...ranked].sort((a, b) => a.rate - b.rate);
+const lowest = byRate.slice(0, 8), highest = byRate.slice(-8).reverse();
+const med = (() => { const r = byRate.map((m) => m.rate); const h = r.length >> 1; return r.length % 2 ? r[h] : (r[h - 1] + r[h]) / 2; })();
+const link = (slug: string, name: string) => (isLive(slug) ? `<a href="/cost-of-living/${slug}/">${name}</a>` : name);
+const checked = formatDate(defaults.asOf);
+// Every city page as a real link, grouped by county or region, so search engines and visitors can reach all of them from here.
+const liveAll = all.filter((m) => isLive(m.slug));
+const skipped = all.length - liveAll.length;
+const groups = new Map<string, typeof liveAll>();
+for (const m of liveAll) { const g = m.upperTier ? `${m.upperTier}${/Region|County|District/.test(m.upperTier) ? "" : " (county or region)"}` : "Cities and single-tier municipalities"; (groups.get(g) ?? groups.set(g, []).get(g)!).push(m); }
+const groupList = [...groups.entries()].sort((a, b) => (a[0].startsWith("Cities") ? -1 : b[0].startsWith("Cities") ? 1 : a[0].localeCompare(b[0])));
+const liveCands = liveAll.map((m) => ({ slug: m.slug, name: m.name }));
+// Nearest-city guesses only land on cities with home price and rent data, so the starting number is a full one.
+const coordSlugs = Object.keys(CITY_COORDS).filter((k) => { const m = liveAll.find((x) => x.slug === k); return m && !!cityCtxFor(m).market; });
+const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "Cost of living in Ontario, by city", url: "https://ontariomoney.ca/cost-of-living/",
+  description: "What it costs to live in Ontario cities and towns, itemized: housing, property tax, utilities, food and getting around." }];
+---
+<ColCityPage slug="kitchener" hub={{ title: "Cost of Living in Ontario by City, Itemized (2026)", description: `What it costs to live in Ontario, city by city: rent or mortgage, property tax, utilities, food and transport. Median property tax rate ${pctText(med, 2)}. Checked ${checked}.`, jsonLd, source: `Property tax from the Ontario Financial Information Return (Open Government Licence – Ontario). Checked ${checked}.` }}>
+    <details class="col-browse" slot="top">
+      <summary>Browse all {liveAll.length} cities and towns <small>by county or region</small></summary>
+      <p class="om-help">Open a county or region to see its towns. {skipped} municipalities with under 200 households have no page.</p>
+      <div class="col-all">
+        {groupList.map(([g, ms]) => (
+          <details>
+            <summary>{g} <small>{ms.length}</small></summary>
+            <ul>{ms.map((m) => <li><a href={`/cost-of-living/${m.slug}/`}>{m.name}</a></li>)}</ul>
+          </details>
+        ))}
+      </div>
+    </details>
+  <div class="om-tool" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:var(--sp-7)">
+<section class="om-card" aria-labelledby="loH">
+        <div class="om-card-head"><h2 id="loH">Lowest property tax rates</h2><span class="om-help">FIR {rank.year}</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Municipality</th><th class="r">Rate</th></tr></thead><tbody>
+          {lowest.map((m) => <tr><td set:html={link(m.slug, m.name)} /><td class="r">{pctText(m.rate)}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section class="om-card" aria-labelledby="hiH">
+        <div class="om-card-head"><h2 id="hiH">Highest property tax rates</h2><span class="om-help">FIR {rank.year}</span></div>
+        <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Municipality</th><th class="r">Rate</th></tr></thead><tbody>
+          {highest.map((m) => <tr><td set:html={link(m.slug, m.name)} /><td class="r">{pctText(m.rate)}</td></tr>)}
+        </tbody></table></div>
+      </section>
+    </div>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <h2>How to read these rates</h2>
+      <p>The rate is what a homeowner pays each year per dollar of assessed value, with the municipal, county or regional and education parts added together. The median across Ontario is {pctText(med)}. A low rate isn't always a low bill: Ontario assessments are still frozen at January 1, 2016 values, so the bill is the rate times that old value, and places where homes have risen most are not where taxes are lowest.</p>
+      <p>Rankings use {rank.year}, the newest year where nearly every municipality has filed ({Math.round(rank.share * 100)}% on file). Cities that have already filed 2025 show their 2025 rate on their own page. Small places with fewer than 1,000 households are left out of these two lists.</p>
+      <h2>What each city page adds up</h2>
+      <p>Housing (rent, or mortgage with property tax, insurance and upkeep), electricity, heating, water, internet and phone, groceries, getting around by car or transit, and child care for families. Each line shows where its number comes from. <a href="/cost-of-living/methodology/">Read the methodology</a>.</p>
+    </article>
+
+  <script id="hubData" type="application/json" set:html={JSON.stringify({ cands: liveCands, coordSlugs })} />
+</ColCityPage>
+
+<style is:global>
+  .col-all { display: grid; gap: 6px; }
+  .col-all details { border-bottom: 1px dashed var(--line); padding: 6px 0; }
+  .col-all summary { cursor: pointer; font-weight: 600; }
+  .col-all summary small { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+  .col-all ul { list-style: none; padding: 6px 0 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; font-size: var(--t-sm); }
+  .col-browse { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 var(--sp-4); margin-bottom: var(--sp-5); }
+  .col-browse > summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+  .col-browse > summary small { color: var(--ink-3); font-weight: 500; margin-left: 6px; }
+  .col-browse[open] { padding-bottom: var(--sp-3); }
+</style>
+<script>
+  // Visitors in Ontario land on their nearest city. Crawlers, people outside Ontario, shared links with settings and anyone
+  // who has already started changing things keep the Kitchener calculator that is in the page itself.
+  import { pickCity } from "../../lib/where";
+  const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  let touched = false;
+  document.addEventListener("input", () => { touched = true; }, true);
+  document.addEventListener("click", () => { touched = true; }, true);
+  (async () => {
+    try {
+      // The calculator writes its own default settings into the address; anything else means a shared link, which stays put.
+      if ((location.search && location.search !== "?ad=2&ch=0&ot=0&ten=rent&ga=car&dt=house&sq=1900") || location.hash) return;
+      const d: { cands: { slug: string; name: string }[]; coordSlugs: string[] } = JSON.parse(document.getElementById("hubData")!.textContent!);
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch("/api/where", { cache: "no-store", signal: ctl.signal }); clearTimeout(t);
+      if (!r.ok) return;
+      const w = await r.json();
+      const cands = d.cands.filter((c) => d.coordSlugs.includes(c.slug) || norm(c.name) === norm(w.city || ""));
+      const slug = pickCity(w, cands);
+      if (slug && slug !== "kitchener" && !touched) location.replace(`/cost-of-living/${slug}/`);
+    } catch { /* no location: Kitchener stays */ }
+  })();
+</script>

@@ -26,6 +26,8 @@ export interface RetirementRules {
   };
   rrifFactors: Record<string, number>;
   splitShare: number;
+  inflation: number;
+  planner?: { capGainsInclusion: number; defaultReturn: number; lifeExpectancy: number };
 }
 
 const clamp0 = (n: number) => (n > 0 ? n : 0);
@@ -85,6 +87,7 @@ export interface RetireeIncome {
   pension: number;    // workplace pension, a year (pension-credit eligible)
   rrif: number;       // RRIF / RRSP withdrawals, a year (pension-credit eligible at 65+)
   work: number;       // part-time pay, a year
+  other?: number;     // other taxable income with no special credit (interest, rent, taxable capital gains), a year
   age: number;
   splitIn?: number;   // eligible pension income received from a spouse by splitting
   splitOut?: number;  // eligible pension income given to a spouse
@@ -110,7 +113,7 @@ export function retireeTax(i: RetireeIncome, R: RatesYear, r: RetirementRules): 
 function calc(i: RetireeIncome, R: RatesYear, r: RetirementRules): Omit<RetireeTax, "marginal"> {
   const on = R.provinces.ontario, cf = r.credits.federal, co = r.credits.ontario;
   const eligible = clamp0(i.pension + (i.age >= 65 ? i.rrif : 0) - (i.splitOut ?? 0) + (i.splitIn ?? 0));
-  const net = clamp0(i.cpp + i.oas + i.pension + i.rrif + i.work - (i.splitOut ?? 0) + (i.splitIn ?? 0));
+  const net = clamp0(i.cpp + i.oas + i.pension + i.rrif + i.work + (i.other ?? 0) - (i.splitOut ?? 0) + (i.splitIn ?? 0));
   const claw = oasClawback(net, i.oas, r);
   const taxable = clamp0(net - claw); // the recovery tax is deducted on line 23500
 
@@ -146,6 +149,7 @@ export interface Person {
   yearsInCanada: number;  // after 18
   pension: number;        // workplace pension, a year
   work: number;           // part-time pay, a year
+  other?: number;         // other taxable income (interest, taxable capital gains), a year
 }
 
 export interface Household {
@@ -171,7 +175,7 @@ export interface YearPicture {
 }
 
 /** One year of household income at `age` (your age; your partner is taken to be the same age). */
-export function yearAt(h: Household, age: number, rrif: number, R: RatesYear, r: RetirementRules): YearPicture {
+export function yearAt(h: Household, age: number, rrif: number, R: RatesYear, r: RetirementRules, splitSteps = 50): YearPicture {
   const you = h.you, p = h.couple ? h.partner ?? null : null;
   const cpp = age >= you.cppStart ? cppAt(you.cpp65, you.cppStart, r) * 12 : 0;
   const oas = age >= you.oasStart ? oasAt(you.oasStart, you.yearsInCanada, r, age >= 75) * 12 : 0;
@@ -179,8 +183,8 @@ export function yearAt(h: Household, age: number, rrif: number, R: RatesYear, r:
   const pOas = p && age >= p.oasStart ? oasAt(p.oasStart, p.yearsInCanada, r, age >= 75) * 12 : 0;
 
   const base = { age };
-  const mine = (split: number) => ({ ...base, cpp, oas, pension: you.pension, rrif, work: you.work, splitOut: Math.max(0, split), splitIn: Math.max(0, -split) });
-  const theirs = (split: number) => ({ ...base, cpp: pCpp, oas: pOas, pension: p!.pension, rrif: 0, work: p!.work, splitIn: Math.max(0, split), splitOut: Math.max(0, -split) });
+  const mine = (split: number) => ({ ...base, cpp, oas, pension: you.pension, rrif, work: you.work, other: you.other ?? 0, splitOut: Math.max(0, split), splitIn: Math.max(0, -split) });
+  const theirs = (split: number) => ({ ...base, cpp: pCpp, oas: pOas, pension: p!.pension, rrif: 0, work: p!.work, other: p!.other ?? 0, splitIn: Math.max(0, split), splitOut: Math.max(0, -split) });
 
   let split = 0;
   if (p && h.split && age >= 65) {
@@ -188,7 +192,7 @@ export function yearAt(h: Household, age: number, rrif: number, R: RatesYear, r:
     const myElig = you.pension + rrif, theirElig = p.pension;
     const lo = -theirElig * r.splitShare, hi = myElig * r.splitShare;
     let best = Infinity;
-    const steps = 50;
+    const steps = splitSteps;
     for (let k = 0; k <= steps; k++) {
       const s = lo + ((hi - lo) * k) / steps;
       const cost = retireeTax(mine(s), R, r).totalTaken + retireeTax(theirs(s), R, r).totalTaken;
@@ -202,14 +206,14 @@ export function yearAt(h: Household, age: number, rrif: number, R: RatesYear, r:
   let gis = 0, pGis = 0;
   if (p) {
     const both = oas > 0 && pOas > 0;
-    const inc = gisIncome(cpp + you.pension + rrif, you.work, r) + gisIncome(pCpp + p.pension, p.work, r);
+    const inc = gisIncome(cpp + you.pension + rrif + (you.other ?? 0), you.work, r) + gisIncome(pCpp + p.pension + (p.other ?? 0), p.work, r);
     // Only the both-on-OAS case is modelled; with one partner deferring OAS, GIS is left at 0 (the page says so).
     if (both) { const g = gisMonthly(inc, true, r) * 12; gis = g; pGis = g; }
   } else if (oas > 0) {
-    gis = gisMonthly(gisIncome(cpp + you.pension + rrif, you.work, r), false, r) * 12;
+    gis = gisMonthly(gisIncome(cpp + you.pension + rrif + (you.other ?? 0), you.work, r), false, r) * 12;
   }
 
-  const gross = cpp + oas + you.pension + rrif + you.work + gis + (p ? pCpp + pOas + p.pension + p.work + pGis : 0);
+  const gross = cpp + oas + you.pension + rrif + you.work + (you.other ?? 0) + gis + (p ? pCpp + pOas + p.pension + p.work + (p.other ?? 0) + pGis : 0);
   const tax = tYou.incomeTax + (tP?.incomeTax ?? 0);
   const claw = tYou.clawback + (tP?.clawback ?? 0);
   return {

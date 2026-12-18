@@ -8,6 +8,7 @@ export const boardPages: Record<string, string> = {
   "/": "home",
   "/salary-after-tax-ontario/": "salary",
   "/rrsp-vs-tfsa/": "rrsp-tfsa",
+  "/rrsp-tax-refund-calculator/": "rrsp-refund",
   "/tfsa-room/": "tfsa",
   "/rent-vs-buy/": "rent-buy",
   "/how-much-mortgage-can-i-afford/": "afford",
@@ -16,8 +17,16 @@ export const boardPages: Record<string, string> = {
   "/house-hack-calculator/": "hack",
   "/fhsa-room/": "fhsa",
   "/cpp-oas-calculator/": "cpp-oas",
+  "/cpp-when-to-take/": "cpp-when",
+  "/rrif-minimum-withdrawal/": "rrif",
+  "/pension-income-splitting/": "split",
+  "/retirement-planner/": "planner",
   "/mortgage-renewal-calculator/": "renewal",
   "/heloc-calculator/": "heloc",
+  "/ei-parental-benefits/": "ei-parental",
+  "/canada-child-benefit/": "ccb",
+  "/baby-first-year-costs/": "baby-costs",
+  "/parental-leave-planner/": "leave-planner",
 };
 
 /** Friendly names for the admin page. */
@@ -25,6 +34,7 @@ export const boardPageNames: Record<string, string> = {
   home: "Home page",
   salary: "Salary after tax",
   "rrsp-tfsa": "RRSP vs TFSA",
+  "rrsp-refund": "RRSP tax refund",
   tfsa: "TFSA room",
   "rent-buy": "Rent vs buy",
   afford: "Affordability",
@@ -33,8 +43,16 @@ export const boardPageNames: Record<string, string> = {
   hack: "House hack",
   fhsa: "FHSA calculator",
   "cpp-oas": "CPP and OAS",
+  "cpp-when": "When to take CPP",
+  rrif: "RRIF minimum withdrawal",
+  split: "Pension income splitting",
+  planner: "Retirement planner",
   renewal: "Mortgage renewal",
   heloc: "HELOC",
+  "ei-parental": "EI parental benefits",
+  ccb: "Canada Child Benefit",
+  "baby-costs": "First-year baby costs",
+  "leave-planner": "Parental leave planner",
 };
 
 /** The board slug for a page path, or null when the page must not show a board. */
