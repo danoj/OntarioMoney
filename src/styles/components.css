@@ -1564,3 +1564,13 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-all-grid > div:target h3::after { content: "You picked this"; margin-left: 10px; font: 600 11px var(--font-mono); background: var(--brand); color: var(--brand-on); padding: 3px 8px; border-radius: 999px; vertical-align: middle; }
 @keyframes om-flash { from { box-shadow: 0 0 0 10px color-mix(in srgb, var(--brand) 45%, transparent); } to { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .om-all-grid > div:target { animation: none; } }
+
+/* READ MORE FADE: long text shows its first few lines and fades out. Click, tap or hover opens it; "Show less" closes it. Added by src/scripts/fade.ts. */
+.om-fade-wrap { display: block; min-width: 0; }
+.om-fade { position: relative; overflow: hidden; max-height: calc(var(--fade-lines, 3) * 1.65em); transition: max-height .3s ease; }
+.om-fade::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.6em; background: linear-gradient(to bottom, transparent, var(--fade-bg, var(--surface))); pointer-events: none; transition: opacity .2s; }
+.om-fade.is-open { max-height: 200em; }
+.om-fade.is-open::after { opacity: 0; }
+.om-fade-btn { font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--brand); background: none; border: 0; padding: 6px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.om-fade-btn:hover { color: var(--brand-strong, var(--brand)); }
+@media (prefers-reduced-motion: reduce) { .om-fade { transition: none; } }

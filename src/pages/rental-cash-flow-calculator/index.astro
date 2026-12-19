@@ -141,7 +141,7 @@ const jsonLd = [
         </div>
         <div class="om-note warn" id="warn" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
 
-        <div class="om-note info" id="riskNote"><span class="ic" aria-hidden="true">i</span><span><strong>Risks to keep in mind.</strong> Just as stock markets can fall, so can the housing market, and it can stay down for years. A tenant might stop paying or leave the unit empty, and a roof, furnace or foundation can cost thousands at once. Historically, real estate has done well over the long term, but not in a straight line and not in every city. The long view below shows one smooth path. Real life has ups and downs, so test it with slower growth, higher costs and a vacant year before you rely on it.</span></div>
+        <div class="om-note info" id="riskNote"><span class="ic" aria-hidden="true">i</span><div data-fade="3" style="--fade-bg:var(--brand-soft);flex:1;min-width:0"><strong>Risks to keep in mind.</strong> Just as stock markets can fall, so can the housing market, and it can stay down for years. A tenant might stop paying or leave the unit empty, and a roof, furnace or foundation can cost thousands at once. Historically, real estate has done well over the long term, but not in a straight line and not in every city. The long view below shows one smooth path. Real life has ups and downs, so test it with slower growth, higher costs and a vacant year before you rely on it.</div></div>
         <section class="om-card is-feature" aria-labelledby="longH" id="longCard">
           <div class="om-card-head"><h2 id="longH">The long view</h2><span class="om-help" id="longSub">Before income tax</span></div>
           <p class="om-plain" id="longPlain"></p>
@@ -206,12 +206,15 @@ const jsonLd = [
     </section>
 
     <article class="om-prose" style="margin-top:var(--sp-6)">
+      <div data-fade="9" style="--fade-bg:var(--bg)">
       <h2>How to read the result: the starting example</h2>
       <p>With the starting numbers, on a {money(D.price)} property with {percent(D.downPct, 0)} down at {percent(D.rate, 2)} over {D.amortYears} years, the mortgage payment is {money(d.payment)} a month. With {money(D.rent)} of rent, {percent(D.vacancyPct, 0)} vacancy and {money(d.opex)} a year of costs, operating income is {money(d.noi)} a year, a cap rate of {percent(d.capRate, 2)}. After the mortgage, cash flow is {sg(d.cashFlowMonthly)} a month. You put in {money(d.cashIn)} to start, including {money(d.ltt)} of land transfer tax. The rent that makes cash flow zero is {money(d.breakEvenRent)} a month.</p>
       <p>A rental with negative cash flow isn't automatically a bad deal: the mortgage balance falls every month (about {money(d.principalYear1)} in the first year here), and prices and rents can rise. But it means you are betting on those, and you need to be able to cover the gap every month, including in a year when rates go up at renewal or the unit sits empty. Use the tables above to test both.</p>
 
       <h2>Why the age of the building matters</h2>
       <p>The one-per-cent rule is a good starting point for a mid-aged building. A newer one has warranties and fewer big jobs; an older one is closer to a roof, furnace, windows, wiring or plumbing job. In the starting example, moving from a building under 10 years old to one over 50 changes cash flow from {sg(nu.cashFlowMonthly)} to {sg(old.cashFlowMonthly)} a month. If you have an inspection report, use its numbers in place of ours: type your own yearly figure into the upkeep box.</p>
+
+      </div>
 
       <h2>Questions people ask</h2>
       <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
@@ -223,5 +226,7 @@ const jsonLd = [
 </Base>
 <script>
   import { initRentalPage } from "../../scripts/rental-page";
+  import { initFade } from "../../scripts/fade";
   initRentalPage();
+  initFade();
 </script>
