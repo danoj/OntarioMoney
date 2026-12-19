@@ -124,7 +124,7 @@ const jsonLd = [
 
       <div class="om-results">
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
-          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Before income tax</span><span>Rules checked {checked}</span></div>
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Before tax on the rent</span><span>Rules checked {checked}</span></div>
           <p class="om-answer-sentence"><span id="heroLead">You would need to add</span>
             <span class="big"><span id="heroVal">{money(-d.cashFlowMonthly)}</span></span>
             <span id="heroSub">a month to cover the property.</span></p>
@@ -134,16 +134,17 @@ const jsonLd = [
           <p class="om-plain" id="plain"></p>
         </section>
 
-        <div class="om-stats">
+        <div class="om-stats" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
           <div class="om-stat"><span class="k">Cap rate</span><span class="v" id="stCap">–</span><span class="p" id="stCapP"></span></div>
           <div class="om-stat"><span class="k">Cash-on-cash return</span><span class="v" id="stCoc">–</span><span class="p" id="stCocP"></span></div>
+          <div class="om-stat"><span class="k">Total return, year one</span><span class="v" id="stTr">–</span><span class="p" id="stTrP"></span></div>
           <div class="om-stat"><span class="k">Break-even rent</span><span class="v" id="stBe">–</span><span class="p" id="stBeP"></span></div>
         </div>
         <div class="om-note warn" id="warn" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
 
         <div class="om-note info" id="riskNote"><span class="ic" aria-hidden="true">i</span><div data-fade="3" style="--fade-bg:var(--brand-soft);flex:1;min-width:0"><strong>Risks to keep in mind.</strong> Just as stock markets can fall, so can the housing market, and it can stay down for years. A tenant might stop paying or leave the unit empty, and a roof, furnace or foundation can cost thousands at once. Historically, real estate has done well over the long term, but not in a straight line and not in every city. The long view below shows one smooth path. Real life has ups and downs, so test it with slower growth, higher costs and a vacant year before you rely on it.</div></div>
         <section class="om-card is-feature" aria-labelledby="longH" id="longCard">
-          <div class="om-card-head"><h2 id="longH">The long view</h2><span class="om-help" id="longSub">Before income tax</span></div>
+          <div class="om-card-head"><h2 id="longH">The long view</h2><span class="om-help" id="longSub">Before tax on the rent</span></div>
           <p class="om-plain" id="longPlain"></p>
           <h3 class="om-subhead">What you own, and what you owe</h3>
           <svg class="om-areas" id="chartOwn" viewBox="0 0 640 270" role="img" aria-labelledby="chartOwnDesc"><desc id="chartOwnDesc">Property value, mortgage balance and equity by year.</desc></svg>
@@ -155,7 +156,7 @@ const jsonLd = [
           <div class="om-sheet-scroll"><table class="om-sheet" id="longTable"><thead><tr><th>Year</th><th class="r">Rent / mo</th><th class="r">Cash flow / mo</th><th class="r">Property worth</th><th class="r">You owe</th><th class="r">After selling costs</th><th class="r">After capital gains tax</th><th class="r">Market net gain</th></tr></thead><tbody></tbody></table></div>
           <h3 class="om-subhead">What if prices grow slower?</h3>
           <p class="om-help">There's no single Ontario growth rate. It varies a lot by city and dwelling type, and Toronto condos are well below their 2022 peak while other markets are at highs. Over very long periods, house prices in Canada and the US have tended to grow roughly with inflation, plus about 0–1% a year. We default to 3% (inflation at the Bank of Canada's 2% target, plus 1%) as a conservative long-run guess. Change it to match your market, or set it to 0% to see the deal without any growth at all.</p>
-          <div class="om-sheet-scroll"><table class="om-sheet" id="growTable"><thead><tr><th>Price growth</th><th class="r">After selling costs</th><th class="r">After capital gains tax</th><th class="r">Market net gain</th><th class="r">Property ahead of the market from</th></tr></thead><tbody></tbody></table></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="growTable"><thead><tr><th>Price growth</th><th class="r">After selling costs</th><th class="r">After capital gains tax</th><th class="r">Market net gain</th><th class="r">Property ahead of the market from (after capital gains tax)</th></tr></thead><tbody></tbody></table></div>
         </section>
 
         <section class="om-card" aria-labelledby="cashH">
