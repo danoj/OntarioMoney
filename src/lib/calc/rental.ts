@@ -100,3 +100,77 @@ export function rental(i: RentalInput, h: HousingRates): RentalResult {
     breakEvenRent: keep > 0 ? cents((fixed + debtService) / keep) : 0,
   };
 }
+
+// ---------------------------------------------------------------- the long view
+
+export interface ProjectionOpts {
+  rentGrowth: number;     // yearly rent increase, 0.019 = 1.9%
+  costGrowth: number;     // yearly increase in property tax, insurance, upkeep, utilities, condo fee
+  priceGrowth: number;    // yearly price growth
+  marketReturn: number;   // yearly return if the same cash were invested instead
+  sellPct: number;        // selling costs as a share of the price (agent fees + HST)
+  sellFixed: number;      // legal and other fixed selling costs
+  years?: number;         // default: the amortization
+}
+export interface ProjectionYear {
+  year: number; value: number; balance: number; equity: number;
+  rent: number;           // monthly rent in this year (0 for year 0)
+  monthlyCashFlow: number;
+  cashFlow: number;       // for the year
+  contributed: number;    // everything you've put in: cash to start plus top-ups
+  propertyNet: number;    // equity − selling costs + surplus savings − contributed
+  marketNet: number;      // the same contributions invested at the market return − contributed
+  propertyWealth: number; marketWealth: number;
+}
+export interface Projection {
+  rows: ProjectionYear[];
+  positiveCashFlowYear: number | null;   // first year the rental pays for itself
+  breakEvenYear: number | null;          // first year the property net gain is above zero
+  aheadOfMarketYear: number | null;      // first year the property net gain beats the market
+  final: ProjectionYear;
+}
+
+/**
+ * Year by year. Rent rises each year (the cap, say) and costs rise at their own rate; the mortgage payment stays the same.
+ * Each year's cash flow is a top-up you pay (if negative) or a surplus you save (if positive, invested at the market return).
+ * Market option: the same starting cash and the same top-ups go into an investment instead (end-of-year, no tax).
+ * Selling costs come off the property side every year, as if you sold at the end of that year. No income tax or capital gains tax.
+ */
+export function rentalProjection(i: RentalInput, o: ProjectionOpts, h: HousingRates): Projection {
+  const base = rental(i, h);
+  const n = Math.max(1, Math.round(o.years ?? i.amortYears));
+  const price = Math.max(0, i.price);
+  const loan = base.loan, pay = base.payment;
+  const m = monthlyRate(Math.max(0, i.rate));
+  const vac = Math.min(1, Math.max(0, i.vacancyPct)), mg = Math.min(1, Math.max(0, i.mgmtPct));
+  const sellCost = (v: number) => v * Math.max(0, o.sellPct) + Math.max(0, o.sellFixed);
+  const rows: ProjectionYear[] = [];
+  let contributed = base.cashIn, portfolio = base.cashIn, surplus = 0, balance = loan;
+  const r0 = o.marketReturn;
+  rows.push({ year: 0, value: price, balance: loan, equity: price - loan, rent: 0, monthlyCashFlow: 0, cashFlow: 0, contributed, propertyNet: price - loan - sellCost(price) - contributed, marketNet: 0, propertyWealth: price - loan - sellCost(price), marketWealth: portfolio });
+  let posYear: number | null = null, beYear: number | null = null, aheadYear: number | null = null;
+  for (let y = 1; y <= n; y++) {
+    const rentM = Math.max(0, i.rent) * Math.pow(1 + o.rentGrowth, y - 1);
+    const cg = Math.pow(1 + o.costGrowth, y - 1);
+    const eff = rentM * 12 * (1 - vac);
+    const fixed = (Math.max(0, i.propertyTax) + Math.max(0, i.insurance) + Math.max(0, i.upkeep) + (Math.max(0, i.utilities) + Math.max(0, i.condoFee)) * 12) * cg;
+    const noi = eff - fixed - eff * mg;
+    const inTerm = y * 12 <= Math.round(i.amortYears * 12);
+    const ds = inTerm ? pay * 12 : 0;
+    const cf = noi - ds;
+    // balance after this year's payments
+    for (let k = 0; k < 12; k++) balance = inTerm ? Math.max(0, balance * (1 + m) - pay) : balance;
+    if (balance < 0.5) balance = 0;
+    const value = price * Math.pow(1 + o.priceGrowth, y);
+    if (cf < 0) { contributed += -cf; portfolio = portfolio * (1 + r0) - cf; surplus = surplus * (1 + r0); }
+    else { portfolio = portfolio * (1 + r0); surplus = surplus * (1 + r0) + cf; }
+    const equity = value - balance;
+    const propertyWealth = equity - sellCost(value) + surplus;
+    const row: ProjectionYear = { year: y, value, balance, equity, rent: rentM, monthlyCashFlow: cf / 12, cashFlow: cf, contributed, propertyNet: propertyWealth - contributed, marketNet: portfolio - contributed, propertyWealth, marketWealth: portfolio };
+    rows.push(row);
+    if (posYear === null && cf >= 0) posYear = y;
+    if (beYear === null && row.propertyNet >= 0) beYear = y;
+    if (aheadYear === null && row.propertyNet > row.marketNet) aheadYear = y;
+  }
+  return { rows, positiveCashFlowYear: posYear, breakEvenYear: beYear, aheadOfMarketYear: aheadYear, final: rows[rows.length - 1] };
+}

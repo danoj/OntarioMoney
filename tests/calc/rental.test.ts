@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import rates from "../../data/rates-2026.json";
-import { rental, defaultUpkeep, upkeepPct, type RentalInput } from "../../src/lib/calc/rental";
+import { rental, rentalProjection, defaultUpkeep, upkeepPct, type RentalInput } from "../../src/lib/calc/rental";
 import { mortgagePayment, type HousingRates } from "../../src/lib/calc/rent-vs-buy";
 
 const H = rates.housing as unknown as HousingRates;
@@ -67,5 +67,33 @@ describe("rental cash flow", () => {
   it("handles empty input without NaN", () => {
     const r = rental({ ...BASE, price: 0, rent: 0 }, H);
     for (const v of Object.values(r)) expect(Number.isFinite(v)).toBe(true);
+  });
+
+  const O = { rentGrowth: 0.019, costGrowth: 0.02, priceGrowth: 0.03, marketReturn: 0.05, sellPct: 0.0565, sellFixed: 1500 };
+  it("projection: the mortgage is paid off at the end, value grows, year one matches the one-year numbers", () => {
+    const p = rentalProjection(BASE, O, H), r = rental(BASE, H);
+    expect(p.rows).toHaveLength(26);
+    expect(p.rows[1].cashFlow).toBeCloseTo(r.cashFlow, 0);
+    expect(p.final.balance).toBeLessThan(5);
+    expect(p.final.value).toBeCloseTo(600000 * Math.pow(1.03, 25), 0);
+    expect(p.rows[1].balance).toBeCloseTo(480000 - r.principalYear1, 0);
+  });
+  it("projection: rent rises faster than the fixed mortgage, so cash flow improves and turns positive", () => {
+    const p = rentalProjection(BASE, O, H);
+    expect(p.rows[10].monthlyCashFlow).toBeGreaterThan(p.rows[1].monthlyCashFlow);
+    expect(p.positiveCashFlowYear).not.toBeNull();
+    expect(p.final.monthlyCashFlow).toBeGreaterThan(0); // no mortgage left in year 25
+  });
+  it("projection: zero growth everywhere and the market at zero means both sides just return what went in", () => {
+    const z = { rentGrowth: 0, costGrowth: 0, priceGrowth: 0, marketReturn: 0, sellPct: 0, sellFixed: 0 };
+    const p = rentalProjection({ ...BASE, downPct: 1, rent: 2000 }, z, H);
+    expect(p.rows[0].marketNet).toBe(0);
+    expect(p.final.marketNet).toBeCloseTo(0, 6);
+    expect(p.final.propertyNet).toBeGreaterThan(0); // collects rent on a paid-off home
+  });
+  it("projection: market net equals the compounded contributions minus what was put in", () => {
+    const p = rentalProjection(BASE, { ...O, marketReturn: 0.05 }, H);
+    expect(p.final.marketWealth).toBeGreaterThan(p.final.contributed);
+    expect(p.final.marketNet).toBeCloseTo(p.final.marketWealth - p.final.contributed, 4);
   });
 });
