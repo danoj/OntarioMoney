@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import { CONTACT_EMAIL, TRUST_UPDATED } from "../../lib/trust";
+import { formatDate } from "../../lib/site";
+const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "Terms of use", url: "https://ontariomoney.ca/terms/", isPartOf: { "@id": "https://ontariomoney.ca/#organization" } }];
+---
+<Base title="Terms of Use: Ontario Money Calculators" description="Plain-language terms: Ontario Money gives estimates for learning and planning, not financial, tax or legal advice." jsonLd={jsonLd}>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Terms</span>
+      <h1>Terms of use</h1>
+      <p class="lede">Ontario Money gives estimates to help you learn and plan. It is not advice.</p>
+      <p class="om-help">Last updated {formatDate(TRUST_UPDATED)}</p>
+    </section>
+
+    <article class="om-prose">
+      <h2>Estimates, not advice</h2>
+      <p>The calculators, guides and videos are for general information. They are not financial, tax, investment, mortgage or legal advice, and we are not advisors, accountants, brokers or lawyers. Results depend on the numbers you enter and on rules and rates that change. Check important decisions with a qualified professional and with the official source, such as the Canada Revenue Agency.</p>
+
+      <h2>Accuracy</h2>
+      <p>We work hard to keep the numbers right and dated, and we log corrections. Even so, we can't promise that every figure is complete, current or error-free. The site is provided as is, and to the extent the law allows, Ontario Money and its editor are not liable for losses, whether direct or indirect, that result from relying on it or from not being able to use it. Nothing in these terms limits rights you have under law that cannot be waived.</p>
+
+      <h2>Using the site</h2>
+      <p>The site is free to use for your own planning and for teaching. Please don't copy whole pages or tools to publish elsewhere, don't try to disrupt the site, and don't send suggestions that are unlawful, abusive or personal about others. You are welcome to link to any page.</p>
+
+      <h2>Other sites</h2>
+      <p>We link to government and other sites for sources. We don't control them and are not responsible for what they say.</p>
+
+      <h2>Governing law</h2>
+      <p>These terms are governed by the laws of Ontario and the federal laws of Canada that apply there. Any dispute about them is for the courts of Ontario.</p>
+
+      <h2>Changes</h2>
+      <p>We may update these terms. The date at the top shows the latest version. Questions: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. See also <a href="/privacy/">privacy</a> and <a href="/methodology/">methodology</a>.</p>
+    </article>
+  </main>
+</Base>

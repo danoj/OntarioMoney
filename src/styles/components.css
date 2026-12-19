@@ -291,6 +291,15 @@ html.om-menu-open { overflow: hidden; }
 /* ---------- Footer ---------- */
 .om-footer { margin-top: var(--sp-8); border-top: 1px solid var(--line); background: var(--surface); padding-block: var(--sp-6); font-size: var(--t-sm); color: var(--ink-2); }
 .om-footer .om-wrap { display: grid; gap: var(--sp-4); }
+.om-footer-links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-weight: 600; }
+.om-footer-links a { color: var(--ink-2); padding-block: 6px; }
+.om-editor { font-size: var(--t-sm); color: var(--ink-3); }
+.om-editor a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.om-values { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); max-width: none; }
+.om-values > div { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: var(--sp-4); display: grid; gap: var(--sp-2); }
+.om-values > div { align-content: start; }
+.om-values h3, .om-values p { margin: 0; }
+.om-values h3 { font-size: var(--t-md); color: var(--ink); font-weight: 700; }
 .om-disclaimer { font-weight: 600; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

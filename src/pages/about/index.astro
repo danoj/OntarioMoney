@@ -1,0 +1,43 @@
+---
+import Base from "../../layouts/Base.astro";
+import EditorLine from "../../components/EditorLine.astro";
+import { EDITOR, CONTACT_EMAIL, REPLY_PROMISE, TRUST_UPDATED } from "../../lib/trust";
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "AboutPage", name: "About Ontario Money", url: "https://ontariomoney.ca/about/", dateModified: TRUST_UPDATED,
+    mainEntity: { "@id": "https://ontariomoney.ca/#organization" } },
+  { "@context": "https://schema.org", "@type": "Person", name: EDITOR, jobTitle: "Editor", worksFor: { "@id": "https://ontariomoney.ca/#organization" }, address: { "@type": "PostalAddress", addressRegion: "ON", addressCountry: "CA" } },
+];
+---
+<Base title="About Ontario Money: Who We Are and How We Work" description="Free Ontario money calculators that show their working, use dated rates and name their sources. Who runs the site, and how we check it." jsonLd={jsonLd}>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">About</span>
+      <h1>Ontario money, worked out</h1>
+      <p class="lede">Ontario Money is a set of free calculators and guides for people who live, work and plan their money in Ontario. Most money tools are written for somewhere else, hide their assumptions, or push you toward a product. We built this one to do the opposite.</p>
+      <EditorLine note="every rate dated" />
+    </section>
+
+    <article class="om-prose">
+      <h2>What we stand for</h2>
+      <div class="om-values">
+        <div><h3>Show the working</h3><p>Every result comes with how it was calculated, so you can check it and not just trust it.</p></div>
+        <div><h3>Ontario first</h3><p>Ontario and federal tax, Ontario land transfer tax and local housing numbers, not generic national averages.</p></div>
+        <div><h3>Dated and sourced</h3><p>Rates come from public sources such as the Canada Revenue Agency, the Government of Ontario and CMHC, and each page says when its rates were last checked. We update every January 1 for the new tax year. <a href="/methodology/">See the full list</a>.</p></div>
+        <div><h3>Private by design</h3><p>The numbers you type into our calculators never leave your browser. There are no accounts, and the kids' pages carry no ads. <a href="/privacy/">Read our privacy page</a>.</p></div>
+        <div><h3>Honest about limits</h3><p>These are estimates, not advice. We say what each tool leaves out, and we publish corrections when we get something wrong.</p></div>
+      </div>
+
+      <h2>Who's behind it</h2>
+      <p>Ontario Money is built and edited by {EDITOR} in Ontario. William spent his career in software, most recently as a VP, and built these calculators because the ones he found hid their assumptions or pushed a product. The kids' pages are shaped by his wife, an Ontario teacher. Every calculator is checked by an automated test suite of over 450 tests, with expected answers taken from official CRA and Ontario tables, not from our own code. Friends in software, leadership and design roles give input and feedback along the way.</p>
+
+      <h2>What we are not</h2>
+      <p>We are not financial advisors, accountants, mortgage brokers or lawyers, and nothing here is personal advice. See our <a href="/terms/">terms</a>.</p>
+
+      <h2>Ads and referral fees</h2>
+      <p>Ontario Money is free to use. We don't currently run ads or earn referral fees. If that changes, for example ads on adult pages or referral links to financial products, we'll disclose it here and on the pages where it appears, and it will never change how a calculator works or what it recommends. Kids' pages will never carry ads or referral links.</p>
+
+      <h2>How the numbers are kept honest</h2>
+      <p>The sources, dates and update schedule for every number are on the <a href="/methodology/">methodology page</a>. If you find a mistake, <a href="/corrections/">tell us</a>, and fixes are logged there. Questions and ideas: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. {REPLY_PROMISE}</p>
+    </article>
+  </main>
+</Base>
