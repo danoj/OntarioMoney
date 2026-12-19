@@ -25,7 +25,7 @@ const coordSlugs = Object.keys(CITY_COORDS).filter((k) => { const m = liveAll.fi
 const jsonLd = [{ "@context": "https://schema.org", "@type": "WebPage", name: "Cost of living in Ontario, by city", url: "https://ontariomoney.ca/cost-of-living/",
   description: "What it costs to live in Ontario cities and towns, itemized: housing, property tax, utilities, food and getting around." }];
 ---
-<ColCityPage slug="kitchener" hub={{ title: "Cost of Living in Ontario by City, Itemized (2026)", description: `What it costs to live in Ontario, city by city: rent or mortgage, property tax, utilities, food and transport. Median property tax rate ${pctText(med, 2)}. Checked ${checked}.`, jsonLd, source: `Property tax from the Ontario Financial Information Return (Open Government Licence – Ontario). Checked ${checked}.` }}>
+<ColCityPage slug="kitchener" hub={{ title: "Cost of Living in Ontario by City, Itemized (2026)", description: `What it costs to live in Ontario, city by city: housing, property tax, utilities, food and transport. Median tax rate ${pctText(med, 2)}. Checked ${checked}.`, jsonLd, source: `Property tax from the Ontario Financial Information Return (Open Government Licence – Ontario). Checked ${checked}.` }}>
     <details class="col-browse" slot="top">
       <summary>Browse all {liveAll.length} cities and towns <small>by county or region</small></summary>
       <p class="om-help">Open a county or region to see its towns. {skipped} municipalities with under 200 households have no page.</p>
