@@ -18,3 +18,5 @@ jobs:
       - name: Maths tests (the build fails if any test fails)
         run: npm test
       - run: npm run build
+      - name: Page review checker (fails only on NEW must-fix problems)
+        run: npm run review -- --report
