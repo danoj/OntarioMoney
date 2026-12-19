@@ -43,6 +43,7 @@ export interface RentalInput {
   mgmtPct: number;         // share of collected rent, 0.08 = 8%
   closing: number;         // legal, inspection, other (excl. land transfer tax)
   toronto: boolean;
+  growth?: number;         // expected price growth per year, 0.03 = 3% (only used for the total return)
 }
 export interface RentalResult {
   loan: number; down: number; payment: number; debtService: number;
@@ -50,7 +51,7 @@ export interface RentalResult {
   mgmt: number; opex: number; noi: number; capRate: number;
   cashFlow: number; cashFlowMonthly: number;
   ltt: number; cashIn: number; cashOnCash: number;
-  principalYear1: number; interestYear1: number; totalReturn: number;
+  principalYear1: number; interestYear1: number; appreciationYear1: number; totalReturn: number; returnNoGrowth: number;
   grm: number; dscr: number; breakEvenRent: number;
 }
 
@@ -81,6 +82,7 @@ export function rental(i: RentalInput, h: HousingRates): RentalResult {
   const balance12 = loan > 0 ? (m === 0 ? loan - payment * 12 : loan * g - payment * ((g - 1) / m)) : 0;
   const principalYear1 = Math.max(0, loan - balance12);
   const interestYear1 = Math.max(0, debtService - principalYear1);
+  const appreciation = price * Math.max(-0.5, Math.min(0.5, i.growth ?? 0));
   const mgmtPct = Math.min(1, Math.max(0, i.mgmtPct));
   const keep = 12 * (1 - vac) * (1 - mgmtPct);
   return {
@@ -90,7 +92,9 @@ export function rental(i: RentalInput, h: HousingRates): RentalResult {
     cashFlow: cents(cashFlow), cashFlowMonthly: cents(cashFlow / 12),
     ltt: cents(ltt), cashIn: cents(cashIn), cashOnCash: cashIn > 0 ? cashFlow / cashIn : 0,
     principalYear1: cents(principalYear1), interestYear1: cents(interestYear1),
-    totalReturn: cashIn > 0 ? (cashFlow + principalYear1) / cashIn : 0,
+    appreciationYear1: cents(appreciation),
+    returnNoGrowth: cashIn > 0 ? (cashFlow + principalYear1) / cashIn : 0,
+    totalReturn: cashIn > 0 ? (cashFlow + principalYear1 + appreciation) / cashIn : 0,
     grm: grossRent > 0 ? price / grossRent : 0,
     dscr: debtService > 0 ? noi / debtService : 0,
     breakEvenRent: keep > 0 ? cents((fixed + debtService) / keep) : 0,

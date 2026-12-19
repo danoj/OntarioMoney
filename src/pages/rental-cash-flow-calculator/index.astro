@@ -12,7 +12,7 @@ const H = Hs as unknown as HousingRates;
 const checked = formatDate(rates.checked);
 const bestRate = Hs.mortgageRate;
 const closingDefault = Hs.closing.legal + Hs.closing.inspection + Hs.closing.other;
-const D: RentalInput = { price: 600000, downPct: 0.2, rate: 0.05, amortYears: 25, rent: 3200, vacancyPct: 0.04, propertyTax: 6000, insurance: 1500, upkeep: defaultUpkeep(600000, "mid", "house"), utilities: 0, condoFee: 0, mgmtPct: 0, closing: closingDefault, toronto: false };
+const D: RentalInput = { price: 600000, downPct: 0.2, rate: 0.05, amortYears: 25, rent: 3200, vacancyPct: 0.04, propertyTax: 6000, insurance: 1500, upkeep: defaultUpkeep(600000, "mid", "house"), utilities: 0, condoFee: 0, mgmtPct: 0, closing: closingDefault, toronto: false, growth: Hs.defaults.homeGrowth };
 const d = rental(D, H);
 const old = rental({ ...D, upkeep: defaultUpkeep(600000, "old", "house") }, H);
 const nu = rental({ ...D, upkeep: defaultUpkeep(600000, "new", "house") }, H);
@@ -25,7 +25,7 @@ const faqs = [
   { q: "What is a cap rate?",
     a: `The cap rate is a year of operating income divided by the price, with the mortgage left out. It tells you what the property earns on its own, so you can compare two properties however each is financed. The example works out to ${percent(d.capRate, 2)}. Compare it with the mortgage rate: if the cap rate is below the rate you borrow at, borrowing makes the cash flow worse, not better.` },
   { q: "What is cash-on-cash return?",
-    a: `It is your yearly cash flow divided by the cash you put in: the down payment, land transfer tax and closing costs. In the example you put in ${money(d.cashIn)}, so a yearly cash flow of ${sg(d.cashFlow)} is a cash-on-cash return of ${ps(d.cashOnCash, 1)}. The calculator also shows a second number that adds the part of your payments that pays down the mortgage, because that is money you get back when you sell or refinance.` },
+    a: `It is your yearly cash flow divided by the cash you put in: the down payment, land transfer tax and closing costs. In the example you put in ${money(d.cashIn)}, so a yearly cash flow of ${sg(d.cashFlow)} is a cash-on-cash return of ${ps(d.cashOnCash, 1)}. The calculator also shows a total return that adds two things you don't receive as monthly cash: the part of your payments that pays down the mortgage, and the price growth you enter (3% a year to start, a guess). Both are only paid to you when you sell or refinance, and the growth may not happen.` },
   { q: "How much should I set aside for repairs and upkeep?",
     a: `A common rule is 1% of the price a year, and published guides give a range of 1% to 4%. It depends on the age of the building. US spending data by the year a home was built shows upkeep and repairs of roughly 0.4% of value for a home built after 2010, rising to about 2.2% for one built before 1960. This calculator uses 0.5% under 10 years old, 1% for 10 to 24 years, 1.5% for 25 to 49 years and 2% for 50 years or more. On ${money(D.price)} that is ${money(defaultUpkeep(D.price, "new", "house"))} a year for a new building and ${money(defaultUpkeep(D.price, "old", "house"))} for an old one. There is no Canadian table, so treat these as planning numbers. Roofs, furnaces and windows come in lumps, so a reserve you don't spend in a year should stay in the account.` },
   { q: "Do I pay tax on rental income?",
@@ -94,6 +94,7 @@ const jsonLd = [
             <div class="om-field"><label for="vac">Vacancy</label><div class="om-pct-input"><input class="om-input" id="vac" inputmode="decimal" value="4" autocomplete="off" /></div><span class="om-help">4% is about two weeks a year.</span></div>
             <div class="om-field"><label for="mgmt">Property management</label><div class="om-pct-input"><input class="om-input" id="mgmt" inputmode="decimal" value="0" autocomplete="off" /></div><span class="om-help">Of the rent collected. Zero if you do it yourself.</span></div>
           </div>
+          <div class="om-field"><label for="growth">Expected price growth per year</label><div class="om-pct-input"><input class="om-input" id="growth" inputmode="decimal" value="3" autocomplete="off" /></div><span class="om-help">Only used for the total return. It doesn't change cash flow. 3% is the long-run guess used on our rent vs buy page; nobody knows the real number.</span></div>
           <div class="om-row2">
             <div class="om-field"><label for="util">Utilities you pay, per month</label><div class="om-money"><input class="om-input" id="util" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
             <div class="om-field" id="fCondo"><label for="condo">Condo fee, per month</label><div class="om-money"><input class="om-input" id="condo" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>

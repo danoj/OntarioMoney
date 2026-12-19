@@ -41,7 +41,15 @@ describe("rental cash flow", () => {
     const r = rental(BASE, H);
     expect(r.principalYear1 + r.interestYear1).toBeCloseTo(r.debtService, 0);
     expect(r.principalYear1).toBeGreaterThan(8000); expect(r.principalYear1).toBeLessThan(11000);
-    expect(r.totalReturn).toBeGreaterThan(r.cashOnCash);
+    expect(r.returnNoGrowth).toBeGreaterThan(r.cashOnCash);
+    expect(r.totalReturn).toBeCloseTo(r.returnNoGrowth, 6); // no growth entered
+  });
+  it("price growth adds to the total return only", () => {
+    const g = rental({ ...BASE, growth: 0.03 }, H), n = rental(BASE, H);
+    expect(g.appreciationYear1).toBe(18000);
+    expect(g.cashFlow).toBe(n.cashFlow); expect(g.cashOnCash).toBe(n.cashOnCash);
+    expect(g.totalReturn).toBeCloseTo((g.cashFlow + g.principalYear1 + 18000) / g.cashIn, 6);
+    expect(g.returnNoGrowth).toBeCloseTo(n.totalReturn, 6);
   });
   it("more vacancy, management, or rate lowers cash flow", () => {
     const a = rental(BASE, H).cashFlow;
