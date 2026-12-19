@@ -6,6 +6,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SuggestionBoard from "../components/SuggestionBoard.astro";
 import { boardSlugFor } from "../lib/board";
+import { organizationLd } from "../lib/trust";
 
 interface Props {
   title: string;
@@ -44,6 +45,7 @@ const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
     <meta name="twitter:image" content="https://ontariomoney.ca/og-image.png" />
     <link rel="preload" href="/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/public-sans-var.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
   </head>
   <body>
