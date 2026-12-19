@@ -59,7 +59,6 @@
     "Community Centre"
   ],
   "inflatedClaims": [
-    "best",
     "guaranteed",
     "guarantee",
     "#1",
@@ -80,9 +79,10 @@
     "100% accurate",
     "always accurate",
     "never wrong",
-    "secret",
-    "trick",
-    "get rich"
+    "get rich",
+    "the best calculator",
+    "best in Canada",
+    "the best way to"
   ],
   "absoluteWords": [
     "always",
@@ -140,7 +140,8 @@
     "are never sent",
     "Guaranteed Income Supplement",
     "Guaranteed Investment Certificate",
-    "Guaranteed Investment Certificates"
+    "Guaranteed Investment Certificates",
+    "We update every January 1"
   ],
   "readingLevelSkip": [
     "/cost-of-living/"

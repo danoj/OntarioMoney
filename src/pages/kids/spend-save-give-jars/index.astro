@@ -14,7 +14,7 @@ const faqs = [
     a: "Grades 1 to 3 don't use percentages yet. Moving one loonie at a time is something a six-year-old can see and count." },
   { q: "Which Ontario curriculum expectations does this fit?",
     a: "It practises counting money from Grades 1 to 3 (F1.1), and leads into Grade 4 F1.3 (spending, saving, earning, investing and donating) and F1.4 (how spending and saving are connected)." },
-  { q: "Does this collect anything about my child?", a: "No. There are no accounts and no ads aimed at kids. Nothing leaves the browser." },
+  { q: "Does this collect anything about my child?", a: "No. There are no accounts and no ads aimed at kids. The numbers you type never leave your browser." },
 ];
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebApplication", name: "Spend, save, give jars for kids", url: "https://ontariomoney.ca/kids/spend-save-give-jars/",
@@ -84,7 +84,7 @@ const jsonLd = [
           <label for="goal">Saving goal <output id="goalOut" for="goal">${D.goal}</output></label>
           <input class="om-range" id="goal" type="range" min="5" max="100" step="5" value={D.goal} />
         </div>
-        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser. <button type="button" id="clear">Reset</button></span></p>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. The numbers you type never leave your browser. <button type="button" id="clear">Reset</button></span></p>
       </form>
       <div class="om-results">
         <section class="om-answer">

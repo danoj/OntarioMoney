@@ -154,7 +154,7 @@ for (const p of indexable) {
   for (const w of rules.updatePromiseBad) if (lower.toLowerCase().includes(w)) add("warn", "update-promise", url, `Update promise "${w}": use "we aim to".`);
   for (const w of rules.replyPromiseBad) if (lower.toLowerCase().includes(w)) add("warn", "reply-promise", url, `Reply promise "${w}": use "We endeavour to reply within 5 days".`);
   for (const w of rules.trustBadPhrases) if (lower.toLowerCase().includes(w)) add("warn", "trust-wording", url, `Trust wording "${w}": use the approved line.`);
-  if (isCalc && !/source/i.test(text)) add("warn", "sources-missing", url, "Calculator page shows no sources line.");
+  if (isCalc && !/source/i.test(strip(h))) add("warn", "sources-missing", url, "Calculator page shows no sources line.");
   const g = grade(text);
   const lim = kids ? rules.readingGradeWarnKids : rules.readingGradeWarnAdult;
   if (g !== null && g > lim && !rules.readingLevelSkip.some((x) => url.startsWith(x) && url.split("/").length > 3)) add("warn", "reading-level", url, `Reads at about grade ${g.toFixed(1)} (aim for ${lim} or lower${kids ? " for kids pages" : ""}).`);
