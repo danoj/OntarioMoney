@@ -39,3 +39,7 @@ Edit the JSON, change the `checked` date (shown on every page), re-run the tests
 - **Page 1, Salary after tax (Ontario):** built. 2026 rates checked against CRA T4032-ON on Dec 3, 2026. All build-plan test figures pass.
 - **To do, Pages 2–7:** RRSP vs TFSA, TFSA room tracker, rent vs buy, affordability, mortgage payment + closing costs, land transfer tax. Also: shared profile flows between pages, 2027 rates when CRA confirms them, analytics (Plausible or Umami), Search Console, hosting + DNS.
 - **Not in scope yet (Phase 2):** other provinces and the province selector, Quebec, live mortgage rates, login, paywall.
+
+## Page review checker
+
+`npm run build` then `npm run review` checks every finished page (title/description length, sitemap, links, FAQ and app markup, "read more" fade rules, Canadian spelling, claims wording, reading level). It fails only on NEW must-fix problems; older ones are listed in `scripts/review/baseline.json`. Settings are in plain words in `scripts/review/rules.json`. Add `-- --report` for a full list in `review-report.md`. It runs on every pull request.
