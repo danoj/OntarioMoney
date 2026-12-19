@@ -13,7 +13,8 @@ const sourceLine = source ?? `Tax rates from the Canada Revenue Agency, checked 
     {kids ? (
       <>
         <p class="om-disclaimer">Practice numbers for learning about money. They're examples, not advice.</p>
-        <p>Ontario Money Kids · Free money lessons for Ontario classrooms. No accounts, no ads, and nothing you type leaves this device. <a href="/">Grown-up tools</a> · <a href={YOUTUBE_CHANNEL} rel="noopener">Videos on YouTube</a></p>
+        <p>Ontario Money Kids · Free money lessons for Ontario classrooms. No accounts, no ads, and the numbers you type never leave your browser.</p>
+        <p>Sources: where a page uses real tax rates, they come from the Canada Revenue Agency, checked {formatDate(rates.checked)}. Curriculum links follow the Ontario math curriculum (Ministry of Education). <a href="/">Grown-up tools</a> · <a href={YOUTUBE_CHANNEL} rel="noopener">Videos on YouTube</a></p>
       </>
     ) : (
       <>

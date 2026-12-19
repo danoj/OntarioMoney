@@ -68,7 +68,7 @@ const jsonLd = [
   title={hub ? hub.title : pageTitle}
   description={hub ? hub.description : description}
   current="col"
-  jsonLd={hub ? hub.jsonLd : jsonLd}
+  jsonLd={hub ? [...hub.jsonLd, jsonLd[1]] : jsonLd}
   source={hub ? hub.source : `Property tax from the Ontario Financial Information Return ${m.year} (Open Government Licence – Ontario). Other figures show their own source on each line. Checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span>Cost of living a month</span><strong id="pinVal">{money(r.month)}</strong></div>

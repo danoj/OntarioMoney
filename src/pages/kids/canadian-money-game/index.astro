@@ -12,7 +12,7 @@ const faqs = [
     a: "Count up from the price to what you paid. A $1.35 juice box paid with a toonie: count up 5¢ to $1.40, 10¢ to $1.50, 50¢ to $2.00. That's 65¢ in change." },
   { q: "Which Ontario curriculum expectations does this fit?",
     a: "Grade 1 Financial Literacy F1.1 (identify Canadian coins and bills and compare their values), Grade 2 F1.1 (different ways to make the same amount, up to 200¢ and $200), and Grade 3 F1.1 (estimate and calculate change)." },
-  { q: "Does this collect anything about my child?", a: "No. There are no accounts, no ads aimed at kids, and nothing leaves the browser." },
+  { q: "Does this collect anything about my child?", a: "No. There are no accounts, no ads aimed at kids, and the numbers you type never leave your browser." },
 ];
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebApplication", name: "Canadian money game for kids", url: "https://ontariomoney.ca/kids/canadian-money-game/",
@@ -89,7 +89,7 @@ const coin = (d: (typeof DENOMS)[number]) => `om-money-${d.kind} c${d.cents}`;
           <input class="om-range" id="set" type="range" min="1" max="20" step="1" value="1" />
           <span class="om-help">Every set has 10 questions. The same set number gives the same questions on every screen, so the class can work together.</span>
         </div>
-        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. Nothing leaves this browser.</span></p>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>No accounts. The numbers you type never leave your browser.</span></p>
       </form>
       <div class="om-results">
         <section class="om-answer">

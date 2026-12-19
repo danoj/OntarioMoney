@@ -30,7 +30,7 @@ const faqs = [
     a: `TVO lists seven: ${bank.topics.map((t) => t.name.toLowerCase()).join(", ")}. Each practice try has two questions on each.` },
   { q: "What score do I need to pass?",
     a: `The real test needs 70%. On this practice test that's ${PASS} out of ${N}.` },
-  { q: "Does this site collect my answers?", a: "No. There are no accounts. Your best score is saved in this browser only, so it won't follow you to another device, and nothing is sent anywhere." },
+  { q: "Does this site collect my answers?", a: "No. There are no accounts. Your best score is saved in this browser only, so it won't follow you to another device, and your answers never leave your browser." },
 ];
 const jsonLd = [
   ...kidsLd({ name: "Grade 10 financial literacy practice test (Ontario)", path: "/kids/financial-literacy-practice-test/", level: "Grade 10", faqs,
@@ -40,7 +40,7 @@ const jsonLd = [
 ---
 <Base
   title="Financial Literacy Test Grade 10 (Ontario): Free Practice"
-  description={`Getting ready for Ontario's Grade 10 financial literacy test? ${BANK} free practice questions on budgeting, taxes, credit and fraud, with worked answers. You need 70% to pass — see where you stand.`}
+  description={`Practice for Ontario's Grade 10 financial literacy test: ${BANK} free questions on budgeting, taxes, credit and fraud, with worked answers.`}
   current="practice-test" section="kids" jsonLd={jsonLd}
 >
   <main id="main" class="om-wrap" data-view="kid">
