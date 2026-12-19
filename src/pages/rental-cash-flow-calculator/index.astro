@@ -80,6 +80,7 @@ const jsonLd = [
           <select class="om-input" id="age">{AGE_BANDS.map((b) => <option value={b.id} selected={b.id === "mid"}>{b.label}</option>)}</select>
           <span class="om-help" id="ageHelp">Older buildings need more upkeep and repairs. This sets the upkeep below.</span></div>
 
+          <div class="om-field"><label for="growth">Expected price growth per year</label><div class="om-pct-input"><input class="om-input" id="growth" inputmode="decimal" value="3" autocomplete="off" /></div><span class="om-help">Only changes the total return, not the cash flow. 3% is the long-run guess used on our rent vs buy page; nobody knows the real number.</span></div>
         <fieldset style="border:0;padding:0;margin:0;display:grid;gap:var(--sp-3)">
           <legend class="om-label" style="margin-bottom:6px">Yearly costs</legend>
           <div class="om-row2">
@@ -94,7 +95,6 @@ const jsonLd = [
             <div class="om-field"><label for="vac">Vacancy</label><div class="om-pct-input"><input class="om-input" id="vac" inputmode="decimal" value="4" autocomplete="off" /></div><span class="om-help">4% is about two weeks a year.</span></div>
             <div class="om-field"><label for="mgmt">Property management</label><div class="om-pct-input"><input class="om-input" id="mgmt" inputmode="decimal" value="0" autocomplete="off" /></div><span class="om-help">Of the rent collected. Zero if you do it yourself.</span></div>
           </div>
-          <div class="om-field"><label for="growth">Expected price growth per year</label><div class="om-pct-input"><input class="om-input" id="growth" inputmode="decimal" value="3" autocomplete="off" /></div><span class="om-help">Only used for the total return. It doesn't change cash flow. 3% is the long-run guess used on our rent vs buy page; nobody knows the real number.</span></div>
           <div class="om-row2">
             <div class="om-field"><label for="util">Utilities you pay, per month</label><div class="om-money"><input class="om-input" id="util" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
             <div class="om-field" id="fCondo"><label for="condo">Condo fee, per month</label><div class="om-money"><input class="om-input" id="condo" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>

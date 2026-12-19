@@ -114,6 +114,6 @@ export function initRentalPage() {
   wireShare(() => shareQuery(read()));
   wirePin();
   const more = document.getElementById("more") as HTMLDetailsElement | null;
-  if (more && (inp("util").value || inp("condo").value || start?.toronto || (start && (start.vac !== DEF.vac || start.mgmt !== DEF.mgmt || start.growth !== DEF.growth)))) more.open = true;
+  if (more && (inp("util").value || inp("condo").value || start?.toronto || (start && (start.vac !== DEF.vac || start.mgmt !== DEF.mgmt)))) more.open = true;
   render({ save: !!start });
 }
