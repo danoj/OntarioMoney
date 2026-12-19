@@ -63,7 +63,7 @@ function yearLines(svgId: string, n: number, series: Ser[], desc: string) {
 const yr = (y: number | null, n: number) => (y === null ? `not within ${n} years` : `year ${y}`);
 
 function longView(s: State, has: boolean) {
-  const card = $("longCard"); card.hidden = !has;
+  const card = $("longCard"); card.hidden = !has; $("riskNote").hidden = !has;
   if (!has) return;
   const base = toInput(s);
   const opts = { rentGrowth: s.rgrow / 100, costGrowth: s.cgrow / 100, priceGrowth: s.growth / 100, marketReturn: s.mkt / 100, sellPct: SELL_PCT, sellFixed: SELL_FIXED, taxOnGain: (g: number) => capitalGains({ proceeds: g, acb: 0, costs: 0, salary: s.income }, RY, INCL).taxOnGain };
