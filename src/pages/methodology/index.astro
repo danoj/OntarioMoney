@@ -23,7 +23,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "Article", headline
 
     <article class="om-prose">
       <h2>The Ontario tax engine</h2>
-      <p>Most tools share one tax engine, so the same income gives the same tax on every page. For {year} it works out federal tax and Ontario tax bracket by bracket, then applies the basic personal amounts, the Canada Pension Plan (CPP and the second CPP contribution), Employment Insurance, the Ontario surtax, the Ontario Health Premium and the main credits. It follows the Canada Revenue Agency's payroll deduction formulas (T4127) and the Ontario tables (T4032-ON). Where you can add things such as RRSP or FHSA deductions, they reduce taxable income first, as they do on a real return.</p>
+      <p>Every tax calculator uses the same engine, so the same income gives the same tax on each of them. For {year} it works out federal tax and Ontario tax bracket by bracket, then applies the basic personal amounts, the Canada Pension Plan (CPP and the second CPP contribution), Employment Insurance, the Ontario surtax, the Ontario Health Premium and the main credits. It follows the Canada Revenue Agency's payroll deduction formulas (T4127) and the Ontario tables (T4032-ON). Where you can add things such as RRSP or FHSA deductions, they reduce taxable income first, as they do on a real return.</p>
 
       <h2>Where the numbers come from</h2>
       <p>Official sources come first. Rates and limits on the tax pages come from:</p>
@@ -37,21 +37,22 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "Article", headline
       <ul>
         <li><strong>Tax rates and limits</strong> ({year} tax year): last checked <strong>{checked}</strong>.</li>
         <li><strong>Mortgage rates, prime and Bank of Canada figures:</strong> last checked <strong>{mortDate}</strong>, after the Bank of Canada's December decision.</li>
-        <li><strong>Home prices and rents:</strong> collected by hand from published sources and refreshed every quarter.</li>
-        <li><strong>OAS, GIS and average CPP amounts:</strong> checked each quarter, when Service Canada updates them.</li>
+        <li><strong>Home prices and rents:</strong> collected by hand from published sources and refreshed about every quarter.</li>
+        <li><strong>OAS, GIS and average CPP amounts:</strong> checked about every quarter, when Service Canada updates them.</li>
       </ul>
 
       <h2>What triggers an update</h2>
+      <p>We aim to review the numbers on this schedule. Dates on each page show what was actually checked.</p>
       <ul>
-        <li><strong>Every Bank of Canada rate decision</strong> (eight a year). The day after, we check mortgage rates, prime and the pages that use them, such as HELOC and mortgage renewal.</li>
+        <li><strong>Bank of Canada rate decisions</strong> (eight a year). We aim to check, the day after, mortgage rates, prime and the pages that use them, such as HELOC and mortgage renewal.</li>
         <li><strong>January 1.</strong> Tax rules index each year. We copy the rates file, enter the new year's numbers from the CRA and Ontario, add test cases worked out from the official tables, run every test, and only then switch the pages over.</li>
-        <li><strong>Each quarter.</strong> OAS and GIS amounts, and the home price and rent data.</li>
-        <li><strong>Budgets and announcements.</strong> A federal or Ontario budget, or a CRA, Ontario or CMHC announcement that changes a rule a calculator uses, is reviewed when it is announced.</li>
+        <li><strong>About every quarter.</strong> OAS and GIS amounts, and the home price and rent data.</li>
+        <li><strong>Budgets and announcements.</strong> A federal or Ontario budget, or a CRA, Ontario or CMHC announcement that changes a rule a calculator uses, is reviewed after it is announced.</li>
       </ul>
       <p>Until a new year starts, pages show the current year's rules and say so.</p>
 
       <h2>How we test</h2>
-      <p>Automated tests run on every change, and they include worked examples taken from the official tables and formulas. Multiple independent reviews follow, and a person checks every change before it goes live. When a test fails we fix the data or the formula, not the expected answer, unless the official source itself changed.</p>
+      <p>Automated tests run on every change, and they include worked examples taken from the official tables and formulas. Family and friends then review the pages before they are published. When a test fails we fix the data or the formula, not the expected answer, unless the official source itself changed.</p>
 
       <h2>What the tools leave out</h2>
       <ul>
