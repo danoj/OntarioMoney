@@ -111,6 +111,8 @@ export interface ProjectionOpts {
   sellPct: number;        // selling costs as a share of the price (agent fees + HST)
   sellFixed: number;      // legal and other fixed selling costs
   years?: number;         // default: the amortization
+  /** Capital gains tax on a gain (proceeds − selling costs − cost base). Leave out to ignore tax on the sale. */
+  taxOnGain?: (gain: number) => number;
 }
 export interface ProjectionYear {
   year: number; value: number; balance: number; equity: number;
@@ -121,12 +123,15 @@ export interface ProjectionYear {
   propertyNet: number;    // equity − selling costs + surplus savings − contributed
   marketNet: number;      // the same contributions invested at the market return − contributed
   propertyWealth: number; marketWealth: number;
+  capitalGain: number;    // if sold at the end of this year: value − selling costs − cost base
+  taxOnSale: number;      // capital gains tax on that gain
+  propertyNetAfterTax: number; // propertyNet − taxOnSale
 }
 export interface Projection {
   rows: ProjectionYear[];
   positiveCashFlowYear: number | null;   // first year the rental pays for itself
-  breakEvenYear: number | null;          // first year the property net gain is above zero
-  aheadOfMarketYear: number | null;      // first year the property net gain beats the market
+  breakEvenYear: number | null;          // first year the property net gain (after capital gains tax, if given) is above zero
+  aheadOfMarketYear: number | null;      // first year that net gain beats the market
   final: ProjectionYear;
 }
 
@@ -140,14 +145,17 @@ export function rentalProjection(i: RentalInput, o: ProjectionOpts, h: HousingRa
   const base = rental(i, h);
   const n = Math.max(1, Math.round(o.years ?? i.amortYears));
   const price = Math.max(0, i.price);
-  const loan = base.loan, pay = base.payment;
+  const loan = Math.max(0, price - price * Math.min(1, Math.max(0, i.downPct)));
+  const pay = loan > 0 ? mortgagePayment(loan, Math.max(0, i.rate), Math.max(1, Math.round(i.amortYears * 12))) : 0; // unrounded, so the loan ends at exactly zero
   const m = monthlyRate(Math.max(0, i.rate));
   const vac = Math.min(1, Math.max(0, i.vacancyPct)), mg = Math.min(1, Math.max(0, i.mgmtPct));
   const sellCost = (v: number) => v * Math.max(0, o.sellPct) + Math.max(0, o.sellFixed);
   const rows: ProjectionYear[] = [];
+  const costBase = price + base.ltt + Math.max(0, i.closing);
+  const taxOf = (value: number) => { const g = value - sellCost(value) - costBase; return { g, t: g > 0 && o.taxOnGain ? Math.max(0, o.taxOnGain(g)) : 0 }; };
   let contributed = base.cashIn, portfolio = base.cashIn, surplus = 0, balance = loan;
   const r0 = o.marketReturn;
-  rows.push({ year: 0, value: price, balance: loan, equity: price - loan, rent: 0, monthlyCashFlow: 0, cashFlow: 0, contributed, propertyNet: price - loan - sellCost(price) - contributed, marketNet: 0, propertyWealth: price - loan - sellCost(price), marketWealth: portfolio });
+  { const t0 = taxOf(price); const pn = price - loan - sellCost(price) - contributed; rows.push({ year: 0, value: price, balance: loan, equity: price - loan, rent: 0, monthlyCashFlow: 0, cashFlow: 0, contributed, propertyNet: pn, marketNet: 0, propertyWealth: price - loan - sellCost(price), marketWealth: portfolio, capitalGain: t0.g, taxOnSale: t0.t, propertyNetAfterTax: pn - t0.t }); }
   let posYear: number | null = null, beYear: number | null = null, aheadYear: number | null = null;
   for (let y = 1; y <= n; y++) {
     const rentM = Math.max(0, i.rent) * Math.pow(1 + o.rentGrowth, y - 1);
@@ -166,11 +174,13 @@ export function rentalProjection(i: RentalInput, o: ProjectionOpts, h: HousingRa
     else { portfolio = portfolio * (1 + r0); surplus = surplus * (1 + r0) + cf; }
     const equity = value - balance;
     const propertyWealth = equity - sellCost(value) + surplus;
-    const row: ProjectionYear = { year: y, value, balance, equity, rent: rentM, monthlyCashFlow: cf / 12, cashFlow: cf, contributed, propertyNet: propertyWealth - contributed, marketNet: portfolio - contributed, propertyWealth, marketWealth: portfolio };
+    const tx = taxOf(value);
+    const pNet = propertyWealth - contributed;
+    const row: ProjectionYear = { year: y, value, balance, equity, rent: rentM, monthlyCashFlow: cf / 12, cashFlow: cf, contributed, propertyNet: pNet, marketNet: portfolio - contributed, propertyWealth, marketWealth: portfolio, capitalGain: tx.g, taxOnSale: tx.t, propertyNetAfterTax: pNet - tx.t };
     rows.push(row);
     if (posYear === null && cf >= 0) posYear = y;
-    if (beYear === null && row.propertyNet >= 0) beYear = y;
-    if (aheadYear === null && row.propertyNet > row.marketNet) aheadYear = y;
+    if (beYear === null && row.propertyNetAfterTax >= 0) beYear = y;
+    if (aheadYear === null && row.propertyNetAfterTax > row.marketNet) aheadYear = y;
   }
   return { rows, positiveCashFlowYear: posYear, breakEvenYear: beYear, aheadOfMarketYear: aheadYear, final: rows[rows.length - 1] };
 }

@@ -96,4 +96,18 @@ describe("rental cash flow", () => {
     expect(p.final.marketWealth).toBeGreaterThan(p.final.contributed);
     expect(p.final.marketNet).toBeCloseTo(p.final.marketWealth - p.final.contributed, 4);
   });
+
+  it("projection: capital gains tax comes off the property side only", () => {
+    const tax = (g: number) => g * 0.25;
+    const a = rentalProjection(BASE, { ...O, taxOnGain: tax }, H), b = rentalProjection(BASE, O, H);
+    const f = a.final;
+    expect(f.capitalGain).toBeGreaterThan(300000);
+    expect(f.taxOnSale).toBeCloseTo(f.capitalGain * 0.25, 4);
+    expect(f.propertyNetAfterTax).toBeCloseTo(f.propertyNet - f.taxOnSale, 4);
+    expect(f.propertyNet).toBeCloseTo(b.final.propertyNet, 4); // pre-tax numbers unchanged
+    expect(f.marketNet).toBeCloseTo(b.final.marketNet, 4);
+    expect(b.final.taxOnSale).toBe(0); // no function given, no tax
+    // cost base includes land transfer tax and closing costs
+    expect(f.capitalGain).toBeCloseTo(f.value - (f.value * 0.0565 + 1500) - (600000 + rental(BASE, H).ltt + 2500), 2);
+  });
 });
