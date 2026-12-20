@@ -1637,3 +1637,18 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 /* the short-answer pill hugs its text instead of stretching across the card like an empty input */
 .om-guide-main .om-answer > .om-stamp { justify-self: start; width: fit-content; max-width: 100%; border-radius: 18px; }
 .om-gh h1, .om-gh .lede, .om-gh-meta { max-width: none; }
+
+/* Rent / Own switch on a bar chart (ToggleBarChart.astro): CSS-only radio group, one view shown at a time */
+.om-tchart { position: relative; }
+.om-tchart .tc-in { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.om-tswitch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.om-tswitch .tc-lg { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.om-tswitch .tc-opts { display: inline-flex; border: 2px solid var(--brand); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.om-tswitch label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 20px; font-size: var(--t-sm); font-weight: 700; color: var(--brand); cursor: pointer; user-select: none; }
+.om-tswitch label:hover { background: var(--brand-soft); }
+.om-tswitch label + label { border-left: 2px solid var(--brand); }
+.om-tchart .tc-v { display: none; gap: var(--sp-3); }
+.om-tchart .tc-in.v0:checked ~ .om-tswitch .l0, .om-tchart .tc-in.v1:checked ~ .om-tswitch .l1, .om-tchart .tc-in.v2:checked ~ .om-tswitch .l2 { background: var(--brand); color: #fff; }
+.om-tchart .tc-in.v0:checked ~ .om-tswitch .l0::before, .om-tchart .tc-in.v1:checked ~ .om-tswitch .l1::before, .om-tchart .tc-in.v2:checked ~ .om-tswitch .l2::before { content: "✓"; }
+.om-tchart .tc-in.v0:checked ~ .tc-views .tc-v0, .om-tchart .tc-in.v1:checked ~ .tc-views .tc-v1, .om-tchart .tc-in.v2:checked ~ .tc-views .tc-v2 { display: grid; }
+.om-tchart .tc-in.v0:focus-visible ~ .om-tswitch .l0, .om-tchart .tc-in.v1:focus-visible ~ .om-tswitch .l1, .om-tchart .tc-in.v2:focus-visible ~ .om-tswitch .l2 { outline: 3px solid var(--ink); outline-offset: -5px; }

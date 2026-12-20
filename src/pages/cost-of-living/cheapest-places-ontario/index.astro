@@ -1,14 +1,15 @@
 ---
 /** Cost-of-living guide 1. Text and figures are from the approved draft (checked Dec 20, 2026); tables and charts are built from the city-page engine (src/lib/col-guides.ts) and pinned to the draft by tests/col-guides-figures.test.ts. */
 import GuideLayout from "../../../components/GuideLayout.astro";
-import BarChart from "../../../components/BarChart.astro";
+import ToggleBarChart from "../../../components/ToggleBarChart.astro";
 import { cheapestToRent, cheapestToOwn } from "../../../lib/col-guides";
 import { money } from "../../../lib/site";
 
 const rent10 = cheapestToRent();
 const own10 = cheapestToOwn();
-// Own totals for the renting top 10 (Hamilton and Oshawa are in the renting list but not the owning one).
-const chartRows = rent10.map((r) => ({ name: r.name, a: { v: r.rentTotal, label: `${money(r.rentTotal)}/mo` }, b: { v: r.ownTotal, label: `${money(r.ownTotal)}/mo` } }));
+// One chart, two views: each view draws the same ten cities, in the same order, as the table below it.
+const rentView = rent10.map((r) => ({ name: r.name, v: r.rentTotal, label: `${money(r.rentTotal)}/mo` }));
+const ownView = own10.map((r) => ({ name: r.name, v: r.ownTotal, label: `${money(r.ownTotal)}/mo` }));
 const faqs = [
   { q: "What is the cheapest place to live in Ontario?", a: "Of the 19 Ontario cities we can price end to end, Windsor is the cheapest to rent, at about $3,810 a month for a couple renting a house and running two cars. Greater Sudbury is the cheapest to own, at about $5,639 a month all-in. Only 19 of our 379 city pages have local rent and home-price data, so no ranking here covers every Ontario town." },
   { q: "Is it cheaper to rent or buy in Ontario?", a: "Month to month, renting costs less in all 19 cities we can price. The gap is $1,580 a month in Greater Sudbury, the smallest of the 19, and much more in the GTA. Part of a mortgage payment is principal you keep, and the 20% down payment is not in the monthly total, so this is a cash-flow comparison, not a wealth one." },
@@ -38,13 +39,17 @@ const faqs = [
     <p class="om-plain"><span>St Catharines ($3,865) and Brantford ($3,900) are next. Buying the same house flips the order. Greater Sudbury is the cheapest place to own, at about $5,639 a month all-in, then St Catharines ($5,812), Kingston ($5,905) and London ($5,910). Windsor drops to fifth, at $5,957. Toronto, for comparison, is $4,937 renting and $8,291 owning.</span></p>
   </Fragment>
 
-  <BarChart
-    title="Monthly cost: rent vs own, the 10 cheapest cities to rent"
-    summary="Total monthly cost for a couple in a house with two cars, renting and owning, in the ten cheapest Ontario cities to rent. Renting runs from $3,810 a month in Windsor to $4,270 in Kingston. Owning runs from $5,957 in Windsor to $7,081 in Hamilton, and is higher than renting in every city."
-    seriesA="Rent"
-    seriesB="Own"
-    rows={chartRows}
-    caption="Couple, house of about 1,900 sq ft, two cars. Cities in the order of the renting table below. Owning: 20% down, 25 years, 4.39%."
+  <ToggleBarChart
+    id="cheap"
+    legend="Show monthly cost to"
+    views={[
+      { label: "Rent", title: "Monthly cost to rent: the 10 cheapest cities", tone: "a", rows: rentView,
+        summary: "Total monthly cost for a couple renting a house and running two cars, in the ten cheapest Ontario cities to rent. Windsor is lowest at $3,810 a month and Kingston is tenth at $4,270.",
+        caption: "Couple, renting a house of about 1,900 sq ft, two cars. Same cities, same order as the renting table below. Switch to Own to see the owning list." },
+      { label: "Own", title: "Monthly cost to own: the 10 cheapest cities", tone: "b", rows: ownView,
+        summary: "Total monthly cost for a couple owning a house and running two cars, in the ten cheapest Ontario cities to own. Greater Sudbury is lowest at $5,639 a month and Barrie is tenth at $6,928.",
+        caption: "Couple, owning a house of about 1,900 sq ft, two cars: 20% down, 25 years, 4.39%. Same cities, same order as the owning table further down. Switch to Rent to see the renting list." },
+    ]}
   />
 
   <h2>The cheapest 10 to rent</h2>

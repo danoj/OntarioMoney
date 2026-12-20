@@ -1,14 +1,15 @@
 ---
 /** Cost-of-living guide 2. Text and figures are from the approved draft (checked Dec 20, 2026); tables and charts are built from the city-page engine (src/lib/col-guides.ts) and pinned to the draft by tests/col-guides-figures.test.ts. */
 import GuideLayout from "../../../components/GuideLayout.astro";
-import BarChart from "../../../components/BarChart.astro";
+import ToggleBarChart from "../../../components/ToggleBarChart.astro";
 import { dearestToRent, dearestToOwn } from "../../../lib/col-guides";
 import { money } from "../../../lib/site";
 
 const rent10 = dearestToRent();
 const own10 = dearestToOwn();
-// Chart and renting table use the same ten cities in the same order; owning totals come from the same city rows.
-const chartRows = rent10.map((r) => ({ name: r.name, a: { v: r.rentTotal, label: `${money(r.rentTotal)}/mo` }, b: { v: r.ownTotal, label: `${money(r.ownTotal)}/mo` } }));
+// One chart, two views: each view draws the same ten cities, in the same order, as the table for it.
+const rentView = rent10.map((r) => ({ name: r.name, v: r.rentTotal, label: `${money(r.rentTotal)}/mo` }));
+const ownView = own10.map((r) => ({ name: r.name, v: r.ownTotal, label: `${money(r.ownTotal)}/mo` }));
 const faqs = [
   { q: "What is the most expensive city in Ontario to live in?", a: "Of the 19 Ontario cities we can price end to end, Toronto is the most expensive to rent in, at about $4,937 a month for a couple renting a house and running two cars. Vaughan is the most expensive to own in, at about $9,662 a month all-in. Only 19 of our 379 city pages have local rent and home-price data, so these rankings cover those 19 only." },
   { q: "Why is Toronto only third most expensive to own?", a: "Owning is a house-price list. Vaughan ($1,302,000) and Oakville ($1,244,000) house prices beat Toronto's ($1,103,000) at our defaults, even though Toronto rent is higher. Renting and owning are different lists." },
@@ -38,13 +39,17 @@ const faqs = [
     <p class="om-plain"><span>Oakville is second at $4,741. But Toronto is only the third most expensive place to own. Vaughan tops that list at about $9,662 a month all-in, then Oakville at $9,438, then Toronto at $8,291 — because Vaughan and Oakville house prices ($1,302,000 and $1,244,000 at our defaults) beat Toronto's ($1,103,000), even though Toronto rent is higher. Renting and owning are different lists. Here are both, for the 19 cities we can price end to end.</span></p>
   </Fragment>
 
-  <BarChart
-    title="Monthly cost: rent vs own, the 10 most expensive cities to rent"
-    summary="Total monthly cost for a couple in a house with two cars, renting and owning, in the ten most expensive Ontario cities to rent. Renting runs from $4,937 a month in Toronto to $4,270 in Kingston. Owning is highest in Vaughan at $9,662 and Oakville at $9,438, above Toronto at $8,291, and lowest in Kingston at $5,905."
-    seriesA="Rent"
-    seriesB="Own"
-    rows={chartRows}
-    caption="Couple, house of about 1,900 sq ft, two cars. Cities in the order of the renting table below. Owning: 20% down, 25 years, 4.39%."
+  <ToggleBarChart
+    id="dear"
+    legend="Show monthly cost to"
+    views={[
+      { label: "Rent", title: "Monthly cost to rent: the 10 most expensive cities", tone: "a", rows: rentView,
+        summary: "Total monthly cost for a couple renting a house and running two cars, in the ten most expensive Ontario cities to rent. Toronto is highest at $4,937 a month, then Oakville at $4,741, and Kingston is tenth at $4,270.",
+        caption: "Couple, renting a house of about 1,900 sq ft, two cars. Same cities, same order as the renting table below. Switch to Own to see the owning list." },
+      { label: "Own", title: "Monthly cost to own: the 10 most expensive cities", tone: "b", rows: ownView,
+        summary: "Total monthly cost for a couple owning a house and running two cars, in the ten most expensive Ontario cities to own. Vaughan is highest at $9,662 a month, then Oakville at $9,438 and Toronto at $8,291, and Barrie is tenth at $6,928.",
+        caption: "Couple, owning a house of about 1,900 sq ft, two cars: 20% down, 25 years, 4.39%. Same cities, same order as the owning table further down. Switch to Rent to see the renting list." },
+    ]}
   />
 
   <h2>The most expensive 10 to rent</h2>
