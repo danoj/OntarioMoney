@@ -8,12 +8,6 @@ import { money } from "../../../lib/site";
 const rows = bigCityTax(); // sorted by rate, low to high
 const rate = (r: number) => (r * 100).toFixed(3) + "%";
 const rateRows = rows.map((r) => ({ name: r.name, a: { v: r.rate, label: rate(r.rate) } }));
-const pairRows = rows.map((r) => ({
-  name: r.name,
-  note: r.illustrative === null ? "no price data" : undefined,
-  a: { v: r.tax400, label: money(r.tax400) },
-  ...(r.illustrative === null ? {} : { b: { v: r.illustrative, label: money(r.illustrative) } }),
-}));
 const faqs = [
   { q: "What is the property tax rate in Ontario?", a: "It depends on the municipality. Residential rates range from 0.585% in Seguin to 7.058% in Manitouwadge, and the median across the 379 municipalities we cover is about 1.414%. Toronto's rate is 0.754% and Windsor's is 2.095%." },
   { q: "How is Ontario property tax calculated?", a: "Tax is the rate times the assessed value. Assessed values are based on January 1, 2016, which is still the base today because Ontario has not reassessed since. A low rate on a high assessment can cost more than a high rate on a low one." },
@@ -64,16 +58,6 @@ const faqs = [
   <p><strong>Average assessed value (2016)</strong> is an estimate, not an official figure for any home. It is the city's total residential assessment from its Financial Information Return, divided by its households, then scaled up for a house of about 1,900 sq ft with the same house-type and size factors the city pages use. It is the base the tax is charged on: multiply it by the rate and you get the "Tax/mo" line on the city pages, times twelve. Your own home's assessment is on your MPAC notice and your tax bill.</p>
   <p>Average house price is the typical house sold price on each city page, Nov 2026, rounded to the nearest $1,000. Markham and Thunder Bay don't have local home-price data on their pages yet, so no price is shown for them. The last column needs a warning label, so here it is: <strong>nobody pays that.</strong> Tax is rate times <em>assessed</em> value, and assessed values are frozen at what MPAC said the home was worth on January 1, 2016 — Ontario has not reassessed since. Multiplying today's rate by today's market price gives an illustrative upper bound: roughly what the bill would look like if assessments were updated to current prices and rates stayed put, which they would not — a reassessment that raised every assessment would let councils cut the rate and raise the same money. Read the column as "how much the 2016 freeze is worth," not as a bill anyone receives.</p>
   <p>Same assessed home, and the Windsor bill is $5,365 a year more than Toronto's. That does not mean Windsor homeowners pay more — their assessed values are far lower. On the city pages, the average-sized house in Windsor is assessed at about $202,826 and pays about $4,250 a year; Toronto's is assessed at about $658,839 and pays about $4,968. So the city with nearly triple the rate has the smaller actual bill. And if both were taxed on today's average house price instead of the 2016 assessment, Windsor's would jump to about $14,016 and Toronto's to about $8,317 — the freeze is worth more, in dollars, where prices and rates are both high. It means the rate alone tells you almost nothing until you know the assessment it multiplies.</p>
-
-  <BarChart
-    title="Tax on a $400,000 assessed home vs rate × average house price"
-    subtitle="Yearly property tax only, nothing else counted."
-    summary="Two bars per city where we have an average house price. The first bar is the yearly tax on a $400,000 assessed home. The second is the rate times today's average house price, which is illustrative only: nobody pays it. For Windsor the first bar is $8,381 and the second $14,016. For Toronto the first is $3,016 and the second $8,317. Markham and Thunder Bay have no average house price, so they show the first bar only."
-    seriesA="Tax on $400,000 assessed"
-    seriesB="Rate × average house price (illustrative)"
-    rows={pairRows}
-    caption="Nobody pays the second bar. Tax is rate times assessed value, and assessments are frozen at 2016. The second bar is rate times today's average house price, shown only to size what the freeze is worth. Markham and Thunder Bay have no price data, so they have no second bar."
-  />
 
   <h2>The extremes, and why they mislead</h2>
   <p>Lowest rates in the province: Seguin 0.585%, The Archipelago 0.594%, Lake of the Woods 0.687%, Muskoka Lakes 0.693%, Markham 0.700%. Cottage country dominates the low end — high assessed values spread across few year-round services. A Muskoka Lakes home assessed at the local average pays over $10,000 a year despite that low-looking rate.</p>
