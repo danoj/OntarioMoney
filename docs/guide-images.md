@@ -7,6 +7,9 @@ Hero photos sit behind the header band of each guide (title, tagline, byline on 
 | /rrsp/how-much-to-contribute/ | public/images/guides/rrsp-how-much.webp, .jpg | Couple looking at papers in a bright kitchen | Vitaly Gariev | https://unsplash.com/photos/couple-looking-at-papers-in-a-bright-kitchen-mTtTJE6SU78 | Unsplash License |
 | /rrsp/deadline-2027-first-60-days/ | public/images/guides/rrsp-deadline.webp, .jpg | Open monthly planner on wooden desk | Eric Rothermel | https://unsplash.com/photos/open-monthly-planner-on-wooden-desk-FoKO4DpXamQ | Unsplash License |
 | /rrsp/rrsp-vs-tfsa/ | public/images/guides/rrsp-vs-tfsa.webp, .jpg | Elderly couple smiling while looking at a laptop together | Vitaly Gariev | https://unsplash.com/photos/elderly-couple-smiling-while-looking-at-laptop-together-XIdcEnBVHfI | Unsplash License |
+| /cost-of-living/cheapest-places-ontario/ | public/images/guides/col-cheapest.webp, .jpg | People walking on a small-city downtown street | Feranmi Ogundeko | https://unsplash.com/photos/1a0vnmnPnWk | Unsplash License |
+| /cost-of-living/most-expensive-cities-ontario/ | public/images/guides/col-expensive.webp, .jpg | Toronto skyline with CN Tower at dusk | Jochem Raat | https://unsplash.com/photos/s0grRYEDaL4 | Unsplash License |
+| /cost-of-living/property-tax-by-city/ | public/images/guides/col-proptax.webp, .jpg | Brick and stone house with a double garage on a suburban street | Dillon Kydd | https://unsplash.com/photos/XGvwt544g8k | Unsplash License |
 
 Fetched 2026-12-20 from images.unsplash.com (resized by the Unsplash image service). Photos were chosen by eye: real photographs, no readable brand logos, no US cash close-ups, no AI-generated people. The people are models in stock photos; the pages do not imply they are customers or give any testimonial.
 
