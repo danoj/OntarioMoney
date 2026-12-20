@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import type { RatesYear } from "../lib/calc/salary";
 import { capitalGains, sliceGain, type CgInput } from "../lib/calc/capital-gains";
 import { money, percent } from "../lib/site";
