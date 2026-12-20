@@ -50,7 +50,7 @@ const jsonLd = [
         <img class="om-gh-img" src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} style={hero.pos ? `object-position:${hero.pos}` : undefined} fetchpriority="high" decoding="async" />
       </picture>
     )}
-    <div class="om-gh-in om-wrap">
+    <div class="om-gh-in om-wrap om-gcol">
       <span class="om-eyebrow">{eyebrow} · Ontario · {SEASON.taxYear}</span>
       <h1>{h1}</h1>
       <p class="lede">{lede}</p>
@@ -65,7 +65,7 @@ const jsonLd = [
     {hero?.credit && <p class="om-gh-credit">Photo: <a href={hero.credit.url} rel="noopener" target="_blank">{hero.credit.name} / {hero.credit.site}</a></p>}
   </header>
 
-  <main id="main" class="om-wrap">
+  <main id="main" class="om-wrap om-gcol om-guide-main">
     <section class="om-answer" aria-label="The short answer">
       <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>{SEASON.taxYear} tax-year guide</span><span>Rates checked {checked}</span>{stampNote && <span>{stampNote}</span>}</div>
       <slot name="answer" />

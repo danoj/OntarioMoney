@@ -1616,8 +1616,8 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 /* Guide header band: picture behind the title, tagline, byline and dates (text stays readable via a teal wash) */
 .om-gh { position: relative; isolation: isolate; background: var(--brand-strong); color: #fff; overflow: hidden; }
 .om-gh-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.om-gh::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6,50,64,.96) 0%, rgba(8,70,90,.88) 42%, rgba(8,70,90,.36) 100%); }
-.om-gh-in { padding-block: var(--sp-7) var(--sp-6); display: grid; gap: var(--sp-3); max-width: var(--wrap, 72rem); }
+.om-gh::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6,50,64,.55) 0%, rgba(6,50,64,.84) 28%, rgba(6,50,64,.84) 72%, rgba(6,50,64,.55) 100%); }
+.om-gh-in { padding-block: var(--sp-7) var(--sp-6); display: grid; gap: var(--sp-3); }
 .om-gh .om-eyebrow { color: #b9dde7; }
 .om-gh h1 { color: #fff; font-size: var(--t-2xl); font-weight: 800; max-width: 34rem; }
 .om-gh .lede { color: #e3f1f5; max-width: 34rem; }
@@ -1629,3 +1629,9 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-gh-credit { position: absolute; right: var(--sp-3); bottom: 6px; font-size: 0.6875rem; color: #fff; background: rgba(6,50,64,.55); padding: 2px 8px; border-radius: 999px; }
 .om-gh-credit a { color: #fff; }
 @media (max-width: 720px) { .om-gh::after { background: rgba(7,56,72,.90); } .om-gh-in { padding-block: var(--sp-6) var(--sp-5); } .om-gh-credit { position: static; display: block; text-align: right; background: rgba(6,50,64,.9); border-radius: 0; padding: 4px var(--sp-3); } }
+
+/* One reading column for the whole guide: header text, answer card, text, charts, tables, FAQ and cards all share it */
+.om-gcol { max-width: 46rem; }
+.om-guide-main .om-prose { max-width: none; }
+.om-guide-main .om-answer, .om-guide-main .om-chart { margin-inline: 0; }
+.om-gh h1, .om-gh .lede, .om-gh-meta { max-width: none; }
