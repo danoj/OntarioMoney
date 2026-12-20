@@ -1,11 +1,15 @@
 # Guide images: provenance
 
-Hero images on guide articles are **site-generated illustrations** (plain SVG in the site's teal palette), drawn for Ontario Money. They are not photos and use no third-party material, so no credit or licence is needed.
+Hero photos sit behind the header band of each guide (title, tagline, byline on the picture, with a teal wash so the text stays readable). All three are free under the [Unsplash License](https://unsplash.com/license) (free to use, no permission needed, credit appreciated). Each is self-hosted (no hotlinking), resized to 1600 px wide, and saved as WebP with a JPEG fallback. The credit shows as a small caption on the band.
 
-| File | Used on | Source |
-|---|---|---|
-| public/images/guides/rrsp-how-much.svg | /rrsp/how-much-to-contribute/ | Generated for the site, 2026-12-20 |
-| public/images/guides/rrsp-deadline.svg | /rrsp/deadline-2027-first-60-days/ | Generated for the site, 2026-12-20 |
-| public/images/guides/rrsp-vs-tfsa.svg | /rrsp/rrsp-vs-tfsa/ | Generated for the site, 2026-12-20 |
+| Guide | Files | Photo | Photographer | Source page | Licence |
+|---|---|---|---|---|---|
+| /rrsp/how-much-to-contribute/ | public/images/guides/rrsp-how-much.webp, .jpg | Couple looking at papers in a bright kitchen | Vitaly Gariev | https://unsplash.com/photos/couple-looking-at-papers-in-a-bright-kitchen-mTtTJE6SU78 | Unsplash License |
+| /rrsp/deadline-2027-first-60-days/ | public/images/guides/rrsp-deadline.webp, .jpg | Open monthly planner on wooden desk | Eric Rothermel | https://unsplash.com/photos/open-monthly-planner-on-wooden-desk-FoKO4DpXamQ | Unsplash License |
+| /rrsp/rrsp-vs-tfsa/ | public/images/guides/rrsp-vs-tfsa.webp, .jpg | Elderly couple smiling while looking at a laptop together | Vitaly Gariev | https://unsplash.com/photos/elderly-couple-smiling-while-looking-at-laptop-together-XIdcEnBVHfI | Unsplash License |
 
-Why not stock photos: the build environment can only reach an allow-listed set of sites, and Unsplash and Pexels are not on it, so no licensed photo could be fetched and checked. If a stock photo is added later, record its source page, photographer and licence in this table, self-host it (no hotlinking), and add a caption credit.
+Fetched 2026-12-20 from images.unsplash.com (resized by the Unsplash image service). Photos were chosen by eye: real photographs, no readable brand logos, no US cash close-ups, no AI-generated people. The people are models in stock photos; the pages do not imply they are customers or give any testimonial.
+
+Fallback: the drawn teal illustrations (public/images/guides/rrsp-*.svg, made for the site, no credit needed) can replace any photo. Point `hero.src` at the SVG and drop `webp` and `credit`.
+
+To add or swap a photo: record it in the table above, self-host it, and pass `hero` (with `credit`) to GuideLayout.
