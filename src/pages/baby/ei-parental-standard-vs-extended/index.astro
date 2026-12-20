@@ -35,27 +35,29 @@ const faqs = [
     <p class="om-plain"><span>Extended stretches parental leave to 61 weeks at 33%: smaller cheques, longer leave, {money(e.diff)} more in total. Choose standard if weekly cash flow matters. Choose extended if the extra months at home are worth thinner cheques. EI is taxable, and employer top-ups are not included.</span></p>
   </Fragment>
 
+  <div class="om-note warn" style="margin-top:var(--sp-5)"><span class="ic" aria-hidden="true">!</span><span>Do not pick by the total. The totals below look alike because extended buys 26 more weeks, not a better rate. Compare the weekly cheque with your monthly bills. All figures are before tax, for one parent taking all the leave, with no employer top-up.</span></div>
+
   <BarChart
     title="Weekly parental cheque on a $65,000 salary"
-    subtitle="Maternity is $688 a week on either option; this is the parental weeks only."
+    subtitle="The parental weeks only: 35 weeks at 55% or 61 weeks at 33%. Maternity is $688 a week on either option."
     seriesA="Weekly EI cheque"
     rows={[
-      { name: "Standard (55%)", note: `${e.s.weeksA} paid weeks`, a: { v: e.s.weeklyA, label: `${money(e.s.weeklyA)} a week` } },
-      { name: "Extended (33%)", note: `${e.x.weeksA} paid weeks`, a: { v: e.x.weeklyA, label: `${money(e.x.weeklyA)} a week` } },
+      { name: "Standard (55%)", note: `${35} parental weeks`, a: { v: e.s.weeklyA, label: `${money(e.s.weeklyA)} a week` } },
+      { name: "Extended (33%)", note: `${61} parental weeks`, a: { v: e.x.weeklyA, label: `${money(e.x.weeklyA)} a week` } },
     ]}
     summary={`Weekly EI parental cheque at a $65,000 salary. Standard pays ${money(e.s.weeklyA)} a week and extended pays ${money(e.x.weeklyA)} a week.`}
-    caption="One parent takes all the leave. Same figures as the table below."
+    caption="Weekly amount while on parental leave, not the whole leave. Same figures as the table below. The standard cheque is exactly $687.50 and the extended one $412.50, shown rounded."
   />
   <BarChart
     title="Total EI over the whole leave, $65,000 salary"
     subtitle="Maternity plus parental weeks, before tax."
     seriesA="Total EI"
     rows={[
-      { name: "Standard (55%)", note: `${e.s.weeksA} paid weeks`, a: { v: e.s.total, label: money(e.s.total) } },
-      { name: "Extended (33%)", note: `${e.x.weeksA} paid weeks`, a: { v: e.x.total, label: money(e.x.total) } },
+      { name: "Standard (55%)", note: `${e.s.weeksA} paid weeks: 15 maternity + 35 parental`, a: { v: e.s.total, label: money(e.s.total) } },
+      { name: "Extended (33%)", note: `${e.x.weeksA} paid weeks: 15 maternity + 61 parental`, a: { v: e.x.total, label: money(e.x.total) } },
     ]}
     summary={`Total EI over the whole leave at a $65,000 salary. Standard pays ${money(e.s.total)} over ${e.s.weeksA} weeks and extended pays ${money(e.x.total)} over ${e.x.weeksA} weeks, ${money(e.diff)} more.`}
-    caption="The bars are nearly the same length because extended buys 26 more weeks, not a better rate."
+    caption="Whole leave: 15 maternity weeks plus the parental weeks. The bars are nearly the same length because extended buys 26 more weeks, not a better rate."
   />
 
   <h2>How the two options work</h2>
@@ -64,6 +66,7 @@ const faqs = [
   <p>You need at least 600 insured hours in the last 52 weeks. Quebec families get QPIP instead; this does not apply there.</p>
 
   <h2>The worked example</h2>
+  <div class="om-note info"><span class="ic" aria-hidden="true">i</span><span>Dollar amounts are rounded. The weekly amounts are exactly $687.50 and $412.50, so $688 × 50 weeks looks like $34,400. Extended's total mixes 15 maternity weeks at $687.50 with 61 parental weeks at $412.50. The totals shown, $34,375 and $35,475, are exact.</span></div>
   <p>$65,000 salary, one parent takes everything:</p>
   <div class="om-sheet-scroll"><table class="om-sheet">
     <caption class="sr-only">EI standard against extended for a $65,000 salary: weeks, weekly amount, monthly equivalent and total</caption>
@@ -77,7 +80,7 @@ const faqs = [
       <tr><td><b>Total EI</b></td><td class="r"><b>{money(e.s.total)}</b></td><td class="r"><b>{money(e.x.total)}</b></td></tr>
     </tbody>
   </table></div>
-  <p>The trap is comparing totals. Extended's total is higher because it buys 26 more weeks, not because it pays better. Here is the trade: for the 35 weeks you could have had at standard, you give up $275 a week, which is $9,625. In return you get 26 extra weeks at $413, which is $10,725. The net is {money(e.diff)}, about 3% more, for about six months longer at home.</p>
+  <p>The trap is comparing totals. Extended's total is higher because it buys 26 more weeks, not because it pays better. Here is the trade: for the 35 weeks you could have had at standard, you give up $275 a week, which is $9,625. In return you get 26 extra weeks at $412.50, which is $10,725. The net is {money(e.diff)}, about 3% more, for about six months longer at home.</p>
   <p>Compare weekly amounts against your actual monthly bills. About {money(e.monthlyS)} a month against about {money(e.monthlyX)} is a gap of about $1,190 every month. The <a href="/parental-leave-planner/">parental leave planner</a> shows the household version, lowest month included, and the <a href="/baby/how-much-does-a-baby-cost-ontario/">first-year cost guide</a> shows what the pay gap does to the whole year.</p>
 
   <h2>Details that bite</h2>

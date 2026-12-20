@@ -23,7 +23,7 @@ describe("guide 2: EI standard vs extended at $65,000", () => {
     expect(Math.round(e.s.weeklyA)).toBe(688); expect(Math.round(e.x.weeklyA)).toBe(413);
     expect(Math.round(e.monthlyS)).toBe(2979); expect(Math.round(e.monthlyX)).toBe(1788);
   });
-  it("text quotes them", () => { for (const t of ["$34,375", "$35,475", "$1,100", "$688", "$413", "$9,625", "$10,725"]) expect(g2).toContain(t); });
+  it("text quotes them", () => { for (const t of ["$34,375", "$35,475", "$1,100", "$688", "$413", "$412.50", "$9,625", "$10,725"]) expect(g2).toContain(t); });
 });
 describe("guide 3: CCB and OCB", () => {
   it("default $414 at $85,000", () => expect(Math.round(ccbRow(85000).total)).toBe(414));
