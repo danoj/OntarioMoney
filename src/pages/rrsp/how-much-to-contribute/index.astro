@@ -1,6 +1,7 @@
 ---
 /** Guide 1 (RRSP batch): how much to contribute. Text and figures are from the approved draft; every figure is from the RRSP refund calculator's published table (2026 rates, checked Dec 3, 2026). */
 import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
 import { CRA_LIMITS_URL } from "../../../lib/guides";
 
 const limits = { label: "CRA, RRSP and TFSA limits and the year's maximum pensionable earnings", url: CRA_LIMITS_URL };
@@ -12,6 +13,9 @@ const rows: [string, string, string, string, string, string, string][] = [
   ["$120,000", "$1,994.52", "39.9%", "$3,689.12", "36.9%", "$9,854.16", "32.8%"],
   ["$150,000", "$2,170.48", "43.4%", "$4,340.96", "43.4%", "$13,022.88", "43.4%"],
 ];
+// Chart and table are drawn from the same rows above: the $5,000 refund and its rate for each salary.
+const dollars = (t: string) => Number(t.replace(/[$,]/g, ""));
+const chartRows = rows.map((r) => ({ name: r[0], a: { v: dollars(r[1]), label: r[1], sub: r[2] } }));
 const faqs = [
   { q: "How much should I contribute to my RRSP each year?", a: "There is no magic number. Contribute enough to use your top tax bracket, and think twice about the dollars below it. Run your salary through the RRSP tax refund calculator, look at what the first $5,000 gets back, then what the next $5,000 gets back." },
   { q: "Is 18% of my pay the right RRSP amount?", a: "No. 18% of last year's earned income, up to the dollar limit, is how your room is worked out, not how much you should contribute. Your exact room is on your Notice of Assessment and in CRA My Account, especially if you have a workplace pension." },
@@ -32,6 +36,7 @@ const faqs = [
   tool={{ href: "/rrsp-tax-refund-calculator/", label: "Run your own numbers: RRSP tax refund calculator" }}
   moreTools={[{ href: "/rrsp-vs-tfsa/", label: "RRSP vs TFSA calculator" }, { href: "/fhsa-room/", label: "FHSA calculator" }]}
   faqs={faqs}
+  hero={{ src: "/images/guides/rrsp-how-much.jpg", webp: "/images/guides/rrsp-how-much.webp", alt: "A couple at a kitchen counter reading a letter together, smiling", width: 1600, height: 900, pos: "50% 35%" }}
   sources={[limits]}
   sourcesNote="Every figure comes from the RRSP tax refund calculator's own published table and worked example (employment income only, no other deductions)."
 >
@@ -40,6 +45,14 @@ const faqs = [
     <p class="om-plain"><span>In Ontario in 2026, a $5,000 RRSP contribution gets back $1,103 at a $50,000 salary (22.1%), $1,483 at $70,000–$90,000 (29.6%), and $2,170 at $150,000 (43.4%). Same $5,000. Very different deal.</span></p>
     <p class="om-plain"><span>If your refund rate is in the low 20s and you still have TFSA room, the TFSA usually wins. If it is 30% or more, the RRSP is doing real work, especially if you invest the refund instead of spending it.</span></p>
   </Fragment>
+
+  <BarChart
+    title="Same $5,000 RRSP contribution, very different refund"
+    summary="Refund on a $5,000 RRSP contribution in Ontario, 2026, by salary: $1,102.50 (22.1%) at $50,000, rising to $2,170.48 (43.4%) at $150,000. The refund at $150,000 is nearly double the refund at $50,000."
+    seriesA="Refund on $5,000"
+    rows={chartRows}
+    caption="Ontario, 2026, employment income only. Rate is the refund as a share of the $5,000. The full table is below."
+  />
 
   <h2>The refund rate is the number that matters</h2>
   <p>People ask "how much should I put in?" as if the answer were a percentage of pay. It isn't. The answer depends on what each dollar gets back.</p>

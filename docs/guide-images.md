@@ -1,0 +1,15 @@
+# Guide images: provenance
+
+Hero photos sit behind the header band of each guide (title, tagline, byline on the picture, with a teal wash so the text stays readable). All three are free under the [Unsplash License](https://unsplash.com/license) (free to use, no permission or credit required). Each is self-hosted (no hotlinking), resized to 1600 px wide, and saved as WebP with a JPEG fallback. No visible caption is shown on the pages (Dan's choice, 2026-12-20, and the licence does not require one); this table is the provenance record. To show a credit, pass `credit` to GuideLayout.
+
+| Guide | Files | Photo | Photographer | Source page | Licence |
+|---|---|---|---|---|---|
+| /rrsp/how-much-to-contribute/ | public/images/guides/rrsp-how-much.webp, .jpg | Couple looking at papers in a bright kitchen | Vitaly Gariev | https://unsplash.com/photos/couple-looking-at-papers-in-a-bright-kitchen-mTtTJE6SU78 | Unsplash License |
+| /rrsp/deadline-2027-first-60-days/ | public/images/guides/rrsp-deadline.webp, .jpg | Open monthly planner on wooden desk | Eric Rothermel | https://unsplash.com/photos/open-monthly-planner-on-wooden-desk-FoKO4DpXamQ | Unsplash License |
+| /rrsp/rrsp-vs-tfsa/ | public/images/guides/rrsp-vs-tfsa.webp, .jpg | Elderly couple smiling while looking at a laptop together | Vitaly Gariev | https://unsplash.com/photos/elderly-couple-smiling-while-looking-at-laptop-together-XIdcEnBVHfI | Unsplash License |
+
+Fetched 2026-12-20 from images.unsplash.com (resized by the Unsplash image service). Photos were chosen by eye: real photographs, no readable brand logos, no US cash close-ups, no AI-generated people. The people are models in stock photos; the pages do not imply they are customers or give any testimonial.
+
+Fallback: the drawn teal illustrations (public/images/guides/rrsp-*.svg, made for the site, no credit needed) can replace any photo. Point `hero.src` at the SVG and drop `webp`.
+
+To add or swap a photo: record it in the table above, self-host it, and pass `hero` to GuideLayout.
