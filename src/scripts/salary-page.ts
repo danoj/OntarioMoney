@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { clearProfile } from "./clear-profile";
 import { salaryAfterTax, marginalTaxRate, nextDollarsLost, nextBracket, type RatesYear, type SalaryInput } from "../lib/calc/salary";
 import { money, percent } from "../lib/site";
@@ -143,7 +143,7 @@ function render(opts: { save?: boolean } = {}) {
   const raise = salaryAfterTax({ ...input, salary: s.salary + 5000 }, R);
   const L = [
     { if: "Put $5,000 more into your RRSP", then: `Tax drops ${money(r.incomeTax - rr.incomeTax)}`, up: true,
-      why: `Your take-home falls only ${money(net - rr.takeHome)}, because the tax saving covers the rest.`, act: () => { $<HTMLInputElement>("rrsp").value = String(Math.min(33810, s.rrsp + 5000)); } },
+      why: `Your take-home falls only ${money(net - rr.takeHome)}, because the tax saving covers the rest.`, act: () => { $<HTMLInputElement>("rrsp").value = String(Math.min(rates.registered.rrspDollarLimit, s.rrsp + 5000)); } },
     { if: "Get a $5,000 raise", then: `You keep ${money(raise.takeHome - net)}`, up: true,
       why: `That's ${money((raise.takeHome - net) / 12)} more a month. The other ${money(5000 - (raise.takeHome - net))} goes to tax, CPP and EI.`, act: () => setSalary(s.salary + 5000) },
     s.freq === 12

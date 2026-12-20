@@ -2,7 +2,7 @@
  * Home page previews: each tool's default answer, worked out at build time with the
  * same engines and the same default inputs its page starts with. No browser code here.
  */
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { salaryAfterTax, type RatesYear } from "./calc/salary";
 import { rrspVsTfsa, grossUp, bracketRateAt, rrspRefund } from "./calc/rrsp-vs-tfsa";
 import { tfsaRoom } from "./calc/tfsa";

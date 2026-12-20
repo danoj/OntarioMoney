@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { clearProfile } from "./clear-profile";
 import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import { affordability, checkPrice, whatItTakes, sensitivity, hackCareful, hackMostGenerous, rentNeeded, type AffordInput, type AffordResult, type StressTest } from "../lib/calc/affordability";

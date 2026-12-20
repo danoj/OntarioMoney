@@ -1,6 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import rates from "../../../../data/rates-2026.json";
+import rates from "../../../../data/rates-2027.json";
 import { paycheque } from "../../../lib/calc/paycheque";
 import type { RatesYear } from "../../../lib/calc/salary";
 import { money, formatDate } from "../../../lib/site";
@@ -17,7 +17,7 @@ const faqs = [
   { q: "What is the minimum wage for students in Ontario?",
     a: `${m2(MW.student)} an hour since ${formatDate(MW.effective)}, for students under 18 who work 28 hours a week or less while school is in session, or during school breaks and summer. The general minimum wage is ${m2(MW.general)}.` },
   { q: "What comes off a teenager's paycheque in Ontario?",
-    a: `EI (Employment Insurance) comes off at any age: 1.63% of pay. CPP (Canada Pension Plan) starts at 18. Income tax only comes off if you earn enough in a year, and a teen with a small part-time job usually gets any of it back by filing a tax return.` },
+    a: `EI (Employment Insurance) comes off at any age: ${(R.payroll.ei.rate * 100).toFixed(2)}% of pay. CPP (Canada Pension Plan) starts at 18. Income tax only comes off if you earn enough in a year, and a teen with a small part-time job usually gets any of it back by filing a tax return.` },
   { q: "How much is a first paycheque at 12 hours a week?",
     a: `At ${m2(D.wage)} an hour, 12 hours a week, paid every two weeks: ${m2(p.gross)} before deductions. A 16-year-old takes home ${m2(p.net)}. At 18 the general minimum wage of ${m2(MW.general)} applies and CPP starts: ${m2(p18.gross)} earned, ${m2(p18.net)} kept.` },
   { q: "Should I file a tax return if I'm a teen?",
@@ -34,7 +34,7 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="First Paycheque Calculator for Teens in Ontario (2026)"
+  title={`First Paycheque Calculator for Teens in Ontario (${R.taxYear})`}
   description={`Student minimum wage is ${m2(MW.student)}. At 12 hours a week, two weeks' pay is ${m2(p.gross)} and you keep ${m2(p.net)}. See EI, CPP and tax on a real pay stub. Free.`}
   current="paycheque"
   section="kids"
@@ -114,7 +114,7 @@ const jsonLd = [
 
       <div class="om-results">
         <section class="om-answer" id="answer" aria-live="polite">
-          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {formatDate("2026-12-04")} · Tax year 2026</span><a href="https://www.ontario.ca/document/your-guide-employment-standards-act-0/minimum-wage" rel="noopener">Ontario minimum wage</a></div>
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {formatDate(R.checked)} · Tax year {R.taxYear}</span><a href="https://www.ontario.ca/document/your-guide-employment-standards-act-0/minimum-wage" rel="noopener">Ontario minimum wage</a></div>
           <p class="om-answer-sentence">Every two weeks you take home
             <span class="big" id="aN">{m2(p.net)}</span>
             <span id="aSub">from {m2(p.gross)} earned.</span></p>
@@ -146,7 +146,7 @@ const jsonLd = [
             <div><h4>The question</h4><p>“You want to save 25% of every paycheque. Do you take 25% of gross or of net, and how much is it?”</p><p class="ans" style="margin-top:8px"><b>Answer:</b> of net, because that's the money you actually have: 25% × <span data-l="net">{m2(p.net)}</span> = <span data-l="q">{m2(p.net * 0.25)}</span> a pay.</p></div>
           </div>
           <p class="ans"><b>The numbers:</b> earned <span data-l="gross">{m2(p.gross)}</span> − EI <span data-l="ei">{m2(p.ei)}</span> − CPP <span data-l="cpp">$0.00</span> − tax <span data-l="tax">$0.00</span> = <span data-l="net">{m2(p.net)}</span>.</p>
-          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids · 2026 rates, Ontario.</p>
+          <p class="foot">Ontario Money Kids · free, no accounts, no ads aimed at kids · ontariomoney.ca/kids · {R.taxYear} rates, Ontario.</p>
         </section>
 
         <section aria-labelledby="nxH" style="display:grid;gap:12px">

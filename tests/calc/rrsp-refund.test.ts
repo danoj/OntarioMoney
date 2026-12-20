@@ -102,3 +102,33 @@ describe("countdown wording", () => {
     expect(timeLeft(d("2026-01-15"), d("2027-03-01"))).toBe("1 year and 1 month");
   });
 });
+
+import r27 from "../../data/rates-2027.json";
+import { REFUND_YEARS, defaultRefundYear } from "../../src/lib/refund-years";
+describe("tax years", () => {
+  it("each year's deadline is the 60th day of the following year", () => {
+    for (const y of [2026, 2027] as const) {
+      const d = new Date(Date.UTC(y + 1, 0, 1 + 59)).toISOString().slice(0, 10);
+      expect(REFUND_YEARS[y].reg.rrspDeadline).toBe(d);
+    }
+  });
+  it("2026 stays the default through the deadline, 2027 after", () => {
+    expect(defaultRefundYear(new Date(2026, 11, 18))).toBe(2026);
+    expect(defaultRefundYear(new Date(2027, 0, 15))).toBe(2026);
+    expect(defaultRefundYear(new Date(2027, 2, 1))).toBe(2026);
+    expect(defaultRefundYear(new Date(2027, 2, 2))).toBe(2027);
+  });
+  it("the same contribution works out on the 2027 rates, slices add up", () => {
+    const R27 = r27 as unknown as RatesYear;
+    const a = rrspRefundCalc({ salary: 80000, rrsp: 5000 }, R27);
+    expect(a.refund).toBeGreaterThan(1300); expect(a.refund).toBeLessThan(1700);
+    expect(Math.round(a.slices.reduce((s, x) => s + x.saved, 0) * 100) / 100).toBeCloseTo(a.rrspRefund, 2);
+  });
+});
+
+describe("2026 vs 2027 rates", () => {
+  it("give different refunds where brackets moved", () => {
+    const a = rrspRefundCalc({ salary: 120000, rrsp: 10000 }, R), b = rrspRefundCalc({ salary: 120000, rrsp: 10000 }, r27 as unknown as RatesYear);
+    expect(a.refund).not.toBe(b.refund);
+  });
+});

@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { salaryAfterTax, type RatesYear } from "../lib/calc/salary";
 import { fromHourly, fromAnnual } from "../lib/calc/hourly";
 import { money } from "../lib/site";

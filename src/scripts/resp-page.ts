@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { respProject, yearlyForMaxGrant, type IncomeBand, type RespInput, type RespResult } from "../lib/calc/resp";
 import { money, percent } from "../lib/site";
 import { reformat } from "./money-input";
