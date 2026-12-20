@@ -1,0 +1,84 @@
+---
+/** Guide 2 (RRSP batch): the first-60-days deadline. Text is from the approved draft; the one dollar example is reused from guide 1 and the RRSP refund calculator (2026 rates, checked Dec 3, 2026). */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import { CRA_LIMITS_URL } from "../../../lib/guides";
+
+const limits = { label: "CRA, RRSP and TFSA limits and the year's maximum pensionable earnings", url: CRA_LIMITS_URL };
+const when: [string, string][] = [
+  ["Mar 3 – Dec 31, 2026", "2026, or carried forward"],
+  ["Jan 1 – Mar 1, 2027", "2026, 2027, or carried forward"],
+  ["Mar 2, 2027 onward", "2027, or carried forward, not 2026"],
+];
+const faqs = [
+  { q: "What is the RRSP deadline for the 2026 tax year?", a: "Monday, March 1, 2027. It is the 60th day of 2027, and it is not the tax filing deadline. RRSP contributions made from January 1 to March 1, 2027 can be deducted on your 2026 return, or saved for 2027 or later." },
+  { q: "What happens if I contribute on March 2, 2027?", a: "It belongs to 2027 and cannot be deducted for 2026." },
+  { q: "Do I have to deduct a first-60-days contribution on my 2026 return?", a: "No. You choose the amount to deduct on line 20800. But report every contribution from March 3, 2026 to March 1, 2027 on Schedule 7 of your 2026 return, including amounts you are not deducting this year. The rest carries forward as unused contributions." },
+  { q: "Does the March 1 deadline create more RRSP room?", a: "No. It decides which year a contribution can be deducted in, not how much you can deduct. Your 2026 limit is 18% of your 2025 earned income, up to the $33,810 cap, minus any pension adjustment, plus unused room carried forward. Check your Notice of Assessment or CRA My Account." },
+  { q: "Does the TFSA or FHSA have a March grace period too?", a: "No. The TFSA has no contribution deadline at all, and FHSA contributions run on the calendar year. It is only the RRSP." },
+  { q: "What if I turn 71 in 2026?", a: "Your own RRSP must be closed or converted by December 31, 2026, so the first-60-days window does not apply to your own plan. A spousal RRSP contribution can still work if your spouse is younger. Check the rules before relying on it." },
+];
+---
+<GuideLayout
+  path="/rrsp/deadline-2027-first-60-days/"
+  id="rrsp-deadline"
+  metaTitle="RRSP Deadline 2027: The First 60 Days Explained"
+  description="The RRSP deadline for the 2026 tax year is March 1, 2027. What counts for 2026, how to report it on Schedule 7, and the receipt trap, in plain words."
+  h1="RRSP deadline 2027: the first 60 days explained"
+  eyebrow="RRSP guide"
+  lede="The RRSP year does not match the calendar year. Here is what the first 60 days of 2027 mean for your 2026 return."
+  tool={{ href: "/rrsp-tax-refund-calculator/", label: "Run your own numbers: RRSP tax refund calculator" }}
+  faqs={faqs}
+  sources={[limits]}
+  sourcesNote="Dates and rules checked against CRA publications for the 2026 tax year (important dates, line 20800, Schedule 7)."
+  stampNote="Deadline Mar 1, 2027"
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">For the 2026 tax year, the RRSP deadline is <span class="big">Monday, March 1, 2027</span></p>
+    <p class="om-plain"><span>That is not a typo and it is not the tax filing deadline. RRSP contributions made in the first 60 days of 2027, January 1 to March 1, can still be deducted on your 2026 return. Or you can save the deduction for 2027 or later. Your choice, made on the return.</span></p>
+    <p class="om-plain"><span>Contribute on March 2, 2027 or later and that choice is gone: the contribution belongs to 2027 and cannot be deducted for 2026.</span></p>
+  </Fragment>
+
+  <h2>Why the deadline is in March</h2>
+  <p>The RRSP year does not match the calendar year. For 2026, the contribution window runs from March 3, 2026 to March 1, 2027:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Which return a contribution can go on, by date</caption>
+    <thead><tr><th>When you contribute</th><th>Which return it can go on</th></tr></thead>
+    <tbody>{when.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+  </table></div>
+  <p>March 1, 2027 is the 60th day of 2027: 31 days in January, 28 in February, plus March 1. It falls on a Monday, so there is no weekend shift. When the 60th day lands on a weekend the deadline moves to the next business day. That is why the 2025 deadline was March 2, 2026.</p>
+  <p>The point of the grace period is simple: you get to see your full 2026 income first, then decide how much RRSP deduction you actually want against it.</p>
+
+  <h2>Contribute by March 1, claim when it pays</h2>
+  <p>Contributing and claiming are two separate decisions, and the first 60 days make the gap obvious.</p>
+  <p>Say you put $8,000 into your RRSP in February 2027 on a $75,000 salary. Claimed against 2026, that contribution gets back $2,522, or 31.5%, using 2026 Ontario rates. Claimed against a later year, it gets back whatever that year's brackets say. If a raise, a bonus, or a return from parental leave puts you in a higher bracket next year, waiting can be worth more. If nothing is changing, waiting just delays the refund.</p>
+  <p>There is no time limit on carrying an unused deduction forward. Whether waiting pays depends on what you would do with the refund. If you would invest it, every year you wait is a year that money is not growing, and the bracket gain has to beat that. If you would spend it, there is no such cost. And if you are in a low bracket now with real signs of career progression, waiting a few years to claim at a higher rate is often the better trade. Saving a deduction for a bracket you might reach in five years is usually a bad trade; saving it for a raise you can already see coming is a good one. <a href="/rrsp/how-much-to-contribute/">How much RRSP should I contribute?</a> goes through the numbers.</p>
+
+  <h2>The receipt trap: report it even if you don't deduct it</h2>
+  <p>This is the part people get wrong.</p>
+  <p>Your RRSP issuer sends contribution receipts for two periods: March to December 2026, and a separate first-60-days receipt for January 1 to March 1, 2027. Every contribution in that whole window, March 3, 2026 to March 1, 2027, gets reported on Schedule 7 of your 2026 return, <strong>including amounts you are not deducting this year</strong>. The amount you choose to deduct goes on line 20800. The rest carries forward as unused contributions, tracked on your Notice of Assessment.</p>
+  <p>Skip reporting a first-60-days contribution because you plan to deduct it later, and CRA may reduce or disallow the claim when you finally make it. Report it now, deduct it whenever.</p>
+  <p>Two related wrinkles:</p>
+  <ul>
+    <li><strong>Receipts can arrive late.</strong> First-60-days receipts may not show up in CRA Auto-fill until May. That does not move the April 30 filing deadline. File on time with the amounts your issuer confirms, and keep the receipts.</li>
+    <li><strong>Home Buyers' Plan / Lifelong Learning Plan repayments</strong> for 2026 follow the same March 1, 2027 date and are designated on the same Schedule 7.</li>
+  </ul>
+
+  <h2>The deadline does not create room</h2>
+  <p>March 1 decides <em>which year</em> a contribution can be deducted in. It does not change <em>how much</em> you can deduct.</p>
+  <p>Your 2026 deduction limit is 18% of your 2025 earned income, up to the $33,810 dollar cap, minus any pension adjustment, plus unused room carried forward. The exact number is on your Notice of Assessment and in CRA My Account. A February 2027 contribution still counts against that limit, and contributions more than $2,000 over your limit are taxed at 1% a month on the excess.</p>
+  <p>So the order of operations is: check the room first, then decide the amount, then beat the date. Not the other way around.</p>
+
+  <h2>Two exceptions worth knowing</h2>
+  <ul>
+    <li><strong>Turning 71 in 2026.</strong> Your own RRSP must be closed or converted by December 31, 2026, so the first-60-days window does not apply to your own plan. A spousal RRSP contribution can still work if your spouse is younger. Check the rules before relying on it.</li>
+    <li><strong>It is only the RRSP.</strong> The TFSA has no contribution deadline at all, and FHSA contributions run on the calendar year. Do not assume a March grace period exists anywhere else.</li>
+  </ul>
+
+  <h2>A short checklist for February 2027</h2>
+  <ol>
+    <li>Pull your 2026 deduction limit from your Notice of Assessment or CRA My Account.</li>
+    <li>Estimate your 2026 income and run the contribution through the calculator. Look at what each $5,000 slice gets back, not just the total.</li>
+    <li>Contribute a few business days before March 1, not on the evening of March 1. Issuers set their own cut-off times, and a contribution that settles late belongs to 2027.</li>
+    <li>Keep both receipts, report everything on Schedule 7, and choose the deduction amount on line 20800 on purpose.</li>
+  </ol>
+</GuideLayout>

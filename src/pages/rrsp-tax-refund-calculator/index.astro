@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import GuideLinks from "../../components/GuideLinks.astro";
 import rates from "../../../data/rates-2026.json";
 import { salaryAfterTax, type RatesYear } from "../../lib/calc/salary";
 import { rrspRefundCalc, savedBy } from "../../lib/calc/rrsp-refund";
@@ -286,6 +287,8 @@ const steps = [
 
       <h2>RRSP, TFSA or FHSA first?</h2>
       <p>An RRSP tends to win when you're in a high bracket now and expect a lower one in retirement. A TFSA tends to win when the two rates are close, and it keeps its room if you withdraw. An FHSA beats both for a first home, since the deduction is like an RRSP and the withdrawal is tax-free. Work it out with your own numbers: <a href="/rrsp-vs-tfsa/">RRSP vs TFSA</a>, <a href="/tfsa-room/">your TFSA room</a> and <a href="/fhsa-room/">FHSA room</a>. To see what it all means for retirement, try the <a href="/retirement-planner/">retirement planner</a>.</p>
+
+      <GuideLinks tool="rrsp-refund" />
 
       <h2>Questions people ask</h2>
       <div class="om-faq">

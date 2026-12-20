@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import GuideLinks from "../../components/GuideLinks.astro";
 import rates from "../../../data/rates-2026.json";
 import type { RatesYear } from "../../lib/calc/salary";
 import { rrspVsTfsa, grossUp, bracketRateAt, newRrspRoom } from "../../lib/calc/rrsp-vs-tfsa";
@@ -182,6 +183,8 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
       <p>There's a catch most calculators hide. The RRSP only wins if you <strong>invest the refund</strong>. Spend it and you've put less away, and the TFSA comes out ahead. That's why this page shows both, side by side.</p>
       <p>Your rate today is worked out from your salary, not guessed. On <span id="proseSal">{money(SALARY)}</span> in Ontario, each RRSP dollar gets you back about <span id="proseRate">{percent(g.rate)}</span>. That's the refund averaged over your whole contribution, so it can differ a little from the salary page's tax on your next dollar of pay: extra pay also adds CPP, and a big RRSP deduction can lower your Ontario Health Premium. Your rate later is harder to know. It depends on your total retirement income, including CPP and OAS. As a guide, Ontario retirement income of $40,000 is taxed at {percent(chips[0].rate, 2)} on the next dollar, $55,000 at {percent(chips[1].rate, 2)}, and $80,000 at {percent(chips[2].rate, 2)}.</p>
       <p>Room matters too. In {R.taxYear} you can add up to {money(L.rrspDollarLimit)} to an RRSP (18% of last year's earned income, up to that cap) and {money(L.tfsaAnnualLimit)} to a TFSA. The TFSA limit rises to {money(L.next.tfsaAnnualLimit)} on January 1, {L.next.year}. The deadline for {R.taxYear} RRSP contributions is {deadline}.</p>
+      <GuideLinks tool="rrsp-tfsa" />
+
       <h2>Questions people ask</h2>
       <div class="om-faq">
         {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
