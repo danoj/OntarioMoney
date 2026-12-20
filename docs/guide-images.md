@@ -1,6 +1,6 @@
 # Guide images: provenance
 
-Hero photos sit behind the header band of each guide (title, tagline, byline on the picture, with a teal wash so the text stays readable). All three are free under the [Unsplash License](https://unsplash.com/license) (free to use, no permission needed, credit appreciated). Each is self-hosted (no hotlinking), resized to 1600 px wide, and saved as WebP with a JPEG fallback. The credit shows as a small caption on the band.
+Hero photos sit behind the header band of each guide (title, tagline, byline on the picture, with a teal wash so the text stays readable). All three are free under the [Unsplash License](https://unsplash.com/license) (free to use, no permission or credit required). Each is self-hosted (no hotlinking), resized to 1600 px wide, and saved as WebP with a JPEG fallback. No visible caption is shown on the pages (Dan's choice, 2026-12-20, and the licence does not require one); this table is the provenance record. To show a credit, pass `credit` to GuideLayout.
 
 | Guide | Files | Photo | Photographer | Source page | Licence |
 |---|---|---|---|---|---|
@@ -10,6 +10,6 @@ Hero photos sit behind the header band of each guide (title, tagline, byline on 
 
 Fetched 2026-12-20 from images.unsplash.com (resized by the Unsplash image service). Photos were chosen by eye: real photographs, no readable brand logos, no US cash close-ups, no AI-generated people. The people are models in stock photos; the pages do not imply they are customers or give any testimonial.
 
-Fallback: the drawn teal illustrations (public/images/guides/rrsp-*.svg, made for the site, no credit needed) can replace any photo. Point `hero.src` at the SVG and drop `webp` and `credit`.
+Fallback: the drawn teal illustrations (public/images/guides/rrsp-*.svg, made for the site, no credit needed) can replace any photo. Point `hero.src` at the SVG and drop `webp`.
 
-To add or swap a photo: record it in the table above, self-host it, and pass `hero` (with `credit`) to GuideLayout.
+To add or swap a photo: record it in the table above, self-host it, and pass `hero` to GuideLayout.
