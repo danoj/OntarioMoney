@@ -1605,7 +1605,7 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-chart .bar { flex: none; height: 22px; border-radius: 0 4px 4px 0; width: max(2px, calc((100% - var(--lbl)) * var(--p))); }
 .om-chart .bars { container-type: inline-size; }
 .om-chart .bar { width: max(2px, calc((100cqw - var(--lbl)) * var(--p))); }
-.om-chart .val { font-family: var(--font-mono); font-size: var(--t-sm); color: var(--ink); white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.om-chart .val { font-family: var(--font-body); font-weight: 600; font-size: var(--t-sm); color: var(--ink); white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline; font-variant-numeric: tabular-nums; }
 .om-chart .val small { color: var(--ink-3); font-size: var(--t-xs); }
 .om-chart-cap { font-size: var(--t-sm); color: var(--ink-2); }
 @media (max-width: 560px) {
@@ -1653,3 +1653,8 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-tchart .tc-in.v0:checked ~ .om-tswitch .l0::before, .om-tchart .tc-in.v1:checked ~ .om-tswitch .l1::before, .om-tchart .tc-in.v2:checked ~ .om-tswitch .l2::before { content: "✓"; }
 .om-tchart .tc-in.v0:checked ~ .tc-views .tc-v0, .om-tchart .tc-in.v1:checked ~ .tc-views .tc-v1, .om-tchart .tc-in.v2:checked ~ .tc-views .tc-v2 { display: grid; }
 .om-tchart .tc-in.v0:focus-visible ~ .om-tswitch .l0, .om-tchart .tc-in.v1:focus-visible ~ .om-tswitch .l1, .om-tchart .tc-in.v2:focus-visible ~ .om-tswitch .l2 { outline: 3px solid var(--ink); outline-offset: -5px; }
+
+/* Numbers in guides: the site's monospace font gives every comma and decimal point a full character cell, which reads as a gap ("$3, 810").
+   Guide tables and chart labels use the body font with equal-width digits instead, so columns still line up and numbers read as one piece. */
+.om-guide-main .om-sheet { font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; font-size: 0.875rem; }
+.om-chart .val b { font-weight: 700; white-space: nowrap; }
