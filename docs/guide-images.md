@@ -17,12 +17,12 @@ Fallback: the drawn teal illustrations (public/images/guides/rrsp-*.svg, made fo
 
 To add or swap a photo: record it in the table above, self-host it, and pass `hero` to GuideLayout.
 
-## Baby guides (added 2026-12-20)
+## Baby guides (added 2026-12-20, photos swapped the same day)
 
 | Guide | Files | Photo | Photographer | Source page | Licence |
 |---|---|---|---|---|---|
-| /baby/how-much-does-a-baby-cost-ontario/ | public/images/guides/baby-costs.webp, .jpg | Newborn baby sleeping peacefully in a crib (cropped to 3:2 around the baby) | Ana Curcan | https://unsplash.com/photos/newborn-baby-sleeping-peacefully-in-a-crib-9_5P8JjSxIk | Unsplash License |
-| /baby/ei-parental-standard-vs-extended/ | public/images/guides/baby-ei.webp, .jpg | Mother holding her newborn baby near a window | Olivia Anne Snyder | https://unsplash.com/photos/mother-holding-her-newborn-baby-near-a-window-NkNpDBdi6A0 | Unsplash License |
-| /baby/canada-child-benefit-explained-ontario/ | public/images/guides/baby-ccb.webp, .jpg | Parents lovingly hold their sleeping newborn baby (cropped to 3:2 around the baby) | Ana Curcan | https://unsplash.com/photos/parents-lovingly-hold-their-sleeping-newborn-baby-GFnCxI228Q8 | Unsplash License |
+| /baby/how-much-does-a-baby-cost-ontario/ | public/images/guides/baby-costs.webp, .jpg | Loving mother smiles at her adorable laughing baby | Rashmi Kalburgie | https://unsplash.com/photos/loving-mother-smiles-at-her-adorable-laughing-baby-GvxSWZ8slPA | Unsplash License |
+| /baby/ei-parental-standard-vs-extended/ | public/images/guides/baby-ei.webp, .jpg | Two parents grinning with their newborn | Toa Heftiba | https://unsplash.com/photos/a-man-and-woman-holding-a-baby-in-their-arms-Izx4Dm7jaIk | Unsplash License |
+| /baby/canada-child-benefit-explained-ontario/ | public/images/guides/baby-ccb.webp, .jpg | A man and a woman holding a baby (warm orange wall) | Gabriel Rodrigues | https://unsplash.com/photos/a-man-and-a-woman-holding-a-baby-RWHCpKsiwfk | Unsplash License |
 
-Fetched 2026-12-20 from images.unsplash.com at 1600 px wide. Alt text on each page describes the photo as shown. No visible captions (Dan's choice).
+Fetched 2026-12-20 from images.unsplash.com at 1600 px wide, no cropping beyond the page's own banner crop. Alt text on each page describes the photo as shown. No visible captions (Dan's choice). Runners-up not used: Marius Muresan's two parent-and-newborn portraits (YcK1f_-n0z4, 0bNGnCo2X5w), Ana Curcan's father holding a baby near a window (Fo3rXXwnn7A, portrait crop needed).

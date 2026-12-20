@@ -7,7 +7,7 @@ import { money } from "../../../lib/site";
 
 const e = eiExample();
 const faqs = [
-  { q: "Should I take standard or extended parental leave?", a: "On a $65,000 salary, extended pays $1,100 more in total ($35,475 against $34,375) but about $275 less every week, and it lasts 26 weeks longer. Standard suits you if weekly cash flow matters. Extended suits you if the extra months at home are worth thinner cheques. You cannot switch after you choose." },
+  { q: "Should I take standard or extended parental leave?", a: "On a $65,000 salary, extended pays $1,100 more in total ($35,475 against $34,375: 15 maternity weeks at $687.50 plus 61 parental weeks at $412.50, against 15 plus 35 at $687.50) but $275 less every parental week, and it lasts 26 weeks longer. Standard suits you if weekly cash flow matters. Extended suits you if the extra months at home are worth thinner cheques. You cannot switch after you choose." },
   { q: "How much is EI maternity and parental leave in 2026?", a: "Maternity and standard parental benefits pay 55% of your average insured weekly earnings, up to $729 a week. Extended parental benefits pay 33%, up to $437 a week. EI counts earnings up to $68,900 a year." },
   { q: "How many weeks can two parents take?", a: "The birth parent gets 15 maternity weeks. Parental weeks are 35 for one parent or 40 when two parents share (standard), and 61 or 69 on the extended option." },
   { q: "Is EI parental leave money taxable?", a: "Yes. EI benefits are taxable income, and some tax is taken off each payment. Employer top-ups vary and are not in these figures." },
@@ -19,19 +19,19 @@ const faqs = [
   path="/baby/ei-parental-standard-vs-extended/"
   id="baby-ei"
   metaTitle="EI Parental Leave: Standard vs Extended, $65,000 (2026)"
-  description="On $65,000, standard EI pays $688 a week and $34,375 in total. Extended pays about $413 a week and $35,475, for 26 more weeks. Which to pick."
+  description="On $65,000, standard EI pays $688 a week, $34,375 in all. Extended pays $688 for 15 weeks, then about $413 for 61: $35,475 in all."
   h1="EI parental leave: standard vs extended"
   eyebrow="Baby guide"
   lede="Extended pays a little more in total and a lot less each week. You pick once, and you cannot switch after you choose."
   tool={{ href: "/ei-parental-benefits/", label: "Run your own numbers: EI parental benefits calculator" }}
   moreTools={[{ href: "/parental-leave-planner/", label: "Parental leave planner" }, { href: "/baby-first-year-costs/", label: "First-year baby costs" }]}
   faqs={faqs}
-  hero={{ src: "/images/guides/baby-ei.jpg", webp: "/images/guides/baby-ei.webp", alt: "A parent in a linen shirt holding a sleeping newborn up against a bright window with sheer curtains", width: 1600, height: 1067, pos: "50% 40%" }}
+  hero={{ src: "/images/guides/baby-ei.jpg", webp: "/images/guides/baby-ei.webp", alt: "Two parents in white shirts grinning at the camera with their newborn baby held between them", width: 1600, height: 1067, pos: "50% 30%" }}
   sources={[{ label: "Service Canada: EI maternity and parental benefits, how much you could receive", url: "https://www.canada.ca/en/services/benefits/ei/ei-maternity-parental/benefit-amount.html" }, { label: "Service Canada: EI benefit amount", url: "https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/benefit-amount.html" }]}
   sourcesNote="Rates, weekly caps and weeks are from these pages. The $65,000 example is worked out by the EI calculator on this site: one parent takes all the leave, before tax, with no employer top-up."
 >
   <Fragment slot="answer">
-    <p class="om-answer-sentence">On a $65,000 salary, standard pays {money(e.s.weeklyA)} a week (55% of pay) and {money(e.s.total)} over {e.s.weeksA} paid weeks including maternity. Extended pays about {money(e.x.weeklyA)} a week and {money(e.x.total)} over {e.x.weeksA} weeks.</p>
+    <p class="om-answer-sentence">On a $65,000 salary, standard pays {money(e.s.weeklyA)} a week (55% of pay, exactly $687.50) for 15 maternity weeks plus 35 parental weeks: {money(e.s.total)} over {e.s.weeksA} paid weeks. Extended pays the same {money(e.s.weeklyA)} for the 15 maternity weeks, then about {money(e.x.weeklyA)} a week (33%) for 61 parental weeks: {money(e.x.total)} over {e.x.weeksA} paid weeks.</p>
     <p class="om-plain"><span>Extended stretches parental leave to 61 weeks at 33%: smaller cheques, longer leave, {money(e.diff)} more in total. Choose standard if weekly cash flow matters. Choose extended if the extra months at home are worth thinner cheques. EI is taxable, and employer top-ups are not included.</span></p>
   </Fragment>
 
