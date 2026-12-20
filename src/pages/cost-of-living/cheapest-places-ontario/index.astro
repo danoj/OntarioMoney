@@ -43,10 +43,10 @@ const faqs = [
     id="cheap"
     legend="Show monthly cost to"
     views={[
-      { label: "Rent", title: "Monthly cost to rent: the 10 cheapest cities", tone: "a", rows: rentView,
+      { label: "Rent", title: "Monthly cost to rent: the 10 cheapest cities", tone: "a", subtitle: "Includes rent, tenant insurance, utilities, internet and phone, groceries, gas and car insurance.", rows: rentView,
         summary: "Total monthly cost for a couple renting a house and running two cars, in the ten cheapest Ontario cities to rent. Windsor is lowest at $3,810 a month and Kingston is tenth at $4,270.",
         caption: "Couple, renting a house of about 1,900 sq ft, two cars. Same cities, same order as the renting table below. Switch to Own to see the owning list." },
-      { label: "Own", title: "Monthly cost to own: the 10 cheapest cities", tone: "b", rows: ownView,
+      { label: "Own", title: "Monthly cost to own: the 10 cheapest cities", tone: "b", subtitle: "Includes mortgage, property tax, home insurance, maintenance, utilities, internet and phone, groceries, gas and car insurance.", rows: ownView,
         summary: "Total monthly cost for a couple owning a house and running two cars, in the ten cheapest Ontario cities to own. Greater Sudbury is lowest at $5,639 a month and Barrie is tenth at $6,928.",
         caption: "Couple, owning a house of about 1,900 sq ft, two cars: 20% down, 25 years, 4.39%. Same cities, same order as the owning table further down. Switch to Rent to see the renting list." },
     ]}

@@ -7,7 +7,7 @@
  * Pass the SAME rows to the table that sits next to each view's list.
  */
 interface Cell { name: string; note?: string; v: number; label: string; sub?: string }
-interface View { label: string; title: string; summary: string; rows: Cell[]; caption?: string; tone?: "a" | "b" }
+interface View { label: string; title: string; subtitle?: string; summary: string; rows: Cell[]; caption?: string; tone?: "a" | "b" }
 interface Props { id: string; legend?: string; views: View[] }
 const { id, legend = "Show", views } = Astro.props;
 ---
@@ -23,6 +23,7 @@ const { id, legend = "Show", views } = Astro.props;
       return (
         <div class={`tc-v tc-v${i}`}>
           <p class="om-chart-title">{v.title}</p>
+          {v.subtitle && <p class="om-chart-sub">{v.subtitle}</p>}
           <p class="sr-only">{v.summary}</p>
           <ol class="om-chart-rows">
             {v.rows.map((r) => (

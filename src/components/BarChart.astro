@@ -10,13 +10,14 @@
  */
 interface Cell { v: number; label: string; sub?: string }
 interface Row { name: string; note?: string; a: Cell; b?: Cell }
-interface Props { title: string; summary: string; rows: Row[]; seriesA: string; seriesB?: string; caption?: string }
-const { title, summary, rows, seriesA, seriesB, caption } = Astro.props;
+interface Props { title: string; subtitle?: string; summary: string; rows: Row[]; seriesA: string; seriesB?: string; caption?: string }
+const { title, subtitle, summary, rows, seriesA, seriesB, caption } = Astro.props;
 const max = Math.max(...rows.flatMap((r) => [r.a.v, r.b?.v ?? 0]));
 const pct = (v: number) => (max > 0 ? (v / max).toFixed(4) : "0");
 ---
 <figure class="om-chart">
   <figcaption class="om-chart-title">{title}</figcaption>
+  {subtitle && <p class="om-chart-sub">{subtitle}</p>}
   {seriesB && (
     <p class="om-chart-legend" aria-hidden="true">
       <span><i class="a"></i>{seriesA}</span><span><i class="b"></i>{seriesB}</span>

@@ -1590,6 +1590,7 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 /* Guide bar charts (BarChart.astro): horizontal, start at zero, every bar labelled, phone-safe */
 .om-chart { margin: var(--sp-5) 0; padding: var(--sp-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); display: grid; gap: var(--sp-3); --lbl: 10.5rem; }
 .om-chart-title { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: var(--t-md); }
+.om-chart-sub { margin: -6px 0 0; font-size: var(--t-sm); color: var(--ink-2); }
 .om-chart-legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--t-sm); color: var(--ink-2); }
 .om-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .om-chart-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
