@@ -25,8 +25,9 @@ interface Props {
   sources: { label: string; url: string }[];
   sourcesNote: string;          // plain sentence after the links
   stampNote?: string;           // second item in the answer-box stamp
+  hero?: { src: string; alt: string; width: number; height: number }; // optional picture under the byline
 }
-const { path, id, metaTitle, description, h1, eyebrow, lede, tool, moreTools = [], faqs, sources, sourcesNote, stampNote } = Astro.props;
+const { path, id, metaTitle, description, h1, eyebrow, lede, tool, moreTools = [], faqs, sources, sourcesNote, stampNote, hero } = Astro.props;
 const checked = formatDate(SEASON.ratesChecked);
 const siblings = guides.filter((g) => g.id !== id);
 const url = `https://ontariomoney.ca${path}`;
@@ -51,6 +52,8 @@ const jsonLd = [
       <EditorLine note={`rates checked ${checked}`} />
       <div class="om-jar-btns om-guide-btns"><a class="om-btn" href={tool.href}>{tool.label}</a></div>
     </section>
+
+    {hero && <figure class="om-guide-hero"><img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" decoding="async" /></figure>}
 
     <section class="om-answer" aria-label="The short answer">
       <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>{SEASON.taxYear} tax-year guide</span><span>Rates checked {checked}</span>{stampNote && <span>{stampNote}</span>}</div>

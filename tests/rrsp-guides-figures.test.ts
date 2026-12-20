@@ -39,3 +39,14 @@ describe("RRSP guide worked example and answer-box figures", () => {
     expect(f(50000)).toBe(1103); expect(f(70000)).toBe(1483); expect(f(90000)).toBe(1483); expect(f(150000)).toBe(2170);
   });
 });
+
+describe("RRSP guide 2 chart: $8,000 claimed now vs later", () => {
+  it("$75,000 = $2,522.00 (31.5%); $120,000 = $3,011.28 (37.6%); difference $489.28", () => {
+    const a = savedBy({ salary: 75000, rrsp: 0 }, R, 8000), b = savedBy({ salary: 120000, rrsp: 0 }, R, 8000);
+    expect(a).toBe(2522); expect(Math.round((a / 8000) * 1000) / 10).toBe(31.5);
+    expect(b).toBeCloseTo(3011.28, 2); expect(Math.round((b / 8000) * 1000) / 10).toBe(37.6);
+    expect(Math.round((b - a) * 100) / 100).toBe(489.28);
+    const g2 = readFileSync("src/pages/rrsp/deadline-2027-first-60-days/index.astro", "utf8");
+    expect(g2).toContain('label: "$3,011.28", sub: "37.6%"'); expect(g2).toContain("$489.28");
+  });
+});

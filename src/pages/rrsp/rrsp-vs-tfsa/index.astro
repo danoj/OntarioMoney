@@ -1,6 +1,7 @@
 ---
 /** Guide 3 (RRSP batch): RRSP vs TFSA at $60k, $100k and $150k. Text and figures are from the approved draft (RRSP refund calculator table, 2026 rates, checked Dec 3, 2026). */
 import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
 import { CRA_LIMITS_URL } from "../../../lib/guides";
 
 const limits = { label: "CRA, RRSP and TFSA limits and the year's maximum pensionable earnings", url: CRA_LIMITS_URL };
@@ -9,6 +10,10 @@ const rows: [string, string, string, string, string][] = [
   ["$100,000", "$1,508.30", "30.2%", "$2,990.80", "29.9%"],
   ["$150,000", "$2,170.48", "43.4%", "$4,340.96", "43.4%"],
 ];
+// Chart and table are drawn from the same rows above. The note is the verdict the guide gives at each salary.
+const dollars = (t: string) => Number(t.replace(/[$,]/g, ""));
+const verdict = ["TFSA first, usually", "A toss-up", "RRSP first, usually"];
+const chartRows = rows.map((r, i) => ({ name: r[0], note: verdict[i], a: { v: dollars(r[1]), label: r[1], sub: r[2] } }));
 const faqs = [
   { q: "Should I use an RRSP or a TFSA first?", a: "It depends on your salary, because the RRSP refund does. At $60,000 the TFSA usually goes first. At $150,000 the RRSP usually does. At $100,000 it depends on the bracket you expect in retirement and whether you invest the refund." },
   { q: "What is the difference between an RRSP and a TFSA?", a: "They shelter growth the same way. The difference is when you pay tax. RRSP: deduction now, taxed as income when it comes out. TFSA: no deduction now, no tax ever on withdrawal." },
@@ -29,6 +34,7 @@ const faqs = [
   tool={{ href: "/rrsp-tax-refund-calculator/", label: "Run your own numbers: RRSP tax refund calculator" }}
   moreTools={[{ href: "/rrsp-vs-tfsa/", label: "RRSP vs TFSA calculator" }]}
   faqs={faqs}
+  hero={{ src: "/images/guides/rrsp-vs-tfsa.svg", alt: "Illustration: a balance scale with an RRSP pan and a TFSA pan, one slightly lower than the other", width: 1600, height: 640 }}
   sources={[limits]}
   sourcesNote="Every figure comes from the RRSP tax refund calculator's published table (employment income only)."
 >
@@ -37,6 +43,14 @@ const faqs = [
     <p class="om-plain"><span>In Ontario in 2026, a $5,000 RRSP contribution gets back $1,216.78 at a $60,000 salary (24.3%), $1,508.30 at $100,000 (30.2%), and $2,170.48 at $150,000 (43.4%). A TFSA contribution gets back nothing today, and is never taxed on the way out.</span></p>
     <p class="om-plain"><span>At $60k, the TFSA usually goes first. At $150k, the RRSP usually does. At $100k, it depends on the bracket you expect in retirement and whether you invest the refund.</span></p>
   </Fragment>
+
+  <BarChart
+    title="What a $5,000 RRSP contribution gets back, at three salaries"
+    summary="Refund on a $5,000 RRSP contribution in Ontario, 2026: $1,216.78 (24.3%) at $60,000, where the TFSA usually goes first; $1,508.30 (30.2%) at $100,000, a toss-up; $2,170.48 (43.4%) at $150,000, where the RRSP usually goes first."
+    seriesA="Refund on $5,000"
+    rows={chartRows}
+    caption="Ontario, 2026, employment income only. A TFSA contribution gets back nothing today and is never taxed on the way out."
+  />
 
   <h2>The only comparison that matters</h2>
   <p>An RRSP and a TFSA shelter growth the same way. The difference is when you pay tax.</p>
