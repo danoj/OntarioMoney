@@ -1658,3 +1658,4 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
    Guide tables and chart labels use the body font with equal-width digits instead, so columns still line up and numbers read as one piece. */
 .om-guide-main .om-sheet { font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; font-size: 0.875rem; }
 .om-chart .val b { font-weight: 700; white-space: nowrap; }
+.om-guide-main .om-callout { margin: var(--sp-3) 0; padding: var(--sp-3) var(--sp-4); border-left: 4px solid var(--warn); background: var(--surface-2); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: var(--t-sm); color: var(--ink); }
