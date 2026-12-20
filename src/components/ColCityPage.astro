@@ -5,6 +5,7 @@ import defaults from "../../data/cost-of-living/defaults.json";
 import { costOfLiving, inputFor, sqftFor, dwellingTypes, dwellingSizes, households, GROUP_LABELS, defaultCars, type Ctx } from "../lib/calc/cost-of-living";
 import { latestMunis, rankingYear, ctxFor, cityCtxFor, compareCities, lineMeta, standardAssessed, dwellingShare, cityDataFor, isLive, pctText } from "../lib/cost-of-living";
 import { formatDate, money } from "../lib/site";
+import { cityBlurb } from "../lib/col-blurb";
 
 interface Props { slug: string; hub?: { title: string; description: string; jsonLd: unknown[]; source: string }; }
 const { slug, hub } = Astro.props as Props;
@@ -25,6 +26,7 @@ const near = all.filter((x) => x.id !== m.id && m.upperTier && x.upperTier === m
 const rank = rankingYear();
 const perMonth = Math.round(r.month / 10) * 10;
 
+const blurb = hub ? [] : cityBlurb(m, ctx, houseAssessed);
 const cmpCities = compareCities().filter((c) => c.slug !== m.slug).map((c) => ({ slug: c.slug, name: c.name }));
 const data = {
   cmpCities,
@@ -48,6 +50,13 @@ const faqs = [
   { q: "Where do these numbers come from?",
     a: "Property tax comes from the municipality's own Financial Information Return filed with the province. Rent, transit, insurance and the rest each show their source and date next to the line. Where we don't have a published figure for this city, the line says Estimate and you can type your own." },
 ];
+const descs = [
+  `What it costs to live in ${place}, Ontario, line by line: rent or mortgage, property tax (${pctText(m.rate, 2)}), utilities, food, transport. Edit any number.`,
+  `What it costs to live in ${place}, Ontario, line by line: housing, property tax (${pctText(m.rate, 2)}), utilities, food, transport. Edit any number.`,
+  `Monthly cost of living in ${place}, Ontario: housing, property tax (${pctText(m.rate, 2)}), utilities, food, transport. Edit any number.`,
+  `Monthly cost of living in ${place}, Ontario, line by line. Edit any number.`,
+];
+const description = descs.find((d) => d.length <= 145) ?? descs[descs.length - 1];
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebApplication", name: `Cost of living in ${place}, Ontario`, url: `https://ontariomoney.ca/cost-of-living/${m.slug}/`,
     applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
@@ -57,9 +66,9 @@ const jsonLd = [
 ---
 <Base
   title={hub ? hub.title : pageTitle}
-  description={hub ? hub.description : `What it costs to live in ${place}, Ontario, line by line: rent or mortgage, property tax (${pctText(m.rate, 2)}), utilities, food and getting around. Edit any number.`}
+  description={hub ? hub.description : description}
   current="col"
-  jsonLd={hub ? hub.jsonLd : jsonLd}
+  jsonLd={hub ? [...hub.jsonLd, jsonLd[1]] : jsonLd}
   source={hub ? hub.source : `Property tax from the Ontario Financial Information Return ${m.year} (Open Government Licence – Ontario). Other figures show their own source on each line. Checked ${checked}.`}
 >
   <div class="om-pin" id="pin" aria-hidden="true"><span>Cost of living a month</span><strong id="pinVal">{money(r.month)}</strong></div>
@@ -213,10 +222,12 @@ const jsonLd = [
     </div>
 
     <article class="om-prose" style="margin-top:var(--sp-7)">
-      <h2>What this page counts</h2>
+      {blurb.length > 0 && <><h2>About {place}</h2><div data-fade="5" style="--fade-bg:var(--bg)"><p>{blurb.join(" ")}</p></div></>}
+      <div data-fade="4" style="--fade-bg:var(--bg)"><h2>What this page counts</h2>
       <p>Housing, utilities, groceries, and getting around by car or transit, plus child care for a family. Heating, electricity, water and condo fees scale with the kind of home and its size, and food, electricity, water and phone with how many people live there. Children add their own clothing, school and activity costs. It leaves out things that vary too much to guess: restaurants, entertainment, clothing, car payments and repairs, phone upgrades, savings and taxes. Add what matters to you and the total is yours.</p>
       <h2>About the figures</h2>
       <p>A line marked <strong>Published</strong> is a figure someone published, with its date. <strong>Data</strong> is worked out from open data. <strong>Estimate</strong> is our typical number, there so the page isn't empty, and it's the one to replace with your own. {hasMarket ? "" : `We don't yet have rent or home prices for ${place}, so those start blank for you to fill in.`} <strong>How current:</strong> property tax is {m.year} filings, gasoline is the latest four weekly surveys, rents and home prices are Nov 2026, the mortgage rate is Dec 2026. Children's costs are in 2023 dollars, groceries use a 2023 and 2024 base, the transit fare is July 2025, and insurance is an Ontario-wide average, so treat those lines as the oldest. Full list on the <a href="/cost-of-living/methodology/">methodology page</a>.</p>
+      </div>
       <h2>Nearby</h2>
       {near.length ? <p>{near.map((n, i) => <><a href={`/cost-of-living/${n.slug}/`}>{n.name}</a>{i < near.length - 1 ? ", " : ""}</>)}</p> : <p>See the <a href="/cost-of-living/">cost of living by city</a> list.</p>}
       <h2>Questions people ask</h2>
@@ -278,5 +289,7 @@ const jsonLd = [
 
 <script>
   import { initColPage } from "../scripts/col-page";
+  import { initFade } from "../scripts/fade";
   initColPage();
+  initFade();
 </script>

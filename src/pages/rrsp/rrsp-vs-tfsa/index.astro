@@ -1,0 +1,84 @@
+---
+/** Guide 3 (RRSP batch): RRSP vs TFSA at $60k, $100k and $150k. Text and figures are from the approved draft (RRSP refund calculator table, 2026 rates, checked Dec 3, 2026). */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import { CRA_LIMITS_URL } from "../../../lib/guides";
+
+const limits = { label: "CRA, RRSP and TFSA limits and the year's maximum pensionable earnings", url: CRA_LIMITS_URL };
+const rows: [string, string, string, string, string][] = [
+  ["$60,000", "$1,216.78", "24.3%", "$2,191.59", "21.9%"],
+  ["$100,000", "$1,508.30", "30.2%", "$2,990.80", "29.9%"],
+  ["$150,000", "$2,170.48", "43.4%", "$4,340.96", "43.4%"],
+];
+const faqs = [
+  { q: "Should I use an RRSP or a TFSA first?", a: "It depends on your salary, because the RRSP refund does. At $60,000 the TFSA usually goes first. At $150,000 the RRSP usually does. At $100,000 it depends on the bracket you expect in retirement and whether you invest the refund." },
+  { q: "What is the difference between an RRSP and a TFSA?", a: "They shelter growth the same way. The difference is when you pay tax. RRSP: deduction now, taxed as income when it comes out. TFSA: no deduction now, no tax ever on withdrawal." },
+  { q: "How do I know which one wins for me?", a: "Compare your tax rate today with your tax rate when you withdraw. Higher today: RRSP. Lower today: TFSA. The same: a wash, and the TFSA's flexibility breaks the tie. Your rate today is the refund rate." },
+  { q: "Does a workplace pension match beat both?", a: "Yes. Matched money beats the TFSA-versus-RRSP argument every time. Take the match first, then argue about the rest." },
+  { q: "Can an RRSP get too big?", a: "Yes. At 71 the RRSP becomes a RRIF and minimum withdrawals are mandatory whether you need the money or not. A very large RRIF can land in a bracket you never expected, and OAS clawback starts once income passes the threshold. The fix is not to stop saving but to change which account the next dollar goes into." },
+  { q: "I'm buying my first home. Which account should I use?", a: "Neither. The FHSA beats both for that money: deductible going in like an RRSP, tax-free coming out for the home. Fill that first, then come back to this argument." },
+];
+---
+<GuideLayout
+  path="/rrsp/rrsp-vs-tfsa/"
+  id="rrsp-vs-tfsa"
+  metaTitle="RRSP vs TFSA at $60k, $100k and $150k Salary, Ontario"
+  description="RRSP or TFSA first? A $5,000 RRSP contribution gets back $1,217 at $60,000, $1,508 at $100,000 and $2,170 at $150,000 in Ontario. Which account goes first."
+  h1="RRSP vs TFSA at $60k, $100k and $150k salary"
+  eyebrow="RRSP guide"
+  lede="The answer changes with your salary, because the RRSP refund does. Here is how it plays out at three salaries in Ontario."
+  tool={{ href: "/rrsp-tax-refund-calculator/", label: "Run your own numbers: RRSP tax refund calculator" }}
+  moreTools={[{ href: "/rrsp-vs-tfsa/", label: "RRSP vs TFSA calculator" }]}
+  faqs={faqs}
+  sources={[limits]}
+  sourcesNote="Every figure comes from the RRSP tax refund calculator's published table (employment income only)."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">It depends on your salary, because the RRSP refund does.</p>
+    <p class="om-plain"><span>In Ontario in 2026, a $5,000 RRSP contribution gets back $1,216.78 at a $60,000 salary (24.3%), $1,508.30 at $100,000 (30.2%), and $2,170.48 at $150,000 (43.4%). A TFSA contribution gets back nothing today, and is never taxed on the way out.</span></p>
+    <p class="om-plain"><span>At $60k, the TFSA usually goes first. At $150k, the RRSP usually does. At $100k, it depends on the bracket you expect in retirement and whether you invest the refund.</span></p>
+  </Fragment>
+
+  <h2>The only comparison that matters</h2>
+  <p>An RRSP and a TFSA shelter growth the same way. The difference is when you pay tax.</p>
+  <ul>
+    <li><strong>RRSP:</strong> deduction now, taxed as income when it comes out.</li>
+    <li><strong>TFSA:</strong> no deduction now, no tax ever on withdrawal.</li>
+  </ul>
+  <p>So the question is never "which account is better?" It is "is my tax rate today higher or lower than my tax rate when I withdraw?" Higher today: RRSP. Lower today: TFSA. The same: a wash, and the TFSA's flexibility breaks the tie.</p>
+  <p>Your rate today is the refund rate. Here it is at three salaries, Ontario, 2026:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">RRSP refund by salary for $5,000 and $10,000 contributions, Ontario 2026</caption>
+    <thead><tr><th>Salary</th><th class="r">$5,000 RRSP refund</th><th class="r">Rate</th><th class="r">$10,000 RRSP refund</th><th class="r">Rate</th></tr></thead>
+    <tbody>{rows.map((r) => <tr>{r.map((c, i) => <td class={i > 0 ? "r" : undefined}>{c}</td>)}</tr>)}</tbody>
+  </table></div>
+
+  <h2>At $60,000: TFSA first, usually</h2>
+  <p>A $5,000 contribution gets back $1,216.78, which is 24.3%. Push it to $10,000 and the rate drops to 21.9%, because the second $5,000 crosses into a lower bracket and only saves $974.81.</p>
+  <p>If you expect to be taxed at a similar rate in retirement, giving up a 24% refund for tax-free withdrawals is a good trade. You also keep the RRSP room. Room doesn't expire, and a deduction saved for a $90,000 year is worth more than one claimed at $60,000.</p>
+  <p>The exception: a workplace pension match. Matched money beats the TFSA-versus-RRSP argument every time. Take the match first, then argue about the rest.</p>
+
+  <h2>At $100,000: the honest toss-up</h2>
+  <p>$5,000 gets back $1,508.30, which is 30.2%. $10,000 gets back $2,990.80, still 29.9%. No bracket cliff here; the rate holds.</p>
+  <p>Whether the RRSP wins depends on retirement. Withdraw at a lower rate than 30% and the RRSP comes out ahead. Withdraw at the same rate and it's a wash, unless you invest the refund. That is the part people skip. A $1,508 refund put into the TFSA is what makes the RRSP pull ahead at this salary. A refund spent is just a discount on saving, and the TFSA would have been simpler.</p>
+  <p>If you have TFSA room and no strong view on your retirement bracket, splitting is not a cop-out. It is hedging, and at a $100k salary hedging is reasonable.</p>
+
+  <h2>At $150,000: RRSP first, usually</h2>
+  <p>$5,000 gets back $2,170.48, which is 43.4%. $10,000 gets back $4,340.96, the same 43.4%, because none of it crosses a bracket. Every dollar is saving tax at the top rate you are likely to face.</p>
+  <p>To lose that bet, you'd have to withdraw in retirement at a rate above 43.4%. Possible with a large pension, rental income, and forced RRIF withdrawals stacking up, but for most people at $150k, retirement income is lower than working income, and the gap is the win.</p>
+  <p>Two cautions. First, the refund still has to be invested for the full effect. Second, a very large RRSP can create its own tax problem later through RRIF minimums and OAS clawback. That's a good problem, and it's decades away, but it's why "RRSP first" doesn't mean "RRSP only, forever."</p>
+
+  <h2>When does an RRSP get too big?</h2>
+  <p>There is no magic number, but there is a test: will your forced withdrawals in retirement be taxed at a rate close to, or above, the rate you saved at? At 71 the RRSP becomes a RRIF and minimum withdrawals are mandatory whether you need the money or not. A $1,000,000 RRIF at 71 forces out roughly $53,000 in the first year, rising every year after. Stack a workplace pension, CPP, OAS and rental income under that, and the RRIF money can land in a bracket you never expected. OAS clawback starts once income passes the threshold. See your own numbers in the <a href="/rrif-minimum-withdrawal/">RRIF minimum withdrawal calculator</a>.</p>
+  <p>Signs to start favouring the TFSA (and then non-registered) over more RRSP: your RRSP is on track to be well into seven figures, you have a good pension coming, or a projection shows retirement income near your working income. The fix is not to stop saving. It is to change which account the next dollar goes into, and sometimes to draw the RRSP down deliberately in low-income years between retiring and 71, when the bracket is yours to choose.</p>
+
+  <h2>Buying your first home?</h2>
+  <p>Neither. The FHSA beats both for that money: deductible going in like an RRSP, tax-free coming out for the home. Fill that first, then come back to this argument. The <a href="/fhsa-room/">FHSA calculator</a> shows your room.</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li><strong>$60k:</strong> TFSA first, keep RRSP room for higher-income years. Pension match before either.</li>
+    <li><strong>$100k:</strong> toss-up. RRSP if you'll invest the refund and expect a lower retirement bracket; TFSA if you value flexibility.</li>
+    <li><strong>$150k:</strong> RRSP first at 43.4% back, invest the refund, watch the eventual RRIF size.</li>
+  </ul>
+  <p>And if your salary is between these, don't guess. The refund rate moves in steps, not smoothly, because Ontario's Health Premium and surtax add their own. Run your exact salary. For more on how much to put in, read <a href="/rrsp/how-much-to-contribute/">How much RRSP should I contribute?</a></p>
+</GuideLayout>

@@ -1,0 +1,164 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { salaryAfterTax, type RatesYear } from "../../lib/calc/salary";
+import { fromHourly } from "../../lib/calc/hourly";
+import { formatDate, money, percent } from "../../lib/site";
+
+const R = rates as unknown as RatesYear;
+const YEAR = R.taxYear;
+const checked = formatDate(rates.checked);
+const MW = rates.minimumWage.ontario;
+const mwFrom = formatDate(MW.effective), mwUntil = formatDate(MW.until);
+const D = { hourly: 25, hours: 37.5, weeks: 52 };
+const d = fromHourly(D);
+const dt = salaryAfterTax({ salary: d.annual }, R);
+const wages = [MW.general, 18, 20, 22, 25, 28, 30, 35, 40, 50];
+const table = wages.map((w) => { const p = fromHourly({ hourly: w, hours: 40, weeks: 52 }), t = salaryAfterTax({ salary: p.annual }, R); return { w, p, t }; });
+const mwRows = [["General minimum wage", MW.general], ["Student minimum wage", MW.student]] as [string, number][];
+
+const faqs = [
+  { q: "How do I convert an hourly wage to an annual salary?",
+    a: `Multiply the hourly wage by the hours you work in a week, then by the weeks you're paid in a year (52 if you're paid for holidays and vacation). Example: ${money(D.hourly)} × ${D.hours} hours × ${D.weeks} weeks = ${money(d.annual)} a year, which is ${money(d.monthly, 2)} a month before tax.` },
+  { q: "How do I convert a salary to an hourly wage?",
+    a: "Divide the yearly salary by the hours you work in a year: hours a week × weeks a year. A $48,750 salary on a 37.5-hour week is $48,750 ÷ (37.5 × 52) = $25.00 an hour. Use the 'Annual salary' choice in the calculator to do it for you." },
+  { q: `What is the minimum wage in Ontario?`,
+    a: `${money(MW.general, 2)} an hour for most workers from ${mwFrom} until ${mwUntil}. The student rate is ${money(MW.student, 2)} an hour for students under 18 who work no more than 28 hours a week while school is in session, or during a school break or summer holidays. Ontario adjusts the rate every October 1 with inflation.` },
+  { q: "How much is $20 an hour per year in Ontario?",
+    a: `At 40 hours a week and 52 paid weeks, $20 an hour is ${money(fromHourly({ hourly: 20, hours: 40, weeks: 52 }).annual)} a year before tax, and about ${money(salaryAfterTax({ salary: fromHourly({ hourly: 20, hours: 40, weeks: 52 }).annual }, R).takeHome)} after Ontario tax, CPP and EI for ${YEAR}.` },
+  { q: "Why is my take-home lower than the calculator's number?",
+    a: "This estimate uses your pay only. Your paycheque can also have deductions for a workplace pension, union dues, benefits premiums or RRSP contributions, and your employer may withhold slightly more or less tax than your final bill. Use the salary page's extra boxes to add them." },
+  { q: "What if I work unpaid weeks, or my hours change?",
+    a: "Use the 'Weeks paid' menu. If you're a teacher paid over 10 months, or you take two unpaid weeks, the annual total drops because those weeks pay nothing. For variable hours, enter your average week." },
+  { q: "Does overtime change the calculation?",
+    a: "In Ontario, most employees get 1.5 times their regular rate for hours beyond 44 in a week. This calculator uses a flat rate, so for overtime add those hours at 1.5 times the wage to your annual total, or enter the overtime as a bonus on the salary page." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Hourly to salary calculator (Ontario)", url: "https://ontariomoney.ca/hourly-to-salary-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: `Convert an hourly wage to an annual, monthly, bi-weekly and weekly salary, and back, with Ontario take-home pay for ${YEAR}.` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title={`Hourly to Salary Calculator Ontario ${YEAR}: Take-Home`}
+  description={`Convert hourly pay to salary and back. ${money(D.hourly)} an hour at ${D.hours} hours is ${money(d.annual)} a year, ${money(dt.takeHome)} after Ontario tax. Checked ${checked}.`}
+  current="hourly"
+  jsonLd={jsonLd}
+  source={`${YEAR} federal and Ontario tax rates (CRA T4127); Ontario minimum wage from ontario.ca. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span id="pinLbl">Yearly pay</span><strong id="pinVal">{money(d.annual)}</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Hourly ↔ salary · Ontario · {YEAR}</span>
+      <h1>Hourly wage to salary: what you really earn and keep</h1>
+      <p class="lede">Turn an hourly wage into a yearly, monthly, bi-weekly and weekly salary, or a salary into an hourly wage. See your take-home after Ontario tax, CPP and EI.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="modeLbl">I know my</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="modeLbl">
+            <input type="radio" name="mode" id="mHr" value="hr" checked /><label for="mHr">Hourly wage</label>
+            <input type="radio" name="mode" id="mYr" value="yr" /><label for="mYr">Yearly salary</label>
+          </div>
+        </div>
+        <div class="om-field" id="fHr"><label for="hourly">Hourly wage</label><div class="om-money"><input class="om-input" id="hourly" inputmode="decimal" value="25" autocomplete="off" /></div></div>
+        <div class="om-field" id="fYr" hidden><label for="annual">Yearly salary, before tax</label><div class="om-money"><input class="om-input" id="annual" inputmode="numeric" value="48,750" autocomplete="off" /></div></div>
+        <div class="om-field"><label for="hours">Hours you work each week</label><input class="om-input" id="hours" inputmode="decimal" value="37.5" autocomplete="off" /><span class="om-help">Common weeks are 35, 37.5, 40.</span></div>
+        <div class="om-field"><label for="weeks">Weeks you're paid each year</label>
+          <select class="om-input" id="weeks"><option value="52" selected>52 (paid vacation and holidays)</option><option value="51">51</option><option value="50">50 (two unpaid weeks)</option><option value="48">48</option><option value="46">46</option><option value="44">44</option><option value="40">40 (a school-year job)</option></select>
+        </div>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>The numbers you type into this calculator never leave your browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Tax rates checked {checked}</span><span>Tax year {YEAR}</span></div>
+          <p class="om-answer-sentence"><span id="heroLead">{money(D.hourly, 2)} an hour is</span>
+            <span class="big"><span id="heroVal">{money(d.annual)}</span></span>
+            <span id="heroSub">a year before tax.</span></p>
+          <div class="om-periods" id="periods"></div>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <div class="om-stats">
+          <div class="om-stat"><span class="k">Take-home a year</span><span class="v" id="stNet">–</span><span class="p" id="stNetP"></span></div>
+          <div class="om-stat"><span class="k">Take-home an hour</span><span class="v" id="stHr">–</span><span class="p" id="stHrP"></span></div>
+          <div class="om-stat"><span class="k">Tax, CPP and EI</span><span class="v" id="stTax">–</span><span class="p" id="stTaxP"></span></div>
+        </div>
+
+        <section class="om-card" aria-labelledby="kpH">
+          <div class="om-card-head"><h2 id="kpH">What you keep</h2><span class="om-help">Per pay period, after tax</span></div>
+          <div class="om-stackbar" id="keepBar" role="img" aria-label="Share of pay kept and taken" style="height:30px"></div>
+          <div class="om-key" id="keepKey"></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="net"><thead><tr><th>Pay period</th><th class="r">Before tax</th><th class="r">After tax</th></tr></thead><tbody></tbody></table></div>
+          <p class="om-help">Take-home uses the same tax engine as the <a href="/salary-after-tax-ontario/">salary after tax calculator</a>: federal and Ontario brackets, CPP, EI, the Ontario surtax and Health Premium. It assumes your pay is your only income.</p>
+        </section>
+
+        <section class="om-card" aria-labelledby="mwH">
+          <div class="om-card-head"><h2 id="mwH">Ontario minimum wage</h2><span class="om-help">From {mwFrom} to {mwUntil}</span></div>
+          <p class="om-plain" id="mwPlain"></p>
+          <div class="om-sheet-scroll"><table class="om-sheet"><thead><tr><th>Rate</th><th class="r">An hour</th><th class="r">A year, 40 h a week</th><th class="r">A month</th></tr></thead>
+            <tbody>{mwRows.map(([n, w]) => { const p = fromHourly({ hourly: w, hours: 40, weeks: 52 }); return <tr><td>{n}</td><td class="r">{money(w, 2)}</td><td class="r">{money(p.annual)}</td><td class="r">{money(p.monthly, 2)}</td></tr>; })}</tbody>
+          </table></div>
+          <p class="om-help">{MW.studentRule}. The rate is reviewed every October 1. <a href={MW.source.url} rel="noopener" target="_blank">Source: ontario.ca</a>.</p>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">The formula</span></summary>
+          <div class="om-working-body">
+            <p class="om-plain" id="workPlain"></p>
+            <p class="om-help">Yearly pay = hourly wage × hours a week × weeks paid. Weekly = yearly ÷ 52, bi-weekly = ÷ 26, semi-monthly = ÷ 24, monthly = ÷ 12. Daily assumes a 5-day week. Take-home is a {YEAR} Ontario estimate from your pay alone, rounded to the cent; it ignores workplace pension, union dues, benefits and overtime. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share"><button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button><span class="om-help" id="shareMsg" role="status"></span></div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your pay in hand</h2>
+          <div class="om-next">
+            <a href="/salary-after-tax-ontario/"><span class="t">Salary after tax in Ontario</span><span class="d">Add a bonus, RRSP or pension and see every deduction.</span></a>
+            <a href="/rrsp-tax-refund-calculator/"><span class="t">RRSP tax refund</span><span class="d">What a contribution gets back at your income.</span></a>
+            <a href="/how-much-mortgage-can-i-afford/"><span class="t">How much mortgage can I afford?</span><span class="d">Turn your pay into a home price.</span></a>
+            <a href="/debt-payoff-calculator/"><span class="t">Pay off debt faster</span><span class="d">How long your monthly payment takes to clear a card.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">Hourly wage to annual salary, Ontario {YEAR}</h2>
+      <p>At 40 hours a week and 52 paid weeks. Take-home is after {YEAR} federal and Ontario income tax, CPP and EI, from the same calculation as the calculator.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet" id="wageTable">
+        <caption class="sr-only">Hourly wage to salary and take-home pay, Ontario {YEAR}</caption>
+        <thead><tr><th>Hourly</th><th class="r">Yearly</th><th class="r">Monthly</th><th class="r">Bi-weekly</th><th class="r">Yearly after tax</th><th class="r">Monthly after tax</th></tr></thead>
+        <tbody>{table.map((r) => <tr data-w={r.w}><td>{money(r.w, 2)}</td><td class="r">{money(r.p.annual)}</td><td class="r">{money(r.p.monthly, 2)}</td><td class="r">{money(r.p.biWeekly, 2)}</td><td class="r">{money(r.t.takeHome)}</td><td class="r">{money(r.t.takeHome / 12, 2)}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <h2>How to convert hourly pay to salary</h2>
+      <p>The yearly pay is <strong>wage × hours a week × weeks paid</strong>. For {money(D.hourly)} an hour on a {D.hours}-hour week with 52 paid weeks: {money(D.hourly)} × {D.hours} × 52 = <strong>{money(d.annual)}</strong>. Divide by 12 for {money(d.monthly, 2)} a month, by 26 for {money(d.biWeekly, 2)} every two weeks, or by 52 for {money(d.weekly, 2)} a week. Going the other way, divide the salary by (hours × weeks) to get the hourly wage.</p>
+      <p>After {YEAR} Ontario tax, CPP and EI, {money(d.annual)} leaves you {money(dt.takeHome)}, or {money(dt.takeHome / 12, 2)} a month. That's {percent(dt.takeHome / d.annual, 1)} of what you earn.</p>
+
+      <h2>Why the answer changes with unpaid weeks</h2>
+      <p>If your employer pays you for vacation and statutory holidays, 52 weeks is right. If you take unpaid time off, or your job only runs part of the year, use fewer weeks. Two unpaid weeks at {money(D.hourly)} an hour and {D.hours} hours a week cost you {money(fromHourly({ ...D, weeks: 52 }).annual - fromHourly({ ...D, weeks: 50 }).annual)} over the year.</p>
+
+      <h2>What next?</h2>
+      <p>To see where each dollar of tax goes, open the <a href="/salary-after-tax-ontario/">salary after tax calculator</a>. To see what an RRSP contribution saves, try the <a href="/rrsp-tax-refund-calculator/">RRSP refund calculator</a>. If you're comparing a job offer, a raise changes your take-home less than you'd expect because of the brackets, and the salary page shows that. For a first job, the <a href="/kids/first-paycheque-calculator/">first paycheque calculator</a> explains each deduction.</p>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href={MW.source.url} rel="noopener" target="_blank">Ontario, Your guide to the Employment Standards Act: Minimum wage</a>; CRA T4127 payroll formulas for {YEAR}. Checked {checked}. This page is a general estimate and not tax advice.</p>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initHourlyPage } from "../../scripts/hourly-page";
+  initHourlyPage();
+</script>

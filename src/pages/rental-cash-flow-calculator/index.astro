@@ -1,0 +1,233 @@
+---
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { rental, AGE_BANDS, defaultUpkeep, type RentalInput } from "../../lib/calc/rental";
+import type { HousingRates } from "../../lib/calc/rent-vs-buy";
+import { formatDate, money, percent } from "../../lib/site";
+
+const sg = (n: number) => (n < 0 ? "−" : "") + money(Math.abs(n));
+const ps = (v: number, dd = 1) => (v < 0 ? "−" : "") + percent(Math.abs(v), dd);
+const Hs = rates.housing;
+const H = Hs as unknown as HousingRates;
+const checked = formatDate(rates.checked);
+const bestRate = Hs.mortgageRate;
+const closingDefault = Hs.closing.legal + Hs.closing.inspection + Hs.closing.other;
+const D: RentalInput = { price: 600000, downPct: 0.2, rate: 0.05, amortYears: 25, rent: 3200, vacancyPct: 0.04, propertyTax: 6000, insurance: 1500, upkeep: defaultUpkeep(600000, "mid", "house"), utilities: 0, condoFee: 0, mgmtPct: 0, closing: closingDefault, toronto: false, growth: Hs.defaults.homeGrowth };
+const d = rental(D, H);
+const old = rental({ ...D, upkeep: defaultUpkeep(600000, "old", "house") }, H);
+const nu = rental({ ...D, upkeep: defaultUpkeep(600000, "new", "house") }, H);
+const ageRows = AGE_BANDS.map((b) => ({ ...b, upkeep: defaultUpkeep(600000, b.id, "house"), cf: rental({ ...D, upkeep: defaultUpkeep(600000, b.id, "house") }, H).cashFlowMonthly }));
+const guide = (rates.housing as any).rentGuideline as Record<string, number>;
+const RG = guide["2027"], CG = Hs.defaults.costGrowth, MK = Hs.defaults.investReturn;
+
+const faqs = [
+  { q: "What is cash flow on a rental property?",
+    a: `It is the rent you keep after every cost, including the mortgage. Rent, less vacancy, less property tax, insurance, upkeep, utilities, condo fees and management, gives your operating income. Take off the mortgage payments and what is left is cash flow. If it is negative, you pay the difference from your own pocket every month. On the example above (${money(D.price)} price, ${money(D.rent)} rent) cash flow is ${sg(d.cashFlowMonthly)} a month.` },
+  { q: "What is a cap rate?",
+    a: `The cap rate is a year of operating income divided by the price, with the mortgage left out. It tells you what the property earns on its own, so you can compare two properties however each is financed. The example works out to ${percent(d.capRate, 2)}. Compare it with the mortgage rate: if the cap rate is below the rate you borrow at, borrowing makes the cash flow worse, not better.` },
+  { q: "What is cash-on-cash return?",
+    a: `It is your yearly cash flow divided by the cash you put in: the down payment, land transfer tax and closing costs. In the example you put in ${money(d.cashIn)}, so a yearly cash flow of ${sg(d.cashFlow)} is a cash-on-cash return of ${ps(d.cashOnCash, 1)}. The calculator also shows a total return that adds two things you don't receive as monthly cash: the part of your payments that pays down the mortgage, and the price growth you enter (3% a year to start, a guess). Both are only paid to you when you sell or refinance, and the growth may not happen.` },
+  { q: "How much should I set aside for repairs and upkeep?",
+    a: `A common rule is 1% of the price a year, and published guides give a range of 1% to 4%. It depends on the age of the building. US spending data by the year a home was built shows upkeep and repairs of roughly 0.4% of value for a home built after 2010, rising to about 2.2% for one built before 1960. This calculator uses 0.5% under 10 years old, 1% for 10 to 24 years, 1.5% for 25 to 49 years and 2% for 50 years or more. On ${money(D.price)} that is ${money(defaultUpkeep(D.price, "new", "house"))} a year for a new building and ${money(defaultUpkeep(D.price, "old", "house"))} for an old one. There is no Canadian table, so treat these as planning numbers. Roofs, furnaces and windows come in lumps, so a reserve you don't spend in a year should stay in the account.` },
+  { q: "Do I pay tax on rental income?",
+    a: "Yes. Net rental income is added to your other income and taxed at your rate. You can deduct mortgage interest (not the principal), property tax, insurance, upkeep and other costs of earning the rent, and you may claim depreciation (capital cost allowance, CCA). CCA can't be used to create or increase a rental loss, and claiming it can bring tax back as recapture when you sell for more than the remaining undepreciated value. This calculator shows cash flow before income tax and leaves out CCA and recapture, so it doesn't show your tax bill. See the CRA guide to rental income, linked below." },
+  { q: "What down payment does a rental property need?",
+    a: "A property you won't live in generally needs at least 20% down, and lenders usually charge a somewhat higher rate than for a home you live in. The best insured 5-year rate we track (" + percent(bestRate.rate, 2) + ", " + formatDate(bestRate.asOf) + ") is for owner-occupied homes with default insurance, so the 5.00% in the example is a guess for a rental. Change it to the rate you are quoted. If you plan to live in one unit of a duplex or triplex, the house hack calculator uses the lower owner-occupied minimum." },
+  { q: "What price growth should I use?",
+    a: "There's no single Ontario growth rate. It varies a lot by city and dwelling type, and Toronto condos are well below their 2022 peak while other markets are at highs. Over very long periods, house prices in Canada and the US have tended to grow roughly with inflation, plus about 0–1% a year. We default to 3% (inflation at the Bank of Canada's 2% target, plus 1%) as a conservative long-run guess. Change it to match your market, or set it to 0% to see the deal without any growth at all." },
+  { q: "Is a rental that loses money every month a good investment?",
+    a: `It can be, but only if rent and the price rise enough, and only if you can pay the gap for years. Rent rises each year while the mortgage payment stays the same, so the monthly gap shrinks. The long view on this page shows when cash flow turns positive, when your net gain passes what you put in, and how that compares with putting the same money in the market. It leaves out income tax on the rent, which would reduce the property's result (the capital gains tax on a sale is counted in a separate line), and it depends heavily on price growth, so look at the "what if prices grow slower" table before trusting a big number.` },
+  { q: "What vacancy rate should I use?",
+    a: "Four per cent is about two weeks a year with nobody paying rent: time to turn the unit over, repaint and find a tenant. Use more for student housing or a small town with few renters, and less for a unit that stays rented. A vacancy allowance is a smoothed average. It doesn't say you will lose exactly that much each year." },
+  { q: `Can I raise the rent whenever I want in Ontario?`,
+    a: `In most cases the yearly increase is capped by a provincial guideline (${percent(guide["2026"], 1)} for 2026 and ${percent(guide["2027"], 1)} for 2027), and a landlord can raise it only once every 12 months with 90 days' written notice. Units first occupied for residential use after November 15, 2018 aren't covered by the guideline. This calculator uses today's rent and doesn't model increases. Check the Landlord and Tenant Board for your unit.` },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "Rental property cash flow calculator (Ontario)", url: "https://ontariomoney.ca/rental-cash-flow-calculator/",
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+    description: "Monthly cash flow, cap rate, cash-on-cash return and break-even rent for an Ontario rental property, with upkeep set by building age and land transfer tax counted." },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Base
+  title="Rental Property Cash Flow Calculator Ontario"
+  description="Ontario rental property cash flow, cap rate and cash-on-cash return, with upkeep set by building age and land transfer tax counted."
+  current="rental"
+  jsonLd={jsonLd}
+  source={`Mortgage maths, land transfer tax and closing costs from this site's Ontario housing data (checked ${formatDate(Hs.lttChecked)}); upkeep by building age from US Census data reported by NAHB; Ontario rent guideline from ontario.ca. Checked ${checked}.`}
+>
+  <div class="om-pin" id="pin" aria-hidden="true"><span>Cash flow</span><strong id="pinVal">{sg(d.cashFlowMonthly)} / month</strong></div>
+
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Rental property · Ontario</span>
+      <h1>Rental property cash flow calculator for Ontario</h1>
+      <p class="lede">Will the rent cover the mortgage and everything else? See monthly cash flow, cap rate, cash-on-cash return and the rent you need to break even, with upkeep set by the age of the building and land transfer tax counted in your cash.</p>
+    </section>
+
+    <div class="om-tool">
+      <form class="om-inputs" id="inputs" aria-label="Your numbers">
+        <div class="om-field">
+          <span class="om-label" id="typeLbl">What are you buying?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="typeLbl">
+            <input type="radio" name="ptype" id="tHouse" value="house" checked /><label for="tHouse">House or duplex</label>
+            <input type="radio" name="ptype" id="tCondo" value="condo" /><label for="tCondo">Condo</label>
+          </div>
+        </div>
+        <div class="om-field"><label for="price">Purchase price</label><div class="om-money"><input class="om-input" id="price" inputmode="numeric" value="600,000" autocomplete="off" /></div></div>
+        <div class="om-row2">
+          <div class="om-field"><label for="down">Down payment</label><div class="om-pct-input"><input class="om-input" id="down" inputmode="decimal" value="20" autocomplete="off" /></div><span class="om-help" id="downHelp">$120,000. Lenders usually want at least 20% down on a rental.</span></div>
+          <div class="om-field"><label for="rate">Mortgage rate</label><div class="om-pct-input"><input class="om-input" id="rate" inputmode="decimal" value="5.00" autocomplete="off" /></div><span class="om-help">Rentals usually cost more than the best insured rate.</span></div>
+        </div>
+        <div class="om-field"><label for="amort">Amortization</label><select class="om-input" id="amort"><option value="20">20 years</option><option value="25" selected>25 years</option><option value="30">30 years</option></select></div>
+        <div class="om-field"><label for="rent">Total rent per month</label><div class="om-money"><input class="om-input" id="rent" inputmode="numeric" value="3,200" autocomplete="off" /></div><span class="om-help">All units together, not counting any unit you live in.</span></div>
+        <div class="om-field"><label for="age">How old is the building?</label>
+          <select class="om-input" id="age">{AGE_BANDS.map((b) => <option value={b.id} selected={b.id === "mid"}>{b.label}</option>)}</select>
+          <span class="om-help" id="ageHelp">Older buildings need more upkeep and repairs. This sets the upkeep below.</span></div>
+
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:var(--sp-3)">
+          <legend class="om-label" style="margin-bottom:6px">Looking ahead (for the long view)</legend>
+          <div class="om-row2">
+            <div class="om-field"><label for="growth">Price growth per year</label><div class="om-pct-input"><input class="om-input" id="growth" inputmode="decimal" value="3" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="rgrow">Rent increase per year</label><div class="om-pct-input"><input class="om-input" id="rgrow" inputmode="decimal" value={String(+(RG * 100).toFixed(2))} autocomplete="off" /></div></div>
+          </div>
+          <div class="om-row2">
+            <div class="om-field"><label for="cgrow">Cost increase per year</label><div class="om-pct-input"><input class="om-input" id="cgrow" inputmode="decimal" value={String(+(CG * 100).toFixed(2))} autocomplete="off" /></div></div>
+            <div class="om-field"><label for="mkt">Market return, if invested instead</label><div class="om-pct-input"><input class="om-input" id="mkt" inputmode="decimal" value={String(+(MK * 100).toFixed(2))} autocomplete="off" /></div></div>
+          </div>
+          <div class="om-field"><label for="income">Your income per year</label><div class="om-money"><input class="om-input" id="income" inputmode="numeric" value="100,000" autocomplete="off" /></div><span class="om-help">Sets the tax rate on the capital gain when you sell. The page doesn't tax the rent.</span></div>
+          <span class="om-help">Price growth: 3% is inflation at the Bank of Canada's 2% target plus 1%, a conservative long-run guess. See "What if prices grow slower?" below. Rent starts at the Ontario guideline for {percent(RG, 1)} (2027), which doesn't cover units first occupied after Nov 15, 2018. Costs: property tax, insurance and upkeep. The market return is a guess too: nobody knows the real numbers.</span>
+        </fieldset>
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:var(--sp-3)">
+          <legend class="om-label" style="margin-bottom:6px">Yearly costs</legend>
+          <div class="om-row2">
+            <div class="om-field"><label for="ptax">Property tax</label><div class="om-money"><input class="om-input" id="ptax" inputmode="numeric" value="6,000" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="ins">Landlord insurance</label><div class="om-money"><input class="om-input" id="ins" inputmode="numeric" value="1,500" autocomplete="off" /></div></div>
+          </div>
+          <div class="om-field"><label for="upkeep">Upkeep and repairs</label><div class="om-money"><input class="om-input" id="upkeep" inputmode="numeric" value={Math.round(D.upkeep).toLocaleString("en-CA")} autocomplete="off" /></div><span class="om-help" id="upkeepHelp">1.0% of the price. Changes with the building's age.</span></div>
+        </fieldset>
+
+        <details class="om-more" id="more"><summary>More costs and assumptions</summary><div class="om-more-body">
+          <div class="om-row2">
+            <div class="om-field"><label for="vac">Vacancy</label><div class="om-pct-input"><input class="om-input" id="vac" inputmode="decimal" value="4" autocomplete="off" /></div><span class="om-help">4% is about two weeks a year.</span></div>
+            <div class="om-field"><label for="mgmt">Property management</label><div class="om-pct-input"><input class="om-input" id="mgmt" inputmode="decimal" value="0" autocomplete="off" /></div><span class="om-help">Of the rent collected. Zero if you do it yourself.</span></div>
+          </div>
+          <div class="om-row2">
+            <div class="om-field"><label for="util">Utilities you pay, per month</label><div class="om-money"><input class="om-input" id="util" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+            <div class="om-field" id="fCondo"><label for="condo">Condo fee, per month</label><div class="om-money"><input class="om-input" id="condo" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
+          </div>
+          <div class="om-field"><label for="closing">Legal, inspection and other closing costs</label><div class="om-money"><input class="om-input" id="closing" inputmode="numeric" value={closingDefault.toLocaleString("en-CA")} autocomplete="off" /></div><span class="om-help">Land transfer tax is added for you.</span></div>
+          <label class="om-check-row"><input type="checkbox" id="toronto" /> The property is in the City of Toronto (extra land transfer tax)</label>
+        </div></details>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>The numbers you type into this calculator never leave your browser. <button type="button" id="clear">Reset</button></span></p>
+      </form>
+
+      <div class="om-results">
+        <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Before tax on the rent</span><span>Rules checked {checked}</span></div>
+          <p class="om-answer-sentence"><span id="heroLead">You would need to add</span>
+            <span class="big"><span id="heroVal">{money(-d.cashFlowMonthly)}</span></span>
+            <span id="heroSub">a month to cover the property.</span></p>
+          <div class="om-stackbar" id="splitBar" role="img" aria-label="What the property costs each month" style="height:30px"></div>
+          <div class="om-key" id="splitKey"></div>
+          <p class="om-help" id="barCap"></p>
+          <p class="om-plain" id="plain"></p>
+        </section>
+
+        <div class="om-stats" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+          <div class="om-stat"><span class="k">Cap rate</span><span class="v" id="stCap">–</span><span class="p" id="stCapP"></span></div>
+          <div class="om-stat"><span class="k">Cash-on-cash return</span><span class="v" id="stCoc">–</span><span class="p" id="stCocP"></span></div>
+          <div class="om-stat"><span class="k">Total return, year one</span><span class="v" id="stTr">–</span><span class="p" id="stTrP"></span></div>
+          <div class="om-stat"><span class="k">Break-even rent</span><span class="v" id="stBe">–</span><span class="p" id="stBeP"></span></div>
+        </div>
+        <div class="om-note warn" id="warn" hidden><span class="ic" aria-hidden="true">!</span><span></span></div>
+
+        <div class="om-note info" id="riskNote"><span class="ic" aria-hidden="true">i</span><div data-fade="3" style="--fade-bg:var(--brand-soft);flex:1;min-width:0"><strong>Risks to keep in mind.</strong> Just as stock markets can fall, so can the housing market, and it can stay down for years. A tenant might stop paying or leave the unit empty, and a roof, furnace or foundation can cost thousands at once. Historically, real estate has done well over the long term, but not in a straight line and not in every city. The long view below shows one smooth path. Real life has ups and downs, so test it with slower growth, higher costs and a vacant year before you rely on it.</div></div>
+        <section class="om-card is-feature" aria-labelledby="longH" id="longCard">
+          <div class="om-card-head"><h2 id="longH">The long view</h2><span class="om-help" id="longSub">Before tax on the rent</span></div>
+          <p class="om-plain" id="longPlain"></p>
+          <h3 class="om-subhead">What you own, and what you owe</h3>
+          <svg class="om-areas" id="chartOwn" viewBox="0 0 640 270" role="img" aria-labelledby="chartOwnDesc"><desc id="chartOwnDesc">Property value, mortgage balance and equity by year.</desc></svg>
+          <div class="om-key"><span><i style="background:var(--s2)"></i>Property value</span><span><i style="background:var(--s3)"></i>Mortgage you owe</span><span><i style="background:var(--s4)"></i>Your equity</span></div>
+          <h3 class="om-subhead">Are you ahead of what you put in? And of the market?</h3>
+          <svg class="om-areas" id="chartNet" viewBox="0 0 640 270" role="img" aria-labelledby="chartNetDesc"><desc id="chartNetDesc">Net gain by year for the property and for investing the same money in the market.</desc></svg>
+          <div class="om-key"><span><i style="background:var(--s3)"></i>Property: net gain after selling costs</span><span><i style="background:var(--s4)"></i>Property: after capital gains tax too</span><span><i style="background:var(--s2)"></i>Same money in the market</span></div>
+          <p class="om-help" id="netNote"></p>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="longTable"><thead><tr><th>Year</th><th class="r">Rent / mo</th><th class="r">Cash flow / mo</th><th class="r">Property worth</th><th class="r">You owe</th><th class="r">After selling costs</th><th class="r">After capital gains tax</th><th class="r">Market net gain</th></tr></thead><tbody></tbody></table></div>
+          <h3 class="om-subhead">What if prices grow slower?</h3>
+          <p class="om-help">There's no single Ontario growth rate. It varies a lot by city and dwelling type, and Toronto condos are well below their 2022 peak while other markets are at highs. Over very long periods, house prices in Canada and the US have tended to grow roughly with inflation, plus about 0–1% a year. We default to 3% (inflation at the Bank of Canada's 2% target, plus 1%) as a conservative long-run guess. Change it to match your market, or set it to 0% to see the deal without any growth at all.</p>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="growTable"><thead><tr><th>Price growth</th><th class="r">After selling costs</th><th class="r">After capital gains tax</th><th class="r">Market net gain</th><th class="r">Property ahead of the market from (after capital gains tax)</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="cashH">
+          <div class="om-card-head"><h2 id="cashH">The cash you put in</h2><span class="om-help">Before the first rent cheque</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="cashSheet"><tbody></tbody></table></div>
+        </section>
+
+        <section class="om-card is-feature" aria-labelledby="rentH">
+          <div class="om-card-head"><h2 id="rentH">What if the rent is different?</h2><span class="om-help">Monthly cash flow at each rent</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="rentTable"><thead><tr><th>Rent</th><th class="r">Per month</th><th class="r">Cash flow</th><th class="r">Cash-on-cash</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section class="om-card" aria-labelledby="rateH">
+          <div class="om-card-head"><h2 id="rateH">What if the mortgage rate is different?</h2><span class="om-help">Say, at renewal</span></div>
+          <div class="om-sheet-scroll"><table class="om-sheet" id="rateTable"><thead><tr><th>Rate</th><th class="r">Mortgage payment</th><th class="r">Cash flow per month</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <details class="om-working" id="working">
+          <summary>How we got this number <span class="tag">Step by step</span></summary>
+          <div class="om-working-body">
+            <div class="om-sheet-scroll"><table class="om-sheet" id="sheet"><thead><tr><th></th><th>Step</th><th class="r">Per year</th></tr></thead><tbody></tbody></table></div>
+            <p class="om-help">Effective rent is the rent less vacancy. Operating income (NOI) is effective rent less property tax, insurance, upkeep, utilities, condo fees and management; the mortgage is not in it. Cap rate is NOI ÷ price. Cash flow is NOI less twelve mortgage payments. The payment uses Canadian fixed-rate compounding (twice a year), like our mortgage payment page. Cash-on-cash is cash flow ÷ the cash you put in. Total return adds the principal you pay off in year one. The long view moves year by year: rent rises by your rent increase and costs by your cost increase, the mortgage payment stays the same and ends when the amortization does. Each year's cash flow is a top-up you pay or a surplus you save (invested at the market return). Net gain = what the property would net you if sold that year (after about 5.65% plus $1,500 in selling costs) plus any saved surplus, minus every dollar you put in. The second property line also takes off capital gains tax on the sale: the gain is the price you sell at, less selling costs, less your cost base (the price you paid plus land transfer tax and closing costs), and half of it is taxed on top of your income, using the same Ontario engine as our capital gains calculator. The market side puts the same starting cash and the same top-ups into an investment instead. Not included: income tax on the rent, depreciation (and the recapture it can cause), renewal rate changes and lump-sum repairs. The market side is treated as tax-free, as if held in a TFSA; money in a taxable account would owe tax on its gains. Estimate, not advice.</p>
+          </div>
+        </details>
+
+        <div class="om-share"><button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button><span class="om-help" id="shareMsg" role="status"></span></div>
+
+        <section aria-labelledby="nxH" style="display:grid;gap:12px">
+          <h2 id="nxH" style="font-size:var(--t-lg)">Next</h2>
+          <div class="om-next">
+            <a href="/house-hack-calculator/"><span class="t">House hack calculator</span><span class="d">Live in one unit and let the rent from the others pay the mortgage.</span></a>
+            <a href="/mortgage-payment-calculator/"><span class="t">Mortgage payment calculator</span><span class="d">Payment and closing costs for the same purchase.</span></a>
+            <a href="/land-transfer-tax-ontario/"><span class="t">Land transfer tax</span><span class="d">The Ontario and Toronto tax on the price, line by line.</span></a>
+            <a href="/capital-gains-calculator/"><span class="t">Capital gains calculator</span><span class="d">The tax when you eventually sell a rental.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
+      <h2 id="t1H">Upkeep by building age, with your numbers</h2>
+      <div class="om-sheet-scroll"><table class="om-sheet">
+        <caption class="sr-only">Yearly upkeep and monthly cash flow by building age</caption>
+        <thead><tr><th>Building age</th><th class="r">Upkeep a year</th><th class="r">Share of price</th><th class="r">Cash flow per month</th></tr></thead>
+        <tbody id="ageBody">{ageRows.map((r) => <tr><td>{r.label}</td><td class="r">{money(r.upkeep)}</td><td class="r">{percent(r.pct, 1)}</td><td class="r">{sg(r.cf)}</td></tr>)}</tbody>
+      </table></div>
+      <p class="om-help" id="ageNote">Shown for the starting example ({money(D.price)}, {money(D.rent)} rent). It updates with the numbers you enter: only the upkeep changes from row to row. A 1% rule suits a building around 10 to 24 years old; it is too little for an older one.</p>
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-6)">
+      <div data-fade="9" style="--fade-bg:var(--bg)">
+      <h2>How to read the result: the starting example</h2>
+      <p>With the starting numbers, on a {money(D.price)} property with {percent(D.downPct, 0)} down at {percent(D.rate, 2)} over {D.amortYears} years, the mortgage payment is {money(d.payment)} a month. With {money(D.rent)} of rent, {percent(D.vacancyPct, 0)} vacancy and {money(d.opex)} a year of costs, operating income is {money(d.noi)} a year, a cap rate of {percent(d.capRate, 2)}. After the mortgage, cash flow is {sg(d.cashFlowMonthly)} a month. You put in {money(d.cashIn)} to start, including {money(d.ltt)} of land transfer tax. The rent that makes cash flow zero is {money(d.breakEvenRent)} a month.</p>
+      <p>A rental with negative cash flow isn't automatically a bad deal: the mortgage balance falls every month (about {money(d.principalYear1)} in the first year here), and prices and rents can rise. But it means you are betting on those, and you need to be able to cover the gap every month, including in a year when rates go up at renewal or the unit sits empty. Use the tables above to test both.</p>
+
+      <h2>Why the age of the building matters</h2>
+      <p>The one-per-cent rule is a good starting point for a mid-aged building. A newer one has warranties and fewer big jobs; an older one is closer to a roof, furnace, windows, wiring or plumbing job. In the starting example, moving from a building under 10 years old to one over 50 changes cash flow from {sg(nu.cashFlowMonthly)} to {sg(old.cashFlowMonthly)} a month. If you have an inspection report, use its numbers in place of ours: type your own yearly figure into the upkeep box.</p>
+
+      </div>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+
+      <h2>Sources</h2>
+      <p class="om-help"><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html" rel="noopener" target="_blank">CRA, Rental Income (T4036)</a>; <a href="https://eyeonhousing.org/2026/11/older-homes-face-higher-maintenance-and-repair-burdens/" rel="noopener" target="_blank">NAHB, Older homes face higher maintenance and repair burdens</a> (US Census American Housing Survey); <a href="https://www.ontario.ca/page/rent-increase-guideline" rel="noopener" target="_blank">Ontario rent increase guideline</a>; <a href="https://tribunalsontario.ca/ltb/" rel="noopener" target="_blank">Landlord and Tenant Board</a>. Checked {checked}. This page is a general estimate and not financial or tax advice.</p>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initRentalPage } from "../../scripts/rental-page";
+  import { initFade } from "../../scripts/fade";
+  initRentalPage();
+  initFade();
+</script>

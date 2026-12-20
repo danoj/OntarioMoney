@@ -4,54 +4,33 @@ import rates from "../../data/rates-2027.json";
 import { formatDate, money, percent } from "../lib/site";
 import * as P from "../lib/home-previews";
 import { mainNav, isCard } from "../lib/nav";
+import { popular, sections, sectionLinks, sectionCount, allTools } from "../lib/home-config";
 
-const checked = formatDate(P.stamp.checked);
+// Date of this deploy (Toronto time), so it updates by itself on every publish.
+const updated = new Date().toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone: "America/Toronto" });
 const year = P.stamp.taxYear;
 const k = (v: number) => (Math.abs(v) >= 1e6 ? "$" + (v / 1e6).toFixed(2).replace(/0$/, "") + "M" : "$" + Math.round(v / 1000) + "k");
-// Body sections for the extra menu clusters. A section shows only when its menu card exists,
-// so the Retirement section appears by itself the day its card is added to nav.ts.
-const clusterCopy = [
-  { id: "baby", kicker: "New baby", h: "Plan the leave, the benefits and the first year.", lede: "What EI will pay while you are off, what the Canada Child Benefit adds, and what the first year really costs, with this year's government amounts and every line shown." },
-  { id: "retire", kicker: "Retirement", h: "Will your savings last?", lede: "What CPP and OAS pay, when to take them, and whether your savings last, with the tax on each withdrawal." },
-];
-const clusters = clusterCopy.flatMap((c, i) => {
-  const card = mainNav.find((e) => isCard(e) && e.id === c.id);
-  return card && isCard(card) ? [{ ...c, no: String(i + 3).padStart(2, "0"), card }] : [];
-});
-const pct0 = (v: number) => Math.round(v * 1000) / 10 + "%";
-
 // The live salary card only needs the payroll and tax tables, not the housing data.
 const { housing: _h, sources: _s, registered: _r, ...salaryRates } = rates as Record<string, unknown>;
 
-// ---------- tiny SVG builders (static, no chart library) ----------
-function lines(series: { vals: number[]; cls: string }[], w: number, h: number, padR = 0) {
-  const n = series[0].vals.length - 1;
-  const max = Math.max(...series.flatMap((s) => s.vals)) * 1.08;
-  const min = Math.min(0, ...series.flatMap((s) => s.vals));
-  const x = (i: number) => (i / n) * (w - padR);
-  const y = (v: number) => h - ((v - min) / (max - min)) * h;
-  return { x, y, paths: series.map((s) => ({ cls: s.cls, d: s.vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("") })) };
+
+// ---------- tiny static SVG graphics for the popular tiles (no chart library) ----------
+const VW = 200, VH = 64;
+const vBars = (vals: number[]) => { const m = Math.max(...vals), w = VW / vals.length; return vals.map((v, i) => `<rect x="${(i * w + w * 0.14).toFixed(1)}" y="${(VH - (v / m) * (VH - 4)).toFixed(1)}" width="${(w * 0.72).toFixed(1)}" height="${((v / m) * (VH - 4)).toFixed(1)}" rx="2.5" class="g1" opacity="${(0.4 + 0.6 * (i / (vals.length - 1))).toFixed(2)}"/>`).join(""); };
+const vLine = (vals: number[], mx: number, cls: string) => `<path d="${vals.map((v, i) => `${i ? "L" : "M"}${((i / (vals.length - 1)) * VW).toFixed(1)},${(VH - 4 - (v / mx) * (VH - 10)).toFixed(1)}`).join("")}" class="gl ${cls}"/>`;
+function viz(kind: string | undefined): string {
+  switch (kind) {
+    case "pay": return "";
+    case "gauge": return `<path d="M100,6 L168,30 L158,30 L158,58 L42,58 L42,30 L32,30 Z" class="g1" opacity=".22"/><path d="M100,6 L168,30 L158,30 L158,58 L42,58 L42,30 L32,30 Z" class="gl g1" stroke-linejoin="round"/><rect x="88" y="36" width="24" height="22" rx="3" class="g1"/>`;
+    case "bars": return vBars(P.tfsa.bars.map((b) => b.limit));
+    case "dots": return Array.from({ length: 36 }, (_, i) => `<circle cx="${10 + (i % 12) * 16.4}" cy="${12 + Math.floor(i / 12) * 20}" r="${[3, 7, 10, 17, 22, 29].includes(i) ? 6 : 3.4}" class="${[3, 7, 10, 17, 22, 29].includes(i) ? "g1" : "gt"}"/>`).join("");
+    case "stairs": return [14, 22, 30, 42, 56].map((h, i) => `<rect x="${i * 40 + 4}" y="${VH - h}" width="32" height="${h}" rx="3" class="g1" opacity="${0.45 + i * 0.14}"/>`).join("");
+    case "decline": return `<path d="M0,12 C50,10 90,16 130,30 S180,52 200,60" class="gl g1"/><path d="M0,30 C60,28 110,26 200,20" class="gl g2"/>`;
+    case "leave": return vBars([40, 40, 40, 26, 26, 26, 26, 34, 34, 40, 40, 40]);
+    case "lines": { const r = P.rentBuy.rows, mx = Math.max(...r.map((x) => Math.max(x.buy, x.rent))); return vLine(r.map((x) => x.buy), mx, "g1") + vLine(r.map((x) => x.rent), mx, "g2"); }
+    default: return "";
+  }
 }
-
-// P2 RRSP vs TFSA
-const R2 = P.rrspTfsa;
-const c2 = lines([{ vals: R2.series.map((p) => p.rrsp), cls: "l1" }, { vals: R2.series.map((p) => p.tfsa), cls: "l2" }], 270, 120, 80);
-
-// P3 TFSA bars
-const T = P.tfsa;
-const tMax = Math.max(...T.bars.map((b) => b.limit));
-let tCum = 0;
-const tBars = T.bars.map((b, i) => { tCum += b.limit; return { ...b, i, h: (b.limit / tMax) * 64, cum: tCum }; });
-
-// P4 rent vs buy (years 0-20, horizon at 10)
-const RB = P.rentBuy;
-const c4 = lines([{ vals: RB.rows.map((r) => r.buy), cls: "l1" }, { vals: RB.rows.map((r) => r.rent), cls: "l2" }], 560, 170, 120);
-const lastRB = RB.rows[RB.rows.length - 1];
-
-// P8 house hack waterfall
-const HH = P.hack;
-const hMax = HH.before;
-const hScale = (v: number) => (v / hMax) * 118;
 
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "WebSite", name: "Ontario Money", url: "https://ontariomoney.ca/", inLanguage: "en-CA",
@@ -68,7 +47,7 @@ const jsonLd = [
 <Base title={`Ontario Money Calculators ${year}: Take-Home, TFSA, Mortgage`} description={`Free Ontario calculators with ${year} rates: take-home pay, TFSA, mortgage, baby benefits, retirement and more. Every line shown, no sign-up.`} jsonLd={jsonLd}>
   <main id="main">
     <!-- ================= HERO ================= -->
-    <section class="om-hero">
+    <section class="om-hero is-dark">
       <div class="om-wrap om-hero-grid">
         <div class="om-hero-copy">
           <span class="om-kicker"><i></i>Free Ontario money calculators</span>
@@ -79,7 +58,7 @@ const jsonLd = [
             <a class="om-btn ghost" href="#tools">Browse all the calculators</a>
           </div>
           <ul class="om-ticks">
-            <li>{year} rates, checked {checked}</li>
+            <li>{year} rates, site updated {updated}</li>
             <li>No sign-up, no email</li>
             <li>Shows the working</li>
           </ul>
@@ -128,302 +107,50 @@ const jsonLd = [
     </div>
 
     <div class="om-wrap" id="tools">
-      <!-- ================= 01 EARN AND SAVE ================= -->
-      <section class="om-hub" aria-labelledby="h-earn">
-        <div class="om-split">
-          <div class="om-split-copy">
-            <span class="om-kicker"><i></i>01 · Earn and save</span>
-            <h2 id="h-earn">Know what you keep. Then make it grow.</h2>
-            <p>Start with the pay that actually lands in your account: federal and Ontario tax, CPP, CPP2 and EI, line by line. Add an RRSP and watch the tax drop, or compare two job offers side by side.</p>
-            <ul class="om-points">
-              <li>Take-home per year, month and paycheque</li>
-              <li>Your marginal rate and the next bracket</li>
-              <li>"What can this salary buy?" in one click</li>
-              <li>Then your <a href="/rrsp-tax-refund-calculator/">RRSP refund</a>, TFSA, your child's RESP, and CPP + OAS</li>
-            </ul>
-            <a class="om-btn" href="/salary-after-tax-ontario/">Work out my take-home</a>
-          </div>
-          <a class="om-window is-feature" href="/salary-after-tax-ontario/" aria-label="Open the salary after tax calculator">
-            <span class="om-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>ontariomoney.ca/salary-after-tax-ontario/</span></span>
-            <div class="om-window-body">
-              <div class="om-keep-big"><span>{money(P.salary.takeHome)}</span><small>kept from a $75,000 salary, or <b class="num">{money(P.salary.monthly)}</b> a month</small></div>
-              <p class="om-viz-lead">Every $100 you earn goes:</p>
-              <div class="om-hundred-mini" role="img" aria-label={P.salary.parts.map((p) => `${p.squares} dollars ${p.k.toLowerCase()}`).join(", ")}>
-                {P.salary.parts.flatMap((p) => Array.from({ length: p.squares }, () => <i style={`background:${p.c}`}></i>))}
-              </div>
-              <ul class="om-paykey">
-                {P.salary.parts.map((p) => <li><i style={`background:${p.c}`}></i>{p.k} <b class="num">${p.squares}</b></li>)}
-              </ul>
-            </div>
-          </a>
+      <!-- ================= POPULAR TOOLS (config: src/lib/home-config.ts) ================= -->
+      <section class="om-hub om-pop-sec" aria-labelledby="h-pop">
+        <div class="om-hub-head">
+          <span class="om-kicker"><i></i>Start here</span>
+          <h2 id="h-pop">The calculators people use most.</h2>
         </div>
-        <div class="om-duo-tiles">
-          <a class="om-tile side" href="/rrsp-vs-tfsa/">
-            <div class="om-side-copy">
-              <span class="om-tile-no">RRSP vs TFSA</span>
-              <h3>Which leaves me richer?</h3>
-              <p>Uses your real tax rate now and later, not a rule of thumb.</p>
-              <span class="om-tile-cta">Compare with my numbers</span>
-            </div>
-            <div class="om-tile-viz">
-              <svg class="om-lines" viewBox="0 0 270 136" role="img" aria-label={`$7,000 a year for 25 years at $75,000: RRSP ${money(R2.rrsp)}, TFSA ${money(R2.tfsa)} after tax.`}>
-                <line class="grid" x1="0" x2="190" y1="120.5" y2="120.5"></line>
-                {c2.paths.map((p) => <path class={`ln is-on ${p.cls}`} d={p.d}></path>)}
-                <text class="lb is-on l1" x="196" y={c2.y(R2.rrsp) + 4}><tspan class="n">RRSP {k(R2.rrsp)}</tspan></text>
-                <text class="lb is-on l2" x="196" y={Math.max(c2.y(R2.tfsa) + 4, c2.y(R2.rrsp) + 18)}><tspan class="n">TFSA {k(R2.tfsa)}</tspan></text>
-                <text class="ax" x="0" y="135">today</text><text class="ax" x="190" y="135" text-anchor="end">25 years</text>
-              </svg>
-              <p class="om-viz-foot">$7,000 a year at $75,000 salary: the RRSP wins by <b class="num">{money(R2.gap)}</b>, if you invest the refund.</p>
-            </div>
-          </a>
-          <a class="om-tile side" href="/tfsa-room/">
-            <div class="om-side-copy">
-              <span class="om-tile-no">TFSA room</span>
-              <h3>How much can I put in my TFSA?</h3>
-              <p>Your room today, what opens on January 1, and a deposit checker.</p>
-              <span class="om-tile-cta">Check my room</span>
-            </div>
-            <div class="om-tile-viz">
-              <div class="om-tfsa">
-                <div class="om-tfsa-big"><span>{money(T.room)}</span><small>room in {T.year} if you were 18 by 2009 and never contributed</small></div>
-                <svg class="om-bars" viewBox={`0 0 ${tBars.length * 10} 78`} role="img" aria-label={`Yearly TFSA limits ${T.first} to ${T.year}, adding up to ${money(T.room)}.`}>
-                  {tBars.map((b) => <rect x={b.i * 10 + 1} y={64 - b.h} width="8" height={b.h} rx="1.5" class={b.limit === 10000 ? "hi" : ""}><title>{b.year}: {money(b.limit)}</title></rect>)}
-                  <text class="ax" x="0" y="76">{T.first}</text><text class="ax" x={tBars.length * 10} y="76" text-anchor="end">{T.year}</text>
-                </svg>
+        <div class="om-pop">
+          {popular.map((t, i) => (
+            <a class:list={["om-pop-tile", { "is-seasonal": t.seasonal }]} href={t.href}>
+              <span class="om-pop-no">{String(i + 1).padStart(2, "0")}{t.tag && <em>{t.tag}</em>}</span>
+              <div class="om-pop-viz" aria-hidden="true">
+                {t.viz === "pay"
+                  ? <div class="om-pop-paybar">{P.salary.parts.map((p) => <i style={`flex-grow:${p.v.toFixed(0)};background:${p.c}`}></i>)}</div>
+                  : <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none" set:html={viz(t.viz)}></svg>}
               </div>
-              {T.nextLimit && <p class="om-viz-foot">Another <b class="num">{money(T.nextLimit)}</b> opens on January 1, {T.year + 1}.</p>}
-            </div>
-          </a>
-        </div>
-        <a class="om-tile side wide-side" href="/kids/resp-calculator/">
-          <div class="om-side-copy">
-            <span class="om-tile-no">RESP</span>
-            <h3>What will my child's RESP be worth at 18?</h3>
-            <p>Your contributions, the free 20% government grant, and the growth, year by year, with how to get every grant dollar.</p>
-            <span class="om-tile-cta">Plan my child's RESP</span>
-          </div>
-          <div class="om-tile-viz">
-            <div class="om-resp">
-              <div class="om-tfsa-big"><span>{money(P.resp.total)}</span><small>at 18, starting at birth with {money(P.resp.yearly)} a year</small></div>
-              <div class="om-paybar" role="img" aria-label={`Your money ${money(P.resp.own)}, free grant ${money(P.resp.grant)}, growth ${money(P.resp.growth)}.`}>
-                <i style={`flex-grow:${P.resp.own.toFixed(0)};background:var(--s1)`}></i><i style={`flex-grow:${P.resp.grant.toFixed(0)};background:var(--s2)`}></i><i style={`flex-grow:${P.resp.growth.toFixed(0)};background:var(--s3)`}></i>
-              </div>
-              <ul class="om-paykey">
-                <li><i style="background:var(--s1)"></i>Your money <b class="num">{money(P.resp.own)}</b></li>
-                <li><i style="background:var(--s2)"></i>Free grant <b class="num">{money(P.resp.grant)}</b></li>
-                <li><i style="background:var(--s3)"></i>Growth <b class="num">{money(P.resp.growth)}</b></li>
-              </ul>
-            </div>
-          </div>
-        </a>
-        <a class="om-tile side wide-side" href="/cpp-oas-calculator/">
-          <div class="om-side-copy">
-            <span class="om-tile-no">CPP + OAS</span>
-            <h3>How much will I get from CPP and OAS?</h3>
-            <p>Start at 60, 65 or 70, the OAS clawback, GIS, and your monthly income after tax, with how long your savings last.</p>
-            <span class="om-tile-cta">Estimate my pension</span>
-          </div>
-          <div class="om-tile-viz">
-            <div class="om-resp">
-              <div class="om-tfsa-big"><span>{money(P.retirement.cpp + P.retirement.oas)}</span><small>a month from CPP + OAS at 65, on the average new CPP pension</small></div>
-              <p class="om-viz-foot">CPP at 60, 65 or 70: <b class="num">{money(P.retirement.cpp60)}</b> · <b class="num">{money(P.retirement.cpp65)}</b> · <b class="num">{money(P.retirement.cpp70)}</b>. OAS at 65 or 70: <b class="num">{money(P.retirement.oas65)}</b> · <b class="num">{money(P.retirement.oas70)}</b>.</p>
-            </div>
-          </div>
-        </a>
-        <nav class="om-morelinks" aria-label="More retirement tools"><span>More for retirement:</span> <a href="/retirement-planner/">Retirement planner</a> <a href="/cpp-when-to-take/">When to take CPP</a> <a href="/rrif-minimum-withdrawal/">RRIF minimum</a> <a href="/pension-income-splitting/">Pension splitting</a></nav>
-      </section>
-
-      <!-- ================= 02 BUY A HOME ================= -->
-      <section class="om-hub" aria-labelledby="h-home">
-        <div class="om-split flip">
-          <div class="om-split-copy">
-            <span class="om-kicker"><i></i>02 · Buy a home</span>
-            <h2 id="h-home">Find the home your pay can carry.</h2>
-            <p>Should you even buy? Rent vs buy puts two wealth lines side by side, with real prices and rents for 19 Ontario markets, and shows the one number that would flip the answer.</p>
-            <ul class="om-points">
-              <li>Toronto, Ottawa, Hamilton and 16 more markets</li>
-              <li>Closing, selling and upkeep costs included</li>
-              <li>A grid of what-ifs: home growth vs returns</li>
-            </ul>
-            <a class="om-btn" href="/rent-vs-buy/">Run it for my city</a>
-          </div>
-          <a class="om-window is-feature" href="/rent-vs-buy/" aria-label="Open the rent vs buy calculator">
-            <span class="om-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>ontariomoney.ca/rent-vs-buy/</span></span>
-            <div class="om-window-body">
-              <svg class="om-lines" viewBox="0 0 560 186" role="img" aria-label={`Toronto, ${money(RB.price)} home vs ${money(RB.rent)} rent: after ${RB.years} years renting and investing is ahead by ${money(RB.gap)}; buying pulls ahead in year ${RB.breakEven}.`}>
-                <line class="grid" x1="0" x2="440" y1="170.5" y2="170.5"></line>
-                <line class="hz" x1={c4.x(RB.years)} x2={c4.x(RB.years)} y1="0" y2="170"></line>
-                <text class="hzt" x={c4.x(RB.years) - 4} y="10" text-anchor="end">{RB.years} years</text>
-                {c4.paths.map((p) => <path class={`ln is-on ${p.cls}`} d={p.d}></path>)}
-                {RB.breakEven && RB.breakEven <= 20 && <circle class="xo" cx={c4.x(RB.breakEven)} cy={c4.y(RB.rows[RB.breakEven].buy)} r="5"></circle>}
-                <text class="lb is-on l1" x="448" y={Math.min(c4.y(lastRB.buy), c4.y(lastRB.rent) - 16) + 4}><tspan class="n">Buy {k(lastRB.buy)}</tspan></text>
-                <text class="lb is-on l2" x="448" y={Math.max(c4.y(lastRB.rent), c4.y(lastRB.buy) + 16) + 4}><tspan class="n">Rent {k(lastRB.rent)}</tspan></text>
-                <text class="ax" x="0" y="185">today</text><text class="ax" x="440" y="185" text-anchor="end">20 years</text>
-              </svg>
-              <p class="om-viz-foot">Toronto, {money(RB.price)} home vs {money(RB.rent)} rent: renting is ahead by <b class="num">{money(RB.gap)}</b> after {RB.years} years. Buying pulls ahead in <b>year {RB.breakEven}</b>.</p>
-            </div>
-          </a>
-        </div>
-        <a class="om-tile side wide-side" href="/fhsa-room/">
-          <div class="om-side-copy">
-            <span class="om-tile-no">FHSA</span>
-            <h3>How much of my down payment can an FHSA cover?</h3>
-            <p>Your room with the one-year carry-forward, the tax you get back, and the Home Buyers' Plan on top.</p>
-            <span class="om-tile-cta">Work out my FHSA</span>
-          </div>
-          <div class="om-tile-viz">
-            <div class="om-resp">
-              <div class="om-tfsa-big"><span>{money(P.fhsa.atPurchase)}</span><small>by {P.fhsa.purchaseYear}, putting in {money(P.fhsa.annual)} a year, plus {money(P.fhsa.taxBack)} back in tax at $75,000</small></div>
-              <div class="om-paybar" role="img" aria-label={`Of a ${money(P.fhsa.down)} down payment: FHSA ${Math.round(P.fhsa.fShare * 100)}%, Home Buyers' Plan up to ${Math.round(P.fhsa.hShare * 100)}%.`}>
-                <i style={`flex-grow:${(P.fhsa.fShare * 1000).toFixed(0)};background:var(--keep)`}></i><i style={`flex-grow:${(P.fhsa.hShare * 1000).toFixed(0)};background:var(--s2)`}></i><i style={`flex-grow:${((1 - P.fhsa.fShare - P.fhsa.hShare) * 1000).toFixed(0)};background:var(--surface-2)`}></i>
-              </div>
-              <ul class="om-paykey">
-                <li><i style="background:var(--keep)"></i>FHSA <b class="num">{Math.round(P.fhsa.fShare * 100)}%</b></li>
-                <li><i style="background:var(--s2)"></i>Home Buyers' Plan <b class="num">{Math.round(P.fhsa.hShare * 100)}%</b></li>
-                <li>of a {money(P.fhsa.down)} down payment</li>
-              </ul>
-            </div>
-          </div>
-        </a>
-        <div class="om-three">
-          <a class="om-tile" href="/how-much-mortgage-can-i-afford/">
-            <span class="om-tile-no">Affordability</span>
-            <h3>How much house can I afford?</h3>
-            <p>The bank's maximum, a comfortable price, and what's holding you back.</p>
-            <div class="om-tile-viz">
-              <div class="om-afford-top">
-                <div><span class="k">Bank's max</span><span class="v">{money(P.afford.maxPrice)}</span></div>
-                <div class="soft"><span class="k">Comfortable</span><span class="v">{money(P.afford.comfort)}</span></div>
-              </div>
-              <div class="om-meters">
-                <div class="om-meter"><span class="k">Housing costs (GDS)</span><span class="bar"><i style={`width:${(P.afford.gds / 0.5) * 100}%`}></i><em style={`left:${(P.afford.gdsMax / 0.5) * 100}%`}></em></span><span class="v num">{pct0(P.afford.gds)} <small>/ {pct0(P.afford.gdsMax)}</small></span></div>
-                <div class="om-meter"><span class="k">All debts (TDS)</span><span class="bar"><i style={`width:${(P.afford.tds / 0.5) * 100}%`}></i><em style={`left:${(P.afford.tdsMax / 0.5) * 100}%`}></em></span><span class="v num">{pct0(P.afford.tds)} <small>/ {pct0(P.afford.tdsMax)}</small></span></div>
-              </div>
-              <p class="om-viz-foot">$100,000 income, $100,000 down, stress-tested at {percent(P.afford.qualRate, 2)}.</p>
-            </div>
-            <span class="om-tile-cta">Find my price</span>
-          </a>
-          <a class="om-tile" href="/mortgage-payment-calculator/">
-            <span class="om-tile-no">Mortgage payment</span>
-            <h3>What will my mortgage cost?</h3>
-            <p>Any payment frequency, plus the full cash-to-close receipt.</p>
-            <div class="om-tile-viz">
-              <ul class="om-receipt">
-                <li><span>Home price</span><b class="num">{money(P.mortgage.price)}</b></li>
-                <li><span>Down payment (10%)</span><b class="num">{money(P.mortgage.down)}</b></li>
-                <li><span>CMHC insurance</span><b class="num">{money(P.mortgage.cmhc)}</b></li>
-                <li class="tot"><span>Monthly payment at {percent(P.mortgage.rate, 2)}</span><b class="num">{money(P.mortgage.payment)}</b></li>
-                <li class="tot"><span>Cash to close</span><b class="num">{money(P.mortgage.cashToClose)}</b></li>
-              </ul>
-              <div class="om-split-bar" role="img" aria-label={`First payment: ${money(P.mortgage.firstInterest)} interest, ${money(P.mortgage.firstPrincipal)} principal.`}>
-                <i class="int" style={`flex-grow:${P.mortgage.firstInterest.toFixed(0)}`}>Interest {money(P.mortgage.firstInterest)}</i>
-                <i class="pri" style={`flex-grow:${P.mortgage.firstPrincipal.toFixed(0)}`}>Principal {money(P.mortgage.firstPrincipal)}</i>
-              </div>
-            </div>
-            <span class="om-tile-cta">Price my mortgage</span>
-          </a>
-          <a class="om-tile" href="/land-transfer-tax-ontario/">
-            <span class="om-tile-no">Land transfer tax</span>
-            <h3>How much land transfer tax will I pay?</h3>
-            <p>Ontario and Toronto, bracket by bracket, with first-time rebates.</p>
-            <div class="om-tile-viz">
-              <div class="om-ltt">
-                <div class="om-ltt-total"><span class="k">{money(P.ltt.price)} in Toronto</span><span class="v">{money(P.ltt.total)}</span><span class="s">First-time buyer: <b class="num">{money(P.ltt.firstTotal)}</b></span></div>
-                <div class="om-ltt-bars" role="img" aria-label={`Ontario tax ${money(P.ltt.ontario)}, Toronto tax ${money(P.ltt.toronto)}, by bracket.`}>
-                  {[["Ontario", P.ltt.ontario], ["Toronto", P.ltt.toronto]].map(([label, total]) => (
-                    <div class="row"><span class="k">{label}</span>
-                      <span class="bar">{P.ltt.rows.map((r) => <i style={`flex-grow:${r.tax}`} title={`${percent(r.rate, 1)} bracket: ${money(r.tax)}`}></i>)}</span>
-                      <b class="num">{money(total as number)}</b></div>
-                  ))}
-                  <div class="om-ltt-legend">{P.ltt.rows.map((r) => <span>{percent(r.rate, 1)}</span>)}</div>
-                </div>
-              </div>
-            </div>
-            <span class="om-tile-cta">Work out my tax</span>
-          </a>
-        </div>
-        <a class="om-tile side wide-side" href="/mortgage-renewal-calculator/">
-          <div class="om-side-copy">
-            <span class="om-tile-no">Mortgage renewal</span>
-            <h3>How much will my payment go up at renewal?</h3>
-            <p>Your new payment on what you still owe, what a better rate saves, when to start shopping, and whether breaking early pays.</p>
-            <span class="om-tile-cta">Check my renewal</span>
-          </div>
-          <div class="om-tile-viz">
-            <div class="om-resp">
-              <div class="om-tfsa-big"><span style="color:var(--ink)">+{money(P.renewal.shock)}</span><small>a month: {percent(P.renewal.currentRate, 2)} from 2021 renewed at {percent(P.renewal.offeredRate, 2)}, {money(P.renewal.current)} → <b class="num">{money(P.renewal.next)}</b> (+{Math.round(P.renewal.shockPct * 100)}%)</small></div>
-              <p class="om-viz-foot">Shop {percent(P.renewal.offeredRate - P.renewal.shoppedRate, 2)} lower and save <b class="num">{money(P.renewal.shopSaves)}</b> a month, {money(P.renewal.shopSavesTerm)} over 5 years.</p>
-            </div>
-          </div>
-        </a>
-        <a class="om-tile side wide-side" href="/heloc-calculator/">
-          <div class="om-side-copy">
-            <span class="om-tile-no">HELOC</span>
-            <h3>How much can I borrow against my home?</h3>
-            <p>Your room under the 65% and 80% rules, the interest-only payment, how long payoff really takes, and what a prime rise costs.</p>
-            <span class="om-tile-cta">Check my HELOC room</span>
-          </div>
-          <div class="om-tile-viz">
-            <div class="om-resp">
-              <div class="om-tfsa-big"><span style="color:var(--ink)">{money(P.heloc.room)}</span><small>of room on a {money(P.heloc.value)} home with {money(P.heloc.mortgage)} left on the mortgage. Standalone: <b class="num">{money(P.heloc.standalone)}</b></small></div>
-              <p class="om-viz-foot">Draw {money(P.heloc.draw)} at {percent(P.heloc.rate, 2)}: <b class="num">{money(P.heloc.io.avg)}</b> a month interest only, and the balance never falls. Paid off in 10 years: {money(P.heloc.ten.payment)} a month.</p>
-            </div>
-          </div>
-        </a>
-        <div class="om-split om-split-sub">
-          <div class="om-split-copy">
-            <span class="om-tile-no">House hack</span>
-            <h3>Let a suite help carry the mortgage.</h3>
-            <p>Rent out a basement suite, or buy a duplex or triplex, and see what it really does to your monthly cost, your taxes and what the bank will lend you.</p>
-            <ul class="om-points">
-              <li>Cost before and after rent, month one</li>
-              <li>Rent × vacancy grid and what flips it</li>
-              <li>The T776 tax picture, and lender income with rent</li>
-            </ul>
-            <a class="om-btn" href="/house-hack-calculator/">Try a suite, duplex or triplex</a>
-          </div>
-          <a class="om-window is-feature" href="/house-hack-calculator/" aria-label="Open the house hack calculator">
-            <span class="om-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>ontariomoney.ca/house-hack-calculator/</span></span>
-            <div class="om-window-body">
-              <svg class="om-fall-mini" viewBox="0 0 360 160" role="img" aria-label={`Toronto home with a ${money(HH.rent)} basement suite: monthly cost ${money(HH.before)} before rent, ${money(HH.after)} after rent, vacancy and tax.`}>
-                <rect class="a" x="10" y={140 - hScale(HH.before)} width="78" height={hScale(HH.before)} rx="4"></rect>
-                <rect class="b" x="140" y={140 - hScale(HH.before)} width="78" height={hScale(HH.before - HH.after)} rx="4"></rect>
-                <rect class="c" x="270" y={140 - hScale(HH.after)} width="78" height={hScale(HH.after)} rx="4"></rect>
-                <line class="lk" x1="88" x2="140" y1={140 - hScale(HH.before)} y2={140 - hScale(HH.before)}></line>
-                <line class="lk" x1="218" x2="270" y1={140 - hScale(HH.after)} y2={140 - hScale(HH.after)}></line>
-                <text class="v" x="49" y={134 - hScale(HH.before) - 4} text-anchor="middle">{money(HH.before)}</text>
-                <text class="v" x="179" y={140 - hScale(HH.after) + 16} text-anchor="middle">−{money(HH.before - HH.after)}</text>
-                <text class="v" x="309" y={134 - hScale(HH.after) - 4} text-anchor="middle">{money(HH.after)}</text>
-                <text class="k" x="49" y="156" text-anchor="middle">Cost to own</text>
-                <text class="k" x="179" y="156" text-anchor="middle">Suite rent, net</text>
-                <text class="k" x="309" y="156" text-anchor="middle">You pay</text>
-              </svg>
-              <p class="om-viz-foot">Toronto home with a {money(HH.rent)}/month basement suite, after vacancy, extra costs and tax on the rent. Month one.</p>
-            </div>
-          </a>
+              <h3>{t.label}</h3>
+              <p>{t.blurb}</p>
+              {t.stat ? <span class="om-pop-stat"><b>{t.stat.v}</b><small>{t.stat.k}</small></span> : <span class="om-pop-go">Open the calculator <span aria-hidden="true">→</span></span>}
+            </a>
+          ))}
         </div>
       </section>
 
-      <!-- ================= EXTRA CLUSTERS (New baby, Retirement): data-driven from nav.ts ================= -->
-      {clusters.map((c) => (
-        <section class="om-hub" aria-labelledby={`h-${c.id}`}>
-          <div class="om-hub-head">
-            <span class="om-kicker"><i></i>{c.no} · {c.kicker}</span>
-            <h2 id={`h-${c.id}`}>{c.h}</h2>
-            <p>{c.lede}</p>
-          </div>
-          <div class="om-cluster-tiles">
-            {c.card.links.map((l, i) => (
-              <a class="om-tile" href={l.href}>
-                <span class="om-tile-no">{String(i + 1).padStart(2, "0")} / {c.kicker}</span>
-                <h3>{l.label}</h3>
-                {l.blurb && <p>{l.blurb}</p>}
-                <span class="om-tile-cta">Open</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      ))}
+      <!-- ================= TOPIC SECTIONS: flagship tools + see all ================= -->
+      <section class="om-hub" aria-labelledby="h-topics">
+        <div class="om-hub-head">
+          <span class="om-kicker"><i></i>By topic</span>
+          <h2 id="h-topics">Or start from your situation.</h2>
+        </div>
+        <div class="om-topics">
+          {sections.map((s) => (
+            <section class:list={["om-topic", { "is-kids": s.tone === "kids" }]} aria-labelledby={`t-${s.id}`}>
+              <span class="om-kicker">{s.kicker}</span>
+              <h3 id={`t-${s.id}`}>{s.h}</h3>
+              <ul>
+                {sectionLinks(s).map((l) => (
+                  <li><a href={l.href}><b>{l.label}</b>{l.blurb && <span>{l.blurb}</span>}</a></li>
+                ))}
+              </ul>
+              <a class="om-topic-all" href={s.allHref}>{s.card && s.id !== "kids" ? `See all ${sectionCount(s)} tools` : s.allLabel} <span aria-hidden="true">→</span></a>
+            </section>
+          ))}
+        </div>
+      </section>
 
       <!-- ================= THE PATH ================= -->
       <section class="om-path" aria-labelledby="h-path">
@@ -438,6 +165,21 @@ const jsonLd = [
           <li><a href="/mortgage-payment-calculator/"><b>Mortgage</b><span>payment + closing</span></a></li>
           <li><a href="/land-transfer-tax-ontario/"><b>Land transfer</b><span>tax + rebates</span></a></li>
         </ol>
+      </section>
+
+      <!-- ================= EVERY CALCULATOR: plain crawlable list ================= -->
+      <section class="om-all" aria-labelledby="h-all">
+        <h2 id="h-all">Every calculator</h2>
+        <div class="om-all-grid">
+          {allTools.map((g) => (
+            <div id={`all-${g.id}`}>
+              <h3>{g.label}</h3>
+              <ul>{g.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+            </div>
+          ))}
+          <div id="all-col"><h3>Cost of living</h3><ul><li><a href="/cost-of-living/">City calculator</a></li><li><a href="/cost-of-living/compare/">Compare two cities</a></li><li><a href="/cost-of-living/methodology/">Methodology</a></li></ul></div>
+          <div id="all-kids"><h3>Kids &amp; teachers</h3><ul><li><a href="/kids/">Kids' hub</a></li><li><a href="/kids/teachers/">For teachers</a></li><li><a href="/kids/grade-10-financial-literacy-test/">Grade 10 test guide</a></li><li><a href="/kids/resp-calculator/">RESP calculator</a></li></ul></div>
+        </div>
       </section>
     </div>
   </main>

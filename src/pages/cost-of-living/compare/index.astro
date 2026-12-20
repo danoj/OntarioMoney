@@ -14,7 +14,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebApplication", n
 ---
 <Base
   title="Compare Cost of Living Between Ontario Cities"
-  description={`Moving? See what the same household and home costs in two Ontario cities, category by category, and the income you'd need to keep your lifestyle. Checked ${checked}.`}
+  description={`Moving? See what the same household and home costs in two Ontario cities, category by category, and the income needed to match. Checked ${checked}.`}
   current="col"
   jsonLd={jsonLd}
   source={`Property tax from the Ontario Financial Information Return (Open Government Licence – Ontario). Other figures show their source on each city's page and on the methodology page. Checked ${checked}.`}
@@ -91,7 +91,7 @@ const jsonLd = [{ "@context": "https://schema.org", "@type": "WebApplication", n
           <div class="om-money"><input class="om-input" id="inc" inputmode="numeric" autocomplete="off" placeholder="e.g. 95,000" /></div>
           <span class="om-help">Shows the income you'd need in the new city to keep the same money left over.</span>
         </div>
-        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere.</span></p>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>The numbers you type into this calculator never leave your browser.</span></p>
       </form>
 
       <div class="om-results">

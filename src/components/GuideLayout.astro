@@ -1,0 +1,79 @@
+---
+/**
+ * Reusable guide article template. Answer box at the top, tool link above the fold and at the end,
+ * FAQ with schema, dated sources line, tax-year label, byline, sibling guides.
+ * Guide text goes in the slots: name="answer" (the answer box) and the default slot (the article).
+ */
+import Base from "../layouts/Base.astro";
+import EditorLine from "./EditorLine.astro";
+import { guides, SEASON } from "../lib/guides";
+import { formatDate } from "../lib/site";
+import { EDITOR } from "../lib/trust";
+
+interface Link { href: string; label: string }
+interface Props {
+  path: string;                 // e.g. "/rrsp/how-much-to-contribute/"
+  id: string;                   // guide id in src/lib/guides.ts
+  metaTitle: string;            // <= 60 characters
+  description: string;          // <= 155 characters
+  h1: string;
+  eyebrow: string;
+  lede: string;
+  tool: Link;                   // main calculator (button above the fold and at the end)
+  moreTools?: Link[];           // other tools to link at the end
+  faqs: { q: string; a: string }[];
+  sources: { label: string; url: string }[];
+  sourcesNote: string;          // plain sentence after the links
+  stampNote?: string;           // second item in the answer-box stamp
+}
+const { path, id, metaTitle, description, h1, eyebrow, lede, tool, moreTools = [], faqs, sources, sourcesNote, stampNote } = Astro.props;
+const checked = formatDate(SEASON.ratesChecked);
+const siblings = guides.filter((g) => g.id !== id);
+const url = `https://ontariomoney.ca${path}`;
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "Article", headline: h1, description, url, mainEntityOfPage: url, inLanguage: "en-CA",
+    datePublished: SEASON.published, dateModified: SEASON.published,
+    author: { "@type": "Person", name: EDITOR, url: "https://ontariomoney.ca/about/" },
+    publisher: { "@id": "https://ontariomoney.ca/#organization" } },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Ontario Money", item: "https://ontariomoney.ca/" },
+    { "@type": "ListItem", position: 2, name: h1, item: url },
+  ] },
+];
+---
+<Base title={metaTitle} description={description} jsonLd={jsonLd} source={`Rates and limits from the Canada Revenue Agency, checked ${checked}.`}>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">{eyebrow} · Ontario · {SEASON.taxYear}</span>
+      <h1>{h1}</h1>
+      <p class="lede">{lede}</p>
+      <EditorLine note={`rates checked ${checked}`} />
+      <div class="om-jar-btns om-guide-btns"><a class="om-btn" href={tool.href}>{tool.label}</a></div>
+    </section>
+
+    <section class="om-answer" aria-label="The short answer">
+      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>{SEASON.taxYear} tax-year guide</span><span>Rates checked {checked}</span>{stampNote && <span>{stampNote}</span>}</div>
+      <slot name="answer" />
+    </section>
+
+    <article class="om-prose" style="margin-top:var(--sp-7)">
+      <slot />
+
+      <div class="om-jar-btns om-guide-btns"><a class="om-btn" href={tool.href}>{tool.label}</a>{moreTools.map((t) => <a class="om-btn ghost" href={t.href}>{t.label}</a>)}</div>
+
+      <h2>Questions people ask</h2>
+      <div class="om-faq">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+
+      <h2>Sources</h2>
+      <p class="om-help">{sources.map((s, i) => <>{i > 0 && "; "}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></>)}. {sourcesNote} Rates checked {checked}. Estimate, not advice. Your return may differ because of credits and deductions this guide does not include.</p>
+    </article>
+
+    <section aria-labelledby="gxH" style="display:grid;gap:12px;margin-top:var(--sp-6)">
+      <h2 id="gxH" style="font-size:var(--t-lg)">More RRSP guides</h2>
+      <div class="om-next">{siblings.map((g) => <a href={g.href}><span class="t">{g.title}</span><span class="d">{g.blurb}</span></a>)}</div>
+    </section>
+  </main>
+</Base>

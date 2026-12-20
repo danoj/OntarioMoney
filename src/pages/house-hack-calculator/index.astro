@@ -55,7 +55,7 @@ const jsonLd = [
 ---
 <Base
   title={`House Hack Calculator Ontario ${rates.taxYear}: Suite, Duplex, Triplex`}
-  description={`Rent out a suite, duplex or triplex unit: your monthly cost after rent, tax on the rent, down payment, and whether it beats renting. Checked ${checked}.`}
+  description={`Rent out a suite, duplex or triplex unit: your monthly cost after rent, tax on the rent, down payment, and rent vs buy. Checked ${checked}.`}
   current="hack"
   jsonLd={jsonLd}
   source={`5-year fixed rate from Ratehub, ${formatDate(rates.housing.mortgageRate.asOf)}. Rental income rules from CMHC, tax from the Canada Revenue Agency, checked ${checked}.`}
@@ -193,7 +193,7 @@ const jsonLd = [
           </div>
         </details>
 
-        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>The numbers you type into this calculator never leave your browser. <button type="button" id="clear">Clear my numbers</button></span></p>
       </form>
 
       <div class="om-results">
@@ -282,6 +282,7 @@ const jsonLd = [
             <a href="/how-much-mortgage-can-i-afford/" id="nx1"><span class="t">How much mortgage can I afford?</span><span class="d">With the rent counted, see the highest price lenders would approve.</span></a>
             <a href="/mortgage-payment-calculator/" id="nx2"><span class="t">Mortgage payment and closing costs</span><span class="d">Your payment, CMHC tier and the full closing-day bill.</span></a>
             <a href="/rent-vs-buy/" id="nx3"><span class="t">Rent vs buy</span><span class="d">The full renting-versus-owning comparison, with or without a suite.</span></a>
+            <a href="/rental-cash-flow-calculator/"><span class="t">Rental property cash flow</span><span class="d">Buying purely to rent out? Cash flow, cap rate and cash-on-cash.</span></a>
           </div>
         </section>
       </div>

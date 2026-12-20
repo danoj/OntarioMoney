@@ -1,0 +1,9 @@
+---
+/** "Edited by William Johnson · sources cited · rates checked [date]": the byline for guide-style pages. */
+import { EDITOR } from "../lib/trust";
+import rates from "../../data/rates-2026.json";
+import { formatDate } from "../lib/site";
+interface Props { checked?: string; note?: string }
+const { checked = rates.checked, note } = Astro.props;
+---
+<p class="om-editor">Edited by <a href="/about/">{EDITOR}</a> · <a href="/methodology/">sources cited</a> · {note ?? `rates checked ${formatDate(checked)}`}</p>

@@ -1,0 +1,69 @@
+---
+import Base from "../../layouts/Base.astro";
+import EditorLine from "../../components/EditorLine.astro";
+import rates from "../../../data/rates-2026.json";
+import { formatDate } from "../../lib/site";
+import { EDITOR, TRUST_UPDATED } from "../../lib/trust";
+const checked = formatDate(rates.checked), year = rates.taxYear;
+const mort = rates.housing.mortgageRate, mortDate = formatDate(mort.asOf);
+const latest = formatDate([rates.checked, mort.asOf].sort().pop()!);
+const src = rates.sources as Record<string, { name: string; url: string }>;
+const list = ["payroll", "formulas", "limits", "oas", "ltt", "mltt", "cmhc", "mortgageRules", "rentGuideline"].filter((k) => src[k]);
+const jsonLd = [{ "@context": "https://schema.org", "@type": "Article", headline: "How Ontario Money works: methodology and sources", url: "https://ontariomoney.ca/methodology/",
+  author: { "@type": "Person", name: EDITOR }, publisher: { "@id": "https://ontariomoney.ca/#organization" }, dateModified: TRUST_UPDATED, inLanguage: "en-CA" }];
+---
+<Base title="Methodology: How Our Ontario Calculators Work" description={`The tax engine, sources and dates behind every Ontario Money calculator, what triggers an update, and what the tools leave out. Checked ${latest}.`} jsonLd={jsonLd}>
+  <main id="main" class="om-wrap">
+    <section class="om-toolhead">
+      <span class="om-eyebrow">Methodology</span>
+      <h1>How our calculators work</h1>
+      <p class="lede">Every tool on this site works from published rules and dated numbers. This page explains the engine, where the numbers come from, and what we leave out. Each tool also has its own "how this works" section with the details for that tool.</p>
+      <EditorLine note={`latest rate check ${latest}`} />
+    </section>
+
+    <article class="om-prose">
+      <h2>The Ontario tax engine</h2>
+      <p>Every tax calculator uses the same engine, so the same income gives the same tax on each of them. For {year} it works out federal tax and Ontario tax bracket by bracket, then applies the basic personal amounts, the Canada Pension Plan (CPP and the second CPP contribution), Employment Insurance, the Ontario surtax, the Ontario Health Premium and the main credits. It follows the Canada Revenue Agency's payroll deduction formulas (T4127) and the Ontario tables (T4032-ON). Where you can add things such as RRSP or FHSA deductions, they reduce taxable income first, as they do on a real return.</p>
+
+      <h2>Where the numbers come from</h2>
+      <p>Official sources come first. Rates and limits on the tax pages come from:</p>
+      <ul>
+        {list.map((k) => <li><a href={src[k].url} rel="noopener">{src[k].name}</a></li>)}
+      </ul>
+      <p>Housing and cost-of-living pages also use Ontario municipalities' Financial Information Returns (property tax data), Statistics Canada, CREA and local board home prices, and Rentals.ca rent reports. Those pages label every line as Published, Data or Estimate and give its date: see <a href="/cost-of-living/methodology/">cost of living: sources and method</a>.</p>
+
+      <h2>How current the numbers are</h2>
+      <p>Each tool page shows its own "rates checked" date, and the date beside each figure is the date of the data, which can be earlier than the day we checked. Right now:</p>
+      <ul>
+        <li><strong>Tax rates and limits</strong> ({year} tax year): last checked <strong>{checked}</strong>.</li>
+        <li><strong>Mortgage rates, prime and Bank of Canada figures:</strong> last checked <strong>{mortDate}</strong>, after the Bank of Canada's December decision.</li>
+        <li><strong>Home prices and rents:</strong> collected by hand from published sources and refreshed about every quarter.</li>
+        <li><strong>OAS, GIS and average CPP amounts:</strong> checked about every quarter, when Service Canada updates them.</li>
+      </ul>
+
+      <h2>What triggers an update</h2>
+      <p>We aim to review the numbers on this schedule. Dates on each page show what was actually checked.</p>
+      <ul>
+        <li><strong>Bank of Canada rate decisions</strong> (eight a year). We aim to check, the day after, mortgage rates, prime and the pages that use them, such as HELOC and mortgage renewal.</li>
+        <li><strong>January 1.</strong> Tax rules index each year. We copy the rates file, enter the new year's numbers from the CRA and Ontario, add test cases worked out from the official tables, run every test, and only then switch the pages over.</li>
+        <li><strong>About every quarter.</strong> OAS and GIS amounts, and the home price and rent data.</li>
+        <li><strong>Budgets and announcements.</strong> A federal or Ontario budget, or a CRA, Ontario or CMHC announcement that changes a rule a calculator uses, is reviewed after it is announced.</li>
+      </ul>
+      <p>Until a new year starts, pages show the current year's rules and say so.</p>
+
+      <h2>How we test</h2>
+      <p>More than 450 automated tests run on every change, and they include worked examples taken from the official tables and formulas. Friends and family give input and feedback along the way. When a test fails we fix the data or the formula, not the expected answer, unless the official source itself changed.</p>
+
+      <h2>What the tools leave out</h2>
+      <ul>
+        <li><strong>Other provinces.</strong> The tools are for Ontario. They do not model Quebec or any other province.</li>
+        <li><strong>Income-tested benefits.</strong> The Ontario Trillium Benefit, the Canada Workers Benefit and similar payments are not modelled unless a page says so.</li>
+        <li><strong>Credits and situations that are too individual,</strong> such as disability and medical credits, self-employment rules, or foreign income.</li>
+        <li><strong>The future.</strong> Projections assume steady rates and today's rules. Real markets and rules change.</li>
+      </ul>
+      <p>If a tool leaves something out that matters for you, the tool's own page says so, and a professional can cover it. We are not advisors: see <a href="/terms/">terms</a>.</p>
+
+      <p>Spotted an error? <a href="/corrections/">Tell us</a>.</p>
+    </article>
+  </main>
+</Base>

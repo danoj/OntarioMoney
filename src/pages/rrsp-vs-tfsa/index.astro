@@ -37,6 +37,7 @@ const jsonLd = [
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
 ];
 const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
+import GuideLinks from "../../components/GuideLinks.astro";
 ---
 <Base
   title={`RRSP vs TFSA in Ontario ${R.taxYear}: Which Wins After Tax?`}
@@ -109,7 +110,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
           </div>
         </details>
 
-        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>Your numbers stay in this browser. Nothing is sent anywhere. <button type="button" id="clear">Clear my numbers</button></span></p>
+        <p class="om-privacy"><span aria-hidden="true">🔒</span><span>The numbers you type into this calculator never leave your browser. <button type="button" id="clear">Clear my numbers</button></span></p>
       </form>
 
       <div class="om-results">
@@ -188,6 +189,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
         {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
       </div>
     </article>
+    <GuideLinks tool="rrsp-tfsa" />
   </main>
 </Base>
 

@@ -1,0 +1,13 @@
+---
+/** "Guides" box for a tool page: links to the guide articles that use this tool. */
+import { guidesForTool } from "../lib/guides";
+interface Props { tool: string }
+const { tool } = Astro.props;
+const list = guidesForTool(tool);
+---
+{list.length > 0 && (
+  <section aria-labelledby="gdH" style="display:grid;gap:12px;margin-top:var(--sp-6)">
+    <h2 id="gdH" style="font-size:var(--t-lg)">Guides</h2>
+    <div class="om-next">{list.map((g) => <a href={g.href}><span class="t">{g.title}</span><span class="d">{g.blurb}</span></a>)}</div>
+  </section>
+)}
