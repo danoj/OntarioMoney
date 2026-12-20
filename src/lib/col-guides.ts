@@ -13,7 +13,7 @@ export interface CityRow {
   rentTotal: number; rent2bed: number;
   ownTotal: number; price: number; mortgage: number; tax: number;
 }
-export interface TaxRow { slug: string; name: string; rate: number; tax400: number; price: number | null; illustrative: number | null }
+export interface TaxRow { slug: string; name: string; rate: number; tax400: number; price: number | null; illustrative: number | null; assessed: number; actual: number }
 
 const sum = (l: { month: number }[]) => l.reduce((a, x) => a + x.month, 0);
 
@@ -44,10 +44,14 @@ export const dearestToOwn = () => [...pricedCities()].sort((a, b) => b.ownTotal 
 export function bigCityTax(): TaxRow[] {
   const priced = pricedCities();
   const munis = latestMunis();
+  const h = households.couple;
+  const people = { adults: h.adults, kids: h.kids, others: h.others, cars: defaultCars(h.adults), kidsInCare: 0 };
   const slugs = ["markham", "vaughan", "toronto", "oakville", "burlington", "mississauga", "ottawa", "brampton", "kitchener", "hamilton", "waterloo", "guelph", "barrie", "kingston", "oshawa", "london", "greater-sudbury", "thunder-bay", "windsor"];
   return slugs.map((slug) => {
     const m = munis.find((x) => x.slug === slug)!;
     const p = priced.find((x) => x.slug === slug);
-    return { slug, name: m.name, rate: m.rate, tax400: Math.round(m.rate * standardAssessed), price: p ? p.price : null, illustrative: p ? Math.round(Math.round(m.rate * 100000) / 100000 * p.price) : null };
+    // Average-sized house (couple, about 1,900 sq ft): the city's 2016 assessed value per dwelling times the house-type and size factors, as on the city pages.
+    const inp = inputFor(cityCtxFor(m), { people, type: "house", sqft: sqftFor("house", "average"), tenure: "own", getAround: "car", mode: "typical" });
+    return { assessed: Math.round(inp.assessedValue), actual: Math.round(inp.assessedValue * m.rate), slug, name: m.name, rate: m.rate, tax400: Math.round(m.rate * standardAssessed), price: p ? p.price : null, illustrative: p ? Math.round(Math.round(m.rate * 100000) / 100000 * p.price) : null };
   }).sort((a, b) => a.rate - b.rate);
 }

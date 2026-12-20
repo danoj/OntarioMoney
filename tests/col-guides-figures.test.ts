@@ -22,6 +22,11 @@ const taxRows: Record<string, [string, number, number | null, number | null]> = 
   Barrie: ["1.412", 5647, 809000, 11423], Kingston: ["1.496", 5985, 636000, 9515], Oshawa: ["1.524", 6096, 823000, 12543], London: ["1.676", 6706, 641000, 10743],
   "Greater Sudbury": ["1.756", 7026, 593000, 10413], "Thunder Bay": ["1.834", 7336, null, null], Windsor: ["2.095", 8381, 669000, 14016] };
 
+// Estimated 2016 assessed value of an average-sized house (FIR residential assessment / households, house-type and size factors), as the city pages use it.
+// Not in the drafts: pinned here so the guide column always equals the city-page calculation (Windsor and Toronto match the draft's prose).
+const assessed: Record<string, number> = { Markham: 1265849, Vaughan: 1159929, Toronto: 658839, Oakville: 1138256, Burlington: 738086, Mississauga: 679464, Ottawa: 438116, Brampton: 683786,
+  Kitchener: 370442, Hamilton: 508725, Waterloo: 467317, Guelph: 464175, Barrie: 448339, Kingston: 339790, Oshawa: 428763, London: 318653, "Greater Sudbury": 295702, "Thunder Bay": 273276, Windsor: 202826 };
+
 describe("cost-of-living guide figures match the approved drafts", () => {
   const rows = pricedCities();
   it("19 priced cities", () => expect(rows.length).toBe(19));
@@ -40,7 +45,9 @@ describe("cost-of-living guide figures match the approved drafts", () => {
   const big = bigCityTax();
   it("property tax table", () => {
     expect(big.length).toBe(19);
-    for (const r of big) expect([(r.rate * 100).toFixed(3), r.tax400, r.price, r.illustrative]).toEqual(taxRows[r.name]);
+    for (const r of big) { expect([(r.rate * 100).toFixed(3), r.tax400, r.price, r.illustrative]).toEqual(taxRows[r.name]); expect(r.assessed).toBe(assessed[r.name]); }
+    expect(big.find((r) => r.name === "Windsor")!.actual).toBe(4250);
+    expect(big.find((r) => r.name === "Toronto")!.actual).toBe(4968);
   });
   it("answer-box and prose figures appear on the pages", () => {
     const a = readFileSync("src/pages/cost-of-living/cheapest-places-ontario/index.astro", "utf8");
