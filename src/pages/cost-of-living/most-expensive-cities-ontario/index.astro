@@ -1,0 +1,88 @@
+---
+/** Cost-of-living guide 2. Text and figures are from the approved draft (checked Dec 20, 2026); tables and charts are built from the city-page engine (src/lib/col-guides.ts) and pinned to the draft by tests/col-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { dearestToRent, dearestToOwn } from "../../../lib/col-guides";
+import { money } from "../../../lib/site";
+
+const rent10 = dearestToRent();
+const own10 = dearestToOwn();
+// Chart and renting table use the same ten cities in the same order; owning totals come from the same city rows.
+const chartRows = rent10.map((r) => ({ name: r.name, a: { v: r.rentTotal, label: `${money(r.rentTotal)}/mo` }, b: { v: r.ownTotal, label: `${money(r.ownTotal)}/mo` } }));
+const faqs = [
+  { q: "What is the most expensive city in Ontario to live in?", a: "Of the 19 Ontario cities we can price end to end, Toronto is the most expensive to rent in, at about $4,937 a month for a couple renting a house and running two cars. Vaughan is the most expensive to own in, at about $9,662 a month all-in. Only 19 of our 379 city pages have local rent and home-price data, so these rankings cover those 19 only." },
+  { q: "Why is Toronto only third most expensive to own?", a: "Owning is a house-price list. Vaughan ($1,302,000) and Oakville ($1,244,000) house prices beat Toronto's ($1,103,000) at our defaults, even though Toronto rent is higher. Renting and owning are different lists." },
+  { q: "How much more does it cost to own in Vaughan than in Greater Sudbury?", a: "About $4,023 a month, or $48,276 a year, at the default household. The renting gap between the most and least expensive priced cities is $1,127 a month. Owning stretches every difference." },
+  { q: "Is owning more expensive than renting in every Ontario city?", a: "Month to month, yes, in all 19 cities we can price. In Vaughan the gap is $5,193 a month. Part of a mortgage payment is principal you keep and the 20% down payment is not in these totals, so this is a cash-flow comparison, not a wealth one." },
+  { q: "Do low property tax rates make Toronto and Vaughan cheap to own?", a: "No. Toronto (0.754%) and Vaughan (0.734%) have two of the lowest rates in Ontario, but the bill is rate times assessed value, and the mortgage dwarfs both. Vaughan's tax line is still $709 a month, because its assessed values are the highest." },
+  { q: "Can I rank every Ontario town by cost?", a: "Not honestly yet. Only 19 of our 379 city pages have local rent and home-price data. The other 360 pages ask you to type your own rent, so a list that claims to rank every Ontario town on cost is guessing." },
+];
+---
+<GuideLayout
+  path="/cost-of-living/most-expensive-cities-ontario/"
+  id="col-expensive"
+  metaTitle="Most Expensive Cities in Ontario: Rent vs Own (2027)"
+  description="Toronto is Ontario's most expensive city to rent in ($4,937 a month). Vaughan is the most expensive to own in ($9,662). Both lists, 19 cities."
+  h1="Most expensive cities in Ontario to live in"
+  eyebrow="Cost of living guide"
+  lede="Toronto tops renting. Vaughan tops owning. Here are both lists, for the 19 Ontario cities we can price end to end."
+  tool={{ href: "/cost-of-living/", label: "Run your own numbers: cost of living by city" }}
+  moreTools={[{ href: "/cost-of-living/compare/", label: "Compare two cities" }, { href: "/cost-of-living/toronto/", label: "Toronto" }, { href: "/cost-of-living/oakville/", label: "Oakville" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/col-expensive.jpg", webp: "/images/guides/col-expensive.webp", alt: "The Toronto skyline and CN Tower across the water at dusk", width: 1600, height: 710, pos: "50% 40%" }}
+  sources={[{ label: "Ontario Financial Information Returns (property tax)", url: "https://efis.fma.csc.gov.on.ca/fir/" }, { label: "Rentals.ca National Rent Report", url: "https://rentals.ca/national-rent-report" }]}
+  sourcesNote="Every figure comes from the live city pages on this site (checked Dec 20, 2026) at the default household. Rent is average asking rent, Nov 2026 for most cities. Owning assumes 20% down, 25 years, 4.39%."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">Toronto is Ontario's most expensive city to rent in, and it is not close: about $4,937 a month ($59,244 a year) for a couple renting a house and running two cars.</p>
+    <p class="om-plain"><span>Oakville is second at $4,741. But Toronto is only the third most expensive place to own. Vaughan tops that list at about $9,662 a month all-in, then Oakville at $9,438, then Toronto at $8,291 — because Vaughan and Oakville house prices ($1,302,000 and $1,244,000 at our defaults) beat Toronto's ($1,103,000), even though Toronto rent is higher. Renting and owning are different lists. Here are both, for the 19 cities we can price end to end.</span></p>
+  </Fragment>
+
+  <BarChart
+    title="Monthly cost: rent vs own, the 10 most expensive cities to rent"
+    summary="Total monthly cost for a couple in a house with two cars, renting and owning, in the ten most expensive Ontario cities to rent. Renting runs from $4,937 a month in Toronto to $4,270 in Kingston. Owning is highest in Vaughan at $9,662 and Oakville at $9,438, above Toronto at $8,291, and lowest in Kingston at $5,905."
+    seriesA="Rent"
+    seriesB="Own"
+    rows={chartRows}
+    caption="Couple, house of about 1,900 sq ft, two cars. Cities in the order of the renting table below. Owning: 20% down, 25 years, 4.39%."
+  />
+
+  <h2>The most expensive 10 to rent</h2>
+  <p>Couple, renting a house, two cars, December 2026 figures:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">The ten most expensive Ontario cities to rent in: monthly and yearly total, and average 2-bedroom rent</caption>
+    <thead><tr><th>City</th><th class="r">Total/mo</th><th class="r">Total/yr</th><th class="r">2-bed rent</th></tr></thead>
+    <tbody>{rent10.map((r) => <tr><td>{r.name}</td><td class="r">{money(r.rentTotal)}</td><td class="r">{money(r.rentTotal * 12)}</td><td class="r">{money(r.rent2bed)}</td></tr>)}</tbody>
+  </table></div>
+  <p>Toronto costs $1,127 a month more than Windsor, the cheapest priced city to rent — $13,524 a year, for the same household, the same house size, the same two cars. Almost all of it is rent: $2,965 for a 2-bedroom in Toronto against $1,851 in Windsor.</p>
+  <p>Two surprises in that table. Barrie costs more than Ottawa and Burlington at this household — its rent is not the highest, but groceries price high there in our data. And Guelph sits above Brampton and Kingston, largely on food prices: its health unit's food basket is the priciest of the 19 cities we can price. Small lines, real money, every month.</p>
+
+  <h2>The most expensive 10 to own</h2>
+  <p>Same couple, same house, same two cars — but buying, with 20% down and a 25-year mortgage at 4.39%. The total adds the mortgage payment, property tax, home insurance and maintenance (1% of the price a year) to everything else on the page:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">The ten most expensive Ontario cities to own in: monthly and yearly total, house price, mortgage and property tax per month</caption>
+    <thead><tr><th>City</th><th class="r">Total/mo</th><th class="r">Total/yr</th><th class="r">House price</th><th class="r">Mortgage/mo</th><th class="r">Tax/mo</th></tr></thead>
+    <tbody>{own10.map((r) => <tr><td>{r.name}</td><td class="r">{money(r.ownTotal)}</td><td class="r">{money(r.ownTotal * 12)}</td><td class="r">{money(r.price)}</td><td class="r">{money(r.mortgage)}</td><td class="r">{money(r.tax)}</td></tr>)}</tbody>
+  </table></div>
+  <p>The owning list is a house-price list. Vaughan's mortgage alone is $5,701 a month — more than the entire monthly cost of renting in Toronto. And the gap between owning in Vaughan and owning in Greater Sudbury, the cheapest city to own at $5,639, is $4,023 a month, or $48,276 a year. The renting gap between most and least expensive is $1,127. Owning stretches every difference.</p>
+  <p>Notice who falls out: Ottawa and Kingston are top-10 expensive to rent and nowhere near it to own — Ottawa is $6,410 owning, Kingston $5,905, third cheapest of the 19. And Hamilton and Oshawa, mid-pack to rent, climb into the owning top 10 on house prices. Where you can afford to rent and where you can afford to buy are different questions with different answers.</p>
+  <p>Owning also costs more a month than renting in all 19 cities — in Vaughan by $5,193 a month. Part of a mortgage payment is principal you keep, and the 20% down payment is not in these totals, so this is a cash-flow comparison, not a wealth one. But the cash flow is real, and in the GTA it is steep.</p>
+
+  <h2>Expensive rent, cheap tax — the owner's flip side</h2>
+  <p>Toronto and Vaughan have two of the lowest property tax rates in Ontario: 0.754% and 0.734%. Look at the tax column, though. Toronto's tax line is $414 a month — lower than Barrie's $527 or Oshawa's $544 — because the rate is low and the assessed value sits on the 2016 base. Vaughan's is $709 despite the lowest rate on the list, because its assessed values are the highest. The rate tells you almost nothing on its own; the bill is rate times assessment, and the mortgage dwarfs both.</p>
+  <p>The reverse trap exists too. Windsor is the cheapest city to rent in and carries a 2.095% property tax rate, yet its tax bill, $354 a month, is the lowest in our owning tables. Cheap rate, expensive bill; expensive rate, cheap bill. Both directions argue for the same thing: price the whole month, not the one line you noticed first.</p>
+
+  <h2>Read this before you move anywhere</h2>
+  <p>Only 19 of our 379 city pages have local rent and home-price data so far. The other 360 pages show every line except rent, and ask you to type your own — so they cannot be ranked yet, and any list that claims to rank every Ontario town on cost is guessing. Both rankings here cover the 19 cities we can actually price.</p>
+  <p>The defaults are a starting point, not your life. Rent is the average asking rent (2-bedroom, Nov 2026 for most cities), not rent paid. The house price is the average sold price for a house, rounded to the nearest $1,000; the mortgage assumes 20% down, 25 years, 4.39%. Property tax is the city's FIR rate on an assessed value worked out from its own filing, on the 2016 base — not today's price. Home and car insurance are Ontario averages from Rates.ca, not quotes for you. Groceries scale by local food-basket prices. Utilities, internet and insurance are typical figures. Every line is editable on the city page — change the household, the home, the cars, or any single line, and the total recalculates. That is the honest way to use these numbers: start here, then make it yours.</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>Most expensive to rent: Toronto $4,937/mo, then Oakville $4,741, at the default household.</li>
+    <li>Most expensive to own: Vaughan $9,662/mo, then Oakville $9,438. Toronto is third, at $8,291.</li>
+    <li>The owning gap between Vaughan and Greater Sudbury is $4,023/mo; the renting gap between Toronto and Windsor is $1,127/mo.</li>
+    <li>Ottawa and Kingston are expensive to rent, cheap to own. Hamilton and Oshawa go the other way.</li>
+    <li>Low property tax rates in Toronto and Vaughan do not make owning cheap; house prices see to that.</li>
+  </ul>
+  <p class="om-help">Siblings: <a href="/cost-of-living/cheapest-places-ontario/">cheapest places to live in Ontario</a> and <a href="/cost-of-living/property-tax-by-city/">Ontario property tax by city</a>.</p>
+</GuideLayout>

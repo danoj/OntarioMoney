@@ -1634,4 +1634,6 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-gcol { max-width: 46rem; }
 .om-guide-main .om-prose { max-width: none; }
 .om-guide-main .om-answer, .om-guide-main .om-chart { margin-inline: 0; }
+/* the short-answer pill hugs its text instead of stretching across the card like an empty input */
+.om-guide-main .om-answer > .om-stamp { justify-self: start; width: fit-content; max-width: 100%; border-radius: 18px; }
 .om-gh h1, .om-gh .lede, .om-gh-meta { max-width: none; }

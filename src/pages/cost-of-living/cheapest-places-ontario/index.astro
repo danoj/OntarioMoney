@@ -1,0 +1,88 @@
+---
+/** Cost-of-living guide 1. Text and figures are from the approved draft (checked Dec 20, 2026); tables and charts are built from the city-page engine (src/lib/col-guides.ts) and pinned to the draft by tests/col-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { cheapestToRent, cheapestToOwn } from "../../../lib/col-guides";
+import { money } from "../../../lib/site";
+
+const rent10 = cheapestToRent();
+const own10 = cheapestToOwn();
+// Own totals for the renting top 10 (Hamilton and Oshawa are in the renting list but not the owning one).
+const chartRows = rent10.map((r) => ({ name: r.name, a: { v: r.rentTotal, label: `${money(r.rentTotal)}/mo` }, b: { v: r.ownTotal, label: `${money(r.ownTotal)}/mo` } }));
+const faqs = [
+  { q: "What is the cheapest place to live in Ontario?", a: "Of the 19 Ontario cities we can price end to end, Windsor is the cheapest to rent, at about $3,810 a month for a couple renting a house and running two cars. Greater Sudbury is the cheapest to own, at about $5,639 a month all-in. Only 19 of our 379 city pages have local rent and home-price data, so no ranking here covers every Ontario town." },
+  { q: "Is it cheaper to rent or buy in Ontario?", a: "Month to month, renting costs less in all 19 cities we can price. The gap is $1,580 a month in Greater Sudbury, the smallest of the 19, and much more in the GTA. Part of a mortgage payment is principal you keep, and the 20% down payment is not in the monthly total, so this is a cash-flow comparison, not a wealth one." },
+  { q: "Why are the rent and own rankings different?", a: "Rent follows asking rents. Owning follows house prices, plus the mortgage and property tax that come with them. Kingston is 10th cheapest to rent and 3rd cheapest to own. Brantford is 3rd to rent and 7th to own. Cheap rent and cheap houses are related, but they are not the same list." },
+  { q: "Which Ontario city is cheap both to rent and to own?", a: "St Catharines. It is second cheapest to rent ($3,865 a month) and second cheapest to own ($5,812 a month) at the default household." },
+  { q: "Why can't you rank all 379 Ontario towns?", a: "Only 19 city pages have local rent and home-price data so far. The other 360 pages show every line except rent and ask you to type your own, so any list that claims to rank every Ontario town on cost is guessing." },
+  { q: "What household do these numbers assume?", a: "A couple in a house of about 1,900 sq ft, running two cars. Owning means 20% down and a 25-year mortgage at 4.39%, plus property tax, home insurance and maintenance at the city pages' defaults. Every line is editable on the city page." },
+];
+---
+<GuideLayout
+  path="/cost-of-living/cheapest-places-ontario/"
+  id="col-cheapest"
+  metaTitle="Cheapest Places to Live in Ontario 2027: Rent and Own"
+  description="Windsor is the cheapest Ontario city to rent ($3,810 a month), Greater Sudbury the cheapest to own ($5,639). The 19 cities we can price."
+  h1="Cheapest places to live in Ontario 2027"
+  eyebrow="Cost of living guide"
+  lede="Renting and owning give two different cheapest lists. Here are both, for the 19 Ontario cities we can price end to end."
+  tool={{ href: "/cost-of-living/", label: "Run your own numbers: cost of living by city" }}
+  moreTools={[{ href: "/cost-of-living/compare/", label: "Compare two cities" }, { href: "/cost-of-living/windsor/", label: "Windsor" }, { href: "/cost-of-living/st-catharines/", label: "St Catharines" }, { href: "/cost-of-living/brantford/", label: "Brantford" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/col-cheapest.jpg", webp: "/images/guides/col-cheapest.webp", alt: "People walking along a small-city downtown street lined with brick storefronts", width: 1600, height: 1067, pos: "50% 62%" }}
+  sources={[{ label: "Ontario Financial Information Returns (property tax)", url: "https://efis.fma.csc.gov.on.ca/fir/" }, { label: "Rentals.ca National Rent Report", url: "https://rentals.ca/national-rent-report" }]}
+  sourcesNote="Every figure comes from the live city pages on this site (checked Dec 20, 2026) at the default household. Rent is average asking rent, Nov 2026 for most cities. Owning assumes 20% down, 25 years, 4.39%."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">Of the 19 Ontario cities we can price end to end, Windsor is the cheapest place to rent in 2027: about $3,810 a month ($45,720 a year) for a couple renting a house and running two cars.</p>
+    <p class="om-plain"><span>St Catharines ($3,865) and Brantford ($3,900) are next. Buying the same house flips the order. Greater Sudbury is the cheapest place to own, at about $5,639 a month all-in, then St Catharines ($5,812), Kingston ($5,905) and London ($5,910). Windsor drops to fifth, at $5,957. Toronto, for comparison, is $4,937 renting and $8,291 owning.</span></p>
+  </Fragment>
+
+  <BarChart
+    title="Monthly cost: rent vs own, the 10 cheapest cities to rent"
+    summary="Total monthly cost for a couple in a house with two cars, renting and owning, in the ten cheapest Ontario cities to rent. Renting runs from $3,810 a month in Windsor to $4,270 in Kingston. Owning runs from $5,957 in Windsor to $7,081 in Hamilton, and is higher than renting in every city."
+    seriesA="Rent"
+    seriesB="Own"
+    rows={chartRows}
+    caption="Couple, house of about 1,900 sq ft, two cars. Cities in the order of the renting table below. Owning: 20% down, 25 years, 4.39%."
+  />
+
+  <h2>The cheapest 10 to rent</h2>
+  <p>Couple, renting a house, two cars, December 2026 figures:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">The ten cheapest Ontario cities to rent in: monthly and yearly total, and average 2-bedroom rent</caption>
+    <thead><tr><th>City</th><th class="r">Total/mo</th><th class="r">Total/yr</th><th class="r">2-bed rent</th></tr></thead>
+    <tbody>{rent10.map((r) => <tr><td>{r.name}</td><td class="r">{money(r.rentTotal)}</td><td class="r">{money(r.rentTotal * 12)}</td><td class="r">{money(r.rent2bed)}</td></tr>)}</tbody>
+  </table></div>
+  <p>That ranking is mostly a rent ranking. Windsor's average 2-bedroom asking rent is $1,851; Toronto's is $2,965 — a $1,114 gap that explains almost all of the $1,127-a-month difference in their totals. Groceries, gas and utilities move the total by tens of dollars. Rent moves it by hundreds.</p>
+  <p>Notice Hamilton and Kitchener: Hamilton's rent is $10 higher, but its total is $2 lower, because groceries and gas price a little cheaper there in our data. At this level of detail, treat anything within about $50 a month as a tie. The ranking is a starting point, not a verdict.</p>
+
+  <h2>The cheapest 10 to own</h2>
+  <p>Same couple, same house, same two cars — but buying, with 20% down and a 25-year mortgage at 4.39%. The total adds the mortgage payment, property tax, home insurance and maintenance (1% of the price a year) to everything else on the page:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">The ten cheapest Ontario cities to own in: monthly and yearly total, house price, mortgage and property tax per month</caption>
+    <thead><tr><th>City</th><th class="r">Total/mo</th><th class="r">Total/yr</th><th class="r">House price</th><th class="r">Mortgage/mo</th><th class="r">Tax/mo</th></tr></thead>
+    <tbody>{own10.map((r) => <tr><td>{r.name}</td><td class="r">{money(r.ownTotal)}</td><td class="r">{money(r.ownTotal * 12)}</td><td class="r">{money(r.price)}</td><td class="r">{money(r.mortgage)}</td><td class="r">{money(r.tax)}</td></tr>)}</tbody>
+  </table></div>
+  <p>Two things jump out. First, owning costs more a month than renting everywhere on this list — by $1,580 a month in Greater Sudbury, the smallest gap of the 19, and by far more in the GTA. That is not the whole story, because part of a mortgage payment is principal you keep, and the 20% down payment is not in the monthly total at all. But if cash flow is the question, renting wins the month in every city we can price.</p>
+  <p>Second, the order shuffles. Kingston is 10th cheapest to rent and 3rd cheapest to own. Brantford is 3rd to rent and 7th to own. Oshawa and Hamilton make the renting top 10 and miss the owning one entirely. Cheap rent and cheap houses are related, but they are not the same list.</p>
+
+  <h2>Cheap rent, expensive everything else?</h2>
+  <p>Windsor is the interesting case. It has the cheapest rent on the list and one of the highest property tax rates in Ontario — 2.095% — yet its tax line is the lowest in the owning table, $354 a month, because the rate applies to a low assessed value (2016 base, like every Ontario tax bill). A high rate on a cheap house can still be a small bill. What pushes Windsor to fifth for owners is the house price, not the tax rate.</p>
+  <p>Greater Sudbury is the other lesson. Rent is mid-pack at $2,100, but the house price is the lowest of the 19, which is why it wins the owning list outright. Its groceries price highest among the cheap ten in our data and its gas cheapest — northern prices do not move together, which is why a single "cost of living index" number misleads.</p>
+  <p>St Catharines is the quiet all-rounder: second cheapest to rent, second cheapest to own. If you want one city that is cheap both ways, that is the answer our data gives.</p>
+
+  <h2>Read this before you move anywhere</h2>
+  <p>Only 19 of our 379 city pages have local rent and home-price data so far. The other 360 pages show every line except rent, and ask you to type your own — so they cannot be ranked yet, and any list that claims to rank every Ontario town on cost is guessing. Both rankings here cover the 19 cities we can actually price.</p>
+  <p>The defaults are a starting point, not your life. Rent is the average asking rent (2-bedroom, Nov 2026 for most cities), not rent paid. The house price is the average sold price for a house, rounded to the nearest $1,000; the mortgage assumes 20% down, 25 years, 4.39%. Property tax is the city's FIR rate on an assessed value worked out from its own filing, on the 2016 base — not today's price. Home and car insurance are Ontario averages from Rates.ca, not quotes for you. Groceries scale by local food-basket prices. Utilities, internet and insurance are typical figures. Every line is editable on the city page — change the household, the home, the cars, or any single line, and the total recalculates. That is the honest way to use these numbers: start here, then make it yours.</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>Cheapest to rent: Windsor, $3,810/mo at the default household. Then St Catharines and Brantford.</li>
+    <li>Cheapest to own: Greater Sudbury, $5,639/mo all-in. Then St Catharines, Kingston and London. Windsor is fifth.</li>
+    <li>St Catharines is second on both lists — cheap either way.</li>
+    <li>Owning costs more a month than renting in all 19 cities, before counting the principal you keep or the down payment you need.</li>
+    <li>Only 19 cities can be ranked honestly today; the other 360 pages need your own rent typed in.</li>
+  </ul>
+  <p class="om-help">Siblings: <a href="/cost-of-living/most-expensive-cities-ontario/">most expensive Ontario cities</a> and <a href="/cost-of-living/property-tax-by-city/">Ontario property tax by city</a>.</p>
+</GuideLayout>

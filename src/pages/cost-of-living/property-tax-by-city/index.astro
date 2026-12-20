@@ -1,0 +1,91 @@
+---
+/** Cost-of-living guide 3. Text and figures are from the approved draft (rates checked Dec 20, 2026, FIR 2025 for most cities); the table and charts are built from the city-page engine (src/lib/col-guides.ts) and pinned to the draft by tests/col-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { bigCityTax } from "../../../lib/col-guides";
+import { money } from "../../../lib/site";
+
+const rows = bigCityTax(); // sorted by rate, low to high
+const rate = (r: number) => (r * 100).toFixed(3) + "%";
+const rateRows = rows.map((r) => ({ name: r.name, a: { v: r.rate, label: rate(r.rate) } }));
+const pairRows = rows.map((r) => ({
+  name: r.name,
+  note: r.illustrative === null ? "no price data" : undefined,
+  a: { v: r.tax400, label: money(r.tax400) },
+  ...(r.illustrative === null ? {} : { b: { v: r.illustrative, label: money(r.illustrative) } }),
+}));
+const faqs = [
+  { q: "What is the property tax rate in Ontario?", a: "It depends on the municipality. Residential rates range from 0.585% in Seguin to 7.058% in Manitouwadge, and the median across the 379 municipalities we cover is about 1.414%. Toronto's rate is 0.754% and Windsor's is 2.095%." },
+  { q: "How is Ontario property tax calculated?", a: "Tax is the rate times the assessed value. Assessed values are based on January 1, 2016, which is still the base today because Ontario has not reassessed since. A low rate on a high assessment can cost more than a high rate on a low one." },
+  { q: "Why does Windsor have a higher rate but a smaller bill than Toronto?", a: "Rates only tell half the story. The average-sized house in Windsor is assessed at about $202,826 and pays about $4,250 a year. Toronto's is assessed at about $658,839 and pays about $4,968. The city with nearly triple the rate has the smaller actual bill." },
+  { q: "What does the \"rate × average house price\" column mean?", a: "It is the rate multiplied by today's average house price, an illustrative upper bound. Nobody pays that. Tax is rate times assessed value, and assessed values are frozen at 2016. Read the column as how much the 2016 freeze is worth, not as a bill anyone receives." },
+  { q: "Where do these rates come from?", a: "Each rate comes from the municipality's own Financial Information Return (FIR) filed with the province: 2025 for most of the 379 municipalities we cover, 2024 where that is the latest filed. All levies are included: municipal, upper-tier where there is one, and the education levy." },
+  { q: "Where do I find my own property tax bill?", a: "On your tax notice. On the city pages you can type your actual assessed value in and watch the tax line move." },
+];
+---
+<GuideLayout
+  path="/cost-of-living/property-tax-by-city/"
+  id="col-proptax"
+  metaTitle="Ontario Property Tax by City: Rates Compared (2027)"
+  description="Ontario property tax rates run from 0.585% to 7.058%. Big cities compared, with tax on a $400,000 assessed home and why the rate alone misleads."
+  h1="Ontario property tax by city"
+  eyebrow="Cost of living guide"
+  lede="The rate is only half the bill. Here are the big cities side by side, and why a high rate can still mean a small bill."
+  tool={{ href: "/cost-of-living/", label: "Run your own numbers: cost of living by city" }}
+  moreTools={[{ href: "/cost-of-living/methodology/", label: "How the city pages work" }, { href: "/cost-of-living/compare/", label: "Compare two cities" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/col-proptax.jpg", webp: "/images/guides/col-proptax.webp", alt: "A brick and stone house with a double garage on a suburban street in autumn", width: 1600, height: 1067, pos: "50% 60%" }}
+  sources={[{ label: "Ontario Financial Information Returns (property tax rates)", url: "https://efis.fma.csc.gov.on.ca/fir/" }, { label: "Ontario, property assessment and taxes", url: "https://www.ontario.ca/page/property-tax" }]}
+  sourcesNote="Rates come from each municipality's Financial Information Return filed with the province (FIR 2025 for most cities, FIR 2024 for a few), through the live city pages on this site. Average house prices are typical sold prices on the same pages, Nov 2026."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">Ontario residential property tax rates range from 0.585% in Seguin to 7.058% in Manitouwadge — a twelvefold spread.</p>
+    <p class="om-plain"><span>The median municipality sits at about 1.414%. Toronto's rate is 0.754%, one of the lowest in the province. Windsor's is 2.095%.</span></p>
+    <p class="om-plain"><span>But the rate is only half the bill. Tax is rate times assessed value, and assessed values are based on January 1, 2016 — still the base today. A low rate on a high assessment can cost more than a high rate on a low one. That is why every city page shows both: the rate, and the tax on a standard $400,000 assessed home so you can compare like for like.</span></p>
+  </Fragment>
+
+  <BarChart
+    title="Property tax rate, big cities, lowest to highest"
+    summary="Residential property tax rate for 19 big Ontario cities, lowest to highest: Markham 0.700%, Vaughan 0.734% and Toronto 0.754% are lowest, and Greater Sudbury 1.756%, Thunder Bay 1.834% and Windsor 2.095% are highest."
+    seriesA="Residential rate"
+    rows={rateRows}
+    caption="All levies included (municipal, upper-tier and education). FIR 2025 for most cities, FIR 2024 for a few. The table below has the same cities."
+  />
+
+  <h2>Big cities, side by side</h2>
+  <p>Residential rate, all levies included, the yearly tax on a $400,000 assessed value, and — for scale — what that rate would produce on the city's average house price today:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Property tax rate, tax on a $400,000 assessed home, average house price and rate times average house price, 19 big Ontario cities</caption>
+    <thead><tr><th>City</th><th class="r">Rate</th><th class="r">Tax on $400,000<br>assessed</th><th class="r">Average<br>house price</th><th class="r">Rate × average<br>house price</th></tr></thead>
+    <tbody>{rows.map((r) => <tr><td>{r.name}</td><td class="r">{rate(r.rate)}</td><td class="r">{money(r.tax400)}</td><td class="r">{r.price === null ? "—" : money(r.price)}</td><td class="r">{r.illustrative === null ? "—" : money(r.illustrative)}</td></tr>)}</tbody>
+  </table></div>
+  <p>Average house price is the typical house sold price on each city page, Nov 2026, rounded to the nearest $1,000. Markham and Thunder Bay don't have local home-price data on their pages yet, so no price is shown for them. The last column needs a warning label, so here it is: <strong>nobody pays that.</strong> Tax is rate times <em>assessed</em> value, and assessed values are frozen at what MPAC said the home was worth on January 1, 2016 — Ontario has not reassessed since. Multiplying today's rate by today's market price gives an illustrative upper bound: roughly what the bill would look like if assessments were updated to current prices and rates stayed put, which they would not — a reassessment that raised every assessment would let councils cut the rate and raise the same money. Read the column as "how much the 2016 freeze is worth," not as a bill anyone receives.</p>
+  <p>Same assessed home, and the Windsor bill is $5,365 a year more than Toronto's. That does not mean Windsor homeowners pay more — their assessed values are far lower. On the city pages, the average-sized house in Windsor is assessed at about $202,826 and pays about $4,250 a year; Toronto's is assessed at about $658,839 and pays about $4,968. So the city with nearly triple the rate has the smaller actual bill. And if both were taxed on today's average house price instead of the 2016 assessment, Windsor's would jump to about $14,016 and Toronto's to about $8,317 — the freeze is worth more, in dollars, where prices and rates are both high. It means the rate alone tells you almost nothing until you know the assessment it multiplies.</p>
+
+  <BarChart
+    title="Tax on a $400,000 assessed home vs rate × average house price"
+    summary="Two bars per city where we have an average house price. The first bar is the yearly tax on a $400,000 assessed home. The second is the rate times today's average house price, which is illustrative only: nobody pays it. For Windsor the first bar is $8,381 and the second $14,016. For Toronto the first is $3,016 and the second $8,317. Markham and Thunder Bay have no average house price, so they show the first bar only."
+    seriesA="Tax on $400,000 assessed"
+    seriesB="Rate × average house price (illustrative)"
+    rows={pairRows}
+    caption="Nobody pays the second bar. Tax is rate times assessed value, and assessments are frozen at 2016. The second bar is rate times today's average house price, shown only to size what the freeze is worth. Markham and Thunder Bay have no price data, so they have no second bar."
+  />
+
+  <h2>The extremes, and why they mislead</h2>
+  <p>Lowest rates in the province: Seguin 0.585%, The Archipelago 0.594%, Lake of the Woods 0.687%, Muskoka Lakes 0.693%, Markham 0.700%. Cottage country dominates the low end — high assessed values spread across few year-round services. A Muskoka Lakes home assessed at the local average pays over $10,000 a year despite that low-looking rate.</p>
+  <p>Highest rates: Manitouwadge 7.058%, Hornepayne 5.473%, Schreiber 5.241%, Red Rock 4.400%, White River 4.047%. Small northern municipalities, where a tiny assessment base has to fund the same roads and water systems. Their average assessed values are under $100,000, so the actual bills land in the same few-thousand range as everywhere else. Rate high, bill ordinary.</p>
+  <p>This is the whole lesson of the page: never compare rates without assessments, and never compare bills without asking what services they buy.</p>
+
+  <h2>Where the numbers come from</h2>
+  <p>Each rate comes from the municipality's own Financial Information Return (FIR) filed with the province — 2025 for most of the 379 municipalities we cover, 2024 where that is the latest filed. All levies are included: municipal, upper-tier where there is one, and the 0.153% education levy. Assessed values are MPAC's, based on January 1, 2016, because Ontario has not reassessed since. Your own bill is on your tax notice; the city pages let you type your actual assessed value in and see the tax line move.</p>
+  <p>One more caution: insurance and maintenance on the buying side of the city pages are Ontario averages and typical percentages, not quotes. Property tax is the line we can pin to a filed document. The rest, edit to match your life.</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>Rates span 0.585% (Seguin) to 7.058% (Manitouwadge); median about 1.414% across 379 municipalities.</li>
+    <li>Toronto 0.754% is among the lowest; Windsor 2.095% among the highest of the big cities.</li>
+    <li>Tax = rate × assessed value (2016 base). Compare both numbers or compare nothing. Rate × today's average house price is an upper-bound illustration, not a bill: Windsor $14,016 on paper, about $4,250 in fact; Toronto $8,317 on paper, about $4,968 in fact.</li>
+    <li>Source: each municipality's Financial Information Return, FIR 2025 for most cities.</li>
+  </ul>
+  <p class="om-help">Siblings: <a href="/cost-of-living/cheapest-places-ontario/">cheapest places to live in Ontario</a> and <a href="/cost-of-living/most-expensive-cities-ontario/">most expensive Ontario cities</a>.</p>
+</GuideLayout>
