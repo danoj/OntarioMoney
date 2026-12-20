@@ -15,7 +15,7 @@ export const guides: Guide[] = [
     blurb: "The refund rate decides it, not a percentage of pay. What $5,000, $10,000 and $30,000 get back.", tools: ["rrsp-refund", "rrsp-tfsa"] },
   { id: "rrsp-deadline", href: "/rrsp/deadline-2027-first-60-days/", title: "RRSP deadline 2027: the first 60 days explained", short: "RRSP deadline 2027",
     blurb: "March 1, 2027 is the date. What counts for 2026, and the receipt trap.", tools: ["rrsp-refund"] },
-  { id: "rrsp-vs-tfsa", href: "/rrsp/rrsp-vs-tfsa/", title: "RRSP vs TFSA at $60k, $100k and $150k", short: "RRSP vs TFSA by salary",
+  { id: "rrsp-vs-tfsa", href: "/rrsp/rrsp-vs-tfsa/", title: "RRSP vs TFSA at $60k, $100k and $150k salary", short: "RRSP vs TFSA by salary",
     blurb: "Which account goes first at three salaries, and why the refund rate decides it.", tools: ["rrsp-refund", "rrsp-tfsa"] },
 ];
 
