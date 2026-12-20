@@ -1,0 +1,76 @@
+---
+/** Baby guide 3. Text from the approved draft (Dec 20, 2026). The chart and table come from the CCB/OCB engine (src/lib/baby-guides.ts). One draft claim was made exact: the Ontario Child Benefit ends near $48,900 for one child and $70,900 for two. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { CCB_INCOMES, ccbRow } from "../../../lib/baby-guides";
+import { money } from "../../../lib/site";
+
+const rows = CCB_INCOMES.map((i) => ccbRow(i));
+const faqs = [
+  { q: "How much is the Canada Child Benefit in 2026?", a: "From July 2026 to June 2027, the most is $8,157 a year ($679.75 a month) for a child under 6 and $6,883 a year ($573.58 a month) for a child 6 to 17. It starts to shrink when family net income passes $38,237." },
+  { q: "How is the CCB calculated?", a: "From last year's adjusted family net income, the number of children and their ages. Income over $38,237 reduces the benefit by 7% of the extra income for one child, and over $82,847 by a smaller 3.2% (plus a flat $3,123). The CRA recalculates it every July from your latest tax return." },
+  { q: "Is the Ontario Child Benefit paid separately?", a: "No. If you get the CCB and qualify, the Ontario Child Benefit comes in the same monthly payment, with no separate application. It is up to $146.66 a month per child, reduced by 8% of family income over $26,865." },
+  { q: "When does my CCB change?", a: "Every July, when the CRA recalculates it from your latest return and adjusts the amounts for inflation. It can also change when your family situation changes, so tell the CRA." },
+  { q: "Is the CCB taxable?", a: "No. The CCB and the Ontario Child Benefit are tax-free and do not count as income." },
+];
+---
+<GuideLayout
+  path="/baby/canada-child-benefit-explained-ontario/"
+  id="baby-ccb"
+  metaTitle="Canada Child Benefit Explained for Ontario Families"
+  description="The CCB is tax-free money every month, up to $679.75 for a child under 6, plus the Ontario Child Benefit. How it shrinks with income, and why July matters."
+  h1="Canada Child Benefit explained for Ontario families"
+  eyebrow="Baby guide"
+  lede="Tax-free money every month for each child under 18, with Ontario's own benefit in the same payment. Here is what it pays at seven family incomes."
+  tool={{ href: "/canada-child-benefit/", label: "Run your own numbers: Canada Child Benefit calculator" }}
+  moreTools={[{ href: "/baby-first-year-costs/", label: "First-year baby costs" }, { href: "/parental-leave-planner/", label: "Parental leave planner" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/baby-ccb.jpg", webp: "/images/guides/baby-ccb.webp", alt: "A smiling newborn baby lying on their tummy on a white bed, looking at the camera", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[{ label: "CRA: Canada Child Benefit, how much you can get", url: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html" }, { label: "CRA: Ontario Child Benefit", url: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-ontario.html" }]}
+  sourcesNote="Amounts are for July 2026 to June 2027, based on 2025 family income. The chart and table are worked out by the Canada Child Benefit calculator on this site for one child under 6. The CCB changes each July."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">The Canada Child Benefit is tax-free money every month for each child under 18, and Ontario adds its own benefit in the same payment. At our calculator's default, $85,000 of family income and one child under 6, it is $414 a month.</p>
+    <p class="om-plain"><span>From July 2026 to June 2027 the maximum is $8,157 a year ($679.75 a month) for a child under 6 and $6,883 a year ($573.58 a month) for a child 6 to 17. It starts shrinking when family net income passes $38,237: for one child, by 7 cents for every dollar over. Past $82,847 it keeps shrinking, but more slowly, by 3.2 cents for every dollar over. The Ontario Child Benefit is gone by about $48,900 for one child, so for most families the CCB is the whole payment.</span></p>
+  </Fragment>
+
+  <div class="om-note warn" style="margin-top:var(--sp-5)"><span class="ic" aria-hidden="true">!</span><span>These are examples for one child under 6, not a ranking and not your payment. Your amount uses last year's family income, the number of children and their ages. The Ontario Child Benefit is gone by about $48,900 for one child, so the higher incomes below are CCB only.</span></div>
+
+  <BarChart
+    title="Monthly CCB plus Ontario Child Benefit, by family income"
+    subtitle="One child under 6, July 2026 to June 2027."
+    seriesA="CCB + OCB a month"
+    rows={rows.map((r) => ({ name: `${money(r.afni)} family income`, a: { v: r.total, label: `${money(r.total, 2)} a month` } }))}
+    summary={`Monthly Canada Child Benefit plus Ontario Child Benefit for one child under 6. It is ${money(rows[0].total, 2)} a month at ${money(rows[0].afni)} of family income and falls to ${money(rows[rows.length - 1].total, 2)} a month at ${money(rows[rows.length - 1].afni)}.`}
+    caption="Seven example incomes, not a ranking of anything. Same figures as the table below."
+  />
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Monthly Canada Child Benefit and Ontario Child Benefit for one child under 6 at seven family incomes</caption>
+    <thead><tr><th>Family income</th><th class="r">CCB a month</th><th class="r">OCB a month</th><th class="r">Total a month</th><th class="r">Total a year</th></tr></thead>
+    <tbody>{rows.map((r) => <tr><td>{money(r.afni)}</td><td class="r">{money(r.ccb, 2)}</td><td class="r">{money(r.ocb, 2)}</td><td class="r">{money(r.total, 2)}</td><td class="r">{money(r.total * 12)}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>How it's calculated</h2>
+  <p>The reduction rates depend on the number of children. Each rate applies to family income above the threshold:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Canada Child Benefit reduction rates by number of children, July 2026 to June 2027</caption>
+    <thead><tr><th>Children</th><th class="r">$38,237 to $82,847</th><th class="r">Over $82,847</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="r">7%</td><td class="r">$3,123 + 3.2%</td></tr>
+      <tr><td>2</td><td class="r">13.5%</td><td class="r">$6,022 + 5.7%</td></tr>
+      <tr><td>3</td><td class="r">19%</td><td class="r">$8,476 + 8%</td></tr>
+      <tr><td>4 or more</td><td class="r">23%</td><td class="r">$10,260 + 9.5%</td></tr>
+    </tbody>
+  </table></div>
+  <p>The rate drops past $82,847 because the flat amount in the second column already holds everything taken off up to there. For one child that is 7% of $44,610, or $3,123. Worked example, one child under 6 at $85,000: $8,157 less ($3,123 + 3.2% of $2,153, which is $69) leaves $4,965 a year, or $414 a month.</p>
+  <p>Last year's adjusted family net income, the number of children, and their ages. That's it. The CRA recalculates every July from your latest tax return, adjusted for inflation, so file on time, both of you, even on leave with little income. A late return can pause the payments.</p>
+  <p>Because it is based on last year, the year you go on leave can still pay at your working income's rate, and the following July can jump. Plan for the step, not the average. The <a href="/parental-leave-planner/">parental leave planner</a> shows it month by month.</p>
+
+  <h2>The Ontario part</h2>
+  <p>The Ontario Child Benefit rides along in the same monthly payment, with no separate application: up to $146.66 a month per child, reduced by 8% of family income over $26,865. That runs out near $48,900 for one child and $70,900 for two. Families above that get little or no OCB. The calculator shows the CCB and OCB together because that is how they arrive.</p>
+
+  <h2>What it isn't</h2>
+  <p>It is not taxable and does not count as income. It does not include the child disability benefit. And it changes when your family situation changes, not just every July, so tell the CRA when it does.</p>
+  <p>See <a href="/baby/how-much-does-a-baby-cost-ontario/">how much a baby costs in Ontario</a> for what this money is set against, and <a href="/baby/ei-parental-standard-vs-extended/">EI standard vs extended</a> for the leave income that arrives alongside it.</p>
+  <p class="om-help">Related guides: <a href="/baby/how-much-does-a-baby-cost-ontario/">how much a baby costs in Ontario</a> and <a href="/baby/ei-parental-standard-vs-extended/">EI parental, standard vs extended</a>.</p>
+</GuideLayout>

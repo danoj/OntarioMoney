@@ -2,6 +2,7 @@
 import { eiLeave } from "../../lib/calc/baby";
 import Base from "../../layouts/Base.astro";
 import BabyNext from "../../components/BabyNext.astro";
+import GuideLinks from "../../components/GuideLinks.astro";
 import b from "../../../data/benefits-2026.json";
 import { formatDate, money } from "../../lib/site";
 const E = b.ei, C = b.ccb, O = b.ocb, K = b.childcare;
@@ -99,6 +100,8 @@ const jsonLd = [
           <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
           <span class="om-help" id="shareMsg" role="status"></span>
         </div>
+
+        <GuideLinks tool="ei" />
 
         <BabyNext skip="/ei-parental-benefits/" />
       </div>
