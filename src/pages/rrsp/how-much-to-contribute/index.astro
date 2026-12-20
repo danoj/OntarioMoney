@@ -1,0 +1,88 @@
+---
+/** Guide 1 (RRSP batch): how much to contribute. Text and figures are from the approved draft; every figure is from the RRSP refund calculator's published table (2026 rates, checked Dec 3, 2026). */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import { CRA_LIMITS_URL } from "../../../lib/guides";
+
+const limits = { label: "CRA, RRSP and TFSA limits and the year's maximum pensionable earnings", url: CRA_LIMITS_URL };
+const rows: [string, string, string, string, string, string, string][] = [
+  ["$50,000", "$1,102.50", "22.1%", "$2,055.00", "20.5%", "$6,273.31", "20.9%"],
+  ["$60,000", "$1,216.78", "24.3%", "$2,191.59", "21.9%", "$6,301.59", "21.0%"],
+  ["$80,000", "$1,482.50", "29.6%", "$3,115.00", "31.1%", "$8,233.21", "27.4%"],
+  ["$100,000", "$1,508.30", "30.2%", "$2,990.80", "29.9%", "$9,070.80", "30.2%"],
+  ["$120,000", "$1,994.52", "39.9%", "$3,689.12", "36.9%", "$9,854.16", "32.8%"],
+  ["$150,000", "$2,170.48", "43.4%", "$4,340.96", "43.4%", "$13,022.88", "43.4%"],
+];
+const faqs = [
+  { q: "How much should I contribute to my RRSP each year?", a: "There is no magic number. Contribute enough to use your top tax bracket, and think twice about the dollars below it. Run your salary through the RRSP tax refund calculator, look at what the first $5,000 gets back, then what the next $5,000 gets back." },
+  { q: "Is 18% of my pay the right RRSP amount?", a: "No. 18% of last year's earned income, up to the dollar limit, is how your room is worked out, not how much you should contribute. Your exact room is on your Notice of Assessment and in CRA My Account, especially if you have a workplace pension." },
+  { q: "Is an RRSP refund taxed again?", a: "No. The refund is tax you already paid, returned. What you've deferred is the tax on the money inside the RRSP, which is taxed as income when it comes out." },
+  { q: "Do I have to claim my RRSP deduction this year?", a: "No. Contributing and claiming are two separate decisions. There is no time limit on carrying an unused deduction forward, but your refund waits too." },
+  { q: "What happens if I over-contribute to my RRSP?", a: "You can go over your limit by $2,000 over your lifetime with no penalty, but you can't deduct that $2,000 until you have room. Above that, CRA charges 1% a month on the excess." },
+  { q: "Should I fill my TFSA or my RRSP first?", a: "If your refund rate is in the low 20s, you expect a similar bracket in retirement and you have TFSA room, the TFSA usually goes first. If your refund rate is 30% or more, the RRSP is doing real work, especially if you invest the refund." },
+];
+---
+<GuideLayout
+  path="/rrsp/how-much-to-contribute/"
+  id="rrsp-how-much"
+  metaTitle="How Much RRSP Should I Contribute? Ontario 2026"
+  description="How much RRSP should you contribute in Ontario? $5,000 gets back $1,103 at a $50,000 salary and $2,170 at $150,000. Why the refund rate decides it."
+  h1="How much RRSP should I contribute?"
+  eyebrow="RRSP guide"
+  lede="There is no magic number. The refund rate is the number that matters, and it changes with your salary. Here is how to find yours."
+  tool={{ href: "/rrsp-tax-refund-calculator/", label: "Run your own numbers: RRSP tax refund calculator" }}
+  moreTools={[{ href: "/rrsp-vs-tfsa/", label: "RRSP vs TFSA calculator" }, { href: "/fhsa-room/", label: "FHSA calculator" }]}
+  faqs={faqs}
+  sources={[limits]}
+  sourcesNote="Every figure comes from the RRSP tax refund calculator's own published table and worked example (employment income only, no other deductions)."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">There is no magic number. Contribute enough to use your top tax bracket, and think twice about the dollars below it.</p>
+    <p class="om-plain"><span>In Ontario in 2026, a $5,000 RRSP contribution gets back $1,103 at a $50,000 salary (22.1%), $1,483 at $70,000–$90,000 (29.6%), and $2,170 at $150,000 (43.4%). Same $5,000. Very different deal.</span></p>
+    <p class="om-plain"><span>If your refund rate is in the low 20s and you still have TFSA room, the TFSA usually wins. If it is 30% or more, the RRSP is doing real work, especially if you invest the refund instead of spending it.</span></p>
+  </Fragment>
+
+  <h2>The refund rate is the number that matters</h2>
+  <p>People ask "how much should I put in?" as if the answer were a percentage of pay. It isn't. The answer depends on what each dollar gets back.</p>
+  <p>An RRSP contribution is a deduction, not a credit. It comes off your top bracket first, so the first dollars you contribute save the most tax. Push the contribution far enough and it crosses into the next bracket down, where each extra dollar saves less.</p>
+  <p>You can see it at a $60,000 salary. The first $5,000 gets back $1,216.78, which is 24.3%. A $10,000 contribution gets back $2,191.59, which sounds better until you do the division: 21.9%. The second $5,000 only saved $974.81. Those dollars crossed into a lower bracket.</p>
+  <p>That doesn't make the second $5,000 wrong. It makes it a different decision from the first $5,000, and it should be made on purpose.</p>
+
+  <h2>What $5,000, $10,000 and $30,000 get back</h2>
+  <p class="om-help">Ontario, 2026, employment income only.</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">RRSP refund by salary for $5,000, $10,000 and $30,000 contributions, Ontario 2026</caption>
+    <thead><tr><th>Salary</th><th class="r">$5,000 RRSP refund</th><th class="r">Rate</th><th class="r">$10,000 RRSP refund</th><th class="r">Rate</th><th class="r">$30,000 RRSP refund</th><th class="r">Rate</th></tr></thead>
+    <tbody>{rows.map((r) => <tr>{r.map((c, i) => <td class={i > 0 ? "r" : undefined}>{c}</td>)}</tr>)}</tbody>
+  </table></div>
+  <p>Two things jump out. At $150,000 the rate doesn't move: $5,000 or $30,000, every dollar saves 43.4%, because none of it crosses a bracket. At $60,000 a big contribution mostly buys low-rate dollars.</p>
+  <p>Ontario also has steps that aren't brackets. The Health Premium and the surtax mean a dollar can occasionally save more than the bracket rate suggests. That's why the $80,000 row shows 31.1% on $10,000. The calculator shows each slice; a rule of thumb never will.</p>
+
+  <h2>A worked example</h2>
+  <p>$75,000 salary, $8,000 contribution. Tax without the contribution: $12,704.65. With it: $10,182.65. Refund: $2,522.00, or 31.52% of what went in. The real cost of that $8,000, after the refund, is $5,478.</p>
+  <p>That last number is the one to budget with. If you can afford $5,478 and you have the room, you can afford an $8,000 contribution, as long as you can carry the full $8,000 until the refund lands after you file.</p>
+
+  <h2>When the TFSA should go first</h2>
+  <p>Here's my rule. If your refund rate is in the low 20s, you expect to be in a similar bracket in retirement, and you have TFSA room, use the TFSA. You give up a 22% refund today for tax-free withdrawals and flexibility later, and you keep the RRSP room for a year when you earn more.</p>
+  <p>The RRSP pulls ahead when the gap is wide: 40% back now, taxed at 25% or 30% on the way out. It also pulls ahead if the refund gets invested. A refund spent on a holiday is just a discount on saving. A refund put into the TFSA or back into the RRSP is the part that compounds. Compare the two on your own numbers in the <a href="/rrsp-vs-tfsa/">RRSP vs TFSA calculator</a>, or read <a href="/rrsp/rrsp-vs-tfsa/">RRSP vs TFSA at $60k, $100k and $150k salary</a>.</p>
+
+  <h2>Buying your first home?</h2>
+  <p>The FHSA beats both for that money: deductible going in like an RRSP, tax-free coming out for the home. Check your room with the <a href="/fhsa-room/">FHSA calculator</a>.</p>
+
+  <h2>You don't have to claim it this year</h2>
+  <p>Contributing and claiming are two separate decisions. You can put money in now, let it grow sheltered, and claim the deduction in a later, higher-income year. There is no time limit on carrying an unused deduction forward.</p>
+  <p>The cost of waiting is real, though: your refund waits too. Saving a deduction for a bracket you might reach in five years, while giving up a 30% refund today, is usually a bad trade. Saving it because a promotion or a return from parental leave lands next year is a good one.</p>
+
+  <h2>Room, deadline, and the traps</h2>
+  <p>Your new room each year is 18% of last year's earned income, up to the dollar limit ($33,810 for 2026), minus any pension adjustment, plus room you didn't use. Your exact number is on your Notice of Assessment and in CRA My Account. Use that number, not 18% of your pay, especially if you have a workplace pension.</p>
+  <p>For the 2026 tax year, contributions made by <strong>Mar 1, 2027</strong>, the 60th day of 2027, can be claimed on your 2026 return, or saved for later. The <a href="/rrsp/deadline-2027-first-60-days/">RRSP deadline guide</a> has the details.</p>
+  <p>Three traps worth naming:</p>
+  <ul>
+    <li><strong>Over-contributing.</strong> You can go over your limit by $2,000 over your lifetime with no penalty, but you can't deduct that $2,000 until you have room. Above that, CRA charges 1% a month on the excess.</li>
+    <li><strong>Calling the refund free money.</strong> It isn't, and it also isn't taxed again. The refund is tax you already paid, returned. What you've deferred is the tax on the money inside the RRSP, which is taxed as income when it comes out.</li>
+    <li><strong>Borrowing without doing the maths.</strong> A short RRSP loan repaid by the refund can work. The interest is not tax-deductible, so compare the interest cost against what the extra sheltered growth is worth, and only borrow what you're sure the refund will repay.</li>
+  </ul>
+
+  <h2>So, how much?</h2>
+  <p>Start with the rate, not the amount. Run your salary through the calculator, look at what the first $5,000 gets back, then what the next $5,000 gets back. Contribute through the dollars that pay you well. Pause at the bracket crossing and ask whether the TFSA, the FHSA, or a high-interest balance deserves the rest.</p>
+  <p>That's the whole method. The number falls out of it.</p>
+</GuideLayout>

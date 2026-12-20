@@ -36,6 +36,7 @@ const jsonLd = [
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
 ];
 const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
+import GuideLinks from "../../components/GuideLinks.astro";
 ---
 <Base
   title={`RRSP vs TFSA in Ontario ${R.taxYear}: Which Wins After Tax?`}
@@ -187,6 +188,7 @@ const winnerName = r.winner === "tfsa" ? "TFSA" : "RRSP";
         {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
       </div>
     </article>
+    <GuideLinks tool="rrsp-tfsa" />
   </main>
 </Base>
 

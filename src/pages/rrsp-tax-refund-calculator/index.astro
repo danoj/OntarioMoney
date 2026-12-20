@@ -71,6 +71,7 @@ const steps = [
   ["Ontario Health Premium", wBefore.provincial.healthPremium, wAfter.provincial.healthPremium],
   ["Total income tax", wBefore.incomeTax, wAfter.incomeTax],
 ] as [string, number, number][];
+import GuideLinks from "../../components/GuideLinks.astro";
 ---
 <Base
   title={`RRSP Tax Refund Calculator Ontario ${YEAR}: What You Get Back`}
@@ -295,6 +296,7 @@ const steps = [
       <h2>Sources</h2>
       <p class="om-help"><a href={rates.sources.limits.url} rel="noopener" target="_blank">CRA, MP, DPSP, RRSP and TFSA limits and the year's maximum pensionable earnings</a>; <a href={(rates.sources as any).hbp.url} rel="noopener" target="_blank">CRA, Home Buyers' Plan</a>; <a href={rates.sources.fhsa.url} rel="noopener" target="_blank">CRA, FHSA</a>; CRA T4127 payroll formulas for {YEAR} federal and Ontario rates. Checked {checked}. This page is a general estimate and not tax advice. Your return may differ because of credits and deductions it doesn't include.</p>
     </article>
+    <GuideLinks tool="rrsp-refund" />
   </main>
 </Base>
 
