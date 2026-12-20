@@ -49,7 +49,7 @@ const jsonLd = [
       <h1>{h1}</h1>
       <p class="lede">{lede}</p>
       <EditorLine note={`rates checked ${checked}`} />
-      <div class="om-jar-btns"><a class="om-btn" href={tool.href}>{tool.label}</a></div>
+      <div class="om-jar-btns om-guide-btns"><a class="om-btn" href={tool.href}>{tool.label}</a></div>
     </section>
 
     <section class="om-answer" aria-label="The short answer">
@@ -60,7 +60,7 @@ const jsonLd = [
     <article class="om-prose" style="margin-top:var(--sp-7)">
       <slot />
 
-      <div class="om-jar-btns"><a class="om-btn" href={tool.href}>{tool.label}</a>{moreTools.map((t) => <a class="om-btn ghost" href={t.href}>{t.label}</a>)}</div>
+      <div class="om-jar-btns om-guide-btns"><a class="om-btn" href={tool.href}>{tool.label}</a>{moreTools.map((t) => <a class="om-btn ghost" href={t.href}>{t.label}</a>)}</div>
 
       <h2>Questions people ask</h2>
       <div class="om-faq">

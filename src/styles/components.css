@@ -1583,3 +1583,6 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-fade-btn { font: inherit; font-size: var(--t-sm); font-weight: 600; color: var(--brand); background: none; border: 0; padding: 6px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .om-fade-btn:hover { color: var(--brand-strong, var(--brand)); }
 @media (prefers-reduced-motion: reduce) { .om-fade { transition: none; } }
+
+/* Guide articles: long button labels wrap on phones instead of running off the screen */
+.om-guide-btns .om-btn { white-space: normal; text-align: center; }
