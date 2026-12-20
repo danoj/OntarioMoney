@@ -8,15 +8,44 @@
  */
 export const SEASON = { taxYear: 2026, ratesChecked: "2026-12-03", published: "2026-12-20" };
 
-export interface Guide { id: string; href: string; title: string; short: string; blurb: string; tools: string[] }
+export type Cluster = "rrsp" | "col";
+export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[] }
+
+/**
+ * Per-cluster labels for the guide template (src/components/GuideLayout.astro). A new batch of guides
+ * adds a cluster here instead of changing the template, so every guide keeps the same look.
+ */
+export const CLUSTERS: Record<Cluster, {
+  more: string; stamp: string; eyebrowYear: number; checkedLabel: string; checked: string; published: string;
+  footerSource: (checked: string) => string; sourcesTail: string;
+}> = {
+  rrsp: {
+    more: "More RRSP guides", stamp: `${SEASON.taxYear} tax-year guide`, eyebrowYear: SEASON.taxYear, checkedLabel: "Rates checked",
+    checked: SEASON.ratesChecked, published: SEASON.published,
+    footerSource: (c) => `Rates and limits from the Canada Revenue Agency, checked ${c}.`,
+    sourcesTail: "Estimate, not advice. Your return may differ because of credits and deductions this guide does not include.",
+  },
+  col: {
+    more: "More cost of living guides", stamp: "2027 data guide", eyebrowYear: 2027, checkedLabel: "Figures checked",
+    checked: "2026-12-20", published: "2026-12-20",
+    footerSource: (c) => `Property tax from each municipality's Financial Information Return (Open Government Licence – Ontario). Rents from Rentals.ca and home prices from CREA. Checked ${c}.`,
+    sourcesTail: "Estimate, not advice. Your own household, home and bills will differ.",
+  },
+};
 
 export const guides: Guide[] = [
-  { id: "rrsp-how-much", href: "/rrsp/how-much-to-contribute/", title: "How much RRSP should I contribute?", short: "How much RRSP to contribute",
+  { id: "rrsp-how-much", cluster: "rrsp", href: "/rrsp/how-much-to-contribute/", title: "How much RRSP should I contribute?", short: "How much RRSP to contribute",
     blurb: "The refund rate decides it, not a percentage of pay. What $5,000, $10,000 and $30,000 get back.", tools: ["rrsp-refund", "rrsp-tfsa"] },
-  { id: "rrsp-deadline", href: "/rrsp/deadline-2027-first-60-days/", title: "RRSP deadline 2027: the first 60 days explained", short: "RRSP deadline 2027",
+  { id: "rrsp-deadline", cluster: "rrsp", href: "/rrsp/deadline-2027-first-60-days/", title: "RRSP deadline 2027: the first 60 days explained", short: "RRSP deadline 2027",
     blurb: "March 1, 2027 is the date. What counts for 2026, and the receipt trap.", tools: ["rrsp-refund"] },
-  { id: "rrsp-vs-tfsa", href: "/rrsp/rrsp-vs-tfsa/", title: "RRSP vs TFSA at $60k, $100k and $150k salary", short: "RRSP vs TFSA by salary",
+  { id: "rrsp-vs-tfsa", cluster: "rrsp", href: "/rrsp/rrsp-vs-tfsa/", title: "RRSP vs TFSA at $60k, $100k and $150k salary", short: "RRSP vs TFSA by salary",
     blurb: "Which account goes first at three salaries, and why the refund rate decides it.", tools: ["rrsp-refund", "rrsp-tfsa"] },
+  { id: "col-cheapest", cluster: "col", href: "/cost-of-living/cheapest-places-ontario/", title: "Cheapest places to live in Ontario 2027", short: "Cheapest places to live in Ontario",
+    blurb: "Windsor is cheapest to rent, Greater Sudbury cheapest to own. The 19 cities we can price, rent and own.", tools: ["cost-of-living"] },
+  { id: "col-expensive", cluster: "col", href: "/cost-of-living/most-expensive-cities-ontario/", title: "Most expensive cities in Ontario to live in", short: "Most expensive Ontario cities",
+    blurb: "Toronto tops renting, Vaughan tops owning. Why they are different lists.", tools: ["cost-of-living"] },
+  { id: "col-proptax", cluster: "col", href: "/cost-of-living/property-tax-by-city/", title: "Ontario property tax by city", short: "Ontario property tax by city",
+    blurb: "Rates run from 0.585% to 7.058%. Why the rate alone tells you almost nothing.", tools: ["cost-of-living"] },
 ];
 
 export const guidesForTool = (toolId: string) => guides.filter((g) => g.tools.includes(toolId));

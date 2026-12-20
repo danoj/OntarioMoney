@@ -1,0 +1,41 @@
+---
+/**
+ * Bar chart with a Rent / Own style switch. One view is shown at a time, so two different lists are never
+ * mixed in one picture. Pure HTML + CSS (radio buttons, no JavaScript): the switch works by keyboard (arrow keys
+ * move between the options), screen readers announce it as a radio group, and the first view is in the page
+ * markup, so it is what search engines and print see. Bars start at zero and each view is scaled to its own largest value.
+ * Pass the SAME rows to the table that sits next to each view's list.
+ */
+interface Cell { name: string; note?: string; v: number; label: string; sub?: string }
+interface View { label: string; title: string; subtitle?: string; summary: string; rows: Cell[]; caption?: string; tone?: "a" | "b" }
+interface Props { id: string; legend?: string; views: View[] }
+const { id, legend = "Show", views } = Astro.props;
+---
+<figure class="om-chart om-tchart">
+  {views.map((v, i) => <input class={`tc-in v${i}`} type="radio" name={`${id}-view`} id={`${id}-${i}`} value={String(i)} checked={i === 0} />)}
+  <div class="om-tswitch" role="presentation">
+    <span class="tc-lg" id={`${id}-lg`}>{legend}:</span>
+    <span class="tc-opts" role="presentation">{views.map((v, i) => <label class={`l${i}`} for={`${id}-${i}`}>{v.label}</label>)}</span>
+  </div>
+  <div class="tc-views">
+    {views.map((v, i) => {
+      const max = Math.max(...v.rows.map((r) => r.v));
+      return (
+        <div class={`tc-v tc-v${i}`}>
+          <p class="om-chart-title">{v.title}</p>
+          {v.subtitle && <p class="om-chart-sub">{v.subtitle}</p>}
+          <p class="sr-only">{v.summary}</p>
+          <ol class="om-chart-rows">
+            {v.rows.map((r) => (
+              <li class="om-chart-row">
+                <span class="nm">{r.name}{r.note && <small>{r.note}</small>}</span>
+                <span class="bars"><span class="bar-line"><span class={`bar ${v.tone ?? (i === 0 ? "a" : "b")}`} style={`--p:${(max > 0 ? r.v / max : 0).toFixed(4)}`}></span><span class="val"><b>{r.label}</b>{r.sub && <small>{r.sub}</small>}</span></span></span>
+              </li>
+            ))}
+          </ol>
+          {v.caption && <p class="om-chart-cap">{v.caption}</p>}
+        </div>
+      );
+    })}
+  </div>
+</figure>

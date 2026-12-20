@@ -5,8 +5,7 @@
  * Guide text goes in the slots: name="answer" (the answer box) and the default slot (the article).
  */
 import Base from "../layouts/Base.astro";
-import EditorLine from "./EditorLine.astro";
-import { guides, SEASON } from "../lib/guides";
+import { guides, CLUSTERS } from "../lib/guides";
 import { formatDate } from "../lib/site";
 import { EDITOR } from "../lib/trust";
 
@@ -25,14 +24,17 @@ interface Props {
   sources: { label: string; url: string }[];
   sourcesNote: string;          // plain sentence after the links
   stampNote?: string;           // second item in the answer-box stamp
+  hero?: { src: string; webp?: string; alt: string; width: number; height: number; pos?: string; credit?: { name: string; url: string; site: string } }; // picture behind the header band
 }
-const { path, id, metaTitle, description, h1, eyebrow, lede, tool, moreTools = [], faqs, sources, sourcesNote, stampNote } = Astro.props;
-const checked = formatDate(SEASON.ratesChecked);
-const siblings = guides.filter((g) => g.id !== id);
+const { path, id, metaTitle, description, h1, eyebrow, lede, tool, moreTools = [], faqs, sources, sourcesNote, stampNote, hero } = Astro.props;
+const me = guides.find((g) => g.id === id)!;
+const C = CLUSTERS[me.cluster];
+const checked = formatDate(C.checked);
+const siblings = guides.filter((g) => g.id !== id && g.cluster === me.cluster);
 const url = `https://ontariomoney.ca${path}`;
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "Article", headline: h1, description, url, mainEntityOfPage: url, inLanguage: "en-CA",
-    datePublished: SEASON.published, dateModified: SEASON.published,
+    datePublished: C.published, dateModified: C.published,
     author: { "@type": "Person", name: EDITOR, url: "https://ontariomoney.ca/about/" },
     publisher: { "@id": "https://ontariomoney.ca/#organization" } },
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
@@ -42,18 +44,32 @@ const jsonLd = [
   ] },
 ];
 ---
-<Base title={metaTitle} description={description} jsonLd={jsonLd} source={`Rates and limits from the Canada Revenue Agency, checked ${checked}.`}>
-  <main id="main" class="om-wrap">
-    <section class="om-toolhead">
-      <span class="om-eyebrow">{eyebrow} · Ontario · {SEASON.taxYear}</span>
+<Base title={metaTitle} description={description} jsonLd={jsonLd} source={C.footerSource(checked)}>
+  <header class="om-gh">
+    {hero && (
+      <picture>
+        {hero.webp && <source srcset={hero.webp} type="image/webp" />}
+        <img class="om-gh-img" src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} style={hero.pos ? `object-position:${hero.pos}` : undefined} fetchpriority="high" decoding="async" />
+      </picture>
+    )}
+    <div class="om-gh-in om-wrap om-gcol">
+      <span class="om-eyebrow">{eyebrow} · Ontario · {C.eyebrowYear}</span>
       <h1>{h1}</h1>
       <p class="lede">{lede}</p>
-      <EditorLine note={`rates checked ${checked}`} />
-      <div class="om-jar-btns om-guide-btns"><a class="om-btn" href={tool.href}>{tool.label}</a></div>
-    </section>
+      <div class="om-gh-meta">
+        <span>Edited by <a href="/about/">{EDITOR}</a></span>
+        <span>Updated {formatDate(C.published)}</span>
+        <span class="om-gh-check"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{C.checkedLabel} {checked}</span>
+        <a href="/methodology/">Sources cited</a>
+      </div>
+      <div class="om-jar-btns om-guide-btns"><a class="om-btn om-gh-btn" href={tool.href}>{tool.label}</a></div>
+    </div>
+    {hero?.credit && <p class="om-gh-credit">Photo: <a href={hero.credit.url} rel="noopener" target="_blank">{hero.credit.name} / {hero.credit.site}</a></p>}
+  </header>
 
+  <main id="main" class="om-wrap om-gcol om-guide-main">
     <section class="om-answer" aria-label="The short answer">
-      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>{SEASON.taxYear} tax-year guide</span><span>Rates checked {checked}</span>{stampNote && <span>{stampNote}</span>}</div>
+      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>{C.stamp}</span><span>{C.checkedLabel} {checked}</span>{stampNote && <span>{stampNote}</span>}</div>
       <slot name="answer" />
     </section>
 
@@ -68,11 +84,11 @@ const jsonLd = [
       </div>
 
       <h2>Sources</h2>
-      <p class="om-help">{sources.map((s, i) => <>{i > 0 && "; "}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></>)}. {sourcesNote} Rates checked {checked}. Estimate, not advice. Your return may differ because of credits and deductions this guide does not include.</p>
+      <p class="om-help">{sources.map((s, i) => <>{i > 0 && "; "}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></>)}. {sourcesNote} {C.checkedLabel} {checked}. {C.sourcesTail}</p>
     </article>
 
     <section aria-labelledby="gxH" style="display:grid;gap:12px;margin-top:var(--sp-6)">
-      <h2 id="gxH" style="font-size:var(--t-lg)">More RRSP guides</h2>
+      <h2 id="gxH" style="font-size:var(--t-lg)">{C.more}</h2>
       <div class="om-next">{siblings.map((g) => <a href={g.href}><span class="t">{g.title}</span><span class="d">{g.blurb}</span></a>)}</div>
     </section>
   </main>

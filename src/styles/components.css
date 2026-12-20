@@ -78,7 +78,7 @@ a:hover { color: var(--brand-strong); }
 .om-mm-foot a:hover { color: var(--brand); text-decoration: underline; }
 html.om-menu-open { overflow: hidden; }
 /* Narrow desktops: drop the little count chips so every heading fits without side-scrolling */
-@media (min-width: 761px) and (max-width: 1100px) { .om-mm-chip { display: none; } }
+@media (min-width: 761px) and (max-width: 1160px) { .om-mm-chip { display: none; } }
 @media (max-width: 1000px) { .om-header-note { display: none; } }
 @media (max-width: 760px) {
   .om-header .om-wrap { gap: var(--sp-3); }
@@ -1586,3 +1586,76 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 
 /* Guide articles: long button labels wrap on phones instead of running off the screen */
 .om-guide-btns .om-btn { white-space: normal; text-align: center; }
+
+/* Guide bar charts (BarChart.astro): horizontal, start at zero, every bar labelled, phone-safe */
+.om-chart { margin: var(--sp-5) 0; padding: var(--sp-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); display: grid; gap: var(--sp-3); --lbl: 10.5rem; }
+.om-chart-title { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: var(--t-md); }
+.om-chart-sub { margin: -6px 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+.om-chart-legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--t-sm); color: var(--ink-2); }
+.om-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.om-chart-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.om-chart-legend i.a, .om-chart .bar.a { background: var(--brand); }
+.om-chart-legend i.b, .om-chart .bar.b { background: #6fb2c4; }
+.om-chart-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.om-chart-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-3); align-items: center; }
+.om-chart-row .nm { font-weight: 600; color: var(--ink); font-size: var(--t-sm); display: grid; gap: 2px; }
+.om-chart-row .nm small { font-weight: 500; color: var(--ink-3); font-size: var(--t-xs); }
+.om-chart .bars { display: grid; gap: 6px; min-width: 0; }
+.om-chart .bar-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.om-chart .bar { flex: none; height: 22px; border-radius: 0 4px 4px 0; width: max(2px, calc((100% - var(--lbl)) * var(--p))); }
+.om-chart .bars { container-type: inline-size; }
+.om-chart .bar { width: max(2px, calc((100cqw - var(--lbl)) * var(--p))); }
+.om-chart .val { font-family: var(--font-body); font-weight: 600; font-size: var(--t-sm); color: var(--ink); white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.om-chart .val small { color: var(--ink-3); font-size: var(--t-xs); }
+.om-chart-cap { font-size: var(--t-sm); color: var(--ink-2); }
+@media (max-width: 560px) {
+  .om-chart { padding: var(--sp-4); --lbl: 9.5rem; }
+  .om-chart-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .om-chart-row .nm { display: flex; gap: var(--sp-2); align-items: baseline; flex-wrap: wrap; }
+}
+
+/* Guide header band: picture behind the title, tagline, byline and dates (text stays readable via a teal wash) */
+.om-gh { position: relative; isolation: isolate; background: var(--brand-strong); color: #fff; overflow: hidden; }
+.om-gh-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.om-gh::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6,50,64,.55) 0%, rgba(6,50,64,.84) 28%, rgba(6,50,64,.84) 72%, rgba(6,50,64,.55) 100%); }
+.om-gh-in { padding-block: var(--sp-7) var(--sp-6); display: grid; gap: var(--sp-3); }
+.om-gh .om-eyebrow { color: #b9dde7; }
+.om-gh h1 { color: #fff; font-size: var(--t-2xl); font-weight: 800; max-width: 34rem; }
+.om-gh .lede { color: #e3f1f5; max-width: 34rem; }
+.om-gh-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; font-size: var(--t-sm); color: #d3e8ee; padding-top: var(--sp-3); border-top: 1px solid rgba(255,255,255,.28); max-width: 34rem; }
+.om-gh-meta a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.om-gh-check { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 3px 10px; color: #fff; }
+.om-gh-btn.om-btn { background: #fff; color: var(--brand-strong); border-color: #fff; }
+.om-gh-btn.om-btn:hover { background: var(--brand-soft); color: var(--brand-strong); border-color: var(--brand-soft); }
+.om-gh-credit { position: absolute; right: var(--sp-3); bottom: 6px; font-size: 0.6875rem; color: #fff; background: rgba(6,50,64,.55); padding: 2px 8px; border-radius: 999px; }
+.om-gh-credit a { color: #fff; }
+@media (max-width: 720px) { .om-gh::after { background: rgba(7,56,72,.90); } .om-gh-in { padding-block: var(--sp-6) var(--sp-5); } .om-gh-credit { position: static; display: block; text-align: right; background: rgba(6,50,64,.9); border-radius: 0; padding: 4px var(--sp-3); } }
+
+/* One reading column for the whole guide: header text, answer card, text, charts, tables, FAQ and cards all share it */
+.om-gcol { max-width: 46rem; }
+.om-guide-main .om-prose { max-width: none; }
+.om-guide-main .om-answer, .om-guide-main .om-chart { margin-inline: 0; }
+/* the short-answer pill hugs its text instead of stretching across the card like an empty input */
+.om-guide-main .om-answer > .om-stamp { justify-self: start; width: fit-content; max-width: 100%; border-radius: 18px; }
+.om-gh h1, .om-gh .lede, .om-gh-meta { max-width: none; }
+
+/* Rent / Own switch on a bar chart (ToggleBarChart.astro): CSS-only radio group, one view shown at a time */
+.om-tchart { position: relative; }
+.om-tchart .tc-in { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.om-tswitch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.om-tswitch .tc-lg { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.om-tswitch .tc-opts { display: inline-flex; border: 2px solid var(--brand); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.om-tswitch label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 20px; font-size: var(--t-sm); font-weight: 700; color: var(--brand); cursor: pointer; user-select: none; }
+.om-tswitch label:hover { background: var(--brand-soft); }
+.om-tswitch label + label { border-left: 2px solid var(--brand); }
+.om-tchart .tc-v { display: none; gap: var(--sp-3); }
+.om-tchart .tc-in.v0:checked ~ .om-tswitch .l0, .om-tchart .tc-in.v1:checked ~ .om-tswitch .l1, .om-tchart .tc-in.v2:checked ~ .om-tswitch .l2 { background: var(--brand); color: #fff; }
+.om-tchart .tc-in.v0:checked ~ .om-tswitch .l0::before, .om-tchart .tc-in.v1:checked ~ .om-tswitch .l1::before, .om-tchart .tc-in.v2:checked ~ .om-tswitch .l2::before { content: "✓"; }
+.om-tchart .tc-in.v0:checked ~ .tc-views .tc-v0, .om-tchart .tc-in.v1:checked ~ .tc-views .tc-v1, .om-tchart .tc-in.v2:checked ~ .tc-views .tc-v2 { display: grid; }
+.om-tchart .tc-in.v0:focus-visible ~ .om-tswitch .l0, .om-tchart .tc-in.v1:focus-visible ~ .om-tswitch .l1, .om-tchart .tc-in.v2:focus-visible ~ .om-tswitch .l2 { outline: 3px solid var(--ink); outline-offset: -5px; }
+
+/* Numbers in guides: the site's monospace font gives every comma and decimal point a full character cell, which reads as a gap ("$3, 810").
+   Guide tables and chart labels use the body font with equal-width digits instead, so columns still line up and numbers read as one piece. */
+.om-guide-main .om-sheet { font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; font-size: 0.875rem; }
+.om-chart .val b { font-weight: 700; white-space: nowrap; }
+.om-guide-main .om-callout { margin: var(--sp-3) 0; padding: var(--sp-3) var(--sp-4); border-left: 4px solid var(--warn); background: var(--surface-2); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: var(--t-sm); color: var(--ink); }

@@ -1,0 +1,39 @@
+---
+/**
+ * Reusable horizontal bar chart for guide articles. Pure HTML + CSS, drawn at build time from the rows you pass,
+ * so pass the SAME rows to the table next to it and chart and table can never disagree.
+ * - Bars start at zero; widths are value / largest value.
+ * - Every bar carries its value as text (no hover needed). One or two series; two series get a legend.
+ * - `rows[].a` / `rows[].b` are { v: number for the bar length, label: text shown on the bar, sr?: text for screen readers }.
+ * - `summary` is the plain-words text alternative (name the top and bottom values).
+ * The table stays on the page: this is in addition to it, not instead.
+ */
+interface Cell { v: number; label: string; sub?: string }
+interface Row { name: string; note?: string; a: Cell; b?: Cell }
+interface Props { title: string; subtitle?: string; summary: string; rows: Row[]; seriesA: string; seriesB?: string; caption?: string }
+const { title, subtitle, summary, rows, seriesA, seriesB, caption } = Astro.props;
+const max = Math.max(...rows.flatMap((r) => [r.a.v, r.b?.v ?? 0]));
+const pct = (v: number) => (max > 0 ? (v / max).toFixed(4) : "0");
+---
+<figure class="om-chart">
+  <figcaption class="om-chart-title">{title}</figcaption>
+  {subtitle && <p class="om-chart-sub">{subtitle}</p>}
+  {seriesB && (
+    <p class="om-chart-legend" aria-hidden="true">
+      <span><i class="a"></i>{seriesA}</span><span><i class="b"></i>{seriesB}</span>
+    </p>
+  )}
+  <p class="sr-only">{summary}</p>
+  <ol class="om-chart-rows">
+    {rows.map((r) => (
+      <li class="om-chart-row">
+        <span class="nm">{r.name}{r.note && <small>{r.note}</small>}</span>
+        <span class="bars">
+          <span class="bar-line"><span class="bar a" style={`--p:${pct(r.a.v)}`}></span><span class="val"><b>{r.a.label}</b>{r.a.sub && <small>{r.a.sub}</small>}{seriesB && <span class="sr-only"> ({seriesA})</span>}</span></span>
+          {r.b && <span class="bar-line"><span class="bar b" style={`--p:${pct(r.b.v)}`}></span><span class="val"><b>{r.b.label}</b>{r.b.sub && <small>{r.b.sub}</small>}<span class="sr-only"> ({seriesB})</span></span></span>}
+        </span>
+      </li>
+    ))}
+  </ol>
+  {caption && <p class="om-chart-cap">{caption}</p>}
+</figure>

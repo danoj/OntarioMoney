@@ -1,6 +1,7 @@
 ---
 /** Guide 2 (RRSP batch): the first-60-days deadline. Text is from the approved draft; the one dollar example is reused from guide 1 and the RRSP refund calculator (2026 rates, checked Dec 3, 2026). */
 import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
 import { CRA_LIMITS_URL } from "../../../lib/guides";
 
 const limits = { label: "CRA, RRSP and TFSA limits and the year's maximum pensionable earnings", url: CRA_LIMITS_URL };
@@ -8,6 +9,12 @@ const when: [string, string][] = [
   ["Mar 3 – Dec 31, 2026", "2026, or carried forward"],
   ["Jan 1 – Mar 1, 2027", "2026, 2027, or carried forward"],
   ["Mar 2, 2027 onward", "2027, or carried forward, not 2026"],
+];
+// Worked example from the guide: the same $8,000 contribution claimed at the $75,000 salary (2026) or later at $120,000.
+// Both figures come from the RRSP tax refund calculator (2026 rates) and are checked by tests/rrsp-guides-figures.test.ts.
+const claim = [
+  { name: "Claim on 2026 return", note: "$75,000 salary", v: 2522, label: "$2,522.00", sub: "31.5%" },
+  { name: "Claim later at $120,000", note: "salary then", v: 3011.28, label: "$3,011.28", sub: "37.6%" },
 ];
 const faqs = [
   { q: "What is the RRSP deadline for the 2026 tax year?", a: "Monday, March 1, 2027. It is the 60th day of 2027, and it is not the tax filing deadline. RRSP contributions made from January 1 to March 1, 2027 can be deducted on your 2026 return, or saved for 2027 or later." },
@@ -28,6 +35,7 @@ const faqs = [
   lede="The RRSP year does not match the calendar year. Here is what the first 60 days of 2027 mean for your 2026 return."
   tool={{ href: "/rrsp-tax-refund-calculator/", label: "Run your own numbers: RRSP tax refund calculator" }}
   faqs={faqs}
+  hero={{ src: "/images/guides/rrsp-deadline.jpg", webp: "/images/guides/rrsp-deadline.webp", alt: "An open monthly paper planner on a wooden desk", width: 1600, height: 900, pos: "50% 50%" }}
   sources={[limits]}
   sourcesNote="Dates and rules checked against CRA publications for the 2026 tax year (important dates, line 20800, Schedule 7)."
   stampNote="Deadline Mar 1, 2027"
@@ -51,6 +59,14 @@ const faqs = [
   <h2>Contribute by March 1, claim when it pays</h2>
   <p>Contributing and claiming are two separate decisions, and the first 60 days make the gap obvious.</p>
   <p>Say you put $8,000 into your RRSP in February 2027 on a $75,000 salary. Claimed against 2026, that contribution gets back $2,522, or 31.5%, using 2026 Ontario rates. Claimed against a later year, it gets back whatever that year's brackets say. If a raise, a bonus, or a return from parental leave puts you in a higher bracket next year, waiting can be worth more. If nothing is changing, waiting just delays the refund.</p>
+  <BarChart
+    title="The same $8,000, claimed now or later"
+    summary="Refund on an $8,000 RRSP contribution using 2026 Ontario rates: $2,522.00 (31.5%) claimed on the 2026 return at a $75,000 salary, or $3,011.28 (37.6%) if claimed later in a year at a $120,000 salary, which is $489.28 more."
+    seriesA="Refund on $8,000"
+    rows={claim.map((c) => ({ name: c.name, note: c.note, a: { v: c.v, label: c.label, sub: c.sub } }))}
+    caption="Claiming later gets back $489.28 more, but your 2026 refund waits too. Whether waiting pays depends on what you would do with the refund, as explained below."
+  />
+
   <p>There is no time limit on carrying an unused deduction forward. Whether waiting pays depends on what you would do with the refund. If you would invest it, every year you wait is a year that money is not growing, and the bracket gain has to beat that. If you would spend it, there is no such cost. And if you are in a low bracket now with real signs of career progression, waiting a few years to claim at a higher rate is often the better trade. Saving a deduction for a bracket you might reach in five years is a gamble; saving it for a raise you can already see coming is just arithmetic. <a href="/rrsp/how-much-to-contribute/">How much RRSP should I contribute?</a> goes through the numbers.</p>
 
   <h2>The receipt trap: report it even if you don't deduct it</h2>
