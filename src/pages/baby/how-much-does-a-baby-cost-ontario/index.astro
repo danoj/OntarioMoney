@@ -1,0 +1,95 @@
+---
+/** Baby guide 1. Text from the approved draft (Dec 20, 2026), with the headline figure corrected to the calculator's real default total; every number comes from src/lib/baby-guides.ts and is pinned by tests/baby-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import ToggleBarChart from "../../../components/ToggleBarChart.astro";
+import { costDefault, costShorter } from "../../../lib/baby-guides";
+import { money } from "../../../lib/site";
+
+const d = costDefault(), s = costShorter();
+const rowsFor = (c: ReturnType<typeof costScenario>) => [
+  { name: "Pay you don't earn on leave", v: c.payLost, label: money(c.payLost) },
+  { name: "Gear", v: c.gear, label: money(c.gear) },
+  { name: "Formula or feeding supplies", v: c.formula, label: money(c.formula) },
+  { name: "Diapers and wipes", v: c.diapers, label: money(c.diapers) },
+  { name: "Child care", v: c.care, label: money(c.care) },
+  { name: "Clothes", v: c.clothes, label: money(c.clothes) },
+  { name: "Health and other", v: c.health, label: money(c.health) },
+].sort((a, b) => b.v - a.v);
+type costScenario = ReturnType<typeof costDefault>;
+const faqs = [
+  { q: "How much does a baby cost in the first year in Ontario?", a: "On our calculator's defaults, about $34,942: $6,817 of baby costs plus $28,125 of pay you do not earn while on 50 weeks of EI leave at a $65,000 salary. Child care and lost pay decide your real number. Gear, diapers and clothes are editable estimates." },
+  { q: "How much is child care in Ontario?", a: "Most licensed child care is capped at $22 a day, about $477 a month for a full-time spot. The average is around $19 a day. Private care costs more, and a spot can have a long wait." },
+  { q: "Will the $22 a day fee last?", a: "Ontario has committed to hold average fees around $19 a day until June 30, 2027. What happens after that has not been set." },
+  { q: "Is the Canada Child Benefit counted in the baby cost?", a: "Not in the total. The calculator shows it separately as money coming back, because netting it against costs hides both numbers. At $85,000 of family income it is about $414 a month for one child under 6." },
+];
+---
+<GuideLayout
+  path="/baby/how-much-does-a-baby-cost-ontario/"
+  id="baby-cost"
+  metaTitle="How Much Does a Baby Cost in Ontario? First Year, 2026"
+  description="About $34,942 in the first year on our defaults, and $28,125 of it is pay you give up on leave. Child care is $22 a day. Run your own numbers."
+  h1="How much does a baby cost in Ontario?"
+  eyebrow="Baby guide"
+  lede="Less than the scary lists say, and mostly not on stuff. Two lines decide your real number: child care and the pay you give up on leave."
+  tool={{ href: "/baby-first-year-costs/", label: "Run your own numbers: first-year baby cost calculator" }}
+  moreTools={[{ href: "/parental-leave-planner/", label: "Parental leave planner" }, { href: "/ei-parental-benefits/", label: "EI parental benefits" }, { href: "/canada-child-benefit/", label: "Canada Child Benefit" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/baby-costs.jpg", webp: "/images/guides/baby-costs.webp", alt: "A newborn baby asleep on their side in a crib, in a knitted brown outfit, with a soft mobile hanging above", width: 1600, height: 1067, pos: "50% 45%" }}
+  sources={[{ label: "Government of Canada: Canada-Ontario child care agreement extension", url: "https://www.canada.ca/en/employment-social-development/news/2026/09/canada-and-ontario-agree-to-four-year-extension-of-canadaontario-canada-wide-early-learning-and-child-care-agreement.html" }, { label: "Service Canada: EI maternity and parental benefits", url: "https://www.canada.ca/en/services/benefits/ei/ei-maternity-parental/benefit-amount.html" }, { label: "CRA: Canada Child Benefit", url: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html" }]}
+  sourcesNote="The $22 fee, EI and the Canada Child Benefit are checked against these official pages. Gear, diapers, clothes and the other lines are typical estimates you should replace with your own. Figures are the first-year calculator's defaults: $65,000 pay, 50 weeks of leave, one month of licensed care."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">On our calculator's default settings the first year adds up to about {money(d.total)}: {money(d.babyCosts)} of baby costs, plus {money(d.payLost)} of pay you do not earn while you are on leave.</p>
+    <p class="om-plain"><span>That second number is not a bill. It is the 45% of a $65,000 pay that EI does not replace, and it is why two families with the same baby can have very different totals. Licensed child care is capped at $22 a day, about $477 a month full-time, with an average around $19 a day. The Canada Child Benefit sends money back every month, tax-free, and is counted separately.</span></p>
+  </Fragment>
+
+  <ToggleBarChart
+    id="babycost"
+    legend="Show first-year cost with"
+    views={[
+      { label: "50 weeks of leave", title: "First-year cost at the calculator's defaults", tone: "a", subtitle: "$65,000 pay, 50 weeks on standard EI, one month of licensed care at $22 a day. Pay you don't earn is salary for the leave weeks less EI, before tax.", rows: rowsFor(d),
+        summary: `The seven lines of the first-year cost at the calculator's defaults, largest first. Pay you do not earn on leave is largest at ${money(d.payLost)}, then gear at ${money(d.gear)}. The total is ${money(d.total)}.`,
+        caption: `Total ${money(d.total)}. Same lines as the table below. Switch to 26 weeks to see what a shorter leave with more child care does.` },
+      { label: "26 weeks of leave", title: "First-year cost with a shorter leave and more child care", tone: "b", subtitle: "Same $65,000 pay, 26 weeks on standard EI, six months of licensed care at $22 a day. Everything else unchanged.", rows: rowsFor(s),
+        summary: `The seven lines of the first-year cost with 26 weeks of leave and six months of child care, largest first. Pay you do not earn on leave is largest at ${money(s.payLost)}, then child care at ${money(s.care)}. The total is ${money(s.total)}.`,
+        caption: `Total ${money(s.total)}. Same lines as the table below. This is an example we chose, not the calculator's default.` },
+    ]}
+  />
+
+  <h2>The first year, line by line</h2>
+  <p>Every line is the calculator's default. The second column is the same family going back to work after 26 weeks and paying for six months of licensed care.</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">First-year baby cost by line, at the calculator's defaults and with a 26-week leave</caption>
+    <thead><tr><th>Line</th><th class="r">50 weeks of leave</th><th class="r">26 weeks of leave</th></tr></thead>
+    <tbody>
+      <tr><td>Gear (one time)</td><td class="r">{money(d.gear)}</td><td class="r">{money(s.gear)}</td></tr>
+      <tr><td>Diapers and wipes ($80 a month)</td><td class="r">{money(d.diapers)}</td><td class="r">{money(s.diapers)}</td></tr>
+      <tr><td>Formula or feeding supplies ($150 a month)</td><td class="r">{money(d.formula)}</td><td class="r">{money(s.formula)}</td></tr>
+      <tr><td>Clothes ($50 a month)</td><td class="r">{money(d.clothes)}</td><td class="r">{money(s.clothes)}</td></tr>
+      <tr><td>Health and other ($40 a month)</td><td class="r">{money(d.health)}</td><td class="r">{money(s.health)}</td></tr>
+      <tr><td>Licensed child care at $22 a day</td><td class="r">{money(d.care)}</td><td class="r">{money(s.care)}</td></tr>
+      <tr><td><b>Baby costs</b></td><td class="r"><b>{money(d.babyCosts)}</b></td><td class="r"><b>{money(s.babyCosts)}</b></td></tr>
+      <tr><td>Pay you don't earn on leave, less EI</td><td class="r">{money(d.payLost)}</td><td class="r">{money(s.payLost)}</td></tr>
+      <tr><td><b>First-year total</b></td><td class="r"><b>{money(d.total)}</b></td><td class="r"><b>{money(s.total)}</b></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>The two costs that matter</h2>
+  <p>Gear is the visible cost and the small one. You can borrow it, buy it used, or skip half of it, and the total barely moves: {money(d.gear)} is about 7% of {money(d.total)}.</p>
+  <p>Child care is different. At the $22-a-day cap a full-time licensed spot is about $477 a month. Private care costs more, and a spot can have a long wait, so many families start looking during pregnancy. Ontario has committed to hold average fees around $19 a day until June 30, 2027. What happens after that has not been set. The calculator's default is one month of care, because 50 weeks of leave covers almost the whole year. Add months and the cost climbs by about $477 each.</p>
+  <p>The other big line rarely shows up on a receipt: pay you give up. On a $65,000 salary, standard EI pays $688 a week, 55% of pay, for up to 50 weeks with maternity. That is $34,375 in total, against $62,500 of pay for the same 50 weeks. The gap, {money(d.payLost)}, is the real first-year cost for most families.</p>
+
+  <h2>Money coming back</h2>
+  <p>The Canada Child Benefit is tax-free and monthly. At $85,000 of family income, one child under 6, it is $414 a month. From July 2026 to June 2027 the maximum is $8,157 a year for a child under 6. It shrinks as family income rises past $38,237, and faster past $82,847.</p>
+  <p>Count it separately, the way the calculator does. Netting it against costs hides both numbers. <a href="/baby/canada-child-benefit-explained-ontario/">The Canada Child Benefit guide</a> shows what it pays at seven family incomes.</p>
+
+  <h2>How to use the calculator honestly</h2>
+  <p>Every line is editable because every line is an estimate except the government ones: the $22 fee, EI and the CCB are checked against official sources. Replace gear, diapers and clothes with your own figures, set child care to licensed, private or at-home, and set leave weeks to what you will actually take. The total that comes out is your number, not an average family's. To see how the leave choice changes your monthly income, use the <a href="/parental-leave-planner/">parental leave planner</a>, and to compare the two EI options read <a href="/baby/ei-parental-standard-vs-extended/">standard vs extended</a>.</p>
+  <ul>
+    <li>Defaults: {money(d.total)} for the year, about {money(d.perMonth)} a month.</li>
+    <li>Of that, {money(d.babyCosts)} is baby costs and {money(d.payLost)} is pay you do not earn on leave.</li>
+    <li>Licensed care is capped at $22 a day, about $477 a month.</li>
+    <li>The Canada Child Benefit comes back on top, tax-free, and is not netted off.</li>
+  </ul>
+  <p class="om-help">Related guides: <a href="/baby/ei-parental-standard-vs-extended/">EI parental, standard vs extended</a> and <a href="/baby/canada-child-benefit-explained-ontario/">Canada Child Benefit explained</a>.</p>
+</GuideLayout>

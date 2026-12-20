@@ -16,3 +16,13 @@ Fetched 2026-12-20 from images.unsplash.com (resized by the Unsplash image servi
 Fallback: the drawn teal illustrations (public/images/guides/rrsp-*.svg, made for the site, no credit needed) can replace any photo. Point `hero.src` at the SVG and drop `webp`.
 
 To add or swap a photo: record it in the table above, self-host it, and pass `hero` to GuideLayout.
+
+## Baby guides (added 2026-12-20)
+
+| Guide | Files | Photo | Photographer | Source page | Licence |
+|---|---|---|---|---|---|
+| /baby/how-much-does-a-baby-cost-ontario/ | public/images/guides/baby-costs.webp, .jpg | Newborn baby sleeping peacefully in a crib (cropped to 3:2 around the baby) | Ana Curcan | https://unsplash.com/photos/newborn-baby-sleeping-peacefully-in-a-crib-9_5P8JjSxIk | Unsplash License |
+| /baby/ei-parental-standard-vs-extended/ | public/images/guides/baby-ei.webp, .jpg | Mother holding her newborn baby near a window | Olivia Anne Snyder | https://unsplash.com/photos/mother-holding-her-newborn-baby-near-a-window-NkNpDBdi6A0 | Unsplash License |
+| /baby/canada-child-benefit-explained-ontario/ | public/images/guides/baby-ccb.webp, .jpg | Parents lovingly hold their sleeping newborn baby (cropped to 3:2 around the baby) | Ana Curcan | https://unsplash.com/photos/parents-lovingly-hold-their-sleeping-newborn-baby-GFnCxI228Q8 | Unsplash License |
+
+Fetched 2026-12-20 from images.unsplash.com at 1600 px wide. Alt text on each page describes the photo as shown. No visible captions (Dan's choice).

@@ -1,0 +1,86 @@
+---
+/** Baby guide 2. Text from the approved draft (Dec 20, 2026); the extended total the draft left blank ($35,475) comes from the EI calculator's engine (src/lib/baby-guides.ts), pinned by tests/baby-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { eiExample } from "../../../lib/baby-guides";
+import { money } from "../../../lib/site";
+
+const e = eiExample();
+const faqs = [
+  { q: "Should I take standard or extended parental leave?", a: "On a $65,000 salary, extended pays $1,100 more in total ($35,475 against $34,375) but about $275 less every week, and it lasts 26 weeks longer. Standard suits you if weekly cash flow matters. Extended suits you if the extra months at home are worth thinner cheques. You cannot switch after you choose." },
+  { q: "How much is EI maternity and parental leave in 2026?", a: "Maternity and standard parental benefits pay 55% of your average insured weekly earnings, up to $729 a week. Extended parental benefits pay 33%, up to $437 a week. EI counts earnings up to $68,900 a year." },
+  { q: "How many weeks can two parents take?", a: "The birth parent gets 15 maternity weeks. Parental weeks are 35 for one parent or 40 when two parents share (standard), and 61 or 69 on the extended option." },
+  { q: "Is EI parental leave money taxable?", a: "Yes. EI benefits are taxable income, and some tax is taken off each payment. Employer top-ups vary and are not in these figures." },
+  { q: "Is there still a one-week waiting period for EI?", a: "Not for now. The waiting period is waived for new EI claims that start between March 30, 2025 and October 9, 2027. If your claim starts later, a one-week unpaid wait may apply again." },
+  { q: "Does this work in Quebec?", a: "No. Quebec families get the Quebec Parental Insurance Plan instead of EI maternity and parental benefits." },
+];
+---
+<GuideLayout
+  path="/baby/ei-parental-standard-vs-extended/"
+  id="baby-ei"
+  metaTitle="EI Parental Leave: Standard vs Extended, $65,000 (2026)"
+  description="On $65,000, standard EI pays $688 a week and $34,375 in total. Extended pays about $413 a week and $35,475, for 26 more weeks. Which to pick."
+  h1="EI parental leave: standard vs extended"
+  eyebrow="Baby guide"
+  lede="Extended pays a little more in total and a lot less each week. You pick once, and you cannot switch after you choose."
+  tool={{ href: "/ei-parental-benefits/", label: "Run your own numbers: EI parental benefits calculator" }}
+  moreTools={[{ href: "/parental-leave-planner/", label: "Parental leave planner" }, { href: "/baby-first-year-costs/", label: "First-year baby costs" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/baby-ei.jpg", webp: "/images/guides/baby-ei.webp", alt: "A parent in a linen shirt holding a sleeping newborn up against a bright window with sheer curtains", width: 1600, height: 1067, pos: "50% 40%" }}
+  sources={[{ label: "Service Canada: EI maternity and parental benefits, how much you could receive", url: "https://www.canada.ca/en/services/benefits/ei/ei-maternity-parental/benefit-amount.html" }, { label: "Service Canada: EI benefit amount", url: "https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/benefit-amount.html" }]}
+  sourcesNote="Rates, weekly caps and weeks are from these pages. The $65,000 example is worked out by the EI calculator on this site: one parent takes all the leave, before tax, with no employer top-up."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">On a $65,000 salary, standard pays {money(e.s.weeklyA)} a week (55% of pay) and {money(e.s.total)} over {e.s.weeksA} paid weeks including maternity. Extended pays about {money(e.x.weeklyA)} a week and {money(e.x.total)} over {e.x.weeksA} weeks.</p>
+    <p class="om-plain"><span>Extended stretches parental leave to 61 weeks at 33%: smaller cheques, longer leave, {money(e.diff)} more in total. Choose standard if weekly cash flow matters. Choose extended if the extra months at home are worth thinner cheques. EI is taxable, and employer top-ups are not included.</span></p>
+  </Fragment>
+
+  <BarChart
+    title="Weekly parental cheque on a $65,000 salary"
+    subtitle="Maternity is $688 a week on either option; this is the parental weeks only."
+    seriesA="Weekly EI cheque"
+    rows={[
+      { name: "Standard (55%)", note: `${e.s.weeksA} paid weeks`, a: { v: e.s.weeklyA, label: `${money(e.s.weeklyA)} a week` } },
+      { name: "Extended (33%)", note: `${e.x.weeksA} paid weeks`, a: { v: e.x.weeklyA, label: `${money(e.x.weeklyA)} a week` } },
+    ]}
+    summary={`Weekly EI parental cheque at a $65,000 salary. Standard pays ${money(e.s.weeklyA)} a week and extended pays ${money(e.x.weeklyA)} a week.`}
+    caption="One parent takes all the leave. Same figures as the table below."
+  />
+  <BarChart
+    title="Total EI over the whole leave, $65,000 salary"
+    subtitle="Maternity plus parental weeks, before tax."
+    seriesA="Total EI"
+    rows={[
+      { name: "Standard (55%)", note: `${e.s.weeksA} paid weeks`, a: { v: e.s.total, label: money(e.s.total) } },
+      { name: "Extended (33%)", note: `${e.x.weeksA} paid weeks`, a: { v: e.x.total, label: money(e.x.total) } },
+    ]}
+    summary={`Total EI over the whole leave at a $65,000 salary. Standard pays ${money(e.s.total)} over ${e.s.weeksA} weeks and extended pays ${money(e.x.total)} over ${e.x.weeksA} weeks, ${money(e.diff)} more.`}
+    caption="The bars are nearly the same length because extended buys 26 more weeks, not a better rate."
+  />
+
+  <h2>How the two options work</h2>
+  <p>Maternity benefits pay 55% on either option: up to 15 weeks for the parent who gave birth, up to $729 a week in 2026, and they cannot be shared. That part does not change with your choice.</p>
+  <p>Parental benefits are the choice. Standard: 55% for up to 35 weeks, 40 if two parents share (a 5-week sharing bonus). Extended: 33%, up to $437 a week, for up to 61 weeks, 69 if you share. EI counts earnings up to $68,900 a year, so higher salaries hit the cap and replace a smaller share of pay.</p>
+  <p>You need at least 600 insured hours in the last 52 weeks. Quebec families get QPIP instead; this does not apply there.</p>
+
+  <h2>The worked example</h2>
+  <p>$65,000 salary, one parent takes everything:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">EI standard against extended for a $65,000 salary: weeks, weekly amount, monthly equivalent and total</caption>
+    <thead><tr><th></th><th class="r">Standard</th><th class="r">Extended</th></tr></thead>
+    <tbody>
+      <tr><td>Maternity</td><td class="r">15 weeks at 55%</td><td class="r">15 weeks at 55%</td></tr>
+      <tr><td>Parental</td><td class="r">35 weeks at 55%</td><td class="r">61 weeks at 33%</td></tr>
+      <tr><td>Paid weeks</td><td class="r">{e.s.weeksA}</td><td class="r">{e.x.weeksA}</td></tr>
+      <tr><td>Weekly (parental)</td><td class="r">{money(e.s.weeklyA)}</td><td class="r">{money(e.x.weeklyA)}</td></tr>
+      <tr><td>About a month (parental)</td><td class="r">{money(e.monthlyS)}</td><td class="r">{money(e.monthlyX)}</td></tr>
+      <tr><td><b>Total EI</b></td><td class="r"><b>{money(e.s.total)}</b></td><td class="r"><b>{money(e.x.total)}</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>The trap is comparing totals. Extended's total is higher because it buys 26 more weeks, not because it pays better. Here is the trade: for the 35 weeks you could have had at standard, you give up $275 a week, which is $9,625. In return you get 26 extra weeks at $413, which is $10,725. The net is {money(e.diff)}, about 3% more, for about six months longer at home.</p>
+  <p>Compare weekly amounts against your actual monthly bills. About {money(e.monthlyS)} a month against about {money(e.monthlyX)} is a gap of about $1,190 every month. The <a href="/parental-leave-planner/">parental leave planner</a> shows the household version, lowest month included, and the <a href="/baby/how-much-does-a-baby-cost-ontario/">first-year cost guide</a> shows what the pay gap does to the whole year.</p>
+
+  <h2>Details that bite</h2>
+  <p>EI is taxable income; some tax comes off each payment. Employer top-ups vary and are not in these figures. The usual one-week waiting period is waived for claims starting March 30, 2025 to October 9, 2027. Child benefits arrive on top, and <a href="/baby/canada-child-benefit-explained-ontario/">the Canada Child Benefit guide</a> explains how the July recalculation interacts with a leave year.</p>
+  <p class="om-help">Related guides: <a href="/baby/how-much-does-a-baby-cost-ontario/">how much a baby costs in Ontario</a> and <a href="/baby/canada-child-benefit-explained-ontario/">Canada Child Benefit explained</a>.</p>
+</GuideLayout>
