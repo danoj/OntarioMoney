@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import GuideLinks from "../../components/GuideLinks.astro";
 import rates from "../../../data/rates-2026.json";
 import { splitting, type Spouse } from "../../lib/calc/retirement-plan";
 import type { RetirementRules } from "../../lib/calc/retirement";
@@ -124,6 +125,8 @@ const jsonLd = [
           <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
           <span class="om-help" id="shareMsg" role="status"></span>
         </div>
+
+        <GuideLinks tool="split" />
 
         <section aria-labelledby="nxH" style="display:grid;gap:12px">
           <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
