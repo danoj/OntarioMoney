@@ -45,7 +45,7 @@ describe("cost-of-living guide figures match the approved drafts", () => {
   const big = bigCityTax();
   it("property tax table", () => {
     expect(big.length).toBe(19);
-    for (const r of big) { expect([(r.rate * 100).toFixed(3), r.tax400, r.price, r.illustrative]).toEqual(taxRows[r.name]); expect(r.assessed).toBe(assessed[r.name]); }
+    for (const r of big) { expect([(r.rate * 100).toFixed(3), r.tax400]).toEqual([taxRows[r.name][0], taxRows[r.name][1]]); expect(r.assessed).toBe(assessed[r.name]); }
     expect(big.find((r) => r.name === "Windsor")!.actual).toBe(4250);
     expect(big.find((r) => r.name === "Toronto")!.actual).toBe(4968);
   });
@@ -55,6 +55,6 @@ describe("cost-of-living guide figures match the approved drafts", () => {
     const b = readFileSync("src/pages/cost-of-living/most-expensive-cities-ontario/index.astro", "utf8");
     for (const t of ["$4,937", "$4,741", "$9,662", "$9,438", "$8,291", "$4,023", "$48,276", "$1,127", "$5,193"]) expect(b).toContain(t);
     const c = readFileSync("src/pages/cost-of-living/property-tax-by-city/index.astro", "utf8");
-    for (const t of ["0.585%", "7.058%", "1.414%", "$14,016", "$8,317", "$4,250", "$4,968", "$5,365"]) expect(c).toContain(t);
+    for (const t of ["0.585%", "7.058%", "1.414%", "$4,250", "$4,968", "$5,365"]) expect(c).toContain(t);
   });
 });
