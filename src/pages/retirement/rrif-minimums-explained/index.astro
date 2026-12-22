@@ -30,7 +30,7 @@ const faqs = [
   moreTools={[{ href: "/retirement-planner/", label: "Retirement planner" }, { href: "/rrsp-vs-tfsa/", label: "RRSP vs TFSA" }]}
   faqs={faqs}
   hero={{ src: "/images/guides/retire-rrif.jpg", webp: "/images/guides/retire-rrif.webp", alt: "An older couple seen from behind, sitting on a bench under leafy trees beside a calm lake", width: 2200, height: 640, pos: "50% 50%" }}
-  sources={[{ label: "Canada Revenue Agency: RRSP and RRIF frequently asked questions", url: "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/registered-retirement-savings-plans-registered-retirement-income-funds-rrsps-rrifs/registered-retirement-savings-plans-registered-retirement-income-funds-rrsps-rrifs.html" }, { label: "Canada Revenue Agency: receiving income from an RRSP", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/receiving-income-rrsp.html" }]}
+  sources={[{ label: "CRA: prescribed RRIF factors (IC78-18)", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/ic78-18/registered-retirement-income-funds.html" }, { label: "CRA: minimum amount of a RRIF", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/minimum-amount-a-rrif.html" }, { label: "CRA: receiving income from a RRIF", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif/receiving-income-a-rrif.html" }, { label: "CRA: tax rates on withdrawals", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/making-withdrawals/tax-rates-on-withdrawals.html" }]}
   sourcesNote="Percentages are the CRA's prescribed factors, as used by the RRIF calculator on this site. Dollar amounts are the percentage times a $100,000 balance on January 1, before tax."
 >
   <Fragment slot="answer">
@@ -53,7 +53,7 @@ const faqs = [
 
   <h2>The deadlines</h2>
   <p>You must convert your RRSP to a RRIF, or to an annuity, by December 31 of the year you turn 71. If you do nothing, the whole RRSP is treated as cashed in and becomes taxable that year.</p>
-  <p>Each year's minimum has to be paid out by December 31 of that year. Your RRIF issuer normally sets up the payments with you, so ask them what happens if a payment is missed.</p>
+  <p>Each year's minimum has to be paid out by December 31 of that year. Your carrier must pay at least the minimum every year after the year you set up the RRIF — you can withdraw more, but not less. Your RRIF issuer normally sets up the payments with you.</p>
   <p>There is no minimum in the year you open the RRIF. Your first minimum is due the following year, based on your balance and your age on January 1 of that year. If you open the RRIF in the year you turn 71, your first minimum comes in the year you turn 72, and the percentage is the one for age 71, {pc(71)}. If you open it earlier, the first percentage is lower: before 71 it is 1 divided by (90 minus your age), which is {pc(65)} at 65.</p>
 
   <h2>Why the percentage climbs</h2>
