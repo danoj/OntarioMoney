@@ -8,7 +8,7 @@
  */
 export const SEASON = { taxYear: 2026, ratesChecked: "2026-12-03", published: "2026-12-20" };
 
-export type Cluster = "rrsp" | "col" | "baby";
+export type Cluster = "rrsp" | "col" | "baby" | "retire";
 export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[] }
 
 /**
@@ -37,6 +37,12 @@ export const CLUSTERS: Record<Cluster, {
     footerSource: (c) => `EI amounts from Service Canada and child benefits from the Canada Revenue Agency, checked ${c}. Other costs are estimates.`,
     sourcesTail: "Estimate, not advice. Your own pay, employer top-up and family income will change the numbers.",
   },
+  retire: {
+    more: "More retirement guides", stamp: "2026 retirement guide", eyebrowYear: 2026, checkedLabel: "Figures checked",
+    checked: "2026-12-20", published: "2026-12-20",
+    footerSource: (c) => `CPP rules from Service Canada and RRIF and pension splitting rules from the Canada Revenue Agency, checked ${c}.`,
+    sourcesTail: "Estimate, not advice. Your own pension record, income and tax situation will change the numbers.",
+  },
 };
 
 
@@ -59,6 +65,12 @@ export const guides: Guide[] = [
     blurb: "On $65,000, extended pays $1,100 more in total and $275 less every week.", tools: ["ei", "planner"] },
   { id: "baby-ccb", cluster: "baby", href: "/baby/canada-child-benefit-explained-ontario/", title: "Canada Child Benefit explained for Ontario families", short: "Canada Child Benefit explained",
     blurb: "How the CCB and the Ontario Child Benefit shrink as income rises, and why July matters.", tools: ["ccb", "baby-costs"] },
+  { id: "ret-cpp", cluster: "retire", href: "/retirement/when-to-take-cpp/", title: "When to take CPP: 60 vs 65 vs 70 in dollars", short: "When to take CPP",
+    blurb: "At the maximum, $964.90, $1,507.65 or $2,140.86 a month. Where waiting breaks even, and when starting early is fine.", tools: ["cpp-when", "ret-planner"] },
+  { id: "ret-rrif", cluster: "retire", href: "/retirement/rrif-minimums-explained/", title: "RRIF minimums explained", short: "RRIF minimums explained",
+    blurb: "$5,280 on $100,000 at 71, $11,920 at 90. Why the percentage climbs and why not to convert early.", tools: ["rrif", "ret-planner"] },
+  { id: "ret-split", cluster: "retire", href: "/retirement/pension-income-splitting/", title: "Pension income splitting in Ontario", short: "Pension income splitting",
+    blurb: "A couple with $76,150 and $15,650 of income saves $4,502 a year. Who can split, and when it saves little.", tools: ["split", "ret-planner"] },
 ];
 
 export const guidesForTool = (toolId: string) => guides.filter((g) => g.tools.includes(toolId));

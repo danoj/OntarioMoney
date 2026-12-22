@@ -15,8 +15,9 @@ interface Props {
   section?: "kids";
   jsonLd?: object[];
   source?: string;
+  skipLabel?: string;
 }
-const { title, description, current, section, jsonLd = [], source } = Astro.props;
+const { title, description, current, section, jsonLd = [], source, skipLabel = "Skip to the calculator" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Suggestion board: homepage + adult tools only, never on /kids/ (plan v2.2 §16).
 const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
@@ -49,7 +50,7 @@ const boardSlug = section === "kids" ? null : boardSlugFor(Astro.url.pathname);
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
   </head>
   <body>
-    <a class="om-skip" href="#main">Skip to the calculator</a>
+    <a class="om-skip" href="#main">{skipLabel}</a>
     <SiteHeader current={current} section={section} />
     <slot />
     {boardSlug && <SuggestionBoard slug={boardSlug} />}

@@ -71,7 +71,7 @@ function chart(plan: ReturnType<typeof rrifPlan>, s: State) {
   };
   mark(plan.lastsToChosen, b, same ? "Minimum:" : "Your amount:", 0, same ? "var(--s3)" : "var(--s1)");
   if (!same) mark(plan.lastsToMin, a, "Minimum:", 1, "var(--s3)");
-  svg.innerHTML = `<desc id="curveDesc">RRIF balance from age ${a[0].age} to ${a[n].age}: at the minimum ${plan.lastsToMin ? `it runs out at ${plan.lastsToMin}` : "it lasts past 100"}; at ${money(plan.rowsChosen[0].taken)} a year ${plan.lastsToChosen ? `it runs out at ${plan.lastsToChosen}` : "it lasts past 100"}.</desc>` + g;
+  svg.innerHTML = `<desc id="curveDesc">RRIF balance from age ${a[0].age} to ${a[n].age}: at the minimum ${plan.lastsToMin ? `it runs out at ${plan.lastsToMin}` : "it lasts past 100"}${same ? "" : `; at ${money(plan.rowsChosen[0].taken)} a year ${plan.lastsToChosen ? `it runs out at ${plan.lastsToChosen}` : "it lasts past 100"}`}.</desc>` + g;
 }
 
 function render(opts: { save?: boolean } = {}) {
@@ -95,14 +95,14 @@ function render(opts: { save?: boolean } = {}) {
   $("heroSub").textContent = `${percent(rate, 2)} of ${money(s.balance)} at age ${factorAge}${s.spouse && s.spouseAge < s.age ? " (your spouse's age)" : ""}. About ${money(plan.tax.onMinimum)} of tax${plan.tax.clawbackMin > 0.5 ? " and OAS clawback" : ""} on it.`;
   $("pinVal").textContent = money(plan.minimum);
 
-  const minKept = plan.minimum - plan.tax.onMinimum, chKept = taken - plan.tax.onChosen;
+  const minKept = Math.round(plan.minimum) - Math.round(plan.tax.onMinimum), chKept = Math.round(taken) - Math.round(plan.tax.onChosen);
   const card = (title: string, amt: number, tax: number, kept: number, out: number | null, on: boolean) =>
     `<div class="${on ? "is-on" : ""}"><span class="k">${title}</span><span class="v">${money(amt)}<small> a year</small></span><span class="s">${money(amt / 12)} a month</span><span class="s">Tax on it: ${money(tax)} · Kept: ${money(kept)}</span><span class="s">${out ? `Empty at ${out}` : "Lasts past 100"}</span></div>`;
   $("cards").innerHTML = bumped
     ? card("Minimum only", plan.minimum, plan.tax.onMinimum, minKept, plan.lastsToMin, false) + card("Your amount", taken, plan.tax.onChosen, chKept, plan.lastsToChosen, true)
     : card("Minimum", plan.minimum, plan.tax.onMinimum, minKept, plan.lastsToMin, true) + `<div><span class="k">Want more?</span><span class="v" style="font-size:var(--t-md)">Pick a bigger amount</span><span class="s">Try "+25%" on the left to see the extra tax and how it shortens the years.</span></div>`;
   const eff = plan.minimum > 0 ? plan.tax.onMinimum / plan.minimum : 0;
-  $("plain").innerHTML = `<span>${s.balance > 0 ? `Of every $100 the minimum pays, about <strong>$${Math.round(eff * 100)}</strong> goes to tax${plan.tax.clawbackMin > 0.5 ? " and clawback" : ""}, on top of your ${money(s.other)} of other income.${bumped ? ` Taking ${money(taken - plan.minimum)} more adds <strong>${money(plan.tax.onChosen - plan.tax.onMinimum)}</strong> of tax and keeps ${money(chKept - minKept)} of it.` : ""} ${s.age < 71 ? `You're under 71, so you may not have to open a RRIF yet. This is what the RRIF minimum would be if you did.` : ""}` : "Add your RRIF balance to see your minimum."}</span>`;
+  $("plain").innerHTML = `<span>${s.balance > 0 ? `Of every $100 the minimum pays, about <strong>$${Math.round(eff * 100)}</strong> goes to tax${plan.tax.clawbackMin > 0.5 ? " and clawback" : ""}, on top of your ${money(s.other)} of other income.${bumped ? ` Taking ${money(Math.round(taken) - Math.round(plan.minimum))} more adds <strong>${money(Math.round(plan.tax.onChosen) - Math.round(plan.tax.onMinimum))}</strong> of tax and keeps ${money(Math.round(chKept) - Math.round(minKept))} of it.` : ""} ${s.age < 71 ? `You're under 71, so you may not have to open a RRIF yet. This is what the RRIF minimum would be if you did.` : ""}` : "Add your RRIF balance to see your minimum."}</span>`;
   const cn = $("clawNote");
   if (plan.tax.clawbackChosen > 0.5) {
     cn.hidden = false;

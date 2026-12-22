@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import GuideLinks from "../../components/GuideLinks.astro";
 import rates from "../../../data/rates-2026.json";
 import { rrifPlan } from "../../lib/calc/retirement-plan";
 import type { RetirementRules } from "../../lib/calc/retirement";
@@ -26,7 +27,7 @@ const faqs = [
   { q: "Can I use my younger spouse's age?",
     a: "Yes. When you set up the RRIF, you can choose to base the minimum on your spouse's or common-law partner's age if they're younger. A younger age means a lower percentage, so you take out less and the money lasts longer. The choice has to be made before the first payment and can't be changed after." },
   { q: "Is the RRIF minimum taxed?",
-    a: "Yes. Every RRIF withdrawal is taxable income. The institution withholds tax only on the part above the minimum (10% on up to $5,000, 20% above that, 30% over $15,000 outside Quebec), so you may owe more at tax time. At 65 and over the first $2,000 of it also qualifies for the pension income credit. It also counts toward the OAS clawback and lowers GIS." },
+    a: "Yes. Every RRIF withdrawal is taxable income. The institution withholds tax only on the part above the minimum, at one rate that applies to that whole extra amount: 10% if it is up to $5,000, 20% if it is $5,001 to $15,000, 30% if it is over $15,000 (outside Quebec). It is not sliced into tiers, so $16,000 above the minimum has 30% withheld on all $16,000. You may owe more, or get some back, at tax time. At 65 and over the first $2,000 of it also qualifies for the pension income credit. It also counts toward the OAS clawback and lowers GIS." },
   { q: "Can I take more than the minimum?",
     a: "Yes, as much as you like. Withdrawals above the minimum have tax withheld at source, and a bigger withdrawal can push you into a higher bracket or into the OAS clawback. Taking more only makes sense if you need the money, or to even out your income over the years." },
   { q: "Do I have to remember to take the minimum?",
@@ -150,6 +151,8 @@ const jsonLd = [
           <span class="om-help" id="shareMsg" role="status"></span>
         </div>
 
+        <GuideLinks tool="rrif" />
+
         <section aria-labelledby="nxH" style="display:grid;gap:12px">
           <h2 id="nxH" style="font-size:var(--t-lg)">Next, with your numbers filled in</h2>
           <div class="om-next">
@@ -165,7 +168,7 @@ const jsonLd = [
 
     <article class="om-prose" style="margin-top:var(--sp-7)">
       <h2>How RRIF minimums work</h2>
-      <p>A RRIF (registered retirement income fund) is where an RRSP goes to be paid out. You have to convert your RRSP by <strong>December 31 of the year you turn 71</strong>. From the year after you open it, you must take out at least a minimum every year. The minimum is your <strong>balance on January 1 times a percentage for your age on January 1</strong>. It starts at {f(71)} at 71, passes {f(80)} at 80 and {f(90)} at 90, and stays at 20% from 95.</p>
+      <p>A RRIF (registered retirement income fund) is where an RRSP goes to be paid out. You have to convert your RRSP by <strong>December 31 of the year you turn 71</strong>. From the year after you open it, you must take out at least a minimum every year. The minimum is your <strong>balance on January 1 times a percentage for your age on January 1</strong>. Opened at 71, the first minimum is {f(71)}. Convert earlier and it starts lower: {percent(1 / 25, 2)} at 65. It passes {f(80)} at 80 and {f(90)} at 90, and stays at 20% from 95.</p>
       <p>If your spouse or common-law partner is younger, you can base the percentage on their age instead. A younger age means a smaller percentage, so you take out less and the RRIF lasts longer. The choice has to be made when you open the RRIF.</p>
       <h3>Tax and the minimum</h3>
       <p>Every dollar from a RRIF is taxable income, including the minimum. It's added to your CPP, OAS and pensions, so it can lift you into a higher bracket, shrink your age credit and, above {money(T.oasRecovery.threshold)} of income, trigger the <a href="/cpp-oas-calculator/">OAS clawback</a>. It also lowers any GIS you get. If you're 65 or older, up to {money(T.credits.federal.pensionAmount)} of RRIF income qualifies for the federal pension income credit (Ontario: {money(T.credits.ontario.pensionAmount)}), and you can <a href="/pension-income-splitting/">split it with your spouse</a>.</p>

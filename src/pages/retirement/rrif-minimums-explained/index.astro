@@ -1,0 +1,77 @@
+---
+/** Retirement guide 2 (guide 11 overall). Text from the Drive draft (Dec 20, 2026). Rates and dollars come from the RRIF rules the calculator uses (src/lib/retirement-guides.ts), pinned by tests/retirement-guides-figures.test.ts. The first-withdrawal wording follows the RRIF calculator's FAQ: no minimum in the year you open it, first minimum the year after at your age on January 1. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { rrifRate, rrifMin } from "../../../lib/retirement-guides";
+import { money, percent } from "../../../lib/site";
+
+const pc = (age: number) => percent(rrifRate(age), 2);
+const row = (age: number) => ({ age, rate: pc(age), min: rrifMin(100000, age) });
+const table = [65, 71, 75, 80, 85, 90, 95].map(row);
+const faqs = [
+  { q: "What is the RRIF minimum withdrawal?", a: `The least you must take out of your RRIF each year. It is your balance on January 1 times a percentage set by the CRA for your age on January 1: ${pc(71)} at 71, ${pc(75)} at 75, ${pc(80)} at 80, ${pc(90)} at 90 and 20% from 95. Before 71 the percentage is 1 divided by (90 minus your age).` },
+  { q: "When do I have to convert my RRSP to a RRIF?", a: "By December 31 of the year you turn 71. You can convert earlier, at any age. You can also turn the RRSP into an annuity or cash it in, and pay the tax. Most people open a RRIF so the money stays invested." },
+  { q: "When is the first RRIF withdrawal due?", a: `There is no minimum in the year you open the RRIF. The first minimum is due the following year, based on your January 1 balance and your age that day. If you open it in the year you turn 71, your first minimum comes in the year you turn 72, at the ${pc(71)} rate for age 71. If you open it earlier, the first percentage is lower.` },
+  { q: "Can I use my younger spouse's age?", a: "Yes. When you set up the RRIF you can base the minimum on a younger spouse's or common-law partner's age. A younger age means a lower percentage, so you take out less and the money lasts longer. The choice has to be made before the first payment and cannot be changed afterwards." },
+  { q: "Is tax withheld on RRIF withdrawals?", a: "Tax is withheld only on the part above the minimum, and one rate applies to that whole extra amount, set by its size: 10% if it is up to $5,000, 20% if it is $5,001 to $15,000, and 30% if it is over $15,000 (outside Quebec). It is not sliced into tiers. For example, $16,000 above the minimum has 30% withheld on all $16,000, which is $4,800. The minimum itself has no tax withheld, but it is still taxable income, so you may owe more or get some back at tax time." },
+  { q: "What happens to the minimum if the markets drop?", a: "Nothing changes that year. The percentage applies to your January 1 balance, so a drop later in the year does not lower the minimum. A lower balance does lower the next year's minimum." },
+  { q: "Can I take investments out instead of cash?", a: "Yes. You can take a withdrawal in kind, which means moving investments out instead of selling them. It is taxed the same way as cash." },
+];
+---
+<GuideLayout
+  path="/retirement/rrif-minimums-explained/"
+  id="ret-rrif"
+  metaTitle="RRIF Minimums Explained: What You Must Withdraw"
+  description="On $100,000 a RRIF must pay $5,280 at 71, $6,820 at 80 and $11,920 at 90. How the percentage works, the deadlines and why not to convert early."
+  h1="RRIF minimums explained"
+  eyebrow="Retirement guide"
+  lede="A RRIF forces out a minimum percentage every year, and the percentage climbs with age. Here is what it means in dollars."
+  tool={{ href: "/rrif-minimum-withdrawal/", label: "Run your own numbers: RRIF minimum withdrawal calculator" }}
+  moreTools={[{ href: "/retirement-planner/", label: "Retirement planner" }, { href: "/rrsp-vs-tfsa/", label: "RRSP vs TFSA" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/retire-rrif.jpg", webp: "/images/guides/retire-rrif.webp", alt: "An older couple seen from behind, sitting on a bench under leafy trees beside a calm lake", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[{ label: "CRA: prescribed RRIF factors (IC78-18)", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/ic78-18/registered-retirement-income-funds.html" }, { label: "CRA: minimum amount of a RRIF", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/minimum-amount-a-rrif.html" }, { label: "CRA: receiving income from a RRIF", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif/receiving-income-a-rrif.html" }, { label: "CRA: tax rates on withdrawals", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/making-withdrawals/tax-rates-on-withdrawals.html" }]}
+  sourcesNote="Percentages are the CRA's prescribed factors, as used by the RRIF calculator on this site. Dollar amounts are the percentage times a $100,000 balance on January 1, before tax."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">A RRIF forces you to withdraw a minimum percentage every year, and the percentage climbs with age. You can take more than the minimum, but not less, and every dollar out is taxable income.</p>
+    <p class="om-plain"><span>On a $100,000 RRIF the minimum is {money(rrifMin(100000, 71))} at 71 ({pc(71)}), {money(rrifMin(100000, 80))} at 80 ({pc(80)}) and {money(rrifMin(100000, 90))} at 90 ({pc(90)}). The percentage is set by your age on January 1 and applies to the balance that day, so a market drop during the year does not lower that year's minimum.</span></p>
+  </Fragment>
+
+  <BarChart
+    title="RRIF minimum on a $100,000 balance"
+    subtitle="Balance on January 1, minimum for the year, before tax."
+    seriesA="Minimum withdrawal"
+    rows={[
+      { name: "Age 71", note: pc(71), a: { v: rrifMin(100000, 71), label: money(rrifMin(100000, 71)) } },
+      { name: "Age 80", note: pc(80), a: { v: rrifMin(100000, 80), label: money(rrifMin(100000, 80)) } },
+      { name: "Age 90", note: pc(90), a: { v: rrifMin(100000, 90), label: money(rrifMin(100000, 90)) } },
+    ]}
+    summary={`RRIF minimum on a $100,000 balance. At 71 it is ${money(rrifMin(100000, 71))}, at 80 ${money(rrifMin(100000, 80))} and at 90 ${money(rrifMin(100000, 90))}.`}
+    caption="Same percentages as the table below. A bigger or smaller balance scales the dollars in proportion."
+  />
+
+  <h2>The deadlines</h2>
+  <p>You must convert your RRSP to a RRIF, or to an annuity, by December 31 of the year you turn 71. If you do nothing, the whole RRSP is treated as cashed in and becomes taxable that year.</p>
+  <p>Each year's minimum has to be paid out by December 31 of that year. Your carrier must pay at least the minimum every year after the year you set up the RRIF — you can withdraw more, but not less. Your RRIF issuer normally sets up the payments with you.</p>
+  <p>There is no minimum in the year you open the RRIF. Your first minimum is due the following year, based on your balance and your age on January 1 of that year. If you open the RRIF in the year you turn 71, your first minimum comes in the year you turn 72, and the percentage is the one for age 71, {pc(71)}. If you open it earlier, the first percentage is lower: before 71 it is 1 divided by (90 minus your age), which is {pc(65)} at 65.</p>
+
+  <h2>Why the percentage climbs</h2>
+  <p>The schedule is designed to drain the account over a lifetime. At 71 it is {pc(71)}, by 80 it is {pc(80)}, and by 90 it is {pc(90)}. It keeps rising until it reaches 20% at 95. The dollar minimum can climb fast on a large balance: a $500,000 RRIF at 80 forces out {money(rrifMin(500000, 80))} whether you need it or not.</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">RRIF minimum percentage and dollars on a $100,000 balance, by age on January 1</caption>
+    <thead><tr><th>Age on Jan. 1</th><th class="r">Minimum</th><th class="r">On $100,000</th></tr></thead>
+    <tbody>{table.map((r) => <tr><td>{r.age}</td><td class="r">{r.rate}</td><td class="r">{money(r.min)}</td></tr>)}</tbody>
+  </table></div>
+  <p>That forced income stacks on top of CPP, OAS and any pension or rental income. Big RRIFs in your eighties can push you into higher brackets and into OAS recovery tax territory. That is why some people deliberately draw down RRSPs in low-income years in their sixties, before the minimums start.</p>
+
+  <h2>Retired early? Don't convert early</h2>
+  <p>If you retire in your fifties or early sixties, there is usually no benefit to converting your RRSP to a RRIF right away. A withdrawal from an RRSP is taxed exactly the same as a RRIF withdrawal: it is ordinary income either way. The difference is that a RRIF forces a minimum out every year, while an RRSP lets you choose the amount, including zero in a year when you do not want the income. Converting early just gives up that flexibility.</p>
+  <p>What early retirement does give you is low-income years, and those are valuable. Deliberately withdrawing RRSP money to fill up a lower tax bracket, sometimes called an RRSP meltdown, means paying tax at a lower rate now instead of having forced RRIF minimums stack on top of CPP, OAS and pension income later, possibly at higher rates. Money you withdraw but do not need to spend can go to your TFSA first, where it grows and comes out tax-free, and then to a non-registered account. This suits some people and not others, so check it against your own numbers.</p>
+  <p>The one conversion date that can beat waiting until 71 is 65, and even then it can be a partial conversion. From 65, RRIF withdrawals count as eligible pension income, which means they qualify for the pension income amount and can be split with a spouse for tax purposes. RRSP withdrawals qualify for neither. But the minimums start the year after you convert, at {pc(65)} at 65, so converting everything starts forced withdrawals at 66. A common pattern is to withdraw from the RRSP as needed in your fifties and early sixties, then at 65 convert only the part you need to use the pension income amount or to split with a spouse, and leave the rest in the RRSP, where you still choose each year's amount. The minimum applies only to the part you converted. The federal pension income amount covers the first $2,000 of eligible income (Ontario's is $1,796), so converting enough to withdraw about $2,000 captures it. To split, convert enough to cover the amount you plan to split. There is no minimum in the year you convert, so to get the credit or the split in that year you must also take a voluntary withdrawal from the RRIF that year. Otherwise the first year it counts is 66. For example, converting $50,000 at 65 forces out about {money(Math.round(50000 * rrifRate(65)))} the next year, if the January 1 balance is still $50,000. Our <a href="/retirement/pension-income-splitting/">pension income splitting guide</a> shows what the splitting is worth.</p>
+
+  <h2>Details that bite</h2>
+  <p>Withdrawals above the minimum have tax withheld at source, and the minimum itself does not. You can base the minimum on a younger spouse's age, but only if you choose it before the first payment is made, and the choice cannot be changed later, so make it deliberately. You can hold the same investments inside a RRIF as an RRSP, and withdrawals can be taken in kind instead of cash. An in-kind withdrawal above the minimum still has tax withheld, so you generally need cash in the plan to cover it. There is no contributing to a RRIF, so new savings go to a TFSA or a non-registered account.</p>
+  <p>Taking extra out one year does not reduce the next year's minimum, and it cannot be put back: withdrawing from an RRSP or RRIF does not restore contribution room. This guide covers RRIF minimums only. Locked-in accounts such as a LIRA or LIF follow extra rules, including a maximum withdrawal that varies by province.</p>
+  <p class="om-help">Related guides: <a href="/retirement/when-to-take-cpp/">when to take CPP</a> and <a href="/retirement/pension-income-splitting/">pension income splitting in Ontario</a>.</p>
+</GuideLayout>
