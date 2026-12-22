@@ -31,6 +31,7 @@ describe("guide 11: RRIF minimums on $100,000", () => {
   it("matches the handoff", () => { expect(rrifMin(100000, 71)).toBe(5280); expect(rrifMin(100000, 80)).toBe(6820); expect(rrifMin(100000, 90)).toBe(11920); expect(rrifMin(500000, 80)).toBe(34100); });
   it("rates by age", () => { expect(rrifRate(71)).toBe(0.0528); expect(rrifRate(95)).toBe(0.2); expect(rrifRate(65)).toBeCloseTo(0.04, 10); });
   it("first-withdrawal wording follows the calculator (first minimum the year after opening)", () => { expect(g11).toContain("There is no minimum in the year you open the RRIF"); expect(g11).toContain("the year you turn 72"); });
+  it("convert-at-65 wording: minimums start the year after, partial conversion", () => { expect(g11).toContain("the minimums start the year after you convert"); expect(g11).toContain("convert only the part you need"); expect(g11).not.toContain("let the forced minimums wait"); expect(rrifMin(50000, 65)).toBe(2000); });
 });
 describe("guide 12: pension income splitting default couple", () => {
   const s = splitDefault();
