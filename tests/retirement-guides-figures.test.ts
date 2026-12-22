@@ -32,6 +32,7 @@ describe("guide 11: RRIF minimums on $100,000", () => {
   it("rates by age", () => { expect(rrifRate(71)).toBe(0.0528); expect(rrifRate(95)).toBe(0.2); expect(rrifRate(65)).toBeCloseTo(0.04, 10); });
   it("first-withdrawal wording follows the calculator (first minimum the year after opening)", () => { expect(g11).toContain("There is no minimum in the year you open the RRIF"); expect(g11).toContain("the year you turn 72"); });
   it("convert-at-65 wording: minimums start the year after, partial conversion", () => { expect(g11).toContain("the minimums start the year after you convert"); expect(g11).toContain("convert only the part you need"); expect(g11).not.toContain("let the forced minimums wait"); expect(rrifMin(50000, 65)).toBe(2000); });
+  it("voluntary withdrawal in the conversion year, and one withholding rate on the whole excess", () => { expect(g11).toContain("also take a voluntary withdrawal from the RRIF that year"); expect(g11).toContain("30% withheld on all $16,000, which is $4,800"); expect(g11).toContain("It is not sliced into tiers"); expect(16000 * 0.3).toBe(4800); });
 });
 describe("guide 12: pension income splitting default couple", () => {
   const s = splitDefault();
