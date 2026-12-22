@@ -45,3 +45,18 @@ describe("guide 12: pension income splitting default couple", () => {
   });
   it("the page always derives the saving next to the incomes", () => { expect(g12).toContain("const example ="); expect(g12).toContain("$76,150 and $15,650) $4,502"); });
 });
+
+import rates from "../data/retirement-guides-2026-snapshot.json";
+import { rrifPlan } from "../src/lib/calc/retirement-plan";
+describe("RRIF calculator: blank 'You'd rather take out' means the minimum each year", () => {
+  const R = rates as never, r = (rates as never as { retirement: never }).retirement;
+  const base = { balance: 250000, age: 72, growth: 0.03, other: 30000, taxAge: 72 };
+  it("blank plots only the minimum (no fixed-dollar second line)", () => {
+    const p = rrifPlan(base, R, r);
+    expect(p.rowsChosen).toEqual(p.rowsMin); expect(p.lastsToChosen).toBe(p.lastsToMin);
+  });
+  it("below the minimum also means the minimum; an amount above it is a fixed amount", () => {
+    const low = rrifPlan({ ...base, withdraw: 1000 }, R, r); expect(low.rowsChosen).toEqual(low.rowsMin);
+    const hi = rrifPlan({ ...base, withdraw: 30000 }, R, r); expect(hi.rowsChosen).not.toEqual(hi.rowsMin); expect(hi.rowsChosen[1].taken).toBe(30000);
+  });
+});
