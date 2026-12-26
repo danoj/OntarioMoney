@@ -9,6 +9,7 @@
  *   GET  /api/admin/list, POST /api/admin/approve|reject   (locked)
  * Storage: Cloudflare D1 (binding DB). No names, emails or cookies are collected.
  */
+import { retiredResponse } from "./retired";
 import { cleanSuggestion, isBoardSlug, normalizeForMatch, boardPageNames, MIN_LEN, MAX_PER_HOUR } from "../lib/board";
 import { adminPage } from "./admin-page";
 import { serveMedia, type R2BucketLike } from "./media";
@@ -232,6 +233,8 @@ async function adminDecide(req: Request, env: Env, status: "approved" | "rejecte
 export async function handle(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
+  const retired = retiredResponse(path);
+  if (retired) return retired;
   if (path.startsWith("/media/")) return serveMedia(req, env.MEDIA, path);
   const isApi = path.startsWith("/api/");
   const isAdmin = path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/admin/");

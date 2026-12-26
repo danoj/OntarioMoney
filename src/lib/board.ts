@@ -3,7 +3,7 @@
  * Kept free of browser and Worker APIs so tests can check it directly.
  */
 
-/** Pages that show the board, by path. Homepage + the 12 adult tools. Never anything under /kids/. */
+/** Pages that show the board, by path. Homepage + the 12 adult tools. */
 export const boardPages: Record<string, string> = {
   "/": "home",
   "/salary-after-tax-ontario/": "salary",
@@ -73,7 +73,6 @@ export const boardPageNames: Record<string, string> = {
 export function boardSlugFor(pathname: string): string | null {
   let p = pathname || "/";
   if (!p.endsWith("/")) p += "/";
-  if (p.startsWith("/kids/") || p === "/kids/") return null;
   return boardPages[p] ?? null;
 }
 

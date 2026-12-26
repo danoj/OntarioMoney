@@ -8,7 +8,7 @@
  */
 export const SEASON = { taxYear: 2026, ratesChecked: "2026-12-03", published: "2026-12-20" };
 
-export type Cluster = "rrsp" | "col";
+export type Cluster = "rrsp" | "col" | "baby" | "retire";
 export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[] }
 
 /**
@@ -31,7 +31,20 @@ export const CLUSTERS: Record<Cluster, {
     footerSource: (c) => `Property tax from each municipality's Financial Information Return (Open Government Licence – Ontario). Rents from Rentals.ca and home prices from CREA. Checked ${c}.`,
     sourcesTail: "Estimate, not advice. Your own household, home and bills will differ.",
   },
+  baby: {
+    more: "More baby guides", stamp: "2026 benefits guide", eyebrowYear: 2026, checkedLabel: "Figures checked",
+    checked: "2026-12-20", published: "2026-12-20",
+    footerSource: (c) => `EI amounts from Service Canada and child benefits from the Canada Revenue Agency, checked ${c}. Other costs are estimates.`,
+    sourcesTail: "Estimate, not advice. Your own pay, employer top-up and family income will change the numbers.",
+  },
+  retire: {
+    more: "More retirement guides", stamp: "2026 retirement guide", eyebrowYear: 2026, checkedLabel: "Figures checked",
+    checked: "2026-12-20", published: "2026-12-20",
+    footerSource: (c) => `CPP rules from Service Canada and RRIF and pension splitting rules from the Canada Revenue Agency, checked ${c}.`,
+    sourcesTail: "Estimate, not advice. Your own pension record, income and tax situation will change the numbers.",
+  },
 };
+
 
 export const guides: Guide[] = [
   { id: "rrsp-how-much", cluster: "rrsp", href: "/rrsp/how-much-to-contribute/", title: "How much RRSP should I contribute?", short: "How much RRSP to contribute",
@@ -46,6 +59,18 @@ export const guides: Guide[] = [
     blurb: "Toronto tops renting, Vaughan tops owning. Why they are different lists.", tools: ["cost-of-living"] },
   { id: "col-proptax", cluster: "col", href: "/cost-of-living/property-tax-by-city/", title: "Ontario property tax by city", short: "Ontario property tax by city",
     blurb: "Rates run from 0.585% to 7.058%. Why the rate alone tells you almost nothing.", tools: ["cost-of-living"] },
+  { id: "baby-cost", cluster: "baby", href: "/baby/how-much-does-a-baby-cost-ontario/", title: "How much does a baby cost in Ontario?", short: "How much a baby costs",
+    blurb: "About $34,942 in the first year on our defaults, and why $28,125 of it is pay you do not earn.", tools: ["baby-costs", "planner"] },
+  { id: "baby-ei", cluster: "baby", href: "/baby/ei-parental-standard-vs-extended/", title: "EI parental leave: standard vs extended", short: "EI standard vs extended",
+    blurb: "On $65,000, extended pays $1,100 more in total and $275 less every week.", tools: ["ei", "planner"] },
+  { id: "baby-ccb", cluster: "baby", href: "/baby/canada-child-benefit-explained-ontario/", title: "Canada Child Benefit explained for Ontario families", short: "Canada Child Benefit explained",
+    blurb: "How the CCB and the Ontario Child Benefit shrink as income rises, and why July matters.", tools: ["ccb", "baby-costs"] },
+  { id: "ret-cpp", cluster: "retire", href: "/retirement/when-to-take-cpp/", title: "When to take CPP: 60 vs 65 vs 70 in dollars", short: "When to take CPP",
+    blurb: "At the maximum, $964.90, $1,507.65 or $2,140.86 a month. Where waiting breaks even, and when starting early is fine.", tools: ["cpp-when", "ret-planner"] },
+  { id: "ret-rrif", cluster: "retire", href: "/retirement/rrif-minimums-explained/", title: "RRIF minimums explained", short: "RRIF minimums explained",
+    blurb: "$5,280 on $100,000 at 71, $11,920 at 90. Why the percentage climbs and why not to convert early.", tools: ["rrif", "ret-planner"] },
+  { id: "ret-split", cluster: "retire", href: "/retirement/pension-income-splitting/", title: "Pension income splitting in Ontario", short: "Pension income splitting",
+    blurb: "A couple with $76,150 and $15,650 of income saves $4,502 a year. Who can split, and when it saves little.", tools: ["split", "ret-planner"] },
 ];
 
 export const guidesForTool = (toolId: string) => guides.filter((g) => g.tools.includes(toolId));

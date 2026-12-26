@@ -113,7 +113,7 @@ for (const p of indexable) {
 
   // schema
   const ld = [...h.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join(" ");
-  const isCalc = /<input\b/i.test(main) && (main.match(/<input\b/gi) || []).length >= 2 && !url.startsWith("/cost-of-living/") ;
+  const isCalc = /<input\b/i.test(main) && (main.match(/<input\b/gi) || []).length >= 2 && !url.startsWith("/cost-of-living/") && !/om-tchart/.test(main);
   if (isCalc && !/"WebApplication"/.test(ld) && !kids) add("warn", "schema-webapp", url, "Calculator page has no WebApplication markup.");
   const faqBlocks = [...main.matchAll(/<div class="om-faq">/g)];
   if (faqBlocks.length) {

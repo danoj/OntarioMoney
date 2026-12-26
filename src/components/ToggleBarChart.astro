@@ -7,7 +7,7 @@
  * Pass the SAME rows to the table that sits next to each view's list.
  */
 interface Cell { name: string; note?: string; v: number; label: string; sub?: string }
-interface View { label: string; title: string; subtitle?: string; summary: string; rows: Cell[]; caption?: string; tone?: "a" | "b" }
+interface View { label: string; title: string; subtitle?: string; summary: string; rows: Cell[]; caption?: string; tone?: "a" | "b"; total?: { label: string; value: string } }
 interface Props { id: string; legend?: string; views: View[] }
 const { id, legend = "Show", views } = Astro.props;
 ---
@@ -33,6 +33,7 @@ const { id, legend = "Show", views } = Astro.props;
               </li>
             ))}
           </ol>
+          {v.total && <p class="om-chart-total"><span>{v.total.label}</span><b>{v.total.value}</b></p>}
           {v.caption && <p class="om-chart-cap">{v.caption}</p>}
         </div>
       );

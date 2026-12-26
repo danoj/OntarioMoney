@@ -1607,6 +1607,8 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-chart .bar { width: max(2px, calc((100cqw - var(--lbl)) * var(--p))); }
 .om-chart .val { font-family: var(--font-body); font-weight: 600; font-size: var(--t-sm); color: var(--ink); white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline; font-variant-numeric: tabular-nums; }
 .om-chart .val small { color: var(--ink-3); font-size: var(--t-xs); }
+.om-chart-total { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); margin: var(--sp-3) 0 0; padding-top: var(--sp-3); border-top: 2px solid var(--ink); font-size: var(--t-lg); font-weight: 800; color: var(--ink); }
+.om-chart-total b { font-size: var(--t-xl, 1.5rem); font-variant-numeric: normal; }
 .om-chart-cap { font-size: var(--t-sm); color: var(--ink-2); }
 @media (max-width: 560px) {
   .om-chart { padding: var(--sp-4); --lbl: 9.5rem; }
@@ -1625,8 +1627,11 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-gh-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; font-size: var(--t-sm); color: #d3e8ee; padding-top: var(--sp-3); border-top: 1px solid rgba(255,255,255,.28); max-width: 34rem; }
 .om-gh-meta a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .om-gh-check { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 3px 10px; color: #fff; }
-.om-gh-btn.om-btn { background: #fff; color: var(--brand-strong); border-color: #fff; }
-.om-gh-btn.om-btn:hover { background: var(--brand-soft); color: var(--brand-strong); border-color: var(--brand-soft); }
+/* The calculator button on the photo: bright amber with dark text, larger, with an arrow, so it is the first thing the eye lands on. */
+.om-gh-btn.om-btn { background: #ffc94d; color: #06232c; border-color: #ffc94d; font-weight: 800; font-size: 1.0625rem; padding: 14px 24px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.om-gh-btn.om-btn::after { content: " \2192"; margin-left: 6px; }
+.om-gh-btn.om-btn:hover { background: #ffd978; color: #06232c; border-color: #ffd978; }
+.om-gh-btn.om-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .om-gh-credit { position: absolute; right: var(--sp-3); bottom: 6px; font-size: 0.6875rem; color: #fff; background: rgba(6,50,64,.55); padding: 2px 8px; border-radius: 999px; }
 .om-gh-credit a { color: #fff; }
 @media (max-width: 720px) { .om-gh::after { background: rgba(7,56,72,.90); } .om-gh-in { padding-block: var(--sp-6) var(--sp-5); } .om-gh-credit { position: static; display: block; text-align: right; background: rgba(6,50,64,.9); border-radius: 0; padding: 4px var(--sp-3); } }

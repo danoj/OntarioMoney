@@ -1,0 +1,67 @@
+---
+/** Retirement guide 3 (guide 12 overall). Text from the Drive draft (Dec 20, 2026). The saving is only ever shown with the calculator's default couple's incomes (src/lib/retirement-guides.ts), pinned by tests/retirement-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { splitDefault, SPLIT_A, SPLIT_B } from "../../../lib/retirement-guides";
+import { money } from "../../../lib/site";
+
+const s = splitDefault();
+const incomeA = SPLIT_A.pension + SPLIT_A.cpp + SPLIT_A.oas, incomeB = SPLIT_B.pension + SPLIT_B.cpp + SPLIT_B.oas;
+const saved = money(s.saved);
+const example = `one spouse (67) with ${money(incomeA)} of income, ${money(SPLIT_A.pension)} of it a pension, and the other (65) with ${money(incomeB)} and no pension`;
+const faqs = [
+  { q: "What is pension income splitting?", a: "A couple can choose to move up to half of one spouse's eligible pension income onto the other spouse's tax return. The higher-income spouse reports less, the lower-income spouse reports more, and the couple usually pays less tax in total because each uses lower tax brackets. No money has to change hands." },
+  { q: "What income counts, and does age matter?", a: "At 65 and over: RRIF withdrawals, registered pension plan payments and annuity income. Under 65: mainly registered pension plan payments from an employer plan, plus some amounts received because of a spouse's death. CPP, OAS, RRSP withdrawals and interest do not qualify." },
+  { q: "Is splitting CPP the same thing?", a: "No. CPP cannot be moved with the pension income election. A couple can ask Service Canada to share their CPP (pension sharing) when both are at least 60, and it rarely lowers tax by much. OAS cannot be split at all." },
+  { q: "Does splitting help with the OAS clawback?", a: `It can. The OAS recovery tax is worked out on each person's own net income, so moving income from a spouse who is over the threshold to one who is under it can reduce or remove the clawback.` },
+  { q: "What is the best percentage to split?", a: "Often not exactly 50%. The best amount is usually the one that evens out taxable incomes or lands one spouse just under a bracket edge or the clawback threshold. The calculator searches for it. In the default example, the best split happens to be the full 50%." },
+  { q: "Does this work in Quebec?", a: "Quebec has its own rules for provincial tax, so the figures here are for Ontario only." },
+];
+---
+<GuideLayout
+  path="/retirement/pension-income-splitting/"
+  id="ret-split"
+  metaTitle="Pension Income Splitting in Ontario: How It Works"
+  description="Splitting a $55,000 pension saved one couple (incomes $76,150 and $15,650) $4,502 a year. Who can split, what counts and when it saves little."
+  h1="Pension income splitting in Ontario"
+  eyebrow="Retirement guide"
+  lede="Move up to half of one spouse's pension onto the other's tax return, on paper only. Here is what that was worth for one couple, and when it is worth little."
+  tool={{ href: "/pension-income-splitting/", label: "Run your own numbers: pension income splitting calculator" }}
+  moreTools={[{ href: "/cpp-oas-calculator/", label: "CPP and OAS calculator" }, { href: "/retirement-planner/", label: "Retirement planner" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/retire-split.jpg", webp: "/images/guides/retire-split.webp", alt: "Close-up of a smiling older man and woman with grey hair resting their heads together, trees and sky softly blurred behind them", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[{ label: "Canada Revenue Agency: line 11600, elected split-pension amount", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-11600-elected-split-pension-amount.html" }]}
+  sourcesNote={`The example is the pension income splitting calculator's default couple: ${example}. Tax is federal and Ontario, including the Ontario Health Premium and surtax, for 2026, before any other credits or deductions.`}
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">If one spouse has much more pension income than the other, splitting it on paper can save thousands of dollars a year. No money changes hands, and you elect it fresh every year on your tax returns.</p>
+    <p class="om-plain"><span>In our calculator's default example, {example}, splitting saves {saved} a year in federal and Ontario tax. The saving comes from moving income out of the higher earner's top bracket into the lower earner's unused lower brackets. Your own saving will differ with your own incomes.</span></p>
+  </Fragment>
+
+  <BarChart
+    title={`Household tax before and after splitting (example couple, saves ${saved} a year)`}
+    subtitle={`The default example: spouse A (67) has ${money(incomeA)} of income including a ${money(SPLIT_A.pension)} pension, and spouse B (65) has ${money(incomeB)} and no pension. The best split moves ${money(s.best.amount)}.`}
+    seriesA="Tax with no split"
+    seriesB="Tax after splitting"
+    rows={[
+      { name: "Spouse A", note: `age 67, ${money(incomeA)}`, a: { v: s.noSplit.a, label: money(s.noSplit.a) }, b: { v: s.best.a, label: money(s.best.a) } },
+      { name: "Spouse B", note: `age 65, ${money(incomeB)}`, a: { v: s.noSplit.b, label: money(s.noSplit.b) }, b: { v: s.best.b, label: money(s.best.b) } },
+      { name: "Household", note: `saves ${saved} a year`, a: { v: s.noSplit.total, label: money(s.noSplit.total) }, b: { v: s.best.total, label: money(s.best.total) } },
+    ]}
+    summary={`Household tax for the example couple falls from ${money(s.noSplit.total)} with no split to ${money(s.best.total)} after splitting ${money(s.best.amount)}, a saving of ${saved} a year. Spouse A pays ${money(s.noSplit.a)} before and ${money(s.best.a)} after. Spouse B pays ${money(s.noSplit.b)} before and ${money(s.best.b)} after.`}
+    caption={`One example couple, not an average. Federal and Ontario income tax, 2026. Savings differ with every couple's incomes.`}
+  />
+
+  <h2>How it works</h2>
+  <p>You can allocate up to 50% of eligible pension income to your spouse or common-law partner using form T1032, filed with both returns. The split amount is deducted on one return and added on the other. It does not move money between accounts, it does not change how much pension either of you actually receives, and it can be a different percentage, or zero, every year.</p>
+  <p>Eligible income depends on age. At 65 and over, it is RRIF withdrawals, registered pension payments and annuity income. Under 65, it is mainly registered pension payments from an employer plan, plus some amounts received because of a spouse's death. CPP and OAS do not count for this election. CPP has its own separate sharing arrangement through Service Canada, and OAS cannot be split at all.</p>
+  <p>In the example, spouse A has {money(SPLIT_A.pension)} of eligible pension income, so up to {money(s.maxAtoB)} can move. Spouse B has no pension, so nothing can move the other way.</p>
+
+  <h2>When it saves the most</h2>
+  <p>Splitting saves the most when one spouse is in a much higher bracket, when the lower-income spouse has unused credits (the age amount and pension income amount can both come into play), and when it pulls the higher earner back under the OAS clawback threshold. It saves little or nothing when both spouses are already in the same bracket, because splitting then just moves income sideways.</p>
+  <p>The best split is often not exactly 50%. Often it is the amount that evens out taxable incomes or lands one spouse just under a bracket edge or the clawback threshold. In the example above it is the full 50%. The calculator searches for the best amount for your numbers. RRIF withdrawals from 65 count as eligible income to split: see the <a href="/retirement/rrif-minimums-explained/">RRIF minimums guide</a>.</p>
+
+  <h2>Details that bite</h2>
+  <p>Both spouses must agree and file matching elections. The receiving spouse's income goes up, which can affect income-tested amounts on their side. Quebec has its own rules for provincial tax. And splitting is a tax-return election, not a bank transfer. Some couples also move the money, but the tax saving does not require it.</p>
+  <p class="om-help">Related guides: <a href="/retirement/when-to-take-cpp/">when to take CPP</a> and <a href="/retirement/rrif-minimums-explained/">RRIF minimums explained</a>.</p>
+</GuideLayout>

@@ -1,5 +1,5 @@
 // Cloudflare Workers: the static site from ./dist, plus a small Worker for the suggestion board.
-// Only /api/*, /admin/* and /media/* run the Worker; every other request is served straight from ./dist.
+// Only /api/*, /admin/*, /media/* and the retired /kids/* paths run the Worker; every other request is served straight from ./dist.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ontariomoney",
@@ -10,7 +10,7 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/media/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/media/*", "/kids", "/kids/*"]
   },
   // Suggestion board storage (plan v2.2 §16). Tables are created by the Worker on first use.
   "d1_databases": [

@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import BabyNext from "../../components/BabyNext.astro";
+import GuideLinks from "../../components/GuideLinks.astro";
 import b from "../../../data/benefits-2026.json";
 import { eiLeave, ccbYear, ocbYear, leavePlanner, childcareCost } from "../../lib/calc/baby";
 import { formatDate, money } from "../../lib/site";
@@ -119,6 +120,8 @@ const jsonLd = [
           <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
           <span class="om-help" id="shareMsg" role="status"></span>
         </div>
+
+        <GuideLinks tool="planner" />
 
         <BabyNext skip="/parental-leave-planner/" />
       </div>

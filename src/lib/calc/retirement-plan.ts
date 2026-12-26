@@ -87,7 +87,9 @@ export function rrifPlan(i: RrifInput, R: RatesYear, r: RetirementRules): RrifPl
   const chosen = Math.max(minimum, i.withdraw ?? minimum);
   const minRun = rrifRun(i.balance, i.age, i.growth, to, () => 0, r);
   // Chosen: the same dollar amount every year in today's dollars, but never below that year's minimum.
-  const chRun = rrifRun(i.balance, i.age, i.growth, to, () => chosen, r);
+  // Blank (or at or below the minimum): the plan IS the minimum each year, not a fixed dollar amount.
+  const useMin = i.withdraw === undefined || i.withdraw <= minimum + 0.5;
+  const chRun = useMin ? minRun : rrifRun(i.balance, i.age, i.growth, to, () => chosen, r);
   const oas = Math.min(i.oas ?? 0, i.other);
   const tx = (rrif: number) => retireeTax({ cpp: i.other - oas, oas, pension: 0, rrif, work: 0, age: i.taxAge }, R, r);
   const base = tx(0), tmin = tx(minimum), tch = tx(chosen);

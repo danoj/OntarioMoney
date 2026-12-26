@@ -16,3 +16,23 @@ Fetched 2026-12-20 from images.unsplash.com (resized by the Unsplash image servi
 Fallback: the drawn teal illustrations (public/images/guides/rrsp-*.svg, made for the site, no credit needed) can replace any photo. Point `hero.src` at the SVG and drop `webp`.
 
 To add or swap a photo: record it in the table above, self-host it, and pass `hero` to GuideLayout.
+
+## Baby guides (added 2026-12-20, photos swapped the same day)
+
+| Guide | Files | Photo | Photographer | Source page | Licence |
+|---|---|---|---|---|---|
+| /baby/how-much-does-a-baby-cost-ontario/ | public/images/guides/baby-costs.webp, .jpg | Loving mother smiles at her adorable laughing baby | Rashmi Kalburgie | https://unsplash.com/photos/loving-mother-smiles-at-her-adorable-laughing-baby-GvxSWZ8slPA | Unsplash License |
+| /baby/ei-parental-standard-vs-extended/ | public/images/guides/baby-ei.webp, .jpg | Newborn baby sleeping peacefully on a soft blanket (mirrored, cropped to a banner and extended with a soft blur on the left so the baby sits clear of the headline) | Olivia Anne Snyder | https://unsplash.com/photos/a-newborn-baby-sleeps-peacefully-on-a-soft-blanket-NfE2M4Z9rME | Unsplash License |
+| /baby/canada-child-benefit-explained-ontario/ | public/images/guides/baby-ccb.webp, .jpg | Baby lying on fabric cloth (smiling newborn; cropped to a banner and extended with a soft blur on the left) | Filip Mroz | https://unsplash.com/photos/baby-lying-on-fabric-cloth-oko_4WnoM98 | Unsplash License |
+
+Fetched 2026-12-20 from images.unsplash.com at 1600 px wide, no cropping beyond the page's own banner crop. Alt text on each page describes the photo as shown. No visible captions (Dan's choice). Guides 8 and 9 use baby-only photos (Dan, 2026-12-20). Runners-up: newborn on a knit blanket seen from above (Olivia Anne Snyder, LcJARfBVhW8) and a close-up of a newborn's feet in a hand (Omar Lopez, vTknj2OxDVg).
+
+## Retirement guides (added 2026-12-20)
+
+| Guide | Files | Photo | Photographer | Source page | Licence |
+|---|---|---|---|---|---|
+| /retirement/when-to-take-cpp/ | public/images/guides/retire-cpp.webp, .jpg | Man and woman sitting on a bench facing the sea (mirrored, cropped to a 2200x640 banner) | Matt Bennett | https://unsplash.com/photos/man-and-woman-sitting-on-bench-facing-sea-78hTqvjYMS4 | Unsplash License |
+| /retirement/rrif-minimums-explained/ | public/images/guides/retire-rrif.webp, .jpg | Two people sitting on a bench facing a lake (cropped to a banner) | Sven Mieke | https://unsplash.com/photos/two-people-sitting-on-pavement-facing-on-body-of-water-zlA7c39DfFk | Unsplash License |
+| /retirement/pension-income-splitting/ | public/images/guides/retire-split.webp, .jpg | Man in white dress shirt hugging woman in white dress (cropped to a close-up banner of the two faces) | Hector Reyes | https://unsplash.com/photos/man-in-white-dress-shirt-hugging-woman-in-white-dress-deRqTSOWY0Y | Unsplash License |
+
+Fetched 2026-12-20 from images.unsplash.com at 2400 px wide, then cropped to the banner. Alt text on each page describes the crop as shown. No visible captions (Dan's choice). Chosen as warm, natural photos of older couples (no stock clichés, no logos). Runners-up: older couple walking arm in arm down a road (Hector Reyes, GrSfB6-OPoY), older couple on a garden path (PpZasS086os).

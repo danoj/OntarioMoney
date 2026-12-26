@@ -147,13 +147,13 @@ const jsonLd = [
 
     <article class="om-prose" style="margin-top:var(--sp-6)">
       <h2>How compound interest works</h2>
-      <p>Simple interest pays you on the amount you started with. <strong>Compound interest pays you on the interest too</strong>, so the balance grows faster each year. The longer you leave it, the bigger the effect: in the example above, the last ten of twenty years add far more interest than the first ten. There is a kid-friendly version of the same idea in <a href="/kids/compound-interest-calculator/">simple vs compound interest</a>.</p>
+      <p>Simple interest pays you on the amount you started with. <strong>Compound interest pays you on the interest too</strong>, so the balance grows faster each year. The longer you leave it, the bigger the effect: in the example above, the last ten of twenty years add far more interest than the first ten.</p>
 
       <h2>Worked example</h2>
       <p>{money(D.principal)} at {percent(D.rate, 0)} for {D.years} years, with {money(D.monthly)} added every month and interest compounded monthly, ends at <strong>{money(d.balance, 2)}</strong>. You put in {money(d.contributed)} ({money(D.principal)} plus {D.years * 12} deposits of {money(D.monthly)}), so {money(d.interest, 2)} is interest: {percent(d.interest / d.balance, 0)} of the final balance.</p>
 
       <h2>Where to keep the money: TFSA, RRSP or a regular account</h2>
-      <p>The same math applies in every account, but tax changes what you keep. In a TFSA the growth is never taxed. In an RRSP, it grows untaxed and you pay tax on withdrawals. In a regular account, interest is taxed each year at your full rate, which slows the compounding. See the <a href="/rrsp-vs-tfsa/">RRSP vs TFSA</a> comparison, and use the <a href="/tfsa-room/">TFSA room tracker</a> so you don't over-contribute. Saving for a child? The <a href="/kids/resp-calculator/">RESP calculator</a> adds the government grant on top.</p>
+      <p>The same math applies in every account, but tax changes what you keep. In a TFSA the growth is never taxed. In an RRSP, it grows untaxed and you pay tax on withdrawals. In a regular account, interest is taxed each year at your full rate, which slows the compounding. See the <a href="/rrsp-vs-tfsa/">RRSP vs TFSA</a> comparison, and use the <a href="/tfsa-room/">TFSA room tracker</a> so you don't over-contribute. Saving for a child? The <a href="/resp-calculator/">RESP calculator</a> adds the government grant on top.</p>
 
       <h2>Questions people ask</h2>
       <div class="om-faq">{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>

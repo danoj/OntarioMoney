@@ -1,12 +1,15 @@
 ---
 import Base from "../../layouts/Base.astro";
 import BabyNext from "../../components/BabyNext.astro";
+import GuideLinks from "../../components/GuideLinks.astro";
 import b from "../../../data/benefits-2026.json";
 import { eiLeave, ccbYear, ocbYear, leavePlanner, childcareCost } from "../../lib/calc/baby";
 import { formatDate, money } from "../../lib/site";
 const E = b.ei, C = b.ccb, O = b.ocb, K = b.childcare;
 const checked = formatDate(b.checked);
-const totalDefault = 2500 + 80 * 12 + 150 * 12 + 50 * 12 + 40 * 12 + childcareCost(K.cwelccDailyCap, 1, K.daysPerMonth);
+// Same default total the calculator script shows once it runs: baby costs plus the pay not earned on 50 weeks of leave at $65,000.
+const defaultLeave = eiLeave({ mode: "standard", salaryA: 65000, salaryB: 0, maternityWeeks: E.maternityWeeks, parentalA: 50 - E.maternityWeeks, parentalB: 0 }, E);
+const totalDefault = 2500 + 80 * 12 + 150 * 12 + 50 * 12 + 40 * 12 + childcareCost(K.cwelccDailyCap, 1, K.daysPerMonth) + ((65000 / 52) * defaultLeave.weeksA - defaultLeave.total);
 const faqs = [
   { q: "How much does a baby cost in the first year in Ontario?", a: "It depends mostly on child care and how much pay you give up. Gear, diapers, clothes and other costs on this page are editable estimates; the child care fee, EI and the Canada Child Benefit are checked against government sources." },
   { q: "How much is child care in Ontario?", a: "Most licensed child care is capped at $22 a day, which is about $477 a month for a full-time spot. The average is around $19 a day. Private care costs more." },
@@ -108,6 +111,8 @@ const jsonLd = [
           <button class="om-btn ghost" type="button" id="share">Copy a link to these numbers</button>
           <span class="om-help" id="shareMsg" role="status"></span>
         </div>
+
+        <GuideLinks tool="baby-costs" />
 
         <BabyNext skip="/baby-first-year-costs/" />
       </div>

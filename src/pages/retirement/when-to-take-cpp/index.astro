@@ -1,0 +1,93 @@
+---
+/** Retirement guide 1 (guide 10 overall). Text from the Drive draft (Dec 20, 2026). Every figure comes from the CPP timing engine (src/lib/retirement-guides.ts), pinned by tests/retirement-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { cppMax, cppAvg } from "../../../lib/retirement-guides";
+import { money } from "../../../lib/site";
+
+const m = cppMax(), a = cppAvg();
+const [m60, m65, m70] = m.cards, [a60, a65, a70] = a.cards;
+const one = (n: number) => n.toFixed(1);
+const lead = m70.total - m60.total;
+const faqs = [
+  { q: "Is it better to take CPP at 60, 65 or 70?", a: `It depends mostly on how long you live, which cannot be known in advance. Starting at 60 cuts the age-65 amount by 36%, and starting at 70 raises it by 42%. Waiting from 65 to 70 pays off in total if you live past about ${one(m.be6570)}. Health, other income and whether you need the money now matter as much as the arithmetic.` },
+  { q: "Is the maximum CPP what most people get?", a: `No. The maximum at 65 is ${money(m.max65, 2)} a month, but few people contribute the maximum for 39 years. The average new pension at 65 was ${money(m.avg65, 2)} in ${m.avgAsOf}. Your own number is on your CPP Statement of Contributions in My Service Canada Account.` },
+  { q: "What is the CPP break-even age?", a: `It is the age where the total received from starting later catches up with the total from starting earlier. For 60 versus 65 it is about ${one(m.be6065)}, for 65 versus 70 about ${one(m.be6570)}, and for 60 versus 70 about ${one(m.be6070)}. The ages are the same whatever your pension amount, because both adjustments are percentages.` },
+  { q: "Can I work and collect CPP at the same time?", a: "Yes. Before 65 you keep contributing to CPP while you work, and those contributions add to your pension later. From 65 to 70, contributing is optional and adds a small post-retirement benefit." },
+  { q: "Is there any reason to wait past 70?", a: "No. The increase stops at 70, so waiting longer only gives up cheques." },
+  { q: "Does the break-even age include tax?", a: "No. It compares pension amounts before tax. A larger CPP can push more of your income into a higher bracket or toward the OAS recovery tax, so check both start ages against your whole income, not only the break-even age." },
+];
+---
+<GuideLayout
+  path="/retirement/when-to-take-cpp/"
+  id="ret-cpp"
+  metaTitle="When to Take CPP: 60 vs 65 vs 70 in Dollars"
+  description="At the maximum, CPP pays $964.90 at 60, $1,507.65 at 65 and $2,140.86 at 70. See the break-even ages and when starting early is the better choice."
+  h1="When to take CPP: 60 vs 65 vs 70 in dollars"
+  eyebrow="Retirement guide"
+  lede="Waiting pays more every month for life, but it costs you years of cheques. The break-even ages show where the trade turns."
+  tool={{ href: "/cpp-when-to-take/", label: "Run your own numbers: CPP when-to-take calculator" }}
+  moreTools={[{ href: "/cpp-oas-calculator/", label: "CPP and OAS calculator" }, { href: "/retirement-planner/", label: "Retirement planner" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/retire-cpp.jpg", webp: "/images/guides/retire-cpp.webp", alt: "An older couple seen from behind, sitting side by side on a wooden bench and looking out over the water toward distant hills under a clear blue sky", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[{ label: "Service Canada: CPP retirement pension payment amounts", url: "https://www.canada.ca/en/services/benefits/publicpensions/cpp/payment-amounts.html" }]}
+  sourcesNote={`The 0.6% a month early and 0.7% a month late adjustments are from Service Canada. The dollar figures are worked out by the CPP timing calculator on this site, in today's dollars, before tax, with no investment growth. Maximum amounts are for a pension starting in January 2026; the average is for ${m.avgAsOf}.`}
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">Delaying CPP pays more every month for life, but you give up years of cheques to get it. At the maximum, CPP pays {money(m60.monthly, 2)} a month starting at 60, {money(m65.monthly, 2)} at 65 and {money(m70.monthly, 2)} at 70. Those are maximums, and most people receive less, because few contribute the maximum for 39 years.</p>
+    <p class="om-plain"><span>The percentages are what matter. Starting at 60 cuts the age-65 amount by 36%, and waiting to 70 raises it by 42%. Both changes are permanent and indexed to inflation. Which start wins depends mostly on how long you live.</span></p>
+  </Fragment>
+
+  <div class="om-note warn" style="margin-top:var(--sp-5)"><span class="ic" aria-hidden="true">!</span><span>These are maximum amounts. Most people receive less, so your own dollars will be lower. The 36% and 42% changes and the break-even ages apply to any pension amount. Everything here is before tax.</span></div>
+
+  <BarChart
+    title="Monthly CPP at the maximum, by start age"
+    subtitle="Maximum amounts for a pension starting in January 2026. Most people receive less."
+    seriesA="Monthly CPP (maximum)"
+    rows={[
+      { name: "Start at 60", note: "36% less than at 65", a: { v: m60.monthly, label: money(m60.monthly, 2) } },
+      { name: "Start at 65", note: "the base amount", a: { v: m65.monthly, label: money(m65.monthly, 2) } },
+      { name: "Start at 70", note: "42% more than at 65", a: { v: m70.monthly, label: money(m70.monthly, 2) } },
+    ]}
+    summary={`Monthly CPP at the maximum. Starting at 60 pays ${money(m60.monthly, 2)}, at 65 ${money(m65.monthly, 2)} and at 70 ${money(m70.monthly, 2)}. Maximum amounts, most people receive less.`}
+    caption="Maximum amounts: most people receive less. Same figures as the table below."
+  />
+
+  <h2>The trade in dollars</h2>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">CPP at the maximum by start age: monthly amount and total received by age 90</caption>
+    <thead><tr><th>Start age</th><th class="r">Monthly (max.)</th><th class="r">Total by 90</th></tr></thead>
+    <tbody>
+      <tr><td>60</td><td class="r">{money(m60.monthly, 2)}</td><td class="r">{money(m60.total)}</td></tr>
+      <tr><td>65</td><td class="r">{money(m65.monthly, 2)}</td><td class="r">{money(m65.total)}</td></tr>
+      <tr><td>70</td><td class="r">{money(m70.monthly, 2)}</td><td class="r">{money(m70.total)}</td></tr>
+    </tbody>
+  </table></div>
+  <p>Live to 90 and waiting wins by a lot: starting at 70 collects about {money(Math.round(lead / 1000) * 1000)} more than starting at 60, despite ten fewer years of payments. Die at 72 and the opposite is true. The early starter collected 12 years of cheques, and the person who waited collected two.</p>
+  <p>The break-even ages split the difference. Waiting from 60 to 65 pays off if you live past about {one(m.be6065)}. Waiting from 65 to 70 pays off past about {one(m.be6570)}. Going straight from 60 to 70 breaks even around {one(m.be6070)}. Past those ages, each extra year widens the lead of the person who waited. Before them, waiting cost money.</p>
+  <p>At the average new pension, {money(a65.monthly, 2)} a month at 65 ({a.avgAsOf}), the dollars are smaller and the break-even ages are the same:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">CPP at the average new pension by start age: monthly amount and total received by age 90</caption>
+    <thead><tr><th>Start age</th><th class="r">Monthly (avg.)</th><th class="r">Total by 90</th></tr></thead>
+    <tbody>
+      <tr><td>60</td><td class="r">{money(a60.monthly, 2)}</td><td class="r">{money(a60.total)}</td></tr>
+      <tr><td>65</td><td class="r">{money(a65.monthly, 2)}</td><td class="r">{money(a65.total)}</td></tr>
+      <tr><td>70</td><td class="r">{money(a70.monthly, 2)}</td><td class="r">{money(a70.total)}</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>How the adjustment works</h2>
+  <p>CPP is built around 65. Start early and it drops 0.6% for each month before 65, which is 36% less at 60. Delay and it rises 0.7% for each month after 65, which is 42% more at 70, and nothing extra for waiting past 70. The adjustment applies to whatever your own contribution record earns you, not just the maximum.</p>
+
+  <h2>Reasons to start early anyway</h2>
+  <p>Breakeven maths assumes you can afford to wait. Starting at 60 can make sense if your health is poor, if you need the income, or if you have no other pension and want to leave your savings invested. Delaying can make sense if you are healthy, still working (CPP on top of a salary is taxed at your top rate), or worried about outliving your money. A bigger CPP cheque, indexed for life, is one of the more affordable forms of longevity insurance available.</p>
+  <p>One more wrinkle: if you work while collecting CPP before 65, you keep contributing. After 65, contributions are optional and add a small post-retirement benefit.</p>
+
+  <h2>Comfortable already? Maximizing CPP may not be the point</h2>
+  <p>Breakeven maths answers one question: which start age collects the most dollars before you die? If your retirement is already funded, with a pension, savings and a paid-off house, that may not be your question. Yours might be simpler: when is the money most enjoyable to spend?</p>
+  <p>For many people that is the early years. Travel is easier at 62 than at 82, and so are hiking, skiing, long drives and keeping up with grandchildren. Planners often describe retirement spending as go-go, slow-go and no-go: active and expensive early, quieter later, then mostly basics and care. A smaller cheque at 60 that funds trips while your health cooperates can be worth more to you than a larger cheque at 70 that arrives when you are spending less anyway, even though the table says waiting wins.</p>
+  <p>That is a different goal, not bad maths. Maximizing lifetime CPP is the right target if CPP is a load-bearing part of your income. If it is spending money on top of a comfortable plan, taking it early to enjoy it is a legitimate choice.</p>
+  <p>Two cautions before you decide on that basis. First, delayed CPP is longevity insurance: a bigger indexed cheque for life protects you if you live to 95 and your savings run down, and that protection is hard to buy later. Comfortable at 60 is not guaranteed comfortable at 90, because inflation, a spouse's death or care costs can change the picture. Second, tax stacking: a larger CPP at 70 lands on top of RRIF minimums (which begin in your early seventies) and OAS, so more of it may be taxed at a higher rate or reduced by the OAS recovery tax than a smaller CPP taken in lower-income years. Run both start ages through your actual tax picture, not just the break-even age.</p>
+  <p>A middle path exists too: start at 65. You avoid the 36% early cut, still get the money for the active years, and keep more longevity protection than starting at 60.</p>
+  <p class="om-help">Related guides: <a href="/retirement/rrif-minimums-explained/">RRIF minimums explained</a> and <a href="/retirement/pension-income-splitting/">pension income splitting in Ontario</a>.</p>
+</GuideLayout>
