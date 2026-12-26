@@ -1,6 +1,6 @@
 /**
  * GET/HEAD /media/<key>: files from the private R2 bucket "ontariomoney-media" (binding MEDIA),
- * served from our own domain so kids pages never load a third-party player.
+ * served from our own domain so pages never load a third-party player.
  * Supports Range requests (needed for video seeking, and by Safari/iOS to play at all).
  */
 export interface R2Range { offset?: number; length?: number; suffix?: number }

@@ -4,7 +4,7 @@ import { salary } from "./home-previews";
 /**
  * Top menu: per-heading mega-menu cards (plan v2.6 §4, Bankrate model).
  * Each heading opens its own card: every tool with a one-line description, a spotlight box,
- * and an optional "start here" footer. New kids grade tools go into the Kids card's links.
+ * and an optional "start here" footer.
  */
 export interface Spotlight {
   eyebrow: string;
@@ -30,7 +30,6 @@ const tool = (id: string, extra: Partial<NavLink> = {}): NavLink => {
   const t = tools.find((x) => x.id === id)!;
   return { id, label: t.title, href: t.href, blurb: blurbs[id], ...extra };
 };
-const band = (b: string, label = `Grade${b.length > 2 ? "s" : ""} ${b}`): NavLink => ({ id: `grades-${b.replace("–", "-")}`, label, href: `/kids/#grades-${b.replace("–", "-")}` });
 
 const earn: NavCard = {
   id: "earn",
@@ -117,33 +116,6 @@ const home: NavCard = {
   ] },
 };
 
-const kids: NavCard = {
-  id: "kids",
-  label: "Kids",
-  chip: "By grade",
-  tagline: "Money tools by grade, with printable lessons for teachers.",
-  links: [
-    { id: "allowance", label: "Allowance jar", href: "/kids/allowance-compounder/", blurb: "Watch a weekly allowance grow, with spend, save and give jars" },
-    tool("resp", { blurb: "For parents: contributions, the free government grant, and growth to 18" }),
-    { id: "interest", label: "Simple vs compound interest", href: "/kids/compound-interest-calculator/", blurb: "Grades 7 to 8: watch interest earn interest, year by year" },
-    { id: "paycheque", label: "First paycheque", href: "/kids/first-paycheque-calculator/", blurb: "Grade 9: gross vs net, and where CPP, EI and tax go" },
-    { id: "practice-test", label: "Grade 10 practice test", href: "/kids/financial-literacy-practice-test/", blurb: "For the financial literacy graduation requirement" },
-    { id: "grade-10-test", label: "Grade 10 test guide", href: "/kids/grade-10-financial-literacy-test/", blurb: "What is on the test, the 70% pass mark and a one-week plan" },
-    { id: "kids", label: "All kids' tools", href: "/kids/", blurb: "The full hub: every tool, tagged to its Ontario curriculum expectation" },
-  ],
-  spotlight: {
-    eyebrow: "For teachers",
-    title: "Pick your grade band",
-    chips: [band("1–3"), band("4–6"), band("7–8"), band("9"), { id: "practice-test", label: "Grade 10", href: "/kids/financial-literacy-practice-test/" }, band("11–12")],
-    text: "Each tool has a kid view, a grown-up view, and a printable lesson matched to the curriculum.",
-    cta: { label: "Open the kids' hub", href: "/kids/" },
-  },
-  foot: { lead: "For parents:", links: [
-    { id: "resp", label: "RESP calculator", href: "/kids/resp-calculator/" },
-    { id: "allowance", label: "Allowance jar to try at home", href: "/kids/allowance-compounder/" },
-  ] },
-};
-
 const baby: NavCard = {
   id: "baby",
   label: "New baby",
@@ -163,39 +135,9 @@ const baby: NavCard = {
     cta: { label: "Work out your EI leave", href: "/ei-parental-benefits/" },
   },
   foot: { lead: "Saving for school?", links: [
-    { id: "resp", label: "RESP calculator", href: "/kids/resp-calculator/" },
+    { id: "resp", label: "RESP calculator", href: "/resp-calculator/" },
   ] },
 };
 
 /** Main menu: the headings, same groups as the home page. */
-export const mainNav: NavEntry[] = [earn, retire, home, baby, { id: "col", label: "Cost of living", href: "/cost-of-living/" }, kids];
-
-/** Kids cluster menu (its own nav and tone, plan v1.7 §14): the grade card plus plain links. */
-const kidsBands: NavCard = {
-  id: "grades",
-  label: "By grade",
-  chip: "1 to 12",
-  tagline: "Tools for every grade band, matched to the Ontario curriculum.",
-  links: [
-    { ...band("1–3"), blurb: "Coins, change and three jars" },
-    { ...band("4–6"), blurb: "Paying, shopping, choices and goals" },
-    { ...band("7–8"), blurb: "Exchange rates, interest and a plan" },
-    { ...band("9"), blurb: "Interest formulas, cars and budgets" },
-    { id: "practice-test", label: "Grade 10", href: "/kids/financial-literacy-practice-test/", blurb: "Financial literacy practice test" },
-    { id: "grade-10-test", label: "Grade 10 test guide", href: "/kids/grade-10-financial-literacy-test/", blurb: "What is on the test and a one-week plan" },
-    { ...band("11–12"), blurb: "Annuities and the cost of a car" },
-  ],
-  spotlight: {
-    eyebrow: "For teachers",
-    title: "A printable lesson for every classroom tool",
-    text: "Lesson sheets with worked answers and the curriculum codes they cover, listed by grade.",
-    cta: { label: "Open the teacher page", href: "/kids/teachers/" },
-  },
-};
-export const kidsNav: NavEntry[] = [
-  { id: "kids", label: "Kids home", href: "/kids/" },
-  kidsBands,
-  { id: "teachers", label: "For teachers", href: "/kids/teachers/" },
-  { id: "resp", label: "RESP (for parents)", href: "/kids/resp-calculator/" },
-  { id: "back", label: "Grown-up tools", href: "/" },
-];
+export const mainNav: NavEntry[] = [earn, retire, home, baby, { id: "col", label: "Cost of living", href: "/cost-of-living/" }];

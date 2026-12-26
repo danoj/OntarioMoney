@@ -1,9 +1,9 @@
 ---
-import Base from "../../../layouts/Base.astro";
-import rates from "../../../../data/rates-2026.json";
-import { respProject, yearlyForMaxGrant } from "../../../lib/calc/resp";
-import { formatDate, money } from "../../../lib/site";
-import KidsVideo from "../../../components/kids/KidsVideo.astro";
+import Base from "../../layouts/Base.astro";
+import rates from "../../../data/rates-2026.json";
+import { respProject, yearlyForMaxGrant } from "../../lib/calc/resp";
+import { formatDate, money } from "../../lib/site";
+import KidsVideo from "../../components/kids/KidsVideo.astro";
 
 const R = rates.resp;
 const A = R.additional;
@@ -29,7 +29,7 @@ const faqs = [
 ];
 
 const jsonLd = [
-  { "@context": "https://schema.org", "@type": "WebApplication", name: "RESP calculator (Canada)", url: "https://ontariomoney.ca/kids/resp-calculator/",
+  { "@context": "https://schema.org", "@type": "WebApplication", name: "RESP calculator (Canada)", url: "https://ontariomoney.ca/resp-calculator/",
     applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
     description: "See what your child's RESP could be worth at 18, with the government grant (CESG), catch-up room and the cost of starting later." },
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
@@ -186,6 +186,6 @@ const jsonLd = [
 </Base>
 
 <script>
-  import { initRespPage } from "../../../scripts/resp-page";
+  import { initRespPage } from "../../scripts/resp-page";
   initRespPage();
 </script>
