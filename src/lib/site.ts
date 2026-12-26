@@ -26,7 +26,7 @@ export const tools: Tool[] = [
   { id: "planner", short: "Retirement planner", title: "Retirement planner", href: "/retirement-planner/", live: true },
   { id: "renewal", short: "Renewal", title: "Mortgage renewal calculator", href: "/mortgage-renewal-calculator/", live: true },
   { id: "heloc", short: "HELOC", title: "HELOC calculator", href: "/heloc-calculator/", live: true },
-  { id: "resp", short: "RESP", title: "RESP calculator", href: "/kids/resp-calculator/", live: true },
+  { id: "resp", short: "RESP", title: "RESP calculator", href: "/resp-calculator/", live: true },
 ];
 
 /** One-line blurbs shown under each link in the menus. */
@@ -56,8 +56,6 @@ export const blurbs: Record<string, string> = {
   planner: "Will your savings, CPP and OAS last?",
   renewal: "Your new payment when your term ends",
   heloc: "Borrow against your home: room and payments",
-  kids: "Money lessons by grade, for home and class",
-  allowance: "Watch a weekly allowance grow",
 };
 
 export interface NavLink { id: string; label: string; href: string; blurb?: string; badge?: string }

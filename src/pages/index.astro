@@ -38,7 +38,7 @@ const jsonLd = [
   { "@context": "https://schema.org", "@type": "ItemList", name: "Ontario Money calculators", itemListElement: [
     ["Salary after tax", "/salary-after-tax-ontario/"], ["RRSP vs TFSA", "/rrsp-vs-tfsa/"], ["RRSP tax refund calculator", "/rrsp-tax-refund-calculator/"], ["TFSA room tracker", "/tfsa-room/"], ["Rent vs buy", "/rent-vs-buy/"],
     ["How much mortgage can I afford?", "/how-much-mortgage-can-i-afford/"], ["Mortgage payment + closing costs", "/mortgage-payment-calculator/"],
-    ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/kids/resp-calculator/"], ["FHSA calculator", "/fhsa-room/"],
+    ["Ontario land transfer tax", "/land-transfer-tax-ontario/"], ["House hack calculator", "/house-hack-calculator/"], ["RESP calculator", "/resp-calculator/"], ["FHSA calculator", "/fhsa-room/"],
     ["CPP and OAS calculator", "/cpp-oas-calculator/"], ["Mortgage renewal calculator", "/mortgage-renewal-calculator/"], ["HELOC calculator", "/heloc-calculator/"],
     ["EI parental benefits", "/ei-parental-benefits/"], ["Canada Child Benefit calculator", "/canada-child-benefit/"], ["First-year baby costs", "/baby-first-year-costs/"], ["Parental leave planner", "/parental-leave-planner/"],
   ].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, url: "https://ontariomoney.ca" + path })) },
@@ -138,7 +138,7 @@ const jsonLd = [
         </div>
         <div class="om-topics">
           {sections.map((s) => (
-            <section class:list={["om-topic", { "is-kids": s.tone === "kids" }]} aria-labelledby={`t-${s.id}`}>
+            <section class="om-topic" aria-labelledby={`t-${s.id}`}>
               <span class="om-kicker">{s.kicker}</span>
               <h3 id={`t-${s.id}`}>{s.h}</h3>
               <ul>
@@ -146,7 +146,7 @@ const jsonLd = [
                   <li><a href={l.href}><b>{l.label}</b>{l.blurb && <span>{l.blurb}</span>}</a></li>
                 ))}
               </ul>
-              <a class="om-topic-all" href={s.allHref}>{s.card && s.id !== "kids" ? `See all ${sectionCount(s)} tools` : s.allLabel} <span aria-hidden="true">→</span></a>
+              <a class="om-topic-all" href={s.allHref}>{s.card ? `See all ${sectionCount(s)} tools` : s.allLabel} <span aria-hidden="true">→</span></a>
             </section>
           ))}
         </div>
@@ -178,7 +178,7 @@ const jsonLd = [
             </div>
           ))}
           <div id="all-col"><h3>Cost of living</h3><ul><li><a href="/cost-of-living/">City calculator</a></li><li><a href="/cost-of-living/compare/">Compare two cities</a></li><li><a href="/cost-of-living/methodology/">Methodology</a></li></ul></div>
-          <div id="all-kids"><h3>Kids &amp; teachers</h3><ul><li><a href="/kids/">Kids' hub</a></li><li><a href="/kids/teachers/">For teachers</a></li><li><a href="/kids/grade-10-financial-literacy-test/">Grade 10 test guide</a></li><li><a href="/kids/resp-calculator/">RESP calculator</a></li></ul></div>
+          <div id="all-family"><h3>Saving for your kids</h3><ul><li><a href="/resp-calculator/">RESP calculator</a></li></ul></div>
         </div>
       </section>
     </div>

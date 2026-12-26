@@ -1,24 +1,22 @@
 ---
-import { mainNav, kidsNav, isCard, type NavEntry } from "../lib/nav";
-interface Props { current?: string; section?: "kids" }
-const { current, section } = Astro.props;
-const kids = section === "kids";
+import { mainNav, isCard, type NavEntry } from "../lib/nav";
+interface Props { current?: string }
+const { current } = Astro.props;
 
-// Kids pages keep their own menu (plan v1.7 §14), with a way back to the grown-up tools.
 // Every heading opens its own mega-menu card (plan v2.6 §4): tools with descriptions + a spotlight.
-const items: NavEntry[] = kids ? kidsNav : mainNav;
+const items: NavEntry[] = mainNav;
 const has = (i: NavEntry) => (isCard(i) ? i.links.some((l) => l.id === current) : i.id === current);
 const cur = (id: string) => (id === current ? "page" : undefined);
 const chev = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
-<header class:list={["om-header", { "is-kids": kids }]} data-om-header>
+<header class="om-header" data-om-header>
   <div class="om-wrap">
     <a class="om-logo" href="/" aria-label="Ontario Money home">
       <svg class="om-logo-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--brand)"></rect><rect x="6" y="16" width="4" height="6" rx="1.5" fill="var(--brand-on)" opacity=".8"></rect><rect x="12" y="12" width="4" height="10" rx="1.5" fill="var(--brand-on)" opacity=".8"></rect><rect x="18" y="7" width="4" height="15" rx="1.5" fill="var(--brand-on)"></rect></svg>
-      <span class="om-logo-word">Ontario <b>Money</b></span>{kids && <span class="kids">Kids</span>}
+      <span class="om-logo-word">Ontario <b>Money</b></span>
     </a>
 
-    <nav class="om-nav" aria-label={kids ? "Kids and classroom" : "Tools"}>
+    <nav class="om-nav" aria-label="Tools">
       <ul>
         {items.map((it) => isCard(it) ? (
           <li class="om-mm">

@@ -22,7 +22,7 @@ export const popular: PopTile[] = [
   { ...tool("rent-buy"), blurb: "Which leaves you ahead in 5, 10 and 20 years, with real Ontario prices." , tag: "19 markets", viz: "lines" },
 ];
 
-export interface HomeSection { id: string; kicker: string; h: string; card?: string; ids: string[]; extra?: NavLink[]; allLabel: string; allHref: string; tone?: "kids" }
+export interface HomeSection { id: string; kicker: string; h: string; card?: string; ids: string[]; extra?: NavLink[]; allLabel: string; allHref: string; }
 export const sections: HomeSection[] = [
   { id: "earn", kicker: "Earn & save", h: "Know what you keep, then grow it.", card: "earn", ids: ["salary", "hourly", "tfsa", "rrsp-refund"], allLabel: "All", allHref: "#all-earn" },
   { id: "home", kicker: "Buy a home", h: "Find the home your pay can carry.", card: "home", ids: ["mortgage", "afford", "ltt", "fhsa"], allLabel: "All", allHref: "#all-home" },
@@ -34,7 +34,6 @@ export const sections: HomeSection[] = [
       { id: "col-compare", label: "Compare two cities", href: "/cost-of-living/compare/", blurb: "What moving would change, line by line" },
       { id: "col-method", label: "How we work it out", href: "/cost-of-living/methodology/", blurb: "Sources and method behind every number" },
     ] },
-  { id: "kids", kicker: "Kids & teachers", h: "Money lessons by grade, matched to the Ontario curriculum.", card: "kids", ids: ["allowance", "grade-10-test", "practice-test", "resp"], allLabel: "Open the kids' hub", allHref: "/kids/", tone: "kids" },
 ];
 
 const cards = mainNav.filter(isCard) as NavCard[];
@@ -47,4 +46,4 @@ export const sectionLinks = (s: HomeSection): NavLink[] => {
 };
 export const sectionCount = (s: HomeSection) => (s.card ? cards.find((c) => c.id === s.card)?.links.length ?? 0 : 0);
 /** Footer list: every tool from the menu cards (so new tools appear here automatically). */
-export const allTools = cards.filter((c) => c.id !== "kids").map((c) => ({ id: c.id, label: c.label, links: c.links }));
+export const allTools = cards.map((c) => ({ id: c.id, label: c.label, links: c.links }));

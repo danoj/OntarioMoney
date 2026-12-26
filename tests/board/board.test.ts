@@ -186,17 +186,8 @@ describe("where the board appears", () => {
     expect(boardSlugFor("/house-hack-calculator")).toBe("hack");
   });
 
-  it("is never on a /kids/ page (including the RESP page)", () => {
+  it("is not on the RESP page or anything under the retired /kids/ paths", () => {
+    expect(boardSlugFor("/resp-calculator/")).toBeNull();
     expect(boardSlugFor("/kids/")).toBeNull();
-    expect(boardSlugFor("/kids/resp-calculator/")).toBeNull();
-    expect(boardSlugFor("/kids/allowance-compounder/")).toBeNull();
-    expect(Object.keys(boardPages).some((p) => p.startsWith("/kids"))).toBe(false);
-  });
-
-  it("no built /kids/ page contains the board (checked after a build)", () => {
-    const dist = join(process.cwd(), "dist", "kids");
-    let files: string[] = [];
-    try { files = readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith(".html")); } catch { return; } // not built yet
-    for (const f of files) expect(readFileSync(join(dist, f), "utf8")).not.toContain("data-board=");
   });
 });
