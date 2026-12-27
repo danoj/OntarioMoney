@@ -6,13 +6,14 @@ import { FED, ON, combinedBands, surtaxStarts, surtaxOn, dividendRate, topCombin
 import { money } from "../../../lib/site";
 
 const p2 = (r: number) => `${(Math.round(r * 1e4) / 100).toFixed(2)}%`;
+const pt = (r: number) => `${(Math.round(r * 1e4) / 100).toFixed(2)} points`;
 const pr = (r: number) => `${Math.round(r * 10000) / 100}%`;
 const bands = combinedBands();
 const [s1start, s2start] = surtaxStarts();
 const [s1, s2] = ON.surtax27;
 const top = bands[bands.length - 1], first = bands[0];
 const lbl = (b: (typeof bands)[number], i: number) => (i === 0 ? `First ${money(b.to!)}` : b.to === null ? `Over ${money(b.from)}` : `${money(b.from)}\u2013${money(b.to)}`);
-const onNote = (b: (typeof bands)[number]) => (b.surtaxTiers === 0 ? p2(b.onPart) : `${p2(b.onPart)} (${pr(b.onBasicRate)} + ${b.surtaxTiers === 1 ? "20" : "56"}% surtax)`);
+const onNote = (b: (typeof bands)[number]) => (b.surtaxTiers === 0 ? p2(b.onPart) : `${p2(b.onPart)} (${pr(b.onBasicRate)} + ${pt(b.onPart - b.onBasicRate)} surtax)`);
 const chartRows = bands.map((b, i) => ({ name: lbl(b, i), a: { v: b.combined, label: p2(b.combined) } }));
 const [sur1, sur2] = surtaxOn(8000);
 const ex = bands.find((b) => b.from === 120088)!;
@@ -31,7 +32,7 @@ const onRows = comp(ON.y26, ON.y27, (i) => i >= 2 && ON.y26[i].upTo === ON.y27[i
 const faqs = [
   { q: "What are the Ontario tax brackets for 2027?", a: `Counting federal and Ontario tax together, with the Ontario surtax included, the combined marginal rate runs from ${p2(first.combined)} on the first ${money(first.to!)} to ${p2(top.combined)} on income over ${money(top.from)}. There are ${bands.length} bands. The full table is above.` },
   { q: "What is the lowest federal rate in 2027?", a: `${pr(FED.y27[0].rate)} on the first ${money(FED.y27[0].upTo!)}. Ontario's lowest rate is ${pr(ON.y27[0].rate)}, so the combined rate on the first dollars is ${p2(first.combined)}.` },
-  { q: "What is the top tax rate in Ontario in 2027?", a: `${p2(top.combined)} combined, on income over ${money(top.from)}. That is the ${pr(top.fedRate)} federal rate plus ${pr(top.onBasicRate)} Ontario, with the 56% Ontario surtax added on the Ontario part.` },
+  { q: "What is the top tax rate in Ontario in 2027?", a: `${p2(top.combined)} combined, on income over ${money(top.from)}. That is the ${pr(top.fedRate)} federal rate plus ${pr(top.onBasicRate)} Ontario, with the Ontario surtax raising the Ontario part by 56% of itself, from 13.16% to 20.53%.` },
   { q: "What is the basic personal amount for 2027?", a: `${money(FED.bpa27)} federal and ${money(ON.bpa27)} Ontario. The federal amount shrinks for very high incomes, to $15,214 at the top.` },
   { q: "Why is my take-home different from the bracket math?", a: "Brackets are only part of it. The Ontario Health Premium, CPP and EI also change what lands in your account, and your credits move the surtax start points. The take-home calculator includes all of it." },
   { q: "Which brackets apply to the return I file this spring?", a: "The 2026 brackets. The 2027 brackets apply to income you earn in 2027, which you file in 2028." },
@@ -68,14 +69,14 @@ const faqs = [
   />
   <div class="om-sheet-scroll"><table class="om-sheet">
     <caption class="sr-only">Combined federal and Ontario marginal tax rates by 2027 taxable income, surtax included</caption>
-    <thead><tr><th>2027 taxable income</th><th class="r">Combined marginal rate</th><th class="r">Federal part</th><th>Ontario part (surtax included)</th></tr></thead>
+    <thead><tr><th>2027 taxable income</th><th class="r">Combined marginal rate</th><th class="r">Federal part</th><th>Ontario part (rate plus its surtax)</th></tr></thead>
     <tbody>{bands.map((b, i) => <tr><td>{lbl(b, i)}</td><td class="r"><strong>{p2(b.combined)}</strong></td><td class="r">{pr(b.fedRate)}</td><td>{onNote(b)}</td></tr>)}</tbody>
   </table></div>
   <p class="om-help">In the bands from {money(FED.y27[2].upTo!)} to {money(FED.y27[3].upTo!)}, the combined rate sits 0.29 points above the two parts added together. The federal basic personal amount shrinks there, from {money(FED.bpa27)} to $15,214, and losing credit is itself a small extra tax on each dollar.</p>
   <p>Three notes on the table. The surtax starts at about {money(s1start)} and {money(s2start)} of income, assuming only the basic personal amounts, and your own credits move those points slightly. Marginal is not average: you pay each rate only on the slice of income in that band. The Ontario Health Premium, up to $900 a year, is not in these rates. It is a flat-ish charge and not a percentage, so it belongs in a take-home calculation, which the <a href="/salary-after-tax-ontario/">salary calculator</a> does.</p>
 
   <h2>How one combined rate is built</h2>
-  <p>At $130,000 of taxable income, your next dollar is taxed at the federal {pr(ex.fedRate)}, plus the Ontario {pr(ex.onBasicRate)}, plus the 56% Ontario surtax on that Ontario part ({pr(ex.onBasicRate)} × 0.56 = {p2(exSur)}). That is <strong>{p2(ex.combined)}</strong>. Every row of the table is built the same way: federal rate + Ontario rate × (1 + the surtax). </p>
+  <p>At $130,000 of taxable income, your next dollar is taxed at the federal {pr(ex.fedRate)}, plus the Ontario {pr(ex.onBasicRate)}, plus a surtax bump of 56% <em>of that Ontario rate</em> ({pr(ex.onBasicRate)} × 0.56 = {p2(exSur)} points). That is <strong>{p2(ex.combined)}</strong>. Every row of the table is built the same way: federal rate + Ontario rate × (1 + the surtax bump). </p>
 
   <h2>When the federal and Ontario split matters</h2>
   <ol>
@@ -100,8 +101,16 @@ const faqs = [
     <tbody>{onRows.map((r) => <tr><td>{r.rate}</td><td>{r.y26}</td><td>{r.y27}</td></tr>)}</tbody>
   </table></div>
   <p>Ontario's rates do not change, and its first two thresholds rise 2.1%. The top two, {money(ON.y27[2].upTo!)} and {money(ON.y27[3].upTo!)}, are not indexed. The Ontario basic personal amount is {money(ON.bpa27)}.</p>
-  <h3>Ontario surtax and health premium</h3>
-  <p>The surtax is {pr(s1.rate)} of Ontario tax over {money(s1.over)}, plus {pr(s2.rate)} of Ontario tax over {money(s2.over)}, which stack to 56%. For example, on $8,000 of basic Ontario tax the surtax is {money(sur1)} + {money(sur2)} = {(sur1 + sur2).toLocaleString("en-CA", { style: "currency", currency: "CAD" })}. The Ontario Health Premium runs from $0 to $900 depending on income, and is collected through payroll.</p>
+  <h3>The Ontario surtax: a small bump to the Ontario rate, not an extra tax</h3>
+  <p>The surtax does <strong>not</strong> take another 20%, 36% or 56% of your income. It nudges the <em>Ontario</em> rate up slightly, by a fifth or by a bit more than half of itself. Here is the 9.15% Ontario bracket as an example:</p>
+  <ul>
+    <li>Below about {money(s1start)} of income there is no surtax, and the Ontario rate is 9.15%.</li>
+    <li>Above it, the surtax adds 20% <em>of that 9.15%</em>. That is 9.15% × 0.20 = 1.83 points, so the Ontario rate becomes 9.15% + 1.83% = <strong>10.98%</strong>. Your pay is not hit by a separate 20%.</li>
+    <li>Above about {money(s2start)}, a second tier adds another 36% of the Ontario rate, so the total bump is 56% of it. In the 11.16% bracket that is 11.16% × 0.56 = 6.25 points, and the Ontario rate becomes 17.41%.</li>
+  </ul>
+  <p>Technically the surtax is charged on your Ontario tax, not on your income: {pr(s1.rate)} of Ontario tax over {money(s1.over)}, plus {pr(s2.rate)} of Ontario tax over {money(s2.over)}. For example, on $8,000 of basic Ontario tax the surtax is {money(sur1)} + {money(sur2)} = {(sur1 + sur2).toLocaleString("en-CA", { style: "currency", currency: "CAD" })}, about 6.9% on top of that Ontario tax. The combined table above already includes all of this.</p>
+  <h3>The Ontario Health Premium</h3>
+  <p>The premium is a separate flat amount, from $0 to $900 a year depending on income, collected through payroll. It is not a percentage and it is not in the rates above. The <a href="/salary-after-tax-ontario/">salary calculator</a> includes it.</p>
 
   <h2>Why this matters for RRSP season</h2>
   <p>Your RRSP refund rate is the combined marginal rate from the main table. See <a href="/rrsp/how-much-to-contribute/">How much RRSP should I contribute?</a> and the <a href="/rrsp-tax-refund-calculator/">RRSP tax refund calculator</a>.</p>
