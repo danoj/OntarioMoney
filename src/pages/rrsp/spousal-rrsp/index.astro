@@ -13,8 +13,8 @@ const surtaxAt = Math.round(surtaxStart() / 100) * 100;
 const faqs = [
   { q: "Whose RRSP room does a spousal RRSP use?", a: "The contributor's. Money you put into your spouse's plan comes off your own deduction limit, not theirs." },
   { q: "Who claims the deduction?", a: "The contributor, in the year they choose. Unused deductions carry forward, the same as for your own RRSP." },
-  { q: "What is the 3-year rule?", a: "If your spouse takes money out of a spousal RRSP in a year when you contributed to it, or in either of the two years before, the withdrawal is taxed to you, up to the amount you contributed in those three years. Otherwise it is taxed to your spouse." },
-  { q: "Can I contribute after I turn 71?", a: "Yes. You cannot contribute to your own RRSP after December of the year you turn 71, but you can keep contributing to your spouse's until December of the year they turn 71, if you still have room." },
+  { q: "What is the 3-year rule?", a: "In any year your spouse takes money out, look at that year and the two years before. If you made a spousal contribution in any of those three years, the withdrawal is taxed to you, up to the total you contributed in those years. Only the rest is taxed to your spouse." },
+  { q: "Can I contribute after I turn 71?", a: "Yes. You cannot contribute to your own RRSP after December 31 of the year you turn 71, but you can keep contributing to your spouse's until December 31 of the year they turn 71, if you still have room." },
   { q: "Spousal RRSP or pension income splitting?", a: "They work on different money, and many couples use both. Splitting moves up to half of eligible pension income on your tax returns, and RRIF income only counts from 65. A spousal RRSP moves the savings themselves into your spouse's name before you retire, with no 50% limit." },
   { q: "What happens at 71?", a: "Your spouse converts the plan to a RRIF by the end of the year they turn 71. The RRIF minimum each year is never taxed to you. Anything taken out above the minimum is still taxed to you if the 3-year rule applies." },
 ];
@@ -62,7 +62,7 @@ const faqs = [
     <li><strong>You contribute and deduct.</strong> The deduction is worth your rate, the same as for your own RRSP. Check your room with the <a href="/rrsp-tax-refund-calculator/">refund calculator</a> and your CRA notice of assessment.</li>
     <li><strong>It uses your room.</strong> Contributions to your own RRSP and to a spousal RRSP share one deduction limit.</li>
     <li><strong>Your spouse owns the money</strong> and decides when to take it out. You cannot move money from your own RRSP into theirs. You put in new money.</li>
-    <li><strong>You can contribute until December of the year your spouse turns 71,</strong> even after you turn 71 yourself, if you still have room.</li>
+    <li><strong>You can contribute until December 31 of the year your spouse turns 71,</strong> even after you turn 71 yourself, if you still have room.</li>
     <li><strong>The deadline is the same as for any RRSP.</strong> Money paid in by March 1, 2027 can be deducted for 2026. See <a href="/rrsp/deadline-2027-first-60-days/">RRSP deadline 2027</a>.</li>
   </ul>
 
