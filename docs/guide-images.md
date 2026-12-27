@@ -41,7 +41,7 @@ Fetched 2026-12-20 from images.unsplash.com at 2400 px wide, then cropped to the
 
 | Guide | Files | Photo | Photographer | Source page | Licence |
 |---|---|---|---|---|---|
-| /tfsa/tfsa-limit-2027/ | public/images/guides/tfsa-limit-2027.webp, .jpg | Two people sitting on a couch looking at a laptop (cropped to a 2200x640 banner) | Surface | https://unsplash.com/photos/two-people-sitting-on-a-couch-looking-at-a-laptop-taDOvawn5QU | Unsplash License |
+| /tfsa/tfsa-limit-2027/ | public/images/guides/tfsa-limit-2027.webp, .jpg | Two people smiling while looking at their Surface laptop (cropped to the two faces, 2200x640 banner; replaced the sofa photo on Dan's request, 2026-12-27) | Surface | https://unsplash.com/photos/VfDX9EXTwEA | Unsplash License |
 | /fhsa/how-the-fhsa-works/ | public/images/guides/fhsa-how-it-works.webp, .jpg | Couple happily moving into a new home (mirrored, cropped to a banner) | Vitaly Gariev | https://unsplash.com/photos/couple-happily-moving-into-a-new-home-x8l4lN6-xd0 | Unsplash License |
 | /tax/ontario-tax-brackets-2027/ | public/images/guides/tax-brackets-2027.webp, .jpg | Calculator and notebook on beige surface (cropped to the calculator, notebook and pen) | Numbers On Your Tip | https://unsplash.com/photos/calculator-and-notebook-on-beige-surface--tb6j_YMNmg | Unsplash License |
 

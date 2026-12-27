@@ -53,3 +53,46 @@ export const topCombined = () => {
   const s = ON.surtax27.reduce((a, x) => a + x.rate, 0);
   return fed + on * (1 + s);
 };
+
+// ---- Guide 15: combined marginal rates (federal + Ontario with surtax), ordinary income, 2027 ----
+const OCR = 0.0505; // Ontario non-refundable credit rate (the lowest Ontario rate)
+const bt = (x: number, br: Bracket[]) => {
+  let t = 0, lo = 0;
+  for (const b of br) { const hi = b.upTo ?? 1e12; if (x > lo) t += (Math.min(x, hi) - lo) * b.rate; lo = hi; }
+  return t;
+};
+const fedBpa = (x: number) => {
+  const m = Y27.federal.basicPersonalAmount;
+  if (x <= m.phaseOutFrom) return m.max; if (x >= m.phaseOutTo) return m.min;
+  return m.max - ((m.max - m.min) * (x - m.phaseOutFrom)) / (m.phaseOutTo - m.phaseOutFrom);
+};
+const fedTax = (x: number) => Math.max(0, bt(x, FED.y27) - fedBpa(x) * Y27.federal.creditRate);
+const onBasic = (x: number) => Math.max(0, bt(x, ON.y27) - ON.bpa27 * OCR);
+const onTax = (x: number) => { const b = onBasic(x); return b + ON.surtax27.reduce((a, t) => a + Math.max(0, b - t.over) * t.rate, 0); };
+const solve = (f: (x: number) => number, target: number) => { let lo = 0, hi = 400000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) < target) lo = m; else hi = m; } return hi; };
+const rate = (x: number) => fedTax(x + 1) - fedTax(x) + onTax(x + 1) - onTax(x);
+
+export interface Band { from: number; to: number | null; combined: number; fedRate: number; onBasicRate: number; surtaxTiers: 0 | 1 | 2; onPart: number }
+/** Income where the Ontario surtax starts (first tier, second tier), assuming only the basic personal amounts. */
+export const surtaxStarts = () => ON.surtax27.map((t) => Math.round(solve(onBasic, t.over)));
+export function combinedBands(): Band[] {
+  const cuts = [...new Set([...FED.y27, ...ON.y27].map((b) => b.upTo).filter((v): v is number => v !== null).concat(surtaxStarts()))].sort((a, b) => a - b);
+  const starts = [0, ...cuts];
+  return starts.map((from, i) => {
+    const to = cuts[i] ?? null;
+    const mid = to === null ? from + 1000 : from + (to - from) / 2;
+    const f = FED.y27.find((b) => b.upTo === null || mid < b.upTo)!.rate;
+    const o = ON.y27.find((b) => b.upTo === null || mid < b.upTo)!.rate;
+    const basic = onBasic(mid), tiers = ON.surtax27.filter((t) => basic > t.over).length as 0 | 1 | 2;
+    const sur = ON.surtax27.slice(0, tiers).reduce((a, t) => a + t.rate, 0);
+    return { from, to, combined: Math.round(rate(mid) * 1e4) / 1e4, fedRate: f, onBasicRate: o, surtaxTiers: tiers, onPart: o * (1 + sur) };
+  });
+}
+/** Surtax on an example amount of basic Ontario tax. */
+export const surtaxOn = (basicTax: number) => ON.surtax27.map((t) => Math.max(0, basicTax - t.over) * t.rate);
+/** Combined marginal rates on Canadian dividends for a given ordinary-income combined rate parts (grossed up; Ontario surtax before dividend credits). */
+export function dividendRate(fedOrd: number, onOrd: number, surtaxMult: number, kind: "eligible" | "other") {
+  const g = kind === "eligible" ? 1.38 : 1.15;
+  const fedCredit = kind === "eligible" ? 0.150198 : 0.090301, onCredit = kind === "eligible" ? 0.1 : 0.029863;
+  return g * fedOrd - g * fedCredit + g * onOrd * surtaxMult - g * onCredit;
+}
