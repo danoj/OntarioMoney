@@ -1,0 +1,90 @@
+---
+/** Guide 15 (tax-season batch): Ontario tax brackets 2027. Text from the Muse draft (Dec 27, 2026). Thresholds come from the frozen snapshot via src/lib/tax-season-guides.ts, pinned by tests/tax-season-guides-figures.test.ts. Publish with or after the PR 14 January 1 switch so the linked calculator runs 2027 figures. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { FED, ON, topCombined } from "../../../lib/tax-season-guides";
+import { money, percent } from "../../../lib/site";
+
+const pct = (r: number) => `${Math.round(r * 10000) / 100}%`;
+const rng = (b: typeof FED.y27, i: number) => (i === 0 ? `up to ${money(b[0].upTo!)}` : b[i].upTo === null ? `over ${money(b[i - 1].upTo!)}` : `${money(b[i - 1].upTo!)}\u2013${money(b[i].upTo!)}`);
+const frozen = (i: number) => ON.y26[i].upTo !== null && ON.y26[i].upTo === ON.y27[i].upTo && i >= 2;
+const fedChart = FED.y27.filter((b) => b.upTo !== null).map((b, i) => ({ name: `Top of the ${pct(b.rate)} bracket`, a: { v: FED.y26[i].upTo!, label: money(FED.y26[i].upTo!) }, b: { v: b.upTo!, label: money(b.upTo!) } }));
+const onChart = ON.y27.filter((b) => b.upTo !== null).map((b, i) => ({ name: `Top of the ${pct(b.rate)} bracket`, note: frozen(i) ? "frozen" : undefined, a: { v: ON.y26[i].upTo!, label: money(ON.y26[i].upTo!) }, b: { v: b.upTo!, label: money(b.upTo!) } }));
+const top = percent(topCombined(), 2);
+const s1 = ON.surtax27[0], s2 = ON.surtax27[1];
+const faqs = [
+  { q: "What are the Ontario tax brackets for 2027?", a: `Ontario's rates do not change: ${ON.y27.map((b) => pct(b.rate)).join(", ")}. The first two thresholds rise 2.1%, to ${money(ON.y27[0].upTo!)} and ${money(ON.y27[1].upTo!)}. The thresholds of ${money(ON.y27[2].upTo!)} and ${money(ON.y27[3].upTo!)} are not indexed.` },
+  { q: "What is the lowest federal rate in 2027?", a: `${pct(FED.y27[0].rate)} on the first ${money(FED.y27[0].upTo!)}.` },
+  { q: "What is the top tax rate in Ontario in 2027?", a: `${top} combined, on income over ${money(FED.y27[3].upTo!)}, where the top federal rate applies. That includes both Ontario surtaxes.` },
+  { q: "What is the basic personal amount for 2027?", a: `${money(FED.bpa27)} federal and ${money(ON.bpa27)} Ontario. The federal amount shrinks for very high incomes.` },
+  { q: "Why is my take-home different from the bracket math?", a: "Brackets are only part of it. Ontario surtax, the Ontario Health Premium, CPP and EI all change what lands in your account. The take-home calculator includes them." },
+  { q: "Which brackets apply to the return I file this spring?", a: "The 2026 brackets. The 2027 brackets apply to income you earn in 2027, which you file in 2028." },
+];
+const tbl = (rows: typeof FED.y26, rows27: typeof FED.y27, note27?: (i: number) => string) => rows27.map((b, i) => ({ rate: pct(b.rate), y26: rng(rows, i), y27: rng(rows27, i) + (note27?.(i) ?? "") }));
+const fedRows = tbl(FED.y26, FED.y27);
+const onRows = tbl(ON.y26, ON.y27, (i) => (frozen(i) ? " (frozen)" : ""));
+---
+<GuideLayout
+  path="/tax/ontario-tax-brackets-2027/"
+  id="tax-brackets"
+  metaTitle="Ontario Tax Brackets 2027: Federal and Ontario vs 2026"
+  description="2027 federal brackets rise 2.6% and Ontario's first two thresholds 2.1%, while the top two are frozen. Both tables beside 2026, and what they leave out."
+  h1="Ontario tax brackets 2027: federal and Ontario rates, side by side with 2026"
+  eyebrow="Tax guide"
+  lede="The 2027 brackets move up a little, and part of Ontario's do not move at all. Here are both tables next to 2026, and why they are not your tax bill."
+  tool={{ href: "/salary-after-tax-ontario/", label: "See your take-home: salary after tax calculator" }}
+  moreTools={[{ href: "/rrsp-tax-refund-calculator/", label: "RRSP tax refund calculator" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/tax-brackets-2027.jpg", webp: "/images/guides/tax-brackets-2027.webp", alt: "A black pocket calculator and an open notebook on a beige cloth, with a pen beside them", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[{ label: "CRA: indexation adjustment for personal income tax and benefit amounts, 2027 (2.6%)", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html" }, { label: "CRA: T4127 payroll deductions formulas, January 1, 2027 (Ontario thresholds and surtax)", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html" }]}
+  sourcesNote="Brackets are for the tax years shown. The take-home calculator adds Ontario surtax, the Ontario Health Premium, CPP and EI."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">For 2027, federal brackets rise 2.6% and Ontario's first two thresholds rise 2.1%. Ontario's rates do not change, and its top two thresholds, {money(ON.y27[2].upTo!)} and {money(ON.y27[3].upTo!)}, are not indexed and do not move.</p>
+    <p class="om-plain"><span>The lowest federal rate stays {pct(FED.y27[0].rate)} on the first {money(FED.y27[0].upTo!)}. The federal basic personal amount rises to {money(FED.bpa27)} and Ontario's to {money(ON.bpa27)}. A bracket table is not your tax bill: Ontario surtax and the Ontario Health Premium sit on top, which is why this guide ends at the take-home calculator.</span></p>
+  </Fragment>
+
+  <h2>Federal brackets</h2>
+  <BarChart
+    title="Where each federal bracket ends: 2026 vs 2027"
+    subtitle="The top of each of the four lower brackets. The top bracket has no upper limit."
+    seriesA="2026"
+    seriesB="2027"
+    summary={`Top of each federal bracket, 2026 then 2027: ${fedChart.map((r) => `${r.name} ${r.a.label} then ${r.b.label}`).join("; ")}.`}
+    rows={fedChart}
+    caption="Thresholds only, not tax paid. Both years' limits are shown as published for those tax years."
+  />
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Federal income tax brackets, 2026 and 2027</caption>
+    <thead><tr><th>Rate</th><th>2026</th><th>2027</th></tr></thead>
+    <tbody>{fedRows.map((r) => <tr><td>{r.rate}</td><td>{r.y26}</td><td>{r.y27}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>Ontario brackets</h2>
+  <BarChart
+    title="Where each Ontario bracket ends: 2026 vs 2027"
+    subtitle="The top of each of the four lower brackets. The two highest are frozen, so their bars match."
+    seriesA="2026"
+    seriesB="2027"
+    summary={`Top of each Ontario bracket, 2026 then 2027: ${onChart.map((r) => `${r.name} ${r.a.label} then ${r.b.label}${r.note ? " (frozen)" : ""}`).join("; ")}.`}
+    rows={onChart}
+    caption="Thresholds only, not tax paid. The top two Ontario thresholds are not indexed."
+  />
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Ontario income tax brackets, 2026 and 2027</caption>
+    <thead><tr><th>Rate</th><th>2026</th><th>2027</th></tr></thead>
+    <tbody>{onRows.map((r) => <tr><td>{r.rate}</td><td>{r.y26}</td><td>{r.y27}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>What the tables leave out</h2>
+  <ul>
+    <li><strong>Ontario surtax.</strong> Add 20% of Ontario tax over {money(s1.over)}, and another 36% over {money(s2.over)} (2027 thresholds). This is why Ontario's effective marginal rates jump in steps the bracket table does not show.</li>
+    <li><strong>Ontario Health Premium.</strong> Up to $900 a year, collected through payroll.</li>
+    <li><strong>Top combined marginal rate.</strong> It stays {top} in Ontario, on income over {money(FED.y27[3].upTo!)}, where the top federal rate applies.</li>
+    <li><strong>Payroll is not brackets.</strong> CPP and EI are separate deductions. Use the calculator for take-home by salary instead of working it out from this table.</li>
+  </ul>
+
+  <h2>Why this matters for RRSP season</h2>
+  <p>Your RRSP refund is your combined marginal rate at work. See <a href="/rrsp/how-much-to-contribute/">How much RRSP should I contribute?</a> and the <a href="/rrsp-tax-refund-calculator/">RRSP tax refund calculator</a>. A raise that takes you past {money(FED.y27[0].upTo!)} in 2027 moves your next RRSP dollar from the {pct(FED.y27[0].rate)} federal bracket into {pct(FED.y27[1].rate)}.</p>
+  <p class="om-help">Related guides: <a href="/rrsp/deadline-2027-first-60-days/">RRSP deadline 2027</a> and <a href="/tfsa/tfsa-limit-2027/">TFSA limit 2027</a>.</p>
+</GuideLayout>

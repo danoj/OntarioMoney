@@ -6,12 +6,13 @@
  * - Every bar carries its value as text (no hover needed). One or two series; two series get a legend.
  * - `rows[].a` / `rows[].b` are { v: number for the bar length, label: text shown on the bar, sr?: text for screen readers }.
  * - `summary` is the plain-words text alternative (name the top and bottom values).
+ * - `dim`: with `hl: true` on one row's `a`, every other bar is drawn in the lighter shade so that one bar stands out.
  * The table stays on the page: this is in addition to it, not instead.
  */
-interface Cell { v: number; label: string; sub?: string }
+interface Cell { v: number; label: string; sub?: string; hl?: boolean }
 interface Row { name: string; note?: string; a: Cell; b?: Cell }
-interface Props { title: string; subtitle?: string; summary: string; rows: Row[]; seriesA: string; seriesB?: string; caption?: string }
-const { title, subtitle, summary, rows, seriesA, seriesB, caption } = Astro.props;
+interface Props { title: string; subtitle?: string; summary: string; rows: Row[]; seriesA: string; seriesB?: string; caption?: string; dim?: boolean }
+const { title, subtitle, summary, rows, seriesA, seriesB, caption, dim = false } = Astro.props;
 const max = Math.max(...rows.flatMap((r) => [r.a.v, r.b?.v ?? 0]));
 const pct = (v: number) => (max > 0 ? (v / max).toFixed(4) : "0");
 ---
@@ -29,7 +30,7 @@ const pct = (v: number) => (max > 0 ? (v / max).toFixed(4) : "0");
       <li class="om-chart-row">
         <span class="nm">{r.name}{r.note && <small>{r.note}</small>}</span>
         <span class="bars">
-          <span class="bar-line"><span class="bar a" style={`--p:${pct(r.a.v)}`}></span><span class="val"><b>{r.a.label}</b>{r.a.sub && <small>{r.a.sub}</small>}{seriesB && <span class="sr-only"> ({seriesA})</span>}</span></span>
+          <span class="bar-line"><span class={`bar a${r.a.hl ? " hl" : ""}${dim && !r.a.hl ? " dim" : ""}`} style={`--p:${pct(r.a.v)}`}></span><span class="val"><b>{r.a.label}</b>{r.a.sub && <small>{r.a.sub}</small>}{seriesB && <span class="sr-only"> ({seriesA})</span>}</span></span>
           {r.b && <span class="bar-line"><span class="bar b" style={`--p:${pct(r.b.v)}`}></span><span class="val"><b>{r.b.label}</b>{r.b.sub && <small>{r.b.sub}</small>}<span class="sr-only"> ({seriesB})</span></span></span>}
         </span>
       </li>

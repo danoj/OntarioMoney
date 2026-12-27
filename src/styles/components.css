@@ -1595,7 +1595,7 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) 
 .om-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .om-chart-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
 .om-chart-legend i.a, .om-chart .bar.a { background: var(--brand); }
-.om-chart-legend i.b, .om-chart .bar.b { background: #6fb2c4; }
+.om-chart-legend i.b, .om-chart .bar.b, .om-chart .bar.a.dim { background: #6fb2c4; }
 .om-chart-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
 .om-chart-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-3); align-items: center; }
 .om-chart-row .nm { font-weight: 600; color: var(--ink); font-size: var(--t-sm); display: grid; gap: 2px; }

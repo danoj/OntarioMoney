@@ -1,0 +1,294 @@
+{
+ "_note": "Frozen copy of the 2027 limits and tax brackets (rates-2027.json on the 2027 tax-year branch, checked 2026-12-08, reconfirmed in the Muse handoff 2026-12-27) plus the 2026 brackets for comparison. The tax-season guides read this file, never a live rates file, so the January 1 switch cannot change a guide by accident.",
+ "copied": "2026-12-27",
+ "y2027": {
+  "taxYear": 2027,
+  "registered": {
+   "tfsaAnnualLimit": 7500,
+   "tfsaCumulativeSince2009": 116500,
+   "tfsaLimitsByYear": {
+    "2009": 5000,
+    "2010": 5000,
+    "2011": 5000,
+    "2012": 5000,
+    "2013": 5500,
+    "2014": 5500,
+    "2015": 10000,
+    "2016": 5500,
+    "2017": 5500,
+    "2018": 5500,
+    "2019": 6000,
+    "2020": 6000,
+    "2021": 6000,
+    "2022": 6000,
+    "2023": 6500,
+    "2024": 7000,
+    "2025": 7000,
+    "2026": 7000,
+    "2027": 7500
+   },
+   "fhsa": {
+    "annual": 8000,
+    "lifetime": 40000,
+    "carryMax": 8000,
+    "maxYears": 15,
+    "firstYear": 2023,
+    "hbpLimit": 60000,
+    "hbpRepayYears": 15,
+    "hbpDeferredFrom": 2026,
+    "hbpDeferredTo": 2028
+   },
+   "rrspDollarLimit": 35390,
+   "rrspDeadline": "2028-02-29"
+  },
+  "federal": {
+   "brackets": [
+    {
+     "upTo": 60044,
+     "rate": 0.14
+    },
+    {
+     "upTo": 120088,
+     "rate": 0.205
+    },
+    {
+     "upTo": 186157,
+     "rate": 0.26
+    },
+    {
+     "upTo": 265203,
+     "rate": 0.29
+    },
+    {
+     "upTo": null,
+     "rate": 0.33
+    }
+   ],
+   "creditRate": 0.14,
+   "basicPersonalAmount": {
+    "max": 16879,
+    "min": 15214,
+    "phaseOutFrom": 186157,
+    "phaseOutTo": 265203
+   },
+   "canadaEmploymentAmount": 1540
+  },
+  "ontario": {
+   "brackets": [
+    {
+     "upTo": 55023,
+     "rate": 0.0505
+    },
+    {
+     "upTo": 110049,
+     "rate": 0.0915
+    },
+    {
+     "upTo": 150000,
+     "rate": 0.1116
+    },
+    {
+     "upTo": 220000,
+     "rate": 0.1216
+    },
+    {
+     "upTo": null,
+     "rate": 0.1316
+    }
+   ],
+   "basicPersonalAmount": 13261,
+   "surtax": [
+    {
+     "over": 5940,
+     "rate": 0.2
+    },
+    {
+     "over": 7603,
+     "rate": 0.36
+    }
+   ],
+   "healthPremium": [
+    {
+     "from": 20000,
+     "to": 36000,
+     "base": 0,
+     "rate": 0.06,
+     "max": 300
+    },
+    {
+     "from": 36000,
+     "to": 48000,
+     "base": 300,
+     "rate": 0.06,
+     "max": 450
+    },
+    {
+     "from": 48000,
+     "to": 72000,
+     "base": 450,
+     "rate": 0.25,
+     "max": 600
+    },
+    {
+     "from": 72000,
+     "to": 200000,
+     "base": 600,
+     "rate": 0.25,
+     "max": 750
+    },
+    {
+     "from": 200000,
+     "to": null,
+     "base": 750,
+     "rate": 0.25,
+     "max": 900
+    }
+   ]
+  }
+ },
+ "y2026": {
+  "taxYear": 2026,
+  "registered": {
+   "tfsaAnnualLimit": 7000,
+   "tfsaCumulativeSince2009": 109000,
+   "tfsaLimitsByYear": {
+    "2009": 5000,
+    "2010": 5000,
+    "2011": 5000,
+    "2012": 5000,
+    "2013": 5500,
+    "2014": 5500,
+    "2015": 10000,
+    "2016": 5500,
+    "2017": 5500,
+    "2018": 5500,
+    "2019": 6000,
+    "2020": 6000,
+    "2021": 6000,
+    "2022": 6000,
+    "2023": 6500,
+    "2024": 7000,
+    "2025": 7000,
+    "2026": 7000,
+    "2027": 7500
+   },
+   "fhsa": {
+    "annual": 8000,
+    "lifetime": 40000,
+    "carryMax": 8000,
+    "maxYears": 15,
+    "firstYear": 2023,
+    "hbpLimit": 60000,
+    "hbpRepayYears": 15,
+    "hbpDeferredFrom": 2026,
+    "hbpDeferredTo": 2028
+   },
+   "rrspDollarLimit": 33810,
+   "rrspDeadline": "2027-03-01"
+  },
+  "federal": {
+   "brackets": [
+    {
+     "upTo": 58523,
+     "rate": 0.14
+    },
+    {
+     "upTo": 117045,
+     "rate": 0.205
+    },
+    {
+     "upTo": 181440,
+     "rate": 0.26
+    },
+    {
+     "upTo": 258482,
+     "rate": 0.29
+    },
+    {
+     "upTo": null,
+     "rate": 0.33
+    }
+   ],
+   "creditRate": 0.14,
+   "basicPersonalAmount": {
+    "max": 16452,
+    "min": 14829,
+    "phaseOutFrom": 181440,
+    "phaseOutTo": 258482
+   },
+   "canadaEmploymentAmount": 1501
+  },
+  "ontario": {
+   "brackets": [
+    {
+     "upTo": 53891,
+     "rate": 0.0505
+    },
+    {
+     "upTo": 107785,
+     "rate": 0.0915
+    },
+    {
+     "upTo": 150000,
+     "rate": 0.1116
+    },
+    {
+     "upTo": 220000,
+     "rate": 0.1216
+    },
+    {
+     "upTo": null,
+     "rate": 0.1316
+    }
+   ],
+   "basicPersonalAmount": 12989,
+   "surtax": [
+    {
+     "over": 5818,
+     "rate": 0.2
+    },
+    {
+     "over": 7446,
+     "rate": 0.36
+    }
+   ],
+   "healthPremium": [
+    {
+     "from": 20000,
+     "to": 36000,
+     "base": 0,
+     "rate": 0.06,
+     "max": 300
+    },
+    {
+     "from": 36000,
+     "to": 48000,
+     "base": 300,
+     "rate": 0.06,
+     "max": 450
+    },
+    {
+     "from": 48000,
+     "to": 72000,
+     "base": 450,
+     "rate": 0.25,
+     "max": 600
+    },
+    {
+     "from": 72000,
+     "to": 200000,
+     "base": 600,
+     "rate": 0.25,
+     "max": 750
+    },
+    {
+     "from": 200000,
+     "to": null,
+     "base": 750,
+     "rate": 0.25,
+     "max": 900
+    }
+   ]
+  }
+ }
+}

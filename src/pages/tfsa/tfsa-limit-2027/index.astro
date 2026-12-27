@@ -1,0 +1,75 @@
+---
+/** Guide 13 (tax-season batch): TFSA limit 2027. Text from the Muse draft (Dec 27, 2026). Limits come from the frozen snapshot via src/lib/tax-season-guides.ts, pinned by tests/tax-season-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { TFSA_LIMITS, TFSA_2027, TFSA_2026, TFSA_CUM_2026, TFSA_CUM_2027, tfsaRuns, tfsaExample } from "../../../lib/tax-season-guides";
+import { CRA_LIMITS_URL } from "../../../lib/guides";
+import { money } from "../../../lib/site";
+
+const years = Object.keys(TFSA_LIMITS).map(Number).sort((a, b) => a - b);
+const runs = tfsaRuns();
+const label = (r: { from: number; to: number }) => (r.from === r.to ? `${r.from}` : `${r.from}\u2013${r.to}`);
+const ex = tfsaExample(2019);
+const chartRows = years.map((y) => ({ name: String(y), a: { v: TFSA_LIMITS[y], label: money(TFSA_LIMITS[y]), hl: y === 2027 } }));
+const faqs = [
+  { q: "What is the TFSA limit for 2027?", a: `${money(TFSA_2027)}. It is up from ${money(TFSA_2026)}, the limit in each of 2024, 2025 and 2026.` },
+  { q: "When does the 2027 room become available?", a: "On January 1, 2027." },
+  { q: "What is the total TFSA room if I have never contributed?", a: `${money(TFSA_CUM_2027)} in 2027 if you have been eligible since 2009 (you were 18 and a Canadian resident). It is less if you turned 18 or became a resident later: add up the yearly limits in the table from the year you became eligible.` },
+  { q: "Does a withdrawal reduce my room permanently?", a: "No. What you take out is added back to your room on the next January 1, not right away." },
+  { q: "Why does CRA My Account show a different number?", a: "CRA updates TFSA records once a year, in the spring, from reports that financial institutions file by the end of February. In January it can lag a full year of your activity. Keep your own records." },
+  { q: "What happens if I over-contribute?", a: "CRA charges a tax of 1% a month on the excess for every month it stays in the account. There is no small-mistake exemption." },
+];
+---
+<GuideLayout
+  path="/tfsa/tfsa-limit-2027/"
+  id="tfsa-limit"
+  metaTitle="TFSA Limit 2027: $7,500 of New Room on January 1"
+  description="The 2027 TFSA limit is $7,500, up from $7,000. Total room if you have never contributed is $116,500. The yearly limits since 2009 and two traps to avoid."
+  h1="TFSA contribution limit 2027: $7,500 of new room on January 1"
+  eyebrow="TFSA guide"
+  lede="The first increase in three years lands on January 1. Here is what the 2027 limit is, what your own room probably is, and the two ways people get caught."
+  tool={{ href: "/tfsa-room/", label: "Check your own room: TFSA room tracker" }}
+  moreTools={[{ href: "/rrsp-vs-tfsa/", label: "RRSP vs TFSA calculator" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/tfsa-limit-2027.jpg", webp: "/images/guides/tfsa-limit-2027.webp", alt: "Two people sitting on a patterned sofa behind a low wooden table, one talking and the other taking notes beside a laptop", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[{ label: "CRA: MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE (modified Dec 1, 2026)", url: CRA_LIMITS_URL }, { label: "CRA: indexation adjustment for personal income tax and benefit amounts, 2027 (2.6%)", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html" }, { label: "CRA: TFSA contribution room", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing-a-tfsa.html" }]}
+  sourcesNote="Yearly limits are the CRA's published table. The room examples add those limits up the same way the TFSA room tracker does."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">The TFSA limit for 2027 is {money(TFSA_2027)}, up from {money(TFSA_2026)} in each of 2024, 2025 and 2026. It is the first increase in three years.</p>
+    <p class="om-plain"><span>The new room lands on January 1, 2027. If you have been eligible since 2009 and never contributed, your total room in 2027 is {money(TFSA_CUM_2027)}. Your own room is probably less. It depends on when you turned 18, what you have put in, and what you took out in earlier years.</span></p>
+  </Fragment>
+
+  <BarChart
+    title="The TFSA limit for each year, 2009 to 2027"
+    subtitle="Annual limit only, not total room. 2027 is the darker bar."
+    summary={`Yearly TFSA limits: ${runs.map((r) => `${label(r)} ${money(r.limit)}`).join(", ")}. The 2027 limit of ${money(TFSA_2027)} is the second highest after 2015.`}
+    seriesA="Annual TFSA limit"
+    rows={chartRows}
+    dim={true}
+    caption="Annual limit for each year, not the room you have. Your room also depends on when you became eligible, what you contributed and what you withdrew."
+  />
+
+  <h2>The limit by year</h2>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">TFSA annual limit by year, 2009 to 2027</caption>
+    <thead><tr><th>Years</th><th class="r">Annual limit</th></tr></thead>
+    <tbody>{runs.map((r) => <tr><td>{label(r)}</td><td class="r">{money(r.limit)}</td></tr>)}</tbody>
+  </table></div>
+  <p>For someone who has been eligible since 2009, the limits add up to {money(TFSA_CUM_2026)} at the end of 2026 and {money(TFSA_CUM_2027)} in 2027.</p>
+  <p>The limit is $5,000 indexed to inflation since 2009 and rounded to the nearest $500. That is why it can sit still for years and then jump $500 at once. The indexation for 2027 is 2.6%.</p>
+
+  <h2>Two worked examples</h2>
+  <p><strong>Turned 18 in 2019 and never contributed.</strong> Room on January 1, 2027 is {ex.terms.map((t) => money(t)).join(" + ")} = <strong>{money(ex.total)}</strong>. That is nine years of limits, 2019 to 2027.</p>
+  <p><strong>Withdrew $4,000 in 2026.</strong> That $4,000 comes back as room on January 1, 2027, on top of the new {money(TFSA_2027)} and any room you had not used. Withdrawals do not return as room until the next January 1. Taking money out in December and putting it back in December is an over-contribution.</p>
+
+  <h2>The two traps</h2>
+  <ol>
+    <li><strong>CRA My Account can be out of date.</strong> CRA updates TFSA records once a year, in the spring, from reports due at the end of February. In January it will not reliably show your 2026 activity. Keep your own records. CRA itself says to use them.</li>
+    <li><strong>Over-contributing costs 1% a month</strong> on the excess, for every month it stays in. There is no small-mistake exemption.</li>
+  </ol>
+  <p>The <a href="/tfsa-room/">TFSA room tracker</a> rebuilds your room year by year and checks a deposit before you make it.</p>
+
+  <h2>TFSA or RRSP for the new room?</h2>
+  <p>If you are in a low bracket now, the TFSA usually goes first. In a high bracket, the RRSP may win. Both are worked through with Ontario numbers in <a href="/rrsp/rrsp-vs-tfsa/">RRSP vs TFSA at $60k, $100k and $150k salary</a>. If you are saving for a first home, the <a href="/fhsa/how-the-fhsa-works/">FHSA</a> beats both for that money.</p>
+</GuideLayout>

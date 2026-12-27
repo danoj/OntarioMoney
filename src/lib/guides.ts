@@ -8,7 +8,7 @@
  */
 export const SEASON = { taxYear: 2026, ratesChecked: "2026-12-03", published: "2026-12-20" };
 
-export type Cluster = "rrsp" | "col" | "baby" | "retire";
+export type Cluster = "rrsp" | "col" | "baby" | "retire" | "season";
 export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[] }
 
 /**
@@ -36,6 +36,12 @@ export const CLUSTERS: Record<Cluster, {
     checked: "2026-12-20", published: "2026-12-20",
     footerSource: (c) => `EI amounts from Service Canada and child benefits from the Canada Revenue Agency, checked ${c}. Other costs are estimates.`,
     sourcesTail: "Estimate, not advice. Your own pay, employer top-up and family income will change the numbers.",
+  },
+  season: {
+    more: "More tax season guides", stamp: "2027 tax-season guide", eyebrowYear: 2027, checkedLabel: "Figures checked",
+    checked: "2026-12-27", published: "2026-12-27",
+    footerSource: (c) => `Limits, brackets and account rules from the Canada Revenue Agency, checked ${c}.`,
+    sourcesTail: "Estimate, not advice. Your own room, income and tax situation will change the numbers.",
   },
   retire: {
     more: "More retirement guides", stamp: "2026 retirement guide", eyebrowYear: 2026, checkedLabel: "Figures checked",
@@ -71,6 +77,12 @@ export const guides: Guide[] = [
     blurb: "$5,280 on $100,000 at 71, $11,920 at 90. Why the percentage climbs and why not to convert early.", tools: ["rrif", "ret-planner"] },
   { id: "ret-split", cluster: "retire", href: "/retirement/pension-income-splitting/", title: "Pension income splitting in Ontario", short: "Pension income splitting",
     blurb: "A couple with $76,150 and $15,650 of income saves $4,502 a year. Who can split, and when it saves little.", tools: ["split", "ret-planner"] },
+  { id: "tfsa-limit", cluster: "season", href: "/tfsa/tfsa-limit-2027/", title: "TFSA contribution limit 2027: $7,500", short: "TFSA limit 2027",
+    blurb: "$7,500 of new room on January 1, the first rise in three years. What your total room is, and the two traps.", tools: ["tfsa", "rrsp-tfsa"] },
+  { id: "fhsa-how", cluster: "season", href: "/fhsa/how-the-fhsa-works/", title: "FHSA in 2027: the December 31 deadline and carry-forward", short: "How the FHSA works",
+    blurb: "Room starts the year you open, with no 60-day rule. Why opening before December 31 matters, and FHSA vs RRSP.", tools: ["fhsa"] },
+  { id: "tax-brackets", cluster: "season", href: "/tax/ontario-tax-brackets-2027/", title: "Ontario tax brackets 2027, side by side with 2026", short: "Ontario tax brackets 2027",
+    blurb: "Federal brackets up 2.6%, Ontario's first two up 2.1%, the top two frozen. What the tables leave out.", tools: ["salary", "rrsp-refund"] },
 ];
 
 export const guidesForTool = (toolId: string) => guides.filter((g) => g.tools.includes(toolId));
