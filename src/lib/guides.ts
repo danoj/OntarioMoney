@@ -81,8 +81,6 @@ export const guides: Guide[] = [
     blurb: "$7,500 of new room on January 1, the first rise in three years. What your total room is, and the two traps.", tools: ["tfsa", "rrsp-tfsa"] },
   { id: "fhsa-how", cluster: "season", href: "/fhsa/how-the-fhsa-works/", title: "FHSA in 2027: the December 31 deadline and carry-forward", short: "How the FHSA works",
     blurb: "Room starts the year you open, with no 60-day rule. Why opening before December 31 matters, and FHSA vs RRSP.", tools: ["fhsa"] },
-  { id: "tax-brackets", cluster: "season", href: "/tax/ontario-tax-brackets-2027/", title: "Ontario tax brackets 2027: what you actually pay, combined", short: "Ontario tax brackets 2027",
-    blurb: "One combined table, 19.05% to 53.53% with the surtax included. Then the federal and Ontario pieces.", tools: ["salary", "rrsp-refund"] },
 ];
 
 export const guidesForTool = (toolId: string) => guides.filter((g) => g.tools.includes(toolId));
