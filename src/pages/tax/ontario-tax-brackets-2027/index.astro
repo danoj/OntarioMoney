@@ -1,0 +1,119 @@
+---
+/** Guide 15 (tax-season batch): Ontario tax brackets 2027, restructured Dec 27 around one combined table (Muse draft, Dan's change). Every rate is worked out in src/lib/tax-season-guides.ts from the frozen 2027 snapshot and pinned by tests/tax-season-guides-figures.test.ts. Publish with or after the PR 14 January 1 switch so the linked calculator runs 2027 figures. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { FED, ON, combinedBands, surtaxStarts, surtaxOn, dividendRate, topCombined } from "../../../lib/tax-season-guides";
+import { money } from "../../../lib/site";
+
+const p2 = (r: number) => `${(Math.round(r * 1e4) / 100).toFixed(2)}%`;
+const pt = (r: number) => `${(Math.round(r * 1e4) / 100).toFixed(2)} points`;
+const pr = (r: number) => `${Math.round(r * 10000) / 100}%`;
+const bands = combinedBands();
+const [s1start, s2start] = surtaxStarts();
+const [s1, s2] = ON.surtax27;
+const top = bands[bands.length - 1], first = bands[0];
+const lbl = (b: (typeof bands)[number], i: number) => (i === 0 ? `First ${money(b.to!)}` : b.to === null ? `Over ${money(b.from)}` : `${money(b.from)}\u2013${money(b.to)}`);
+const onNote = (b: (typeof bands)[number]) => (b.surtaxTiers === 0 ? p2(b.onPart) : `${p2(b.onPart)} (${pr(b.onBasicRate)} + ${pt(b.onPart - b.onBasicRate)} surtax)`);
+const chartRows = bands.map((b, i) => ({ name: lbl(b, i), a: { v: b.combined, label: p2(b.combined) } }));
+const [sur1, sur2] = surtaxOn(8000);
+const ex = bands.find((b) => b.from === 120088)!;
+const exSur = ex.onBasicRate * 0.56;
+const half = (r: number) => `${(Math.floor((r / 2) * 1e4 + 0.5 + 1e-9) / 100).toFixed(2)}%`;
+const cgFirst = half(first.combined), cgTop = half(top.combined);
+const eligFirst = p2(dividendRate(first.fedRate, first.onBasicRate, 1, "eligible")), eligTop = p2(dividendRate(top.fedRate, top.onBasicRate, 1.56, "eligible"));
+const othFirst = p2(dividendRate(first.fedRate, first.onBasicRate, 1, "other")), othTop = p2(dividendRate(top.fedRate, top.onBasicRate, 1.56, "other"));
+const topRate = p2(topCombined());
+const comp = (a: typeof FED.y26, b: typeof FED.y27, froz = (_: number) => false) => b.map((x, i) => ({
+  rate: pr(x.rate),
+  y26: i === 0 ? `up to ${money(a[0].upTo!)}` : a[i].upTo === null ? `over ${money(a[i - 1].upTo!)}` : `${money(a[i - 1].upTo!)}\u2013${money(a[i].upTo!)}`,
+  y27: (i === 0 ? `up to ${money(b[0].upTo!)}` : b[i].upTo === null ? `over ${money(b[i - 1].upTo!)}` : `${money(b[i - 1].upTo!)}\u2013${money(b[i].upTo!)}`) + (froz(i) ? " (frozen)" : ""),
+}));
+const fedRows = comp(FED.y26, FED.y27);
+const onRows = comp(ON.y26, ON.y27, (i) => i >= 2 && ON.y26[i].upTo === ON.y27[i].upTo);
+const faqs = [
+  { q: "What are the Ontario tax brackets for 2027?", a: `Counting federal and Ontario tax together, with the Ontario surtax included, the combined marginal rate runs from ${p2(first.combined)} on the first ${money(first.to!)} to ${p2(top.combined)} on income over ${money(top.from)}. There are ${bands.length} bands. The full table is above.` },
+  { q: "What is the lowest federal rate in 2027?", a: `${pr(FED.y27[0].rate)} on the first ${money(FED.y27[0].upTo!)}. Ontario's lowest rate is ${pr(ON.y27[0].rate)}, so the combined rate on the first dollars is ${p2(first.combined)}.` },
+  { q: "What is the top tax rate in Ontario in 2027?", a: `${p2(top.combined)} combined, on income over ${money(top.from)}. That is the ${pr(top.fedRate)} federal rate plus ${pr(top.onBasicRate)} Ontario, with the Ontario surtax raising the Ontario part by 56% of itself, from 13.16% to 20.53%.` },
+  { q: "What is the basic personal amount for 2027?", a: `${money(FED.bpa27)} federal and ${money(ON.bpa27)} Ontario. The federal amount shrinks for very high incomes, to $15,214 at the top.` },
+  { q: "Why is my take-home different from the bracket math?", a: "Brackets are only part of it. The Ontario Health Premium, CPP and EI also change what lands in your account, and your credits move the surtax start points. The take-home calculator includes all of it." },
+  { q: "Which brackets apply to the return I file this spring?", a: "The 2026 brackets. The 2027 brackets apply to income you earn in 2027, which you file in 2028." },
+];
+---
+<GuideLayout
+  path="/tax/ontario-tax-brackets-2027/"
+  id="tax-brackets"
+  metaTitle="Ontario Tax Brackets 2027: What You Actually Pay, Combined"
+  description="Ontario's 2027 combined tax rate runs from 19.05% to 53.53%, with surtax included. One table of 11 bands, then the federal and Ontario pieces."
+  h1="Ontario tax brackets 2027: what you actually pay, combined"
+  eyebrow="Tax guide"
+  lede="In Ontario you pay one combined rate, federal and Ontario tax stacked on the same income. Here is that rate for 2027 in one table, and the pieces behind it."
+  tool={{ href: "/salary-after-tax-ontario/", label: "See your take-home: salary after tax calculator" }}
+  moreTools={[{ href: "/rrsp-tax-refund-calculator/", label: "RRSP tax refund calculator" }, { href: "/capital-gains-calculator/", label: "Capital gains calculator" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/tax-brackets-2027.jpg", webp: "/images/guides/tax-brackets-2027.webp", alt: "A black pocket calculator and an open notebook on a beige cloth, with a pen beside them", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[{ label: "CRA: indexation adjustment for personal income tax and benefit amounts, 2027 (federal 2.6%, Ontario 2.1%)", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html" }, { label: "CRA: T4127 payroll deductions formulas, January 1, 2027 (Ontario thresholds and surtax)", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html" }, { label: "TaxTips.ca: Ontario 2027 combined rates (cross-check)", url: "https://www.taxtips.ca/taxrates/on.htm" }]}
+  sourcesNote="Combined rates are worked out from the federal and Ontario brackets, the basic personal amounts and the Ontario surtax, for ordinary income, before other credits."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">If you live in Ontario, you pay one combined rate: federal and Ontario tax stacked on the same income, with the Ontario surtax already folded in. For 2027 it runs from {p2(first.combined)} on your first dollars to {p2(top.combined)} over {money(top.from)}.</p>
+    <p class="om-plain"><span>The main table below is the whole story for most people. The federal and Ontario split, the surtax and the health premium come after it, for the cases where the split changes an answer.</span></p>
+  </Fragment>
+
+  <h2>Combined brackets for 2027</h2>
+  <BarChart
+    title="Combined federal and Ontario tax on your next dollar, by income, 2027"
+    subtitle="Ordinary income, Ontario surtax included. Each bar matches a row of the table."
+    seriesA="Combined marginal rate"
+    summary={`Combined marginal rate by income band, 2027: ${bands.map((b, i) => `${lbl(b, i)} ${p2(b.combined)}`).join("; ")}.`}
+    rows={chartRows}
+    caption="Ordinary income such as pay and interest, before credits other than the basic personal amounts. It is the rate on the next dollar, not an average."
+  />
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Combined federal and Ontario marginal tax rates by 2027 taxable income, surtax included</caption>
+    <thead><tr><th>2027 taxable income</th><th class="r">Combined marginal rate</th><th class="r">Federal part</th><th>Ontario part (rate plus its surtax)</th></tr></thead>
+    <tbody>{bands.map((b, i) => <tr><td>{lbl(b, i)}</td><td class="r"><strong>{p2(b.combined)}</strong></td><td class="r">{pr(b.fedRate)}</td><td>{onNote(b)}</td></tr>)}</tbody>
+  </table></div>
+  <p class="om-help">In the bands from {money(FED.y27[2].upTo!)} to {money(FED.y27[3].upTo!)}, the combined rate sits 0.29 points above the two parts added together. The federal basic personal amount shrinks there, from {money(FED.bpa27)} to $15,214, and losing credit is itself a small extra tax on each dollar.</p>
+  <p>Three notes on the table. The surtax starts at about {money(s1start)} and {money(s2start)} of income, assuming only the basic personal amounts, and your own credits move those points slightly. Marginal is not average: you pay each rate only on the slice of income in that band. The Ontario Health Premium, up to $900 a year, is not in these rates. It is a flat-ish charge and not a percentage, so it belongs in a take-home calculation, which the <a href="/salary-after-tax-ontario/">salary calculator</a> does.</p>
+
+  <h2>How one combined rate is built</h2>
+  <p>At $130,000 of taxable income, your next dollar is taxed at the federal {pr(ex.fedRate)}, plus the Ontario {pr(ex.onBasicRate)}, plus a surtax bump of 56% <em>of that Ontario rate</em> ({pr(ex.onBasicRate)} × 0.56 = {p2(exSur)} points). That is <strong>{p2(ex.combined)}</strong>. Every row of the table is built the same way: federal rate + Ontario rate × (1 + the surtax bump). </p>
+
+  <h2>When the federal and Ontario split matters</h2>
+  <ol>
+    <li><strong>Capital gains.</strong> Only half a gain is taxed, so the combined rate is half the ordinary rate in each band: {cgFirst} in the first band up to {cgTop} at the top. See the <a href="/capital-gains-calculator/">capital gains calculator</a>.</li>
+    <li><strong>Canadian dividends.</strong> Eligible dividends are taxed at {eligFirst} in the first band (negative, because the dividend credit is bigger than the tax) rising to {eligTop} at the top. Other (non-eligible) dividends run from {othFirst} to {othTop}. The split matters here because the federal and Ontario dividend credits are worked out separately, and the Ontario surtax is figured before the dividend credit.</li>
+    <li><strong>Credits that live in only one system.</strong> For example the federal pension income amount versus Ontario's, Ontario's low-income tax reduction (it can wipe out Ontario tax and surtax while federal tax remains), and donation credits, which differ in each system. If a credit is your question, the split is the answer.</li>
+    <li><strong>Moving provinces.</strong> Only the Ontario layer changes. The federal table follows you.</li>
+  </ol>
+
+  <h2>The pieces, for reference</h2>
+  <h3>Federal brackets</h3>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Federal income tax brackets, 2026 and 2027</caption>
+    <thead><tr><th>Rate</th><th>2026</th><th>2027</th></tr></thead>
+    <tbody>{fedRows.map((r) => <tr><td>{r.rate}</td><td>{r.y26}</td><td>{r.y27}</td></tr>)}</tbody>
+  </table></div>
+  <p>The federal basic personal amount is {money(FED.bpa27)} at most in 2027 (up from {money(FED.bpa26)}) and shrinks to $15,214 for the highest incomes. The brackets rise 2.6% for 2027.</p>
+  <h3>Ontario brackets</h3>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Ontario income tax brackets, 2026 and 2027</caption>
+    <thead><tr><th>Rate</th><th>2026</th><th>2027</th></tr></thead>
+    <tbody>{onRows.map((r) => <tr><td>{r.rate}</td><td>{r.y26}</td><td>{r.y27}</td></tr>)}</tbody>
+  </table></div>
+  <p>Ontario's rates do not change, and its first two thresholds rise 2.1%. The top two, {money(ON.y27[2].upTo!)} and {money(ON.y27[3].upTo!)}, are not indexed. The Ontario basic personal amount is {money(ON.bpa27)}.</p>
+  <h3>The Ontario surtax: a tax on Ontario tax, so the Ontario rate runs a little higher</h3>
+  <p>The surtax is a tax on your Ontario tax. It does <strong>not</strong> take another 20%, 36% or 56% of your income. It raises the <em>Ontario</em> rate by a fifth of itself, or by a bit more than half of itself. Here is the 9.15% Ontario bracket as an example:</p>
+  <ul>
+    <li>Below about {money(s1start)} of income there is no surtax, and the Ontario rate is 9.15%.</li>
+    <li>Above it, the surtax adds 20% <em>of that 9.15%</em>. That is 9.15% × 0.20 = 1.83 points, so the Ontario rate becomes 9.15% + 1.83% = <strong>10.98%</strong>. Your pay is not hit by a separate 20%.</li>
+    <li>Above about {money(s2start)}, a second tier adds another 36% of the Ontario rate, so the total bump is 56% of it. In the 11.16% bracket that is 11.16% × 0.56 = 6.25 points, and the Ontario rate becomes 17.41%.</li>
+  </ul>
+  <p>Technically the surtax is charged on your Ontario tax, not on your income: {pr(s1.rate)} of Ontario tax over {money(s1.over)}, plus {pr(s2.rate)} of Ontario tax over {money(s2.over)}. For example, on $8,000 of basic Ontario tax the surtax is {money(sur1)} + {money(sur2)} = {(sur1 + sur2).toLocaleString("en-CA", { style: "currency", currency: "CAD" })}, about 6.9% on top of that Ontario tax. The combined table above already includes all of this.</p>
+  <h3>The Ontario Health Premium</h3>
+  <p>The premium is a separate flat amount, from $0 to $900 a year depending on income, collected through payroll. It is not a percentage and it is not in the rates above. The <a href="/salary-after-tax-ontario/">salary calculator</a> includes it.</p>
+
+  <h2>Why this matters for RRSP season</h2>
+  <p>Your RRSP refund rate is the combined marginal rate from the main table. See <a href="/rrsp/how-much-to-contribute/">How much RRSP should I contribute?</a> and the <a href="/rrsp-tax-refund-calculator/">RRSP tax refund calculator</a>.</p>
+  <p class="om-help">Related guides: <a href="/rrsp/deadline-2027-first-60-days/">RRSP deadline 2027</a> and <a href="/tfsa/tfsa-limit-2027/">TFSA limit 2027</a>.</p>
+</GuideLayout>
