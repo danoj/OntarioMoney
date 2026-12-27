@@ -72,7 +72,7 @@ const onTax = (x: number) => { const b = onBasic(x); return b + ON.surtax27.redu
 const solve = (f: (x: number) => number, target: number) => { let lo = 0, hi = 400000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) < target) lo = m; else hi = m; } return hi; };
 const rate = (x: number) => fedTax(x + 1) - fedTax(x) + onTax(x + 1) - onTax(x);
 
-export interface Band { from: number; to: number | null; combined: number; fedRate: number; onBasicRate: number; surtaxTiers: 0 | 1 | 2; onPart: number }
+export interface Band { exact: number; from: number; to: number | null; combined: number; fedRate: number; onBasicRate: number; surtaxTiers: 0 | 1 | 2; onPart: number }
 /** Income where the Ontario surtax starts (first tier, second tier), assuming only the basic personal amounts. */
 // Published start points (TaxTips 2027 combined table, matches the CRA payroll thresholds): $96,892 and $114,166.
 // Our own solve gives $96,892 and $114,163 (a $3 difference from rounding in the credit); the page shows the published figures.
@@ -89,7 +89,7 @@ export function combinedBands(): Band[] {
     const o = ON.y27.find((b) => b.upTo === null || mid < b.upTo)!.rate;
     const basic = onBasic(mid), tiers = ON.surtax27.filter((t) => basic > t.over).length as 0 | 1 | 2;
     const sur = ON.surtax27.slice(0, tiers).reduce((a, t) => a + t.rate, 0);
-    return { from, to, combined: Math.round(rate(mid) * 1e4) / 1e4, fedRate: f, onBasicRate: o, surtaxTiers: tiers, onPart: o * (1 + sur) };
+    return { exact: rate(mid), from, to, combined: Math.round(rate(mid) * 1e4) / 1e4, fedRate: f, onBasicRate: o, surtaxTiers: tiers, onPart: o * (1 + sur) };
   });
 }
 /** Surtax on an example amount of basic Ontario tax. */

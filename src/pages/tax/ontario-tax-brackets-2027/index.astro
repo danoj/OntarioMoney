@@ -18,8 +18,8 @@ const chartRows = bands.map((b, i) => ({ name: lbl(b, i), a: { v: b.combined, la
 const [sur1, sur2] = surtaxOn(8000);
 const ex = bands.find((b) => b.from === 120088)!;
 const exSur = ex.onBasicRate * 0.56;
-const half = (r: number) => `${(Math.floor((r / 2) * 1e4 + 1e-9) / 100).toFixed(2)}%`; // 53.53 / 2 = 26.765, shown as 26.76 to match the published table
-const cgFirst = half(first.combined), cgTop = half(top.combined);
+const half = (exact: number) => `${(Math.round((exact / 2) * 1e4 + 1e-6) / 100).toFixed(2)}%`; // half of the unrounded combined rate: 9.525 shows as 9.53, 26.7648 as 26.76, as in the published table
+const cgFirst = half(first.exact), cgTop = half(top.exact);
 const eligFirst = p2(dividendRate(first.fedRate, first.onBasicRate, 1, "eligible")), eligTop = p2(dividendRate(top.fedRate, top.onBasicRate, 1.56, "eligible"));
 const othFirst = p2(dividendRate(first.fedRate, first.onBasicRate, 1, "other")), othTop = p2(dividendRate(top.fedRate, top.onBasicRate, 1.56, "other"));
 const topRate = p2(topCombined());
