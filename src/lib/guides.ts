@@ -9,7 +9,8 @@
 export const SEASON = { taxYear: 2026, ratesChecked: "2026-12-03", published: "2026-12-20" };
 
 export type Cluster = "rrsp" | "col" | "baby" | "retire" | "season" | "resp";
-export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[]; also?: string[] }
+export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[]; also?: string[]; stamp?: string; year?: number }
+/** Label convention: "<year the figures are for> <topic> guide". `stamp` and `year` override the cluster label for one guide whose figures are for another year. */
 /** `also` links two guides from different clusters both ways (each shows the other under "More ... guides"). */
 
 /**
@@ -90,7 +91,7 @@ export const guides: Guide[] = [
     blurb: "Room starts the year you open, with no 60-day rule. Why opening before December 31 matters, and FHSA vs RRSP.", tools: ["fhsa"] },
   { id: "resp-grant", cluster: "resp", also: ["baby-cost", "baby-ccb"], href: "/resp/how-to-get-the-full-resp-grant/", title: "RESP in Ontario: how to get the full $7,200 grant", short: "How to get the full RESP grant",
     blurb: "$2,500 a year from birth grows to about $84,691 by 18. Starting at 9 on the same plan is $50,722 less, and how to catch up.", tools: ["resp"] },
-  { id: "rrsp-spousal", cluster: "season", also: ["rrsp-vs-tfsa", "ret-split", "rrsp-deadline"], href: "/rrsp/spousal-rrsp/", title: "Spousal RRSP: how it works, the 3-year rule and pension splitting", short: "Spousal RRSP",
+  { id: "rrsp-spousal", cluster: "season", stamp: "2026 tax-season guide", year: 2026, also: ["rrsp-vs-tfsa", "ret-split", "rrsp-deadline"], href: "/rrsp/spousal-rrsp/", title: "Spousal RRSP: how it works, the 3-year rule and pension splitting", short: "Spousal RRSP",
     blurb: "You deduct, your spouse owns it. The 3-year rule that sends withdrawals back to you, and when it beats pension splitting.", tools: ["rrsp-refund"] },
 ];
 
