@@ -8,8 +8,9 @@
  */
 export const SEASON = { taxYear: 2026, ratesChecked: "2026-12-03", published: "2026-12-20" };
 
-export type Cluster = "rrsp" | "col" | "baby" | "retire" | "season";
-export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[] }
+export type Cluster = "rrsp" | "col" | "baby" | "retire" | "season" | "resp";
+export interface Guide { id: string; cluster: Cluster; href: string; title: string; short: string; blurb: string; tools: string[]; also?: string[] }
+/** `also` links two guides from different clusters both ways (each shows the other under "More ... guides"). */
 
 /**
  * Per-cluster labels for the guide template (src/components/GuideLayout.astro). A new batch of guides
@@ -43,6 +44,12 @@ export const CLUSTERS: Record<Cluster, {
     footerSource: (c) => `Limits, brackets and account rules from the Canada Revenue Agency, checked ${c}.`,
     sourcesTail: "Estimate, not advice. Your own room, income and tax situation will change the numbers.",
   },
+  resp: {
+    more: "More guides for parents", stamp: "2026 RESP guide", eyebrowYear: 2026, checkedLabel: "Figures checked",
+    checked: "2026-12-27", published: "2026-12-27",
+    footerSource: (c) => `Grant and Canada Learning Bond rules from Employment and Social Development Canada and the Canada Revenue Agency, checked ${c}.`,
+    sourcesTail: "Estimate, not advice. Your own contributions, growth and family income will change the numbers.",
+  },
   retire: {
     more: "More retirement guides", stamp: "2026 retirement guide", eyebrowYear: 2026, checkedLabel: "Figures checked",
     checked: "2026-12-20", published: "2026-12-20",
@@ -65,11 +72,11 @@ export const guides: Guide[] = [
     blurb: "Toronto tops renting, Vaughan tops owning. Why they are different lists.", tools: ["cost-of-living"] },
   { id: "col-proptax", cluster: "col", href: "/cost-of-living/property-tax-by-city/", title: "Ontario property tax by city", short: "Ontario property tax by city",
     blurb: "Rates run from 0.585% to 7.058%. Why the rate alone tells you almost nothing.", tools: ["cost-of-living"] },
-  { id: "baby-cost", cluster: "baby", href: "/baby/how-much-does-a-baby-cost-ontario/", title: "How much does a baby cost in Ontario?", short: "How much a baby costs",
+  { id: "baby-cost", cluster: "baby", also: ["resp-grant"], href: "/baby/how-much-does-a-baby-cost-ontario/", title: "How much does a baby cost in Ontario?", short: "How much a baby costs",
     blurb: "About $34,942 in the first year on our defaults, and why $28,125 of it is pay you do not earn.", tools: ["baby-costs", "planner"] },
   { id: "baby-ei", cluster: "baby", href: "/baby/ei-parental-standard-vs-extended/", title: "EI parental leave: standard vs extended", short: "EI standard vs extended",
     blurb: "On $65,000, extended pays $1,100 more in total and $275 less every week.", tools: ["ei", "planner"] },
-  { id: "baby-ccb", cluster: "baby", href: "/baby/canada-child-benefit-explained-ontario/", title: "Canada Child Benefit explained for Ontario families", short: "Canada Child Benefit explained",
+  { id: "baby-ccb", cluster: "baby", also: ["resp-grant"], href: "/baby/canada-child-benefit-explained-ontario/", title: "Canada Child Benefit explained for Ontario families", short: "Canada Child Benefit explained",
     blurb: "How the CCB and the Ontario Child Benefit shrink as income rises, and why July matters.", tools: ["ccb", "baby-costs"] },
   { id: "ret-cpp", cluster: "retire", href: "/retirement/when-to-take-cpp/", title: "When to take CPP: 60 vs 65 vs 70 in dollars", short: "When to take CPP",
     blurb: "At the maximum, $964.90, $1,507.65 or $2,140.86 a month. Where waiting breaks even, and when starting early is fine.", tools: ["cpp-when", "ret-planner"] },
@@ -81,6 +88,10 @@ export const guides: Guide[] = [
     blurb: "$7,500 of new room on January 1, the first rise in three years. What your total room is, and the two traps.", tools: ["tfsa", "rrsp-tfsa"] },
   { id: "fhsa-how", cluster: "season", href: "/fhsa/how-the-fhsa-works/", title: "FHSA in 2027: the December 31 deadline and carry-forward", short: "How the FHSA works",
     blurb: "Room starts the year you open, with no 60-day rule. Why opening before December 31 matters, and FHSA vs RRSP.", tools: ["fhsa"] },
+  { id: "resp-grant", cluster: "resp", also: ["baby-cost", "baby-ccb"], href: "/resp/how-to-get-the-full-resp-grant/", title: "RESP in Ontario: how to get the full $7,200 grant", short: "How to get the full RESP grant",
+    blurb: "$2,500 a year from birth grows to about $84,691 by 18. Starting at 9 on the same plan is $50,722 less, and how to catch up.", tools: ["resp"] },
+  { id: "rrsp-spousal", cluster: "season", also: ["rrsp-vs-tfsa", "ret-split", "rrsp-deadline"], href: "/rrsp/spousal-rrsp/", title: "Spousal RRSP: how it works, the 3-year rule and pension splitting", short: "Spousal RRSP",
+    blurb: "You deduct, your spouse owns it. The 3-year rule that sends withdrawals back to you, and when it beats pension splitting.", tools: ["rrsp-refund"] },
 ];
 
 export const guidesForTool = (toolId: string) => guides.filter((g) => g.tools.includes(toolId));

@@ -47,3 +47,12 @@ Fetched 2026-12-20 from images.unsplash.com at 2400 px wide, then cropped to the
 Fetched 2026-12-27 from images.unsplash.com at 2400 px wide, then cropped to the banner. No visible captions. Rejected: a tax-forms photo showing a US 1040 form (wrong country). Unsplash+ photos were skipped (different licence).
 
 Guide 15 (/tax/ontario-tax-brackets-2027/, photo: Numbers On Your Tip, https://unsplash.com/photos/calculator-and-notebook-on-beige-surface--tb6j_YMNmg) is held until the January 1 switch; the page and its picture are in the full patch in project files tax-season-guides/.
+
+## RESP and spousal RRSP guides (guides 16 and 17, added 2026-12-27)
+
+| Guide | Files | Photo | Photographer | Source page | Licence |
+|---|---|---|---|---|---|
+| /resp/how-to-get-the-full-resp-grant/ | public/images/guides/resp-grant.webp, .jpg | Family helping child with schoolwork (woman and man with a girl at a laptop) | sofatutor | https://unsplash.com/photos/family-helping-child-with-schoolwork-zgq9OXecyqI | Unsplash License |
+| /rrsp/spousal-rrsp/ | public/images/guides/rrsp-spousal.webp, .jpg | Couple looking at an open photo album together | Vitaly Gariev | https://unsplash.com/photos/couple-looking-at-an-open-photo-album-together-HNje_5arfEk | Unsplash License |
+
+Fetched 2026-12-27 from images.unsplash.com at 1600 px wide, cropped to the 2200 x 640 banner. No visible captions.

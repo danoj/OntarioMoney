@@ -1,0 +1,103 @@
+---
+/** Guide 16: RESP, how to get the full $7,200 grant. Text from the Muse draft (Dec 27, 2026). Every figure is the RESP calculator's own output from a frozen copy of the 2026 rules (src/lib/guides-16-17.ts), pinned by tests/guides-16-17-figures.test.ts. Grant rules re-read on the ESDC page Dec 27, 2026. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { RESP, respBirth, respAge9, waitCost, leastForFull, capByIncome } from "../../../lib/guides-16-17";
+import { money } from "../../../lib/site";
+
+const b = respBirth(), l = respAge9(), w = waitCost();
+const hi = capByIncome("high"), mid = capByIncome("mid"), lo = capByIncome("low");
+const total = money(Math.round(b.total)), late = money(Math.round(l.total)), gap = money(Math.round(w.total));
+const gr = money(RESP.cesgLifetime), th1 = money(RESP.additional.lowIncomeMax), th2 = money(RESP.additional.midIncomeMax);
+const least0 = leastForFull(0).yearly, least5 = leastForFull(5).yearly, least9 = leastForFull(9).yearly;
+const faqs = [
+  { q: "How much is the RESP grant (CESG)?", a: `The government adds 20% to the first ${money(RESP.cesgMatchedPerYear)} you put in each year, so up to ${money(RESP.cesgRoomPerYear)} a year. Each child can get up to ${gr} in total. Families with lower incomes get an extra 10% or 20% on the first ${money(RESP.additional.firstDollars)} each year (the Additional CESG), which fills the ${gr} sooner. It does not raise the ${gr} limit.` },
+  { q: "Can I catch up on grant I missed?", a: `Yes, partly. Grant room of ${money(RESP.cesgRoomPerYear)} builds up every year from birth, even before you open an RESP. You can catch up by putting in up to ${money(RESP.cesgMaxPerYear / RESP.cesgRate)} in a year, which gets up to ${money(RESP.cesgMaxPerYear)} of grant. The extra grant for lower incomes cannot be caught up.` },
+  { q: "When does the grant stop?", a: `The grant is paid on money put in up to December 31 of the year your child turns ${RESP.lastGrantAge}. At 16 and 17 there is a catch: the grant only continues if, by the end of the year they turned 15, you had put in at least ${money(RESP.age16Rule.minTotal)} in total, or at least ${money(RESP.age16Rule.minYearly)} in any ${RESP.age16Rule.years} years.` },
+  { q: "How much can I put in an RESP?", a: `There is no yearly limit, but the lifetime limit is ${money(RESP.contributionLifetime)} per child. Only the first ${money(RESP.cesgMatchedPerYear)} a year (or ${money(RESP.cesgMaxPerYear / RESP.cesgRate)} when catching up) gets the grant.` },
+  { q: "Is RESP money taxed?", a: "What you put in is not tax-deductible, and you can take it back out tax-free. The grant and the growth are paid out as Educational Assistance Payments, which are taxed in your child's hands when they are a student. Most students pay little or no tax on them." },
+  { q: "What is the Canada Learning Bond?", a: `For lower-income families, the government puts ${money(RESP.clb.first)} into the RESP the first year, then ${money(RESP.clb.yearly)} a year up to age ${RESP.clb.lastAge}, up to ${money(RESP.clb.lifetime)}. You do not need to put in any money of your own. You need an RESP, and you must have filed your tax returns and qualify for the Canada Child Benefit. For 1 to 3 children, the adjusted family income limit is ${money(RESP.clb.incomeMax1to3Kids)} (July 2026 to June 2027). The Bond is separate from the ${gr} grant limit.` },
+];
+---
+<GuideLayout
+  path="/resp/how-to-get-the-full-resp-grant/"
+  id="resp-grant"
+  metaTitle="RESP in Ontario: How to Get the Full $7,200 Grant"
+  description="Put $2,500 a year into an RESP from birth and it grows to about $84,691 by 18, with the full $7,200 grant. Starting at 9 is $50,722 less. How to catch up."
+  h1="RESP in Ontario: how to get the full $7,200 grant"
+  eyebrow="RESP guide"
+  lede="The government adds 20 cents to every dollar you put in, up to a limit. Here is what that grows to, what waiting costs, and how to catch up if you started late."
+  tool={{ href: "/resp-calculator/", label: "Try your own numbers: RESP calculator" }}
+  moreTools={[{ href: "/canada-child-benefit/", label: "Canada Child Benefit calculator" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/resp-grant.jpg", webp: "/images/guides/resp-grant.webp", alt: "A woman with glasses and a man pointing at a laptop screen while a smiling young girl does her schoolwork beside them", width: 2200, height: 640, pos: "50% 40%" }}
+  sources={[
+    { label: "Employment and Social Development Canada: how much money can be added to an RESP (modified Aug 10, 2026)", url: "https://www.canada.ca/en/services/benefits/education/education-savings/estimating-amounts.html" },
+    { label: "CRA: Registered Education Savings Plans (RESPs)", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps.html" },
+  ]}
+  sourcesNote="Grant and Bond rules are for 2026 (income limits for July 2026 to June 2027). Every dollar figure is the RESP calculator's own output for a child born today with $2,500 a year, 5% growth a year and a family income above the extra-grant limit."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">The government adds 20% to the first {money(RESP.cesgMatchedPerYear)} you put into an RESP each year. That is {money(RESP.cesgRoomPerYear)} a year, up to {gr} per child.</p>
+    <p class="om-plain"><span>Put in {money(RESP.cesgMatchedPerYear)} a year from birth and, at 5% growth a year, the RESP is worth about <strong>{total}</strong> at 18: {money(b.contributions)} yours, {money(b.grant)} grant and {money(Math.round(b.growth))} growth. The 5% is an assumption, not a promise. Started late? Unused grant room carries forward, so you can catch up one year at a time.</span></p>
+  </Fragment>
+
+  <BarChart
+    title="What an RESP is worth at 18, by when you start"
+    subtitle={`${money(RESP.cesgMatchedPerYear)} a year, 5% growth, child born today. Same yearly amount in both cases.`}
+    summary={`Starting at birth, the RESP is worth ${total} at 18. Starting at age 9 with the same ${money(RESP.cesgMatchedPerYear)} a year, it is worth ${late}.`}
+    seriesA="Value at 18"
+    dim={true}
+    rows={[
+      { name: "Start at birth", note: "18 years of $2,500", a: { v: b.total, label: total, hl: true } },
+      { name: "Start at age 9", note: "9 years of $2,500", a: { v: l.total, label: late } },
+    ]}
+    caption="Two example plans, not a forecast. The late start puts in half as many years of money, so part of the gap is simply less money saved."
+  />
+
+  <h2>What waiting costs, in three parts</h2>
+  <p>Starting at 9 instead of at birth leaves the plan {gap} smaller at 18. Most people read that as growth lost, but it is three different things, and the first is not growth at all.</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">The {gap} gap between starting at birth and starting at age 9, split into three parts</caption>
+    <thead><tr><th>Part of the gap</th><th class="r">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Your own money you did not put in (9 fewer years of {money(RESP.cesgMatchedPerYear)})</td><td class="r">{money(w.ownMoney)}</td></tr>
+      <tr><td>Grant you did not collect ({money(b.grant)} against {money(l.grant)})</td><td class="r">{money(w.grant)}</td></tr>
+      <tr><td>Growth you did not earn</td><td class="r">{money(Math.round(w.growth))}</td></tr>
+      <tr><td><strong>Total gap</strong></td><td class="r"><strong>{gap}</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>How the grant works</h2>
+  <p>The Canada Education Savings Grant (CESG) is 20% of the first {money(RESP.cesgMatchedPerYear)} you put in each year, so {money(RESP.cesgRoomPerYear)} a year. The lifetime limit is {gr} per child. At {money(RESP.cesgMatchedPerYear)} a year from birth you reach it in the 15th year: {money(RESP.cesgRoomPerYear)} for 14 years, then the last {money(RESP.cesgLifetime - 14 * RESP.cesgRoomPerYear)}.</p>
+  <p>What you put in is not tax-deductible, and it comes back out tax-free. The grant and the growth are taxed in the student's hands when they are paid out for school, usually at a low or zero rate.</p>
+
+  <h2>If you started late: catch up</h2>
+  <p>Grant room of {money(RESP.cesgRoomPerYear)} builds every year from birth, even before you open the plan. You can claim up to {money(RESP.cesgMaxPerYear)} of grant in a year by putting in {money(RESP.cesgMaxPerYear / RESP.cesgRate)}, until you are caught up. The extra grant for lower incomes cannot be caught up.</p>
+  <p>The table shows the smallest yearly amount, paid every year until 17, that still collects the full {gr}, by the child's age when you start. It is the least that collects every grant dollar, not a target: putting in more earns more growth.</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Smallest yearly contribution that collects the full {gr} grant, by starting age</caption>
+    <thead><tr><th>Child's age at start</th><th class="r">Smallest yearly amount for the full grant</th></tr></thead>
+    <tbody>
+      <tr><td>Birth</td><td class="r">{money(least0)}</td></tr>
+      <tr><td>5</td><td class="r">{money(least5)}</td></tr>
+      <tr><td>9</td><td class="r">{money(least9)}</td></tr>
+    </tbody>
+  </table></div>
+  <p>The <a href="/resp-calculator/">RESP calculator</a> finds this amount for your own child's age.</p>
+
+  <h2>Lower incomes get the grant faster, not a bigger total</h2>
+  <p>Families with lower or middle incomes get an Additional CESG on the first {money(RESP.additional.firstDollars)} a year: 20% ({money(RESP.additional.firstDollars * RESP.additional.lowRate)}) when family net income is {th1} or less, and 10% ({money(RESP.additional.firstDollars * RESP.additional.midRate)}) up to {th2} (2026 figures). That raises the most you can collect in a year to {money(lo.perYear)} or {money(mid.perYear)}.</p>
+  <p>It does not raise the total. The {gr} limit covers the basic grant and the Additional CESG together. At {money(RESP.cesgMatchedPerYear)} a year from birth, the {gr} is reached after {hi.yearsToCap} years at the top income band, {mid.yearsToCap} years in the middle band and {lo.yearsToCap} years in the lowest. Same total, reached sooner, so more years of growth on it.</p>
+  <p>The Canada Learning Bond is separate and does not count toward the {gr}. It is {money(RESP.clb.first)} in the first year and {money(RESP.clb.yearly)} a year to age {RESP.clb.lastAge}, {money(RESP.clb.lifetime)} at most, and you do not have to put in any money. You need an RESP, your tax returns filed and Canada Child Benefit eligibility, with adjusted family income of {money(RESP.clb.incomeMax1to3Kids)} or less for one to three children (July 2026 to June 2027).</p>
+
+  <h2>The catch at 16 and 17</h2>
+  <p>The grant stops after December 31 of the year your child turns 17. At 16 and 17 you only get it if, by the end of the year they turned 15, you had put in at least {money(RESP.age16Rule.minTotal)} in total, or at least {money(RESP.age16Rule.minYearly)} in each of any {RESP.age16Rule.years} years. A plan that is only opened at 16 gets nothing.</p>
+
+  <h2>Limits, and what Ontario adds</h2>
+  <p>There is no yearly contribution limit, but the lifetime limit is {money(RESP.contributionLifetime)} per child. Only the first {money(RESP.cesgMatchedPerYear)} a year earns grant, or {money(RESP.cesgMaxPerYear / RESP.cesgRate)} a year when you are catching up. Ontario has no provincial RESP grant, so the federal grant and Bond are the whole top-up. Only British Columbia and Quebec add their own.</p>
+
+  <h2>If your child does not go to school after high school</h2>
+  <p>The grant has to be paid back to the government, and you can take your own contributions out tax-free. The growth is taxed as your income, with an extra 20% tax unless you move it into your own RRSP and have room for it. Check the CRA page in the sources before you decide.</p>
+  <p class="om-help">Related guides: <a href="/baby/canada-child-benefit-explained-ontario/">the Canada Child Benefit explained</a> and <a href="/baby/how-much-does-a-baby-cost-ontario/">how much a baby costs in Ontario</a>.</p>
+</GuideLayout>
