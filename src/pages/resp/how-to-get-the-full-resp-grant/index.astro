@@ -38,7 +38,7 @@ const faqs = [
   sourcesNote="Grant and Bond rules are for 2026 (income limits for July 2026 to June 2027). Every dollar figure is the RESP calculator's own output for a child born today with $2,500 a year, 5% growth a year and a family income above the extra-grant limit."
 >
   <Fragment slot="answer">
-    <p class="om-answer-sentence">The government adds 20% to the first {money(RESP.cesgMatchedPerYear)} you put into an RESP each year. That is {money(RESP.cesgRoomPerYear)} a year, up to {gr} per child.</p>
+    <p class="om-answer-sentence">The government adds 20% to the first {money(RESP.cesgMatchedPerYear)} you put into an RESP each year. That is {money(RESP.cesgRoomPerYear)} a year, or up to {gr} lifetime total per child.</p>
     <p class="om-plain"><span>Put in {money(RESP.cesgMatchedPerYear)} a year from birth and, at 5% growth a year, the RESP is worth about <strong>{total}</strong> at 18: {money(b.contributions)} yours, {money(b.grant)} grant and {money(Math.round(b.growth))} growth. The 5% is an assumption, not a promise. Started late? Unused grant room carries forward, so you can catch up one year at a time.</span></p>
   </Fragment>
 
