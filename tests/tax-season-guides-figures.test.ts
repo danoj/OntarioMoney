@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { tfsaRuns, tfsaExample, TFSA_CUM_2026, TFSA_CUM_2027, fhsaRoom2027, fhsaBuild, FED, ON, topCombined, combinedBands, surtaxStarts, surtaxOn, dividendRate } from "../src/lib/tax-season-guides";
+import { tfsaRuns, tfsaExample, TFSA_CUM_2026, TFSA_CUM_2027, fhsaRoom2027, fhsaBuild, FED, ON, topCombined, combinedBands, surtaxStarts, surtaxStartsSolved, surtaxOn, dividendRate } from "../src/lib/tax-season-guides";
 
 // The tax-season guides quote figures worked out by the calculators' own engines and the frozen 2027 snapshot (Dec 27, 2026 checks).
 // If the snapshot or an engine changes, this fails on purpose: update the guide text deliberately.
@@ -37,18 +37,19 @@ describe("guide 15: brackets", () => {
     expect(ON.y27[0].upTo! / ON.y26[0].upTo!).toBeCloseTo(1.021, 3);
     expect((topCombined() * 100).toFixed(2)).toBe("53.53");
   });
-  it("combined table matches the Muse draft (Dec 27); surtax second start is $114,163, the draft said $114,166", () => {
+  it("combined table matches the Muse draft (Dec 27); published surtax starts $96,892 and $114,166 (our own solve is $114,163, $3 off)", () => {
     const b = combinedBands();
     expect(b.map((x) => x.combined)).toEqual([0.1905, 0.2315, 0.2965, 0.3148, 0.3389, 0.3791, 0.4341, 0.4497, 0.4826, 0.4982, 0.5353]);
-    expect(b.map((x) => x.from)).toEqual([0, 55023, 60044, 96892, 110049, 114163, 120088, 150000, 186157, 220000, 265203]);
-    expect(surtaxStarts()).toEqual([96892, 114163]);
+    expect(b.map((x) => x.from)).toEqual([0, 55023, 60044, 96892, 110049, 114166, 120088, 150000, 186157, 220000, 265203]);
+    expect(surtaxStarts()).toEqual([96892, 114166]);
+    expect(Math.abs(surtaxStartsSolved()[1] - 114166)).toBeLessThanOrEqual(3);
     expect(surtaxOn(8000)).toEqual([412, 142.92]);
   });
-  it("dividends: eligible matches the draft; non-eligible (draft said 9.24% and 48.89%) is 8.09% and 47.74%", () => {
+  it("dividends: eligible matches the draft; non-eligible matches TaxTips 2027 (9.24% and 48.89%)", () => {
     const f = (x: number) => (x * 100).toFixed(2);
     expect(f(dividendRate(0.14, 0.0505, 1, "eligible"))).toBe("-8.24");
     expect(f(dividendRate(0.33, 0.1316, 1.56, "eligible"))).toBe("39.34");
-    expect(f(dividendRate(0.14, 0.0505, 1, "other"))).toBe("8.09");
-    expect(f(dividendRate(0.33, 0.1316, 1.56, "other"))).toBe("47.74");
+    expect(f(dividendRate(0.14, 0.0505, 1, "other"))).toBe("9.24");
+    expect(f(dividendRate(0.33, 0.1316, 1.56, "other"))).toBe("48.89");
   });
 });

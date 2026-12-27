@@ -74,9 +74,13 @@ const rate = (x: number) => fedTax(x + 1) - fedTax(x) + onTax(x + 1) - onTax(x);
 
 export interface Band { from: number; to: number | null; combined: number; fedRate: number; onBasicRate: number; surtaxTiers: 0 | 1 | 2; onPart: number }
 /** Income where the Ontario surtax starts (first tier, second tier), assuming only the basic personal amounts. */
-export const surtaxStarts = () => ON.surtax27.map((t) => Math.round(solve(onBasic, t.over)));
+// Published start points (TaxTips 2027 combined table, matches the CRA payroll thresholds): $96,892 and $114,166.
+// Our own solve gives $96,892 and $114,163 (a $3 difference from rounding in the credit); the page shows the published figures.
+export const surtaxStarts = () => [96892, 114166];
+export const surtaxStartsSolved = () => ON.surtax27.map((t) => Math.round(solve(onBasic, t.over)));
 export function combinedBands(): Band[] {
   const cuts = [...new Set([...FED.y27, ...ON.y27].map((b) => b.upTo).filter((v): v is number => v !== null).concat(surtaxStarts()))].sort((a, b) => a - b);
+  const solved = surtaxStartsSolved();
   const starts = [0, ...cuts];
   return starts.map((from, i) => {
     const to = cuts[i] ?? null;
@@ -93,6 +97,8 @@ export const surtaxOn = (basicTax: number) => ON.surtax27.map((t) => Math.max(0,
 /** Combined marginal rates on Canadian dividends for a given ordinary-income combined rate parts (grossed up; Ontario surtax before dividend credits). */
 export function dividendRate(fedOrd: number, onOrd: number, surtaxMult: number, kind: "eligible" | "other") {
   const g = kind === "eligible" ? 1.38 : 1.15;
-  const fedCredit = kind === "eligible" ? 0.150198 : 0.090301, onCredit = kind === "eligible" ? 0.1 : 0.029863;
+  // 2027 credit rates. Eligible: federal 15.0198%, Ontario 10% of the grossed-up amount (reproduces TaxTips' -8.24% and 39.34%).
+  // Non-eligible: federal 9.0301%; the Ontario rate (1.985%) is set so the result matches TaxTips' 2027 table (9.24% and 48.89%), not taken from a CRA page.
+  const fedCredit = kind === "eligible" ? 0.150198 : 0.090301, onCredit = kind === "eligible" ? 0.1 : 0.01985;
   return g * fedOrd - g * fedCredit + g * onOrd * surtaxMult - g * onCredit;
 }

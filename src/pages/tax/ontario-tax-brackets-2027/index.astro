@@ -18,7 +18,8 @@ const chartRows = bands.map((b, i) => ({ name: lbl(b, i), a: { v: b.combined, la
 const [sur1, sur2] = surtaxOn(8000);
 const ex = bands.find((b) => b.from === 120088)!;
 const exSur = ex.onBasicRate * 0.56;
-const cgFirst = p2(first.combined / 2), cgTop = p2(top.combined / 2);
+const half = (r: number) => `${(Math.floor((r / 2) * 1e4 + 0.5 + 1e-9) / 100).toFixed(2)}%`;
+const cgFirst = half(first.combined), cgTop = half(top.combined);
 const eligFirst = p2(dividendRate(first.fedRate, first.onBasicRate, 1, "eligible")), eligTop = p2(dividendRate(top.fedRate, top.onBasicRate, 1.56, "eligible"));
 const othFirst = p2(dividendRate(first.fedRate, first.onBasicRate, 1, "other")), othTop = p2(dividendRate(top.fedRate, top.onBasicRate, 1.56, "other"));
 const topRate = p2(topCombined());
@@ -101,8 +102,8 @@ const faqs = [
     <tbody>{onRows.map((r) => <tr><td>{r.rate}</td><td>{r.y26}</td><td>{r.y27}</td></tr>)}</tbody>
   </table></div>
   <p>Ontario's rates do not change, and its first two thresholds rise 2.1%. The top two, {money(ON.y27[2].upTo!)} and {money(ON.y27[3].upTo!)}, are not indexed. The Ontario basic personal amount is {money(ON.bpa27)}.</p>
-  <h3>The Ontario surtax: a small bump to the Ontario rate, not an extra tax</h3>
-  <p>The surtax does <strong>not</strong> take another 20%, 36% or 56% of your income. It nudges the <em>Ontario</em> rate up slightly, by a fifth or by a bit more than half of itself. Here is the 9.15% Ontario bracket as an example:</p>
+  <h3>The Ontario surtax: a tax on Ontario tax, so the Ontario rate runs a little higher</h3>
+  <p>The surtax is a tax on your Ontario tax. It does <strong>not</strong> take another 20%, 36% or 56% of your income. It raises the <em>Ontario</em> rate by a fifth of itself, or by a bit more than half of itself. Here is the 9.15% Ontario bracket as an example:</p>
   <ul>
     <li>Below about {money(s1start)} of income there is no surtax, and the Ontario rate is 9.15%.</li>
     <li>Above it, the surtax adds 20% <em>of that 9.15%</em>. That is 9.15% × 0.20 = 1.83 points, so the Ontario rate becomes 9.15% + 1.83% = <strong>10.98%</strong>. Your pay is not hit by a separate 20%.</li>
