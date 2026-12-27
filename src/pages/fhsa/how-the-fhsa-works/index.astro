@@ -1,0 +1,93 @@
+---
+/** Guide 14 (tax-season batch): FHSA deadline, carry-forward and FHSA vs RRSP. Text from the Muse draft (Dec 27, 2026). Room figures come from the FHSA engine (src/lib/calc/fhsa.ts) via src/lib/tax-season-guides.ts, pinned by tests/tax-season-guides-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { FHSA, fhsaRoom2027, fhsaBuild } from "../../../lib/tax-season-guides";
+import { money } from "../../../lib/site";
+
+const maxRoom = FHSA.annual + FHSA.carryMax;
+const b26 = fhsaBuild(2026), b27 = fhsaBuild(2027);
+const chartRows = b26.map((r, i) => ({ name: String(r.year), a: { v: r.total, label: money(r.total) }, b: { v: b27[i].total, label: money(b27[i].total) } }));
+const cases = [
+  { put: 0, text: "Contribute $0 in 2026" }, { put: 3000, text: "Contribute $3,000 in 2026" }, { put: FHSA.annual, text: `Contribute ${money(FHSA.annual)} in 2026` },
+].map((c) => ({ ...c, unused: FHSA.annual - c.put, room: fhsaRoom2027(c.put) }));
+const faqs = [
+  { q: "What is the FHSA deadline?", a: "December 31 of each year. Unlike an RRSP, there is no 60-day extension: a contribution counts only for the calendar year you make it." },
+  { q: "How much FHSA room do I get per year?", a: `${money(FHSA.annual)} a year, up to ${money(FHSA.lifetime)} over your lifetime.` },
+  { q: "Does unused FHSA room carry forward?", a: `Yes, but only up to ${money(FHSA.carryMax)}. The most room you can have in any one year is ${money(maxRoom)}.` },
+  { q: "Should I open an FHSA before year-end even if I can't fund it?", a: "Yes, if you qualify. Opening creates that year's room, and room cannot be recovered for a year before you opened. Opening before December 31 banks this year's room, even with nothing in the account." },
+  { q: "Can I use both an FHSA and the Home Buyers' Plan?", a: "Yes. Many buyers use both for the same home." },
+  { q: "What if I never buy a home?", a: "You can transfer the FHSA to your RRSP or RRIF tax-free. The transfer does not use any RRSP room." },
+];
+---
+<GuideLayout
+  path="/fhsa/how-the-fhsa-works/"
+  id="fhsa-how"
+  metaTitle="FHSA in 2027: December 31 Deadline, Carry-Forward, vs RRSP"
+  description="FHSA room is $8,000 a year and starts the year you open, with no 60-day rule. How carry-forward works, why to open by December 31, and FHSA vs RRSP."
+  h1="FHSA in 2027: the December 31 deadline, carry-forward room and FHSA vs RRSP"
+  eyebrow="FHSA guide"
+  lede="Your FHSA room starts the year you open the account, not before. Here is the deadline, how unused room carries forward, and how the FHSA compares with the RRSP Home Buyers' Plan."
+  tool={{ href: "/fhsa-room/", label: "Work out your room: FHSA calculator" }}
+  moreTools={[{ href: "/mortgage-payment-calculator/", label: "Mortgage payment calculator" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/fhsa-how-it-works.jpg", webp: "/images/guides/fhsa-how-it-works.webp", alt: "A smiling man holding up a house key while a laughing woman looks on, surrounded by moving boxes in a new home", width: 2200, height: 640, pos: "50% 50%" }}
+  sources={[
+    { label: "CRA: participating in your FHSAs", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html" },
+    { label: "CRA: tax deductions for FHSA contributions", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/tax-deductions-fhsa-contributions.html" },
+    { label: "CRA: opening and closing your FHSAs", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/closing-your-fhsa.html" },
+    { label: "CRA: the Home Buyers' Plan", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html" },
+  ]}
+  sourcesNote="The room examples are worked out by the FHSA calculator's rules."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">An FHSA gives you {money(FHSA.annual)} of room a year and {money(FHSA.lifetime)} for life, but only from the year you open your first one. Room does not backdate.</p>
+    <p class="om-plain"><span>Contributions count only in the calendar year you make them. The deadline is December 31, and unlike an RRSP there is no first-60-days rule. Unused room carries forward, but only up to {money(FHSA.carryMax)}, so the most room you can ever have in one year is {money(maxRoom)}.</span></p>
+  </Fragment>
+
+  <h2>The clock only starts when you open</h2>
+  <ul>
+    <li><strong>Open in 2026 and contribute nothing:</strong> the 2026 room of {money(FHSA.annual)} carries forward, so on January 1, 2027 you have {money(fhsaRoom2027(0))} of room.</li>
+    <li><strong>Open in 2027 instead:</strong> you have {money(FHSA.annual)}. The 2026 room is gone for good.</li>
+    <li><strong>Opening before December 31, 2026, even with nothing in it, banks the 2026 room.</strong> Opening creates room. Only contributing creates a deduction.</li>
+  </ul>
+  <BarChart
+    title={`The most you could have put in by the end of each year: opened in 2026 vs opened in 2027`}
+    subtitle={`Assumes you contribute your full room every year and take nothing out. The lifetime limit is ${money(FHSA.lifetime)}.`}
+    seriesA="Opened in 2026"
+    seriesB="Opened in 2027"
+    summary={`Most you could have contributed by year end, contributing the full room each year: opened in 2026, ${chartRows.map((r) => `${r.name} ${r.a.label}`).join(", ")}; opened in 2027, ${chartRows.map((r) => `${r.name} ${r.b.label}`).join(", ")}. Opening a year earlier gets you to the ${money(FHSA.lifetime)} limit a year sooner.`}
+    rows={chartRows}
+    caption="Running total of contributions, 2027 to 2031, for someone who fills their room every year. It shows room, not investment growth."
+  />
+
+  <h2>Carry-forward, worked</h2>
+  <p>Say you opened in 2026. Here is your room on January 1, 2027, depending on what you put in during 2026:</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">FHSA room in 2027 for an account opened in 2026, by 2026 contribution</caption>
+    <thead><tr><th>If you opened in 2026 and</th><th class="r">Unused room carried</th><th class="r">Your 2027 room</th></tr></thead>
+    <tbody>{cases.map((c) => <tr><td>{c.text}</td><td class="r">{money(c.unused)}</td><td class="r">{money(c.room)}</td></tr>)}</tbody>
+  </table></div>
+  <p>The lifetime limit of {money(FHSA.lifetime)} covers all your FHSAs, and RRSP money moved into an FHSA counts against the same room.</p>
+
+  <h2>Deduction timing</h2>
+  <p>You do not have to claim the deduction in the year you contribute. Unclaimed FHSA deductions carry forward to a later year, even after the account closes. So contributing in a low-income year and deducting in a higher one is allowed. File Schedule 15 for the year you open your first FHSA, even if you make no contributions.</p>
+
+  <h2>FHSA vs the RRSP Home Buyers' Plan</h2>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">FHSA compared with the RRSP Home Buyers' Plan</caption>
+    <thead><tr><th></th><th>FHSA</th><th>RRSP Home Buyers' Plan</th></tr></thead>
+    <tbody>
+      <tr><td>Room</td><td>{money(FHSA.annual)} a year, {money(FHSA.lifetime)} lifetime</td><td>Your RRSP balance; withdraw up to {money(FHSA.hbpLimit)}</td></tr>
+      <tr><td>Deadline to count for a tax year</td><td>December 31</td><td>The first 60 days count for the prior year</td></tr>
+      <tr><td>Tax on a qualifying withdrawal</td><td>None, and no repayment</td><td>None if repaid over {FHSA.hbpRepayYears} years</td></tr>
+      <tr><td>If you don't buy</td><td>Transfer to an RRSP or RRIF tax-free, using no RRSP room</td><td>Stays your RRSP</td></tr>
+      <tr><td>When room starts</td><td>The year you open</td><td>With earned income</td></tr>
+    </tbody>
+  </table></div>
+  <p>You can use both for the same home. For a first-time buyer the FHSA usually goes first, because it is deductible going in and tax-free coming out. The <a href="/rrsp/rrsp-vs-tfsa/">RRSP vs TFSA guide</a> covers the argument for money that is not for a home.</p>
+
+  <h2>The closing clock</h2>
+  <p>All your FHSAs must close by December 31 of the earliest of three years: the 15th anniversary of opening your first one, the year you turn 71, or the year after your first qualifying withdrawal.</p>
+  <p class="om-help">Related guides: <a href="/tfsa/tfsa-limit-2027/">TFSA limit 2027</a> and <a href="/rrsp/deadline-2027-first-60-days/">RRSP deadline 2027</a>.</p>
+</GuideLayout>

@@ -36,3 +36,14 @@ Fetched 2026-12-20 from images.unsplash.com at 1600 px wide, no cropping beyond 
 | /retirement/pension-income-splitting/ | public/images/guides/retire-split.webp, .jpg | Man in white dress shirt hugging woman in white dress (cropped to a close-up banner of the two faces) | Hector Reyes | https://unsplash.com/photos/man-in-white-dress-shirt-hugging-woman-in-white-dress-deRqTSOWY0Y | Unsplash License |
 
 Fetched 2026-12-20 from images.unsplash.com at 2400 px wide, then cropped to the banner. Alt text on each page describes the crop as shown. No visible captions (Dan's choice). Chosen as warm, natural photos of older couples (no stock clichés, no logos). Runners-up: older couple walking arm in arm down a road (Hector Reyes, GrSfB6-OPoY), older couple on a garden path (PpZasS086os).
+
+## Tax-season guides (added 2026-12-27)
+
+| Guide | Files | Photo | Photographer | Source page | Licence |
+|---|---|---|---|---|---|
+| /tfsa/tfsa-limit-2027/ | public/images/guides/tfsa-limit-2027.webp, .jpg | Two people smiling while looking at their Surface laptop (cropped to the two faces, 2200x640 banner; replaced the sofa photo on Dan's request, 2026-12-27) | Surface | https://unsplash.com/photos/VfDX9EXTwEA | Unsplash License |
+| /fhsa/how-the-fhsa-works/ | public/images/guides/fhsa-how-it-works.webp, .jpg | Couple happily moving into a new home (mirrored, cropped to a banner) | Vitaly Gariev | https://unsplash.com/photos/couple-happily-moving-into-a-new-home-x8l4lN6-xd0 | Unsplash License |
+
+Fetched 2026-12-27 from images.unsplash.com at 2400 px wide, then cropped to the banner. No visible captions. Rejected: a tax-forms photo showing a US 1040 form (wrong country). Unsplash+ photos were skipped (different licence).
+
+Guide 15 (/tax/ontario-tax-brackets-2027/, photo: Numbers On Your Tip, https://unsplash.com/photos/calculator-and-notebook-on-beige-surface--tb6j_YMNmg) is held until the January 1 switch; the page and its picture are in the full patch in project files tax-season-guides/.
