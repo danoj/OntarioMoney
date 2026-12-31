@@ -1,0 +1,100 @@
+{
+  "_note": "Frozen 2026 figures for guides 16 (RESP) and 17 (spousal RRSP). Copied from data/rates-2026.json on 2026-12-27 so the January 1 tax-year switch cannot change a guide by accident. RESP: ESDC rules checked 2026-12-03 (rates file), re-checked against the live calculator 2026-12-27.",
+  "resp": {
+    "_note": "Checked 2026-12-03 against ESDC (sources.cesg). Income thresholds are for 2026 and match the federal tax brackets.",
+    "cesgRate": 0.2,
+    "cesgMatchedPerYear": 2500,
+    "cesgRoomPerYear": 500,
+    "cesgMaxPerYear": 1000,
+    "cesgLifetime": 7200,
+    "additional": {
+      "firstDollars": 500,
+      "lowRate": 0.2,
+      "midRate": 0.1,
+      "lowIncomeMax": 58523,
+      "midIncomeMax": 117045
+    },
+    "lastGrantAge": 17,
+    "age16Rule": {
+      "minTotal": 2000,
+      "minYearly": 100,
+      "years": 4,
+      "byAge": 15
+    },
+    "contributionLifetime": 50000,
+    "clb": {
+      "first": 500,
+      "yearly": 100,
+      "lifetime": 2000,
+      "incomeMax1to3Kids": 58523,
+      "lastAge": 15
+    }
+  },
+  "federal": {
+    "brackets": [
+      {
+        "upTo": 58523,
+        "rate": 0.14
+      },
+      {
+        "upTo": 117045,
+        "rate": 0.205
+      },
+      {
+        "upTo": 181440,
+        "rate": 0.26
+      },
+      {
+        "upTo": 258482,
+        "rate": 0.29
+      },
+      {
+        "upTo": null,
+        "rate": 0.33
+      }
+    ],
+    "creditRate": 0.14,
+    "basicPersonalAmount": {
+      "max": 16452,
+      "min": 14829,
+      "phaseOutFrom": 181440,
+      "phaseOutTo": 258482
+    }
+  },
+  "ontario": {
+    "brackets": [
+      {
+        "upTo": 53891,
+        "rate": 0.0505
+      },
+      {
+        "upTo": 107785,
+        "rate": 0.0915
+      },
+      {
+        "upTo": 150000,
+        "rate": 0.1116
+      },
+      {
+        "upTo": 220000,
+        "rate": 0.1216
+      },
+      {
+        "upTo": null,
+        "rate": 0.1316
+      }
+    ],
+    "surtax": [
+      {
+        "over": 5818,
+        "rate": 0.2
+      },
+      {
+        "over": 7446,
+        "rate": 0.36
+      }
+    ],
+    "basicPersonalAmount": 12989,
+    "lowestRate": 0.0505
+  }
+}

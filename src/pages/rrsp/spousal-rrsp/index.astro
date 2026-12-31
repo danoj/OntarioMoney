@@ -1,0 +1,101 @@
+---
+/** Guide 17: spousal RRSP, the 3-year rule and when it beats pension splitting. Text from the Muse draft (Dec 27, 2026), corrected against the CRA pages. Rates are 2026 combined federal and Ontario rates from a frozen snapshot (src/lib/guides-16-17.ts), pinned by tests/guides-16-17-figures.test.ts. */
+import GuideLayout from "../../../components/GuideLayout.astro";
+import BarChart from "../../../components/BarChart.astro";
+import { RATE_19, RATE_29, RATE_43, BAND_43, BAND_29_FROM, surtaxStart } from "../../../lib/guides-16-17";
+import { money } from "../../../lib/site";
+
+const pct = (r: number) => `${(Math.round(r * 10000) / 100).toFixed(2)}%`;
+const W = 10000;
+const tax43 = Math.round(W * RATE_43), tax29 = Math.round(W * RATE_29), tax19 = Math.round(W * RATE_19);
+const save29 = tax43 - tax29, save19 = tax43 - tax19;
+const surtaxAt = Math.round(surtaxStart() / 100) * 100;
+const faqs = [
+  { q: "Whose RRSP room does a spousal RRSP use?", a: "The contributor's. Money you put into your spouse's plan comes off your own deduction limit, not theirs." },
+  { q: "Who claims the deduction?", a: "The contributor, in the year they choose. Unused deductions carry forward, the same as for your own RRSP." },
+  { q: "What is the 3-year rule?", a: "In any year your spouse takes money out, look at that year and the two years before. If you made a spousal contribution in any of those three years, the withdrawal is taxed to you, up to the total you contributed in those years. Only the rest is taxed to your spouse." },
+  { q: "Can I contribute after I turn 71?", a: "Yes. You cannot contribute to your own RRSP after December 31 of the year you turn 71, but you can keep contributing to your spouse's until December 31 of the year they turn 71, if you still have room." },
+  { q: "Spousal RRSP or pension income splitting?", a: "They work on different money, and many couples use both. Splitting moves up to half of eligible pension income on your tax returns, and RRIF income only counts from 65. A spousal RRSP moves the savings themselves into your spouse's name before you retire, with no 50% limit." },
+  { q: "What happens at 71?", a: "Your spouse converts the plan to a RRIF by the end of the year they turn 71. The RRIF minimum each year is never taxed to you. Anything taken out above the minimum is still taxed to you if the 3-year rule applies." },
+];
+---
+<GuideLayout
+  path="/rrsp/spousal-rrsp/"
+  id="rrsp-spousal"
+  metaTitle="Spousal RRSP: How It Works and the 3-Year Rule"
+  description="You take the deduction, your spouse owns the money. The 3-year rule sends early withdrawals back to you. When a spousal RRSP helps, and when it does not."
+  h1="Spousal RRSP: how it works, the 3-year rule and when it beats pension splitting"
+  eyebrow="RRSP guide"
+  lede="You put the money in and take the deduction. Your spouse owns it and, once the 3-year rule has passed, pays the tax on it. Here is when that saves real money, and when it saves nothing."
+  tool={{ href: "/rrsp-tax-refund-calculator/", label: "Work out your refund: RRSP tax refund calculator" }}
+  moreTools={[{ href: "/pension-income-splitting/", label: "Pension income splitting calculator" }]}
+  faqs={faqs}
+  hero={{ src: "/images/guides/rrsp-spousal.jpg", webp: "/images/guides/rrsp-spousal.webp", alt: "A smiling woman with long dark hair and a bearded man in glasses sit on a sofa talking over an open book", width: 2200, height: 640, pos: "50% 45%" }}
+  sources={[
+    { label: "CRA: contributing to your spouse's or common-law partner's RRSPs", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/contributing-a-rrsp-prpp/contributing-your-spouse-s-common-law-partner-s-rrsps.html" },
+    { label: "CRA: withdrawing from spousal or common-law partner RRSPs", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/making-withdrawals/withdrawing-spousal-common-law-partner-rrsps.html" },
+    { label: "CRA: Form T2205, amounts from a spousal or common-law partner RRSP, RRIF or SPP to include in income", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2205.html" },
+  ]}
+  sourcesNote="Tax rates are 2026 combined federal and Ontario rates on ordinary income, including the Ontario surtax and before other credits."
+>
+  <Fragment slot="answer">
+    <p class="om-answer-sentence">In a spousal RRSP, <strong>you</strong> contribute and claim the deduction, but the account belongs to your <strong>spouse</strong>. It uses <strong>your</strong> RRSP room.</p>
+    <p class="om-plain"><span>The point is to build retirement income in the lower-earning spouse's hands, so later withdrawals are taxed at their rate. It only saves tax if your spouse will pay a lower rate than you would. If you will both be taxed at the same rate, it saves nothing over a regular RRSP. And one trap runs the whole plan: money taken out in the year you contribute, or in the two years after, is taxed to you, not to your spouse.</span></p>
+  </Fragment>
+
+  <BarChart
+    title={`Tax on a ${money(W)} RRSP withdrawal, by the rate it is taxed at`}
+    subtitle="The deduction is the same either way. What changes is whose rate applies when the money comes out."
+    summary={`Tax on a ${money(W)} withdrawal: ${money(tax43)} at ${pct(RATE_43)}, ${money(tax29)} at ${pct(RATE_29)}, ${money(tax19)} at ${pct(RATE_19)}.`}
+    seriesA="Tax on $10,000"
+    dim={true}
+    rows={[
+      { name: pct(RATE_43), note: "contributor at a high income", a: { v: tax43, label: money(tax43), hl: true } },
+      { name: pct(RATE_29), note: "spouse at a middle income", a: { v: tax29, label: money(tax29) } },
+      { name: pct(RATE_19), note: "spouse at a low income", a: { v: tax19, label: money(tax19) } },
+    ]}
+    caption={`Example rates, not a forecast. 2026 combined federal and Ontario rates on the next dollar of ordinary income, assuming the whole ${money(W)} falls in one band, before credits such as the age and pension amounts.`}
+  />
+
+  <h2>How it works</h2>
+  <ul>
+    <li><strong>You contribute and deduct.</strong> The deduction is worth your rate, the same as for your own RRSP. Check your room with the <a href="/rrsp-tax-refund-calculator/">refund calculator</a> and your CRA notice of assessment.</li>
+    <li><strong>It uses your room.</strong> Contributions to your own RRSP and to a spousal RRSP share one deduction limit.</li>
+    <li><strong>Your spouse owns the money</strong> and decides when to take it out. You cannot move money from your own RRSP into theirs. You put in new money.</li>
+    <li><strong>You can contribute until December 31 of the year your spouse turns 71,</strong> even after you turn 71 yourself, if you still have room.</li>
+    <li><strong>The deadline is the same as for any RRSP.</strong> Money paid in by March 1, 2027 can be deducted for 2026. See <a href="/rrsp/deadline-2027-first-60-days/">RRSP deadline 2027</a>.</li>
+  </ul>
+
+  <h2>What it saves: your rate against theirs</h2>
+  <p>The 2026 rates in the table are the tax on the next dollar. {pct(RATE_43)} applies to taxable income from {money(BAND_43.from)} to {money(BAND_43.to)}. {pct(RATE_29)} applies from {money(BAND_29_FROM)} up to about {money(surtaxAt)}, where the Ontario surtax starts. {pct(RATE_19)} is the rate on income above the basic personal amounts, up to {money(53891)}.</p>
+  <div class="om-sheet-scroll"><table class="om-sheet">
+    <caption class="sr-only">Tax saved per {money(W)} withdrawn when your spouse pays a lower rate than you would</caption>
+    <thead><tr><th>You would have paid</th><th>Your spouse pays</th><th class="r">Tax saved per {money(W)} withdrawn</th></tr></thead>
+    <tbody>
+      <tr><td>{pct(RATE_43)}</td><td>{pct(RATE_29)}</td><td class="r">{money(save29)}</td></tr>
+      <tr><td>{pct(RATE_43)}</td><td>{pct(RATE_19)}</td><td class="r">{money(save19)}</td></tr>
+      <tr><td>{pct(RATE_43)}</td><td>{pct(RATE_43)}</td><td class="r">{money(0)}</td></tr>
+    </tbody>
+  </table></div>
+  <p>The saving is on the later withdrawal, not on the deduction. Both spouses end up at the same rate more often than people expect, and then a spousal RRSP adds nothing over a regular one.</p>
+
+  <h2>The 3-year rule</h2>
+  <p>In any year your spouse takes money out, look at that year and the two years before. If you made a spousal contribution in any of those three years, the withdrawal is taxed to you, up to the total you contributed in those years. Only the rest is taxed to your spouse. CRA's own tip is to make no spousal contribution in the year of the withdrawal or in either of the two before it.</p>
+  <p><strong>Worked example.</strong> You contribute in 2027. A withdrawal in 2027, 2028 or 2029 is taxed to you, up to the amount you contributed. From January 1, 2030 that money is your spouse's for tax purposes. If you also contribute in 2028, a withdrawal in 2030 is still partly taxed to you, because 2028 is within the two years before. The clock runs again with every new contribution.</p>
+  <p>The same rule covers withdrawals from a spousal RRIF, but the RRIF minimum each year is never taxed to you. Only amounts above the minimum count. The year is the calendar year the money is paid in, so use the form in the sources (T2205) to work out the exact split, and if you are unsure, leave one more year. There are exceptions, such as separation or death. Check the CRA pages before relying on one.</p>
+
+  <h2>Why use it when pension splitting exists</h2>
+  <p>They work on different money. <a href="/retirement/pension-income-splitting/">Pension income splitting</a> moves up to 50% of eligible pension income between returns. RRIF payments only count once you are 65, and RRSP withdrawals on their own never count. An employer pension plan can be split at any age.</p>
+  <p>A spousal RRSP evens out the savings before you retire, with no 50% limit. That makes it the main tool for early retirees and for couples where one spouse will have a large pension and the other little. The limit is your own RRSP room.</p>
+  <p class="om-help">In low-income years before pensions start, whose hands the money sits in decides the rate. See <a href="/retirement/rrif-minimums-explained/">RRIF minimums explained</a> and <a href="/rrsp/rrsp-vs-tfsa/">RRSP vs TFSA by salary</a>.</p>
+
+  <h2>When it does not help</h2>
+  <ul>
+    <li>You and your spouse will have similar incomes or pensions in retirement.</li>
+    <li>You may need the money within three years.</li>
+    <li>You have no RRSP room. A TFSA is simpler, with no attribution rule.</li>
+  </ul>
+
+  <h2>At 71</h2>
+  <p>Your spouse converts the plan to a spousal RRIF by December 31 of the year they turn 71. Withdrawals above the minimum are taxed to your spouse once the 3-year window has passed on your last contribution.</p>
+</GuideLayout>

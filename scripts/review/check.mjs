@@ -133,6 +133,16 @@ for (const p of indexable) {
     if (/<[^>]*\bom-note\b[^>]*data-fade|data-fade[^>]*om-note/.test(m[0])) add("fail", "fade-misuse", url, "A warning box has a fade.");
   }
 
+  // guide pages: headings must have something under them; a "More ... guides" heading must have guide links under it (calculator pages fill sections with script, so they are skipped)
+  if (/<main[^>]*om-guide-main/.test(h)) for (const m of main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)) {
+    const title = strip(m[1]);
+    const after = main.slice(m.index + m[0].length);
+    const seg = after.slice(0, (after.search(/<h2\b/i) + 1 || after.length + 1) - 1);
+    const hasLink = /<a\s[^>]*href=/i.test(seg);
+    if (/^more\b.*\bguides\b/i.test(title) && !hasLink) add("fail", "more-guides-empty", url, `"${title}" has no guide links under it. Fill the section or remove the heading.`);
+    else if (!strip(seg) && !hasLink && !/<(table|figure|img|svg|canvas|input|select|button)\b/i.test(seg)) add("fail", "empty-heading", url, `Heading "${title}" has nothing under it.`);
+  }
+
   // kids: no suggestion board
   if (kids && rules.noteKidsNoBoard && /class="om-wrap om-board"/.test(h)) add("fail", "kids-board", url, "Kids page shows the suggestion board.");
 
