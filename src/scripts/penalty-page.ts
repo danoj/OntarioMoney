@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { postedForMonths, type RenewalRules } from "../lib/calc/renewal";
 import { penalty, lumpSaving, breakEven } from "../lib/calc/penalty";
 import { money, percent } from "../lib/site";

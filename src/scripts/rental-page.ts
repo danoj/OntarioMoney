@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { rental, rentalProjection, AGE_BANDS, defaultUpkeep, upkeepPct, type AgeBand, type PropType, type RentalInput } from "../lib/calc/rental";
 import type { HousingRates } from "../lib/calc/rent-vs-buy";
 import type { RatesYear } from "../lib/calc/salary";

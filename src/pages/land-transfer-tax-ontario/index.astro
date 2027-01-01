@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
+import rates from "../../../data/rates-2027.json";
 import type { HousingRates } from "../../lib/calc/rent-vs-buy";
 import { landTransfer } from "../../lib/calc/mortgage";
 import { formatDate, money, percent } from "../../lib/site";
@@ -41,7 +41,7 @@ const jsonLd = [
 const pct = (v: number, lo: number, hi: number) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
 ---
 <Base
-  title="Ontario Land Transfer Tax Calculator 2026, Toronto + Rebates"
+  title={`Ontario Land Transfer Tax Calculator ${rates.taxYear}, Toronto + Rebates`}
   description={`Ontario and Toronto land transfer tax, first-time buyer rebates (up to $8,475) and Toronto's 2026 rates above $3M. Every bracket. Checked ${checked}.`}
   current="ltt"
   jsonLd={jsonLd}

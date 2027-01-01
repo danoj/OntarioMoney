@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { clearProfile } from "./clear-profile";
 import type { RatesYear } from "../lib/calc/salary";
 import { bracketRateAt } from "../lib/calc/rrsp-vs-tfsa";

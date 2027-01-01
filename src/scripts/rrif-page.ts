@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { rrifPlan } from "../lib/calc/retirement-plan";
 import type { RetirementRules } from "../lib/calc/retirement";
 import type { RatesYear } from "../lib/calc/salary";

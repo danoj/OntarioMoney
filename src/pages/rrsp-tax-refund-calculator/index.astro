@@ -1,36 +1,47 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
-import { salaryAfterTax, type RatesYear } from "../../lib/calc/salary";
+import { salaryAfterTax } from "../../lib/calc/salary";
+import { REFUND_YEARS, defaultRefundYear, type RefundYear } from "../../lib/refund-years";
 import { rrspRefundCalc, savedBy } from "../../lib/calc/rrsp-refund";
 import { formatDate, money, percent } from "../../lib/site";
 
-const R = rates as unknown as RatesYear;
-const L = rates.registered;
+// Two tax years: contributions in the first 60 days of next year can still go on this year's return.
+const DEFAULT_YEAR: RefundYear = defaultRefundYear(new Date());
+const rates = { sources: REFUND_YEARS[DEFAULT_YEAR].sources };
+const R = REFUND_YEARS[DEFAULT_YEAR].rates;
+const L = REFUND_YEARS[DEFAULT_YEAR].reg;
 const YEAR = R.taxYear;
+const OTHER_YEAR = (YEAR === 2026 ? 2027 : 2026) as RefundYear;
 const checked = formatDate(R.checked);
 const deadline = formatDate(L.rrspDeadline);
 const SALARY = 75000, RRSP = 8000;
-const prime = (rates as any).housing.heloc.prime as number;
+const prime = REFUND_YEARS[DEFAULT_YEAR].prime;
 const d = rrspRefundCalc({ salary: SALARY, rrsp: RRSP }, R);
 const wBefore = salaryAfterTax({ salary: SALARY }, R);
 const wAfter = salaryAfterTax({ salary: SALARY, rrsp: RRSP }, R);
 
 // Refund by salary table (built from the same engine as the calculator)
 const SALARIES = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 175000, 200000, 250000, 300000, 400000];
-const TOP = R.federal.brackets[R.federal.brackets.length - 2].upTo as number;
-// the real tax on your next dollar at the top, with the Ontario surtax (not just federal + Ontario bracket rates)
-const topRate = (salaryAfterTax({ salary: 600000 + 1000 }, R).incomeTax - salaryAfterTax({ salary: 600000 }, R).incomeTax) / 1000;
-const byTable = SALARIES.map((s) => {
-  const a = savedBy({ salary: s, rrsp: 0 }, R, 5000), b = savedBy({ salary: s, rrsp: 0 }, R, 10000), c = savedBy({ salary: s, rrsp: 0 }, R, 30000);
+const tableFor = (Ry: typeof R) => SALARIES.map((s) => {
+  const a = savedBy({ salary: s, rrsp: 0 }, Ry, 5000), b = savedBy({ salary: s, rrsp: 0 }, Ry, 10000), c = savedBy({ salary: s, rrsp: 0 }, Ry, 30000);
   return { s, a, b, c, ar: a / 5000, br: b / 10000, cr: c / 30000 };
 });
+const topFor = (Ry: typeof R) => ({
+  top: Ry.federal.brackets[Ry.federal.brackets.length - 2].upTo as number,
+  // the real tax on your next dollar at the top, with the Ontario surtax (not just federal + Ontario bracket rates)
+  rate: (salaryAfterTax({ salary: 600000 + 1000 }, Ry).incomeTax - salaryAfterTax({ salary: 600000 }, Ry).incomeTax) / 1000,
+});
+const tables = ([2026, 2027] as RefundYear[]).map((y) => ({ y, rows: tableFor(REFUND_YEARS[y].rates), ...topFor(REFUND_YEARS[y].rates) }));
 
 // Limit by year (CRA: dollar limit; earned income needed = limit ÷ 18%, rounded to the dollar)
-const LIMITS: [number, number][] = [[2020, 27230], [2021, 27830], [2022, 29210], [2023, 30780], [2024, 31560], [2025, 32490], [2026, L.rrspDollarLimit], [2027, L.next.rrspDollarLimit]];
+const LIMITS: [number, number][] = [[2020, 27230], [2021, 27830], [2022, 29210], [2023, 30780], [2024, 31560], [2025, 32490], [2026, REFUND_YEARS[2026].reg.rrspDollarLimit], [2027, REFUND_YEARS[2026].reg.next.rrspDollarLimit]];
+// CRA has only announced limits through 2027; never show a later year's figure as fact
+const nextLimit = YEAR === 2026 ? L.next.rrspDollarLimit : null;
 const needed = (lim: number) => Math.round(lim / L.rrspRoomRate);
 
 const faqs = [
+  { q: `I'm contributing in January or February ${L.next.year}: which year's tax rates apply?`,
+    a: `If you claim the contribution on your ${YEAR} return, ${YEAR} rates apply. Contributions made in the first 60 days of ${L.next.year}, up to ${deadline}, can be deducted on your ${YEAR} return, so your refund is worked out on ${YEAR} tax rates and your ${YEAR} deduction limit. If you carry the deduction to your ${L.next.year} return instead, ${L.next.year} rates apply. The calculator lets you pick either year.` },
   { q: "When do I get my RRSP tax refund?",
     a: `You get it after you file your ${YEAR} tax return and claim the deduction on line 20800. CRA usually issues the refund within about two weeks if you file online and have direct deposit, and longer on paper. If you want the money sooner, you can ask your employer to lower the tax it withholds from your pay, using CRA Form T1213, once you have a plan to contribute.` },
   { q: "Is an RRSP refund free money?",
@@ -97,6 +108,15 @@ import GuideLinks from "../../components/GuideLinks.astro";
         </div>
 
         <div class="om-field">
+          <span class="om-label" id="tyLbl">Which tax year are you claiming?</span>
+          <div class="om-seg" role="radiogroup" aria-labelledby="tyLbl">
+            <input type="radio" name="ty" id="ty26" value="2026" checked={DEFAULT_YEAR === 2026} /><label for="ty26">2026 return</label>
+            <input type="radio" name="ty" id="ty27" value="2027" checked={DEFAULT_YEAR === 2027} /><label for="ty27">2027 return</label>
+          </div>
+          <p class="om-help" id="tyHelp"></p>
+        </div>
+
+        <div class="om-field">
           <span class="om-label" id="modeLbl">What do you know?</span>
           <div class="om-seg" role="radiogroup" aria-labelledby="modeLbl">
             <input type="radio" name="mode" id="mFwd" value="fwd" checked /><label for="mFwd">What I'll contribute</label>
@@ -107,7 +127,7 @@ import GuideLinks from "../../components/GuideLinks.astro";
         <div class="om-field" id="fFwd">
           <label for="rrsp">RRSP contribution to deduct</label>
           <div class="om-money"><input class="om-input" id="rrsp" inputmode="numeric" value="8,000" autocomplete="off" /></div>
-          <p class="om-help">Contributions up to {deadline} count for {YEAR}.</p>
+          <p class="om-help" id="fwdHelp">Contributions up to {deadline} count for {YEAR}.</p>
         </div>
         <div class="om-field" id="fRev" hidden>
           <label for="want">The refund you want</label>
@@ -121,7 +141,7 @@ import GuideLinks from "../../components/GuideLinks.astro";
             <div class="om-field"><label for="other">Other taxable income <span class="om-help">(interest, rent, side work)</span></label><div class="om-money"><input class="om-input" id="other" inputmode="numeric" placeholder="0" autocomplete="off" /></div></div>
             <div class="om-field"><label for="fhsaDed">FHSA deduction</label><div class="om-money"><input class="om-input" id="fhsaDed" inputmode="numeric" placeholder="0" autocomplete="off" /></div><span class="om-help">Up to $8,000 a year. <a href="/fhsa-room/">Work out your room</a></span></div>
             <div class="om-field"><label for="withheld">Income tax already withheld</label><div class="om-money"><input class="om-input" id="withheld" inputmode="numeric" placeholder="Leave blank to assume none was saved" autocomplete="off" /></div><span class="om-help">On your T4, box 22. Blank means your employer withheld tax as if you made no contribution.</span></div>
-            <div class="om-field"><label for="noa">Your RRSP deduction limit <span class="om-help">(Notice of Assessment)</span></label><div class="om-money"><input class="om-input" id="noa" inputmode="numeric" placeholder="Optional" autocomplete="off" /></div></div>
+            <div class="om-field"><label for="noa">Your RRSP deduction limit for that year <span class="om-help">(Notice of Assessment)</span></label><div class="om-money"><input class="om-input" id="noa" inputmode="numeric" placeholder="Optional" autocomplete="off" /></div></div>
           </div>
         </details>
 
@@ -130,7 +150,7 @@ import GuideLinks from "../../components/GuideLinks.astro";
 
       <div class="om-results">
         <section class="om-answer" id="answer" aria-live="polite" aria-atomic="false">
-          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked {checked}</span><span>Tax year {YEAR}</span><a href={rates.sources.limits.url} rel="noopener" target="_blank">Source: CRA</a></div>
+          <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>Rates checked <span id="stampChecked">{checked}</span></span><span>Tax year <span id="stampYear">{YEAR}</span></span><a href={rates.sources.limits.url} rel="noopener" target="_blank">Source: CRA</a></div>
           <p class="om-answer-sentence"><span id="heroLead">Your RRSP contribution gets you back</span>
             <span class="big"><span id="heroVal">{money(d.refund)}</span></span>
             <span id="heroSub">in tax.</span></p>
@@ -242,16 +262,20 @@ import GuideLinks from "../../components/GuideLinks.astro";
     </div>
 
     <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
-      <h2 id="t1H">RRSP refund by salary, Ontario {YEAR}</h2>
-      <p>What a $5,000, $10,000 and $30,000 RRSP contribution gets back at each salary, up to the top bracket, from the full Ontario tax calculation (employment income only, no other deductions). Your own row is highlighted once you enter a salary above.</p>
-      <div class="om-sheet-scroll"><table class="om-sheet" id="bySalary">
-        <caption class="sr-only">RRSP tax refund by salary, Ontario {YEAR}</caption>
-        <thead><tr><th>Salary</th><th class="r">$5,000 refund</th><th class="r">Rate</th><th class="r">$10,000 refund</th><th class="r">Rate</th><th class="r">$30,000 refund</th><th class="r">Rate</th></tr></thead>
-        <tbody>
-          {byTable.map((r) => <tr data-salary={r.s}><td>{money(r.s)}</td><td class="r">{money(r.a, 2)}</td><td class="r">{percent(r.ar, 1)}</td><td class="r">{money(r.b, 2)}</td><td class="r">{percent(r.br, 1)}</td><td class="r">{money(r.c, 2)}</td><td class="r">{percent(r.cr, 1)}</td></tr>)}
-        </tbody>
-      </table></div>
-      <p class="om-help">The top combined rate, {percent(topRate, 2)} (federal 33% plus Ontario 13.16% with the Ontario surtax added), starts at {money(TOP)} of taxable income, so on the last rows every dollar you contribute saves {percent(topRate, 2)}. Rates are the refund divided by the contribution. They dip where a contribution crosses into a lower bracket, and jump at the Ontario surtax and Health Premium steps.</p>
+      <h2 id="t1H">RRSP refund by salary, Ontario <span id="tblYear">{YEAR}</span></h2>
+      <p>What a $5,000, $10,000 and $30,000 RRSP contribution gets back at each salary, up to the top bracket, from the full Ontario tax calculation (employment income only, no other deductions). Your own row is highlighted once you enter a salary above. Use the tax year choice above to switch between {YEAR} and {OTHER_YEAR}.</p>
+      {tables.map((t) => (
+        <div data-year={t.y} hidden={t.y !== DEFAULT_YEAR}>
+          <div class="om-sheet-scroll"><table class="om-sheet bySalary">
+            <caption class="sr-only">RRSP tax refund by salary, Ontario {t.y}</caption>
+            <thead><tr><th>Salary</th><th class="r">$5,000 refund</th><th class="r">Rate</th><th class="r">$10,000 refund</th><th class="r">Rate</th><th class="r">$30,000 refund</th><th class="r">Rate</th></tr></thead>
+            <tbody>
+              {t.rows.map((r) => <tr data-salary={r.s}><td>{money(r.s)}</td><td class="r">{money(r.a, 2)}</td><td class="r">{percent(r.ar, 1)}</td><td class="r">{money(r.b, 2)}</td><td class="r">{percent(r.br, 1)}</td><td class="r">{money(r.c, 2)}</td><td class="r">{percent(r.cr, 1)}</td></tr>)}
+            </tbody>
+          </table></div>
+          <p class="om-help">The top combined rate, {percent(t.rate, 2)} (federal 33% plus Ontario 13.16% with the Ontario surtax added), starts at {money(t.top)} of taxable income in {t.y}, so on the last rows every dollar you contribute saves {percent(t.rate, 2)}. Rates are the refund divided by the contribution. They dip where a contribution crosses into a lower bracket, and jump at the Ontario surtax and Health Premium steps.</p>
+        </div>
+      ))}
     </section>
 
     <article class="om-prose" style="margin-top:var(--sp-6)">
@@ -270,7 +294,7 @@ import GuideLinks from "../../components/GuideLinks.astro";
       <p>That is {money(d.refund, 2)} back on {money(RRSP)}, or {percent(d.refund / RRSP, 2)}. Your <em>real</em> cost after the refund is {money(RRSP - d.refund, 2)}. At {money(SALARY)} you're in the 29.65% bracket (federal 20.5% plus Ontario 9.15%), but a part of the contribution also lowers your Ontario Health Premium, which is why this works out above 29.65%.</p>
 
       <h2>How much RRSP room do you have?</h2>
-      <p>Your new room each year is <strong>18% of last year's earned income, up to the dollar limit</strong>, minus any pension adjustment, plus any room you didn't use before. The {YEAR} limit is {money(L.rrspDollarLimit)}, which needs {money(needed(L.rrspDollarLimit))} of {YEAR - 1} earned income. For {L.next.year} it is {money(L.next.rrspDollarLimit)}. Your exact number is on your latest Notice of Assessment and in CRA My Account. Unused room carries forward with no end date.</p>
+      <p>Your new room each year is <strong>18% of last year's earned income, up to the dollar limit</strong>, minus any pension adjustment, plus any room you didn't use before. The {YEAR} limit is {money(L.rrspDollarLimit)}, which needs {money(needed(L.rrspDollarLimit))} of {YEAR - 1} earned income. {nextLimit ? `For ${L.next.year} it is ${money(nextLimit)}.` : `CRA announces the ${L.next.year} limit in the fall.`} Your exact number is on your latest Notice of Assessment and in CRA My Account. Unused room carries forward with no end date.</p>
       <div class="om-sheet-scroll"><table class="om-sheet" id="limits">
         <caption class="sr-only">RRSP dollar limit by year</caption>
         <thead><tr><th>Year</th><th class="r">Dollar limit</th><th class="r">Earned income needed for the maximum</th></tr></thead>
@@ -279,6 +303,7 @@ import GuideLinks from "../../components/GuideLinks.astro";
       <p class="om-help">The earned income needed is the limit divided by 18%, rounded to the dollar (earned income is for the year before).</p>
 
       <h2>The deadline and timing</h2>
+      <p><strong>Contributing in the first 60 days of {L.next.year}? Use {YEAR} rates.</strong> A contribution made between January 1 and {deadline} can be claimed on your {YEAR} return, and your {YEAR} refund is worked out on {YEAR} tax rates, not {L.next.year} rates. Use the tax year choice at the top to see both. Your {YEAR} deduction limit is on your {YEAR - 1} Notice of Assessment or in CRA My Account. The new {L.next.year} room (18% of your {YEAR} earned income{nextLimit ? `, up to ${money(nextLimit)}` : ""}) is added on January 1, {L.next.year}, but only shows on your {YEAR} Notice of Assessment, which arrives after you file.</p>
       <p>For your {YEAR} return the deadline is <strong>{deadline}</strong>, the 60th day of {L.next.year}. Contributions made in the first 60 days of {L.next.year} can be claimed on your {YEAR} return or a later one. You don't have to claim a contribution in the year you make it. If you expect a higher bracket next year, saving the deduction for then can save more, which is what the carry-forward box above compares.</p>
 
       <h2>The contribution is the deferral, not the refund</h2>
@@ -300,9 +325,6 @@ import GuideLinks from "../../components/GuideLinks.astro";
   </main>
 </Base>
 
-<script define:vars={{ DEADLINE: L.rrspDeadline, YEAR_: YEAR }}>
-  window.__RRSP_REFUND = { deadline: DEADLINE, year: YEAR_ };
-</script>
 <script>
   import { initRefundPage } from "../../scripts/refund-page";
   initRefundPage();
