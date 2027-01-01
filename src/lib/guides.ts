@@ -89,6 +89,8 @@ export const guides: Guide[] = [
     blurb: "$7,500 of new room on January 1, the first rise in three years. What your total room is, and the two traps.", tools: ["tfsa", "rrsp-tfsa"] },
   { id: "fhsa-how", cluster: "season", href: "/fhsa/how-the-fhsa-works/", title: "FHSA in 2027: the December 31 deadline and carry-forward", short: "How the FHSA works",
     blurb: "Room starts the year you open, with no 60-day rule. Why opening before December 31 matters, and FHSA vs RRSP.", tools: ["fhsa"] },
+  { id: "tax-brackets", cluster: "season", href: "/tax/ontario-tax-brackets-2027/", title: "Ontario tax brackets 2027: what you actually pay, combined", short: "Ontario tax brackets 2027",
+    blurb: "One combined table, 19.05% to 53.53% with the surtax included. Then the federal and Ontario pieces.", tools: ["salary", "rrsp-refund"] },
   { id: "resp-grant", cluster: "resp", also: ["baby-cost", "baby-ccb"], href: "/resp/how-to-get-the-full-resp-grant/", title: "RESP in Ontario: how to get the full $7,200 grant", short: "How to get the full RESP grant",
     blurb: "$2,500 a year from birth grows to about $84,691 by 18. Starting at 9 on the same plan is $50,722 less, and how to catch up.", tools: ["resp"] },
   { id: "rrsp-spousal", cluster: "season", stamp: "2026 tax-season guide", year: 2026, also: ["rrsp-vs-tfsa", "ret-split", "rrsp-deadline"], href: "/rrsp/spousal-rrsp/", title: "Spousal RRSP: how it works, the 3-year rule and pension splitting", short: "Spousal RRSP",
