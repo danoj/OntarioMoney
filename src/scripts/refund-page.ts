@@ -1,22 +1,23 @@
-import rates from "../../data/rates-2026.json";
 import type { RatesYear } from "../lib/calc/salary";
+import { REFUND_YEARS, defaultRefundYear, isoDay, type RefundYear } from "../lib/refund-years";
 import { salaryAfterTax } from "../lib/calc/salary";
 import { rrspRefundCalc, contributionForRefund, maxDeduction, carryOptions, coverContribution, reinvestOnce, savedBy, roomCheck, taxFor } from "../lib/calc/rrsp-refund";
 import { money, percent } from "../lib/site";
 import { reformat } from "./money-input";
 import { $, inp, num, fmt, loadSlice, saveSlice, clearSlice, wireShare, wirePin, esc } from "./retire-common";
 
-const R = rates as unknown as RatesYear;
+let year: RefundYear = defaultRefundYear(new Date());
+let R: RatesYear = REFUND_YEARS[year].rates;
 const KEY = "rrspRefund";
-const L = rates.registered;
-interface State { salary: number; rrsp: number; mode: "fwd" | "rev"; want: number; other: number; fhsa: number; withheld: number; noa: number; cfSalary: number; loanRate: number; loanMonths: number }
+let L = REFUND_YEARS[year].reg;
+interface State { year: RefundYear; salary: number; rrsp: number; mode: "fwd" | "rev"; want: number; other: number; fhsa: number; withheld: number; noa: number; cfSalary: number; loanRate: number; loanMonths: number }
 const IDS: [keyof State, string][] = [["salary", "salary"], ["rrsp", "rrsp"], ["want", "want"], ["other", "other"], ["fhsa", "fhsaDed"], ["withheld", "withheld"], ["noa", "noa"], ["cfSalary", "cfSalary"], ["loanRate", "loanRate"], ["loanMonths", "loanMonths"]];
 let borrowTouched = false, borrowVal = 0;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
 
 function read(): State {
   return {
-    salary: num(inp("salary").value), rrsp: num(inp("rrsp").value), mode: inp("mRev").checked ? "rev" : "fwd", want: num(inp("want").value),
+    year: inp("ty27").checked ? 2027 : 2026, salary: num(inp("salary").value), rrsp: num(inp("rrsp").value), mode: inp("mRev").checked ? "rev" : "fwd", want: num(inp("want").value),
     other: num(inp("other").value), fhsa: num(inp("fhsaDed").value), withheld: num(inp("withheld").value), noa: num(inp("noa").value),
     cfSalary: num(inp("cfSalary").value), loanRate: inp("loanRate").value.trim() === "" ? 0 : num(inp("loanRate").value), loanMonths: num(inp("loanMonths").value),
   };
@@ -24,6 +25,7 @@ function read(): State {
 function write(s: Partial<State>) {
   for (const [k, id] of IDS) if (s[k] != null && typeof s[k] === "number") inp(id).value = k === "loanRate" ? String(s[k]) : (s[k] as number) ? fmt(s[k] as number) : "";
   if (s.mode) { inp(s.mode === "rev" ? "mRev" : "mFwd").checked = true; }
+  if (s.year) inp(s.year === 2027 ? "ty27" : "ty26").checked = true;
 }
 function fromUrl(): Partial<State> | null {
   const q = new URLSearchParams(location.search);
@@ -31,12 +33,14 @@ function fromUrl(): Partial<State> | null {
   const o: Partial<State> = {};
   for (const [k] of IDS) if (q.has(k)) (o as Record<string, number>)[k] = num(q.get(k));
   if (q.get("mode") === "rev") o.mode = "rev";
+  if (q.get("year") === "2026" || q.get("year") === "2027") o.year = +q.get("year")! as RefundYear;
   return o;
 }
 function shareQuery(s: State) {
   const q = new URLSearchParams();
   for (const [k] of IDS) { const v = s[k] as number; if (v) q.set(k, String(Math.round(v))); }
   if (s.mode === "rev") q.set("mode", "rev");
+  q.set("year", String(s.year));
   return "?" + q.toString();
 }
 
@@ -58,8 +62,27 @@ function slicesUi(res: ReturnType<typeof rrspRefundCalc>, contribution: number) 
     : `<span>The first ${money(first.to)} saves ${pct(first.rate)}; the last slice saves ${pct(last.rate)}. Together they make ${dollars2(res.rrspRefund)}, an average of ${pct(res.refundRate)}.</span>`;
 }
 
+const fmtLong = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const fmtShort = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+
+/** Switch the page to a tax year: rates, limits, stamp, table, countdown. */
+function setYear(y: RefundYear) {
+  year = y; R = REFUND_YEARS[y].rates; L = REFUND_YEARS[y].reg;
+  $("stampYear").textContent = String(y);
+  $("stampChecked").textContent = fmtShort(REFUND_YEARS[y].checked);
+  $("tblYear").textContent = String(y);
+  document.querySelectorAll<HTMLElement>("[data-year]").forEach((el) => { el.hidden = +el.dataset.year! !== y; });
+  const dl = fmtLong(L.rrspDeadline);
+  $("fwdHelp").textContent = `Contributions up to ${dl} count for ${y}.`;
+  $("tyHelp").textContent = y === 2026
+    ? `Contributions made up to ${dl} (the first 60 days of 2027 included) can go on your 2026 return, worked out at 2026 rates.`
+    : `Contributions made during 2027, up to ${dl}, can go on your 2027 return, worked out at 2027 rates. If you're contributing in the first 60 days of 2027 and claiming it on your 2026 return, choose 2026.`;
+  deadline();
+}
+
 function render(opts: { save?: boolean } = {}) {
   const s = read();
+  if (s.year !== year) setYear(s.year);
   $("fFwd").hidden = s.mode === "rev"; $("fRev").hidden = s.mode !== "rev";
   const base = { salary: s.salary, otherIncome: s.other, rrsp: 0, fhsa: s.fhsa };
   const fhsaOnly = { ...base, rrsp: 0 };
@@ -172,7 +195,7 @@ function render(opts: { save?: boolean } = {}) {
     + `<tr class="sum"><td class="ln"></td><td>Refund (tax without − tax with)</td><td class="r"></td><td class="r">${dollars2(diff)}</td></tr>`;
 
   // table highlight: nearest salary row
-  const trs = Array.from(document.querySelectorAll<HTMLTableRowElement>("#bySalary tbody tr"));
+  const trs = Array.from(document.querySelectorAll<HTMLTableRowElement>(".bySalary tbody tr"));
   let best: HTMLTableRowElement | null = null, bd = Infinity;
   for (const tr of trs) { tr.classList.remove("is-me"); const dd = Math.abs(+tr.dataset.salary! - s.salary); if (dd < bd) { bd = dd; best = tr; } }
   if (best && s.salary > 0) best.classList.add("is-me");
@@ -199,34 +222,37 @@ export function timeLeft(today: Date, end: Date): string {
 }
 
 function deadline() {
-  const w = (window as unknown as { __RRSP_REFUND?: { deadline: string; year: number } }).__RRSP_REFUND;
-  if (!w) return;
-  const [y, m, d] = w.deadline.split("-").map(Number);
+  const [y, m, d] = L.rrspDeadline.split("-").map(Number), ty = R.taxYear;
   const today = new Date(), t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const end = Date.UTC(y, m - 1, d), days = Math.round((end - t0) / 86400000);
   $("dlDays").textContent = days > 0 ? timeLeft(new Date(t0), new Date(end)) : days === 0 ? "Today" : "Passed";
   const nice = new Date(end).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-  $("dlTxt").textContent = days > 0 ? `left to contribute for ${w.year} (until ${nice}).` : days === 0 ? `is the last day to contribute for ${w.year}.` : `The ${w.year} deadline has passed. Contributions made now count for ${w.year + 1}.`;
+  $("dlTxt").textContent = days > 0 ? `left to contribute for ${ty} (until ${nice}).` : days === 0 ? `is the last day to contribute for ${ty}.` : `The ${ty} deadline (${nice}) has passed. Contributions made now count for ${ty + 1}.`;
   // timeline: Jan 1 of the tax year to the deadline; the last 60 days is the "first 60 days" window
-  const start = Date.UTC(w.year, 0, 1), yearEnd = Date.UTC(w.year, 11, 31), span = end - start;
+  const start = Date.UTC(ty, 0, 1), yearEnd = Date.UTC(ty, 11, 31), span = end - start;
   const pos = (t: number) => Math.max(0, Math.min(100, ((t - start) / span) * 100));
   const ye = pos(yearEnd), now = pos(t0);
-  $("timeline").innerHTML = `<div class="tl-bar"><i class="tl-year" style="width:${ye}%"></i><i class="tl-60" style="width:${100 - ye}%"></i>${days >= 0 ? `<b class="tl-now" style="left:${now}%"><span>Today</span></b>` : ""}</div><div class="tl-lab"><span>Jan 1, ${w.year}</span><span>Mar 1, ${w.year + 1}</span></div><div class="om-key"><span><i style="background:var(--s1)"></i>The ${w.year} tax year</span><span><i style="background:var(--s2)"></i>First 60 days of ${w.year + 1}: still counts for ${w.year}</span></div>`;
+  $("timeline").innerHTML = `<div class="tl-bar"><i class="tl-year" style="width:${ye}%"></i><i class="tl-60" style="width:${100 - ye}%"></i>${days >= 0 ? `<b class="tl-now" style="left:${now}%"><span>Today</span></b>` : ""}</div><div class="tl-lab"><span>Jan 1, ${ty}</span><span>${fmtShort(L.rrspDeadline)}</span></div><div class="om-key"><span><i style="background:var(--s1)"></i>The ${ty} tax year</span><span><i style="background:var(--s2)"></i>First 60 days of ${ty + 1}: still counts for ${ty}</span></div>`;
 }
 
 export function initRefundPage() {
   const start = fromUrl() ?? loadSlice<State>(KEY);
+  // a saved year whose deadline has passed gives way to today's default
+  const dflt = defaultRefundYear(new Date());
+  if (start && start.year && isoDay(new Date()) > REFUND_YEARS[start.year].reg.rrspDeadline && start.year !== dflt && !new URLSearchParams(location.search).has("year")) start.year = dflt;
+  if (start && !start.year) start.year = dflt;
+  if (!start) inp(dflt === 2027 ? "ty27" : "ty26").checked = true;
   if (start) { write(start); if ((start as State).salary == null) fromProfile(); }
   else fromProfile();
   for (const [, id] of IDS) inp(id).addEventListener("input", () => { reformat(inp(id)); render(); });
   inp("borrow").addEventListener("input", () => { borrowTouched = true; borrowVal = +inp("borrow").value; render({ save: false }); });
   $("borrowMax").addEventListener("click", () => { borrowTouched = false; render({ save: false }); });
-  for (const id of ["mFwd", "mRev"]) inp(id).addEventListener("change", () => render());
+  for (const id of ["mFwd", "mRev", "ty26", "ty27"]) inp(id).addEventListener("change", () => render());
   $("inputs").addEventListener("submit", (e) => e.preventDefault());
   $("clear").addEventListener("click", () => { clearSlice(KEY); location.href = location.pathname; });
   wireShare(() => shareQuery(read()));
   wirePin();
-  deadline();
+  setYear(read().year);
   const more = document.getElementById("more") as HTMLDetailsElement | null;
   if (more && (inp("other").value || inp("fhsaDed").value || inp("withheld").value || inp("noa").value)) more.open = true;
   render({ save: !!start });

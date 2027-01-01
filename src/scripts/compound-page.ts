@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { compound, yearsToDouble } from "../lib/calc/compound";
 import { money } from "../lib/site";
 import { $, inp, num, fmt, loadSlice, saveSlice, clearSlice, wireShare, wirePin, reformat, dollars2, stackedAreas, onResizeRedraw, setPct } from "./gap-common";

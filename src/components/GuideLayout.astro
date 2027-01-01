@@ -30,7 +30,7 @@ const { path, id, metaTitle, description, h1, eyebrow, lede, tool, moreTools = [
 const me = guides.find((g) => g.id === id)!;
 const C = CLUSTERS[me.cluster];
 const checked = formatDate(C.checked);
-const siblings = guides.filter((g) => g.id !== id && g.cluster === me.cluster);
+const siblings = guides.filter((g) => g.id !== id && (g.cluster === me.cluster || me.also?.includes(g.id) || g.also?.includes(id)));
 const url = `https://ontariomoney.ca${path}`;
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "Article", headline: h1, description, url, mainEntityOfPage: url, inLanguage: "en-CA",
@@ -53,7 +53,7 @@ const jsonLd = [
       </picture>
     )}
     <div class="om-gh-in om-wrap om-gcol">
-      <span class="om-eyebrow">{eyebrow} · Ontario · {C.eyebrowYear}</span>
+      <span class="om-eyebrow">{eyebrow} · Ontario · {me.year ?? C.eyebrowYear}</span>
       <h1>{h1}</h1>
       <p class="lede">{lede}</p>
       <div class="om-gh-meta">
@@ -69,7 +69,7 @@ const jsonLd = [
 
   <main id="main" class="om-wrap om-gcol om-guide-main">
     <section class="om-answer" aria-label="The short answer">
-      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>{C.stamp}</span><span>{C.checkedLabel} {checked}</span>{stampNote && <span>{stampNote}</span>}</div>
+      <div class="om-stamp"><span class="dot" aria-hidden="true"></span><span>{me.stamp ?? C.stamp}</span><span>{C.checkedLabel} {checked}</span>{stampNote && <span>{stampNote}</span>}</div>
       <slot name="answer" />
     </section>
 
@@ -87,9 +87,9 @@ const jsonLd = [
       <p class="om-help">{sources.map((s, i) => <>{i > 0 && "; "}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></>)}. {sourcesNote} {C.checkedLabel} {checked}. {C.sourcesTail}</p>
     </article>
 
-    <section aria-labelledby="gxH" style="display:grid;gap:12px;margin-top:var(--sp-6)">
+    {siblings.length > 0 && <section aria-labelledby="gxH" style="display:grid;gap:12px;margin-top:var(--sp-6)">
       <h2 id="gxH" style="font-size:var(--t-lg)">{C.more}</h2>
       <div class="om-next">{siblings.map((g) => <a href={g.href}><span class="t">{g.title}</span><span class="d">{g.blurb}</span></a>)}</div>
-    </section>
+    </section>}
   </main>
 </Base>

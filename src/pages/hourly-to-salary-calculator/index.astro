@@ -1,8 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
-import rates from "../../../data/rates-2026.json";
+import rates from "../../../data/rates-2027.json";
 import { salaryAfterTax, type RatesYear } from "../../lib/calc/salary";
-import { fromHourly } from "../../lib/calc/hourly";
+import { fromHourly, fromAnnual } from "../../lib/calc/hourly";
 import { formatDate, money, percent } from "../../lib/site";
 
 const R = rates as unknown as RatesYear;
@@ -13,8 +13,10 @@ const mwFrom = formatDate(MW.effective), mwUntil = formatDate(MW.until);
 const D = { hourly: 25, hours: 37.5, weeks: 52 };
 const d = fromHourly(D);
 const dt = salaryAfterTax({ salary: d.annual }, R);
-const wages = [MW.general, 18, 20, 22, 25, 28, 30, 35, 40, 50];
+const wages = Array.from(new Set([MW.general, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 35, 38, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100])).sort((a, b) => a - b);
 const table = wages.map((w) => { const p = fromHourly({ hourly: w, hours: 40, weeks: 52 }), t = salaryAfterTax({ salary: p.annual }, R); return { w, p, t }; });
+const salaries = [30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 90000, 100000, 120000, 150000];
+const salTable = salaries.map((a) => ({ a, h40: fromAnnual(a, 40, 52), h375: fromAnnual(a, 37.5, 52), t: salaryAfterTax({ salary: a }, R) }));
 const mwRows = [["General minimum wage", MW.general], ["Student minimum wage", MW.student]] as [string, number][];
 
 const faqs = [
@@ -131,12 +133,24 @@ const jsonLd = [
 
     <section class="om-prose" style="margin-top:var(--sp-7)" aria-labelledby="t1H">
       <h2 id="t1H">Hourly wage to annual salary, Ontario {YEAR}</h2>
-      <p>At 40 hours a week and 52 paid weeks. Take-home is after {YEAR} federal and Ontario income tax, CPP and EI, from the same calculation as the calculator.</p>
+      <p>Find your hourly wage in the first column. Every row assumes 40 hours a week and 52 paid weeks. Take-home is after {YEAR} federal and Ontario income tax, CPP and EI, from the same calculation as the calculator above. Working a 37.5-hour week or have unpaid weeks? Type your hours into the calculator.</p>
+      <p class="om-help">Quick links: <a href="#t1H">hourly to salary</a> · <a href="#t2H">salary to hourly</a> · <a href="#mwH">Ontario minimum wage</a></p>
       <div class="om-sheet-scroll"><table class="om-sheet" id="wageTable">
         <caption class="sr-only">Hourly wage to salary and take-home pay, Ontario {YEAR}</caption>
-        <thead><tr><th>Hourly</th><th class="r">Yearly</th><th class="r">Monthly</th><th class="r">Bi-weekly</th><th class="r">Yearly after tax</th><th class="r">Monthly after tax</th></tr></thead>
-        <tbody>{table.map((r) => <tr data-w={r.w}><td>{money(r.w, 2)}</td><td class="r">{money(r.p.annual)}</td><td class="r">{money(r.p.monthly, 2)}</td><td class="r">{money(r.p.biWeekly, 2)}</td><td class="r">{money(r.t.takeHome)}</td><td class="r">{money(r.t.takeHome / 12, 2)}</td></tr>)}</tbody>
+        <thead><tr><th>Hourly</th><th class="r">Weekly</th><th class="r">Bi-weekly</th><th class="r">Monthly</th><th class="r">Yearly</th><th class="r">Yearly after tax</th><th class="r">Monthly after tax</th></tr></thead>
+        <tbody>{table.map((r) => <tr data-w={r.w}><td>{money(r.w, 2)}{r.w === MW.general ? " (minimum wage)" : ""}</td><td class="r">{money(r.p.weekly, 2)}</td><td class="r">{money(r.p.biWeekly, 2)}</td><td class="r">{money(r.p.monthly, 2)}</td><td class="r">{money(r.p.annual)}</td><td class="r">{money(r.t.takeHome)}</td><td class="r">{money(r.t.takeHome / 12, 2)}</td></tr>)}</tbody>
       </table></div>
+    </section>
+
+    <section class="om-prose" style="margin-top:var(--sp-6)" aria-labelledby="t2H">
+      <h2 id="t2H">Yearly salary to hourly wage, Ontario {YEAR}</h2>
+      <p>The hourly wage is the yearly salary divided by the hours you work in a year. A full-time job at 40 hours a week is 2,080 hours; at 37.5 hours it is 1,950 hours. For example, a {money(50000)} salary is {money(fromAnnual(50000, 40, 52).hourly, 2)} an hour on a 40-hour week.</p>
+      <div class="om-sheet-scroll"><table class="om-sheet" id="salaryTable">
+        <caption class="sr-only">Yearly salary to hourly wage and take-home pay, Ontario {YEAR}</caption>
+        <thead><tr><th>Yearly salary</th><th class="r">Hourly, 40 h week</th><th class="r">Hourly, 37.5 h week</th><th class="r">Monthly before tax</th><th class="r">Yearly after tax</th><th class="r">Monthly after tax</th></tr></thead>
+        <tbody>{salTable.map((r) => <tr><td>{money(r.a)}</td><td class="r">{money(r.h40.hourly, 2)}</td><td class="r">{money(r.h375.hourly, 2)}</td><td class="r">{money(r.h40.monthly, 2)}</td><td class="r">{money(r.t.takeHome)}</td><td class="r">{money(r.t.takeHome / 12, 2)}</td></tr>)}</tbody>
+      </table></div>
+      <p class="om-help">For your exact pay, bonus or RRSP, use the <a href="/salary-after-tax-ontario/">salary after tax calculator</a>. Estimates assume your pay is your only income.</p>
     </section>
 
     <article class="om-prose" style="margin-top:var(--sp-6)">

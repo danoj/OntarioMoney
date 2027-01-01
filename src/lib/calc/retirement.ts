@@ -1,5 +1,5 @@
 /**
- * CPP + OAS estimator (P10). Pure functions, no DOM, every rate from data/rates-2026.json.
+ * CPP + OAS estimator (P10). Pure functions, no DOM, every rate from data/rates-2027.json.
  *
  * All money is in today's dollars: CPP, OAS, GIS and the tax brackets are indexed to inflation,
  * so the drawdown uses a growth rate after inflation and keeps spending flat.

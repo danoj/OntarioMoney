@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { renewal, paymentGrid, qualifyingRate, breakPenalty, breakVerdict, postedForMonths, shopBy, type RenewalRules, type RenewalPath, type RenewalResult } from "../lib/calc/renewal";
 import { money, percent } from "../lib/site";
 import { reformat } from "./money-input";

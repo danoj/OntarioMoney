@@ -1,4 +1,4 @@
-import rates from "../../data/rates-2026.json";
+import rates from "../../data/rates-2027.json";
 import { splitting, eligiblePension, type Spouse } from "../lib/calc/retirement-plan";
 import type { RetirementRules } from "../lib/calc/retirement";
 import type { RatesYear } from "../lib/calc/salary";
