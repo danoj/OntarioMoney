@@ -98,7 +98,7 @@ export const surtaxOn = (basicTax: number) => ON.surtax27.map((t) => Math.max(0,
 export function dividendRate(fedOrd: number, onOrd: number, surtaxMult: number, kind: "eligible" | "other") {
   const g = kind === "eligible" ? 1.38 : 1.15;
   // 2027 credit rates. Eligible: federal 15.0198%, Ontario 10% of the grossed-up amount (reproduces TaxTips' -8.24% and 39.34%).
-  // Non-eligible: federal 9.0301%; the Ontario rate (1.985%) is set so the result matches TaxTips' 2027 table (9.24% and 48.89%), not taken from a CRA page.
-  const fedCredit = kind === "eligible" ? 0.150198 : 0.090301, onCredit = kind === "eligible" ? 0.1 : 0.01985;
+  // Non-eligible: federal 9.0301%; Ontario 1.9863% from 2027 (was 2.9863%), per the 2026 Ontario Budget annex and Ontario's dividend tax credit page. Reproduces TaxTips' 2027 table (9.24% and 48.89%).
+  const fedCredit = kind === "eligible" ? 0.150198 : 0.090301, onCredit = kind === "eligible" ? 0.1 : 0.019863;
   return g * fedOrd - g * fedCredit + g * onOrd * surtaxMult - g * onCredit;
 }
